@@ -1,0 +1,118 @@
+@use 'abstracts' as *;
+
+:host {
+  display: contents;
+}
+
+.roles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(rem(320px), 100%), 1fr));
+  gap: rem(16px);
+}
+
+.role {
+  @include stack(14px);
+  padding: rem(20px);
+
+  &__head {
+    display: flex;
+    gap: rem(12px);
+  }
+
+  &__icon {
+    @include flex-center;
+    flex: none;
+    inline-size: rem(42px);
+    block-size: rem(42px);
+    border-radius: var(--radius-md);
+    background: var(--primary-soft);
+    color: var(--primary-text);
+  }
+
+  &__title {
+    @include stack(4px);
+
+    h2 {
+      font-size: fs(17);
+      font-weight: 750;
+    }
+
+    p {
+      font-size: fs(13);
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+  }
+
+  &__label {
+    font-size: fs(12);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  &__foot {
+    @include flex-between;
+    gap: rem(10px);
+    margin-block-start: auto;
+    padding-block-start: rem(14px);
+    border-block-start: 1px solid var(--border-soft);
+  }
+}
+
+.perms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: rem(6px);
+}
+
+.perm {
+  display: inline-flex;
+  align-items: center;
+  gap: rem(5px);
+  padding: rem(4px) rem(10px);
+  border: 1px solid var(--success-line);
+  border-radius: var(--radius-pill);
+  background: var(--success-bg);
+  color: var(--success-text);
+  font-size: fs(12);
+  font-weight: 600;
+
+  &--off {
+    border-color: var(--border-soft);
+    background: transparent;
+    color: var(--text-muted);
+    font-weight: 500;
+    text-decoration: line-through;
+  }
+}
+
+.members {
+  display: flex;
+  align-items: center;
+  gap: rem(10px);
+  min-inline-size: 0;
+
+  &__stack {
+    display: flex;
+
+    .avatar {
+      border: 2px solid var(--surface);
+
+      & + .avatar {
+        margin-inline-start: rem(-8px);
+      }
+    }
+  }
+
+  &__more {
+    background: var(--surface-sunken);
+    color: var(--text-secondary);
+  }
+
+  &__count {
+    font-size: fs(13);
+    color: var(--text-secondary);
+  }
+}

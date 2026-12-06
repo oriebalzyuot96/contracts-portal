@@ -1,0 +1,57 @@
+@use 'abstracts' as *;
+
+:host {
+  display: inline-flex;
+}
+
+.chip {
+  @include reset-button;
+  display: inline-flex;
+  align-items: center;
+  gap: rem(8px);
+  min-block-size: rem(40px);
+  padding-inline: rem(14px) rem(10px);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  font-size: fs(14);
+  font-weight: 600;
+  color: var(--text-secondary);
+  white-space: nowrap;
+
+  &:hover {
+    background: var(--surface-hover);
+  }
+
+  &--on {
+    border-style: solid;
+    border-color: var(--primary-line);
+    background: var(--primary-soft);
+    color: var(--primary-text);
+  }
+
+  &__count {
+    @include flex-center;
+    min-inline-size: rem(20px);
+    block-size: rem(20px);
+    padding-inline: rem(6px);
+    border-radius: var(--radius-pill);
+    background: var(--primary);
+    color: var(--on-primary);
+    font-size: fs(12);
+  }
+}
+
+.box {
+  @include flex-center;
+  inline-size: rem(18px);
+  block-size: rem(18px);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--on-primary);
+
+  [aria-checked='true'] & {
+    border-color: var(--primary);
+    background: var(--primary);
+  }
+}

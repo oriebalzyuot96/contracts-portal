@@ -1,0 +1,40 @@
+<aside class="side" [class.side--collapsed]="collapsed()" [attr.aria-label]="'nav.main' | t">
+  <div class="side__brand">
+    <span class="side__logo" aria-hidden="true"><app-icon name="sign" [size]="24" /></span>
+    <span class="side__brand-text">
+      <b>{{ 'brand.name' | t }}</b>
+      <span>{{ 'brand.portal' | t }}</span>
+    </span>
+    <button type="button" class="icon-btn icon-btn--bare side__close" [attr.aria-label]="'shell.closeMenu' | t" (click)="closeMobile.emit()">
+      <app-icon name="x" />
+    </button>
+  </div>
+
+  <nav class="side__nav">
+    <p class="side__section">{{ 'nav.management' | t }}</p>
+    <ul>
+      @for (link of links(); track link.path) {
+        <li>
+          <a
+            class="side__link"
+            [routerLink]="link.path"
+            routerLinkActive="side__link--active"
+            ariaCurrentWhenActive="page"
+            [attr.title]="collapsed() ? (link.label | t) : null"
+          >
+            <app-icon [name]="link.icon" [size]="22" />
+            <span class="side__label">{{ link.label | t }}</span>
+            @if (link.badge) {
+              <span class="side__badge" [attr.aria-label]="'nav.awaiting' | t: { count: link.badge }">{{ link.badge }}</span>
+            }
+          </a>
+        </li>
+      }
+    </ul>
+  </nav>
+
+  <button type="button" class="side__collapse" [attr.aria-label]="(collapsed() ? 'nav.expand' : 'nav.collapse') | t" [attr.aria-expanded]="!collapsed()" (click)="toggleCollapse.emit()">
+    <app-icon name="chevL" [size]="18" class="flip-rtl" />
+    <span class="side__label">{{ 'nav.collapse' | t }}</span>
+  </button>
+</aside>

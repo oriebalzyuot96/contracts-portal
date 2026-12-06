@@ -1,0 +1,55 @@
+@use 'abstracts' as *;
+
+.viewer {
+  display: flex;
+  justify-content: center;
+  padding: fluid(12px, 28px);
+  border-radius: var(--radius-md);
+  background: var(--surface-head);
+}
+
+.paper {
+  @include stack(12px);
+  inline-size: 100%;
+  max-inline-size: rem(520px);
+  aspect-ratio: 1 / 1.32;
+  padding: fluid(24px, 44px);
+  background: var(--document-paper);
+  box-shadow: var(--shadow-sm);
+
+  &__head {
+    inline-size: 55%;
+    block-size: rem(14px);
+    margin-block-end: rem(10px);
+    border-radius: rem(3px);
+    background: var(--document-line-strong);
+  }
+
+  &__line {
+    block-size: rem(8px);
+    border-radius: rem(3px);
+    background: var(--document-line);
+  }
+
+  &__sign {
+    display: flex;
+    gap: rem(16px);
+    margin-block-start: auto;
+  }
+
+  &__sign-box {
+    @include flex-center;
+    flex: 1;
+    block-size: rem(44px);
+    border: 2px dashed var(--primary-line);
+    border-radius: var(--radius-sm);
+    color: var(--primary);
+    font-size: fs(12);
+    font-weight: 600;
+  }
+}
+
+.counter {
+  font-size: fs(14);
+  font-weight: 600;
+}

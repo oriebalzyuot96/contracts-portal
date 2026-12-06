@@ -1,0 +1,28 @@
+@use 'abstracts' as *;
+
+.confirm {
+  display: flex;
+  gap: rem(14px);
+  align-items: flex-start;
+
+  &__icon {
+    @include flex-center;
+    flex: none;
+    inline-size: rem(44px);
+    block-size: rem(44px);
+    border-radius: var(--radius-pill);
+    background: var(--primary-soft);
+    color: var(--primary-text);
+  }
+
+  &--danger &__icon {
+    background: var(--danger-bg);
+    color: var(--danger-text);
+  }
+
+  &__text {
+    font-size: fs(15);
+    line-height: 1.6;
+    color: var(--text-secondary);
+  }
+}

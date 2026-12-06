@@ -1,0 +1,29 @@
+@use 'abstracts' as *;
+
+:host {
+  @include stack(16px);
+}
+
+.block {
+  @include stack(12px);
+  padding: rem(16px) rem(18px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+
+  &__title {
+    display: flex;
+    align-items: center;
+    gap: rem(8px);
+    font-size: fs(15);
+    font-weight: 700;
+
+    app-icon {
+      color: var(--primary-text);
+    }
+  }
+
+  &__fields {
+    padding-block-start: rem(12px);
+    border-block-start: 1px solid var(--border-soft);
+  }
+}

@@ -1,0 +1,86 @@
+@use 'abstracts' as *;
+
+:host {
+  @include stack(16px);
+}
+
+.fix-list {
+  @include cluster(14px);
+  margin-block-start: rem(6px);
+}
+
+.summary {
+  @include stack(12px);
+  padding: rem(16px) rem(18px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+
+  &__head {
+    @include flex-between;
+    gap: rem(10px);
+
+    h3 {
+      font-size: fs(15);
+      font-weight: 700;
+    }
+  }
+}
+
+.plain {
+  @include stack(8px);
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: rem(8px);
+    font-size: fs(14);
+  }
+}
+
+.tag {
+  padding: rem(1px) rem(8px);
+  border-radius: var(--radius-pill);
+  background: var(--primary-soft);
+  color: var(--primary-text);
+  font-size: fs(12);
+  font-weight: 600;
+}
+
+.flow {
+  @include stack(10px);
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: rem(12px);
+  }
+
+  &__num {
+    @include flex-center;
+    flex: none;
+    inline-size: rem(28px);
+    block-size: rem(28px);
+    border-radius: var(--radius-pill);
+    background: var(--primary-soft-strong);
+    color: var(--primary-text);
+    font-size: fs(13);
+    font-weight: 700;
+  }
+}
+
+.consent {
+  @include stack(6px);
+  padding: rem(14px) rem(16px);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-md);
+  transition: border-color var(--duration) var(--ease), background-color var(--duration) var(--ease);
+
+  &--on {
+    border-color: var(--primary-line);
+    background: var(--primary-soft);
+  }
+
+  &--error {
+    border-color: var(--danger-text);
+  }
+}

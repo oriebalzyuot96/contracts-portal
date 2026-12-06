@@ -1,0 +1,64 @@
+@use 'abstracts' as *;
+
+:host {
+  display: block;
+  min-inline-size: 0;
+}
+
+.trigger {
+  @include reset-button;
+  display: flex;
+  align-items: center;
+  gap: rem(8px);
+  inline-size: 100%;
+  min-block-size: rem(44px);
+  padding-inline: rem(14px) rem(10px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: fs(15);
+  text-align: start;
+  transition: border-color var(--duration) var(--ease);
+
+  &:hover:not(:disabled) {
+    border-color: var(--border-strong);
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring);
+    outline-offset: -1px;
+    border-color: transparent;
+  }
+
+  &[aria-invalid='true'] {
+    border-color: var(--danger-text);
+  }
+
+  &:disabled {
+    background: var(--surface-head);
+    cursor: not-allowed;
+  }
+
+  &--compact {
+    min-block-size: rem(38px);
+    font-size: fs(14);
+  }
+
+  &__value {
+    flex: 1;
+    @include truncate;
+
+    &--placeholder {
+      color: var(--text-muted);
+    }
+  }
+
+  &__chev {
+    color: var(--text-muted);
+    transition: rotate var(--duration) var(--ease);
+
+    &--open {
+      rotate: 180deg;
+    }
+  }
+}

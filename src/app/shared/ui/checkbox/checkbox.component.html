@@ -1,0 +1,19 @@
+<button
+  type="button"
+  role="checkbox"
+  class="checkbox"
+  [attr.aria-checked]="mixed() ? 'mixed' : checked()"
+  [attr.aria-label]="hideLabel() ? label() : null"
+  (click)="checked.set(!checked())"
+>
+  <span class="checkbox__box" aria-hidden="true">
+    @if (mixed()) {
+      <app-icon name="minus" [size]="14" />
+    } @else if (checked()) {
+      <app-icon name="check" [size]="14" />
+    }
+  </span>
+  @if (!hideLabel()) {
+    <span>{{ label() }}</span>
+  }
+</button>

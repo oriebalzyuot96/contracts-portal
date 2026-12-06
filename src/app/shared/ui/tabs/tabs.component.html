@@ -1,0 +1,21 @@
+<div class="tabs" role="tablist" [attr.aria-label]="label()">
+  @for (tab of tabs(); track tab.id; let i = $index) {
+    <button
+      type="button"
+      role="tab"
+      class="tab"
+      [id]="idPrefix() + '-tab-' + tab.id"
+      [attr.aria-selected]="tab.id === active()"
+      [attr.aria-controls]="idPrefix() + '-panel'"
+      [attr.tabindex]="tab.id === active() ? 0 : -1"
+      (click)="active.set(tab.id)"
+      (keydown)="onKey($event, i)"
+    >
+      <span class="tab__icon"><app-icon [name]="tab.icon" [size]="18" /></span>
+      <span>{{ tab.label }}</span>
+      @if (tab.count) {
+        <span class="tab__count">{{ tab.count }}</span>
+      }
+    </button>
+  }
+</div>

@@ -1,0 +1,28 @@
+@use 'abstracts' as *;
+
+.empty {
+  @include stack(10px);
+  align-items: center;
+  padding: rem(48px) rem(20px);
+  text-align: center;
+
+  &__icon {
+    @include flex-center;
+    inline-size: rem(64px);
+    block-size: rem(64px);
+    border-radius: var(--radius-pill);
+    background: var(--primary-soft);
+    color: var(--primary-text);
+  }
+
+  &__title {
+    font-size: fs(17);
+    font-weight: 700;
+  }
+
+  &__text {
+    max-inline-size: rem(420px);
+    font-size: fs(14);
+    color: var(--text-muted);
+  }
+}

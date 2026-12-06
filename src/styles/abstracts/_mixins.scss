@@ -1,0 +1,64 @@
+@use 'functions' as fn;
+
+@mixin flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@mixin flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+@mixin stack($gap: 16px) {
+  display: flex;
+  flex-direction: column;
+  gap: fn.rem($gap);
+}
+
+@mixin cluster($gap: 12px) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: fn.rem($gap);
+}
+
+@mixin auto-grid($min: 240px, $gap: 18px) {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(fn.rem($min), 100%), 1fr));
+  gap: fn.rem($gap);
+}
+
+@mixin truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@mixin focus-ring {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+@mixin visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@mixin reset-button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}

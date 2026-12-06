@@ -1,0 +1,71 @@
+@use 'abstracts' as *;
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-block-size: 100dvh;
+  font-family: var(--font-ui);
+  font-size: fs(15);
+  line-height: var(--line-height);
+  letter-spacing: var(--letter-spacing);
+  word-spacing: var(--word-spacing);
+  color: var(--text);
+  background: var(--surface-page);
+  -webkit-font-smoothing: antialiased;
+}
+
+html[lang='ar'] {
+  --font-ui: var(--font-arabic);
+}
+
+html[lang='ar'][data-readable-font='on'] {
+  --font-ui: var(--font-readable);
+}
+
+:where(button, input, textarea) {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+
+:where(button) {
+  cursor: pointer;
+}
+
+:where(h1, h2, h3, h4, p, figure, dl, dd) {
+  margin: 0;
+}
+
+:where(ul, ol) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+:focus-visible {
+  @include focus-ring;
+}
+
+::selection {
+  background: var(--primary-soft-strong);
+  color: var(--text);
+}
+
+[hidden] {
+  display: none;
+}
+
+.visually-hidden {
+  @include visually-hidden;
+}

@@ -1,0 +1,23 @@
+$breakpoints: (
+  'xs': 480px,
+  'sm': 640px,
+  'md': 768px,
+  'lg': 1024px,
+  'nav': 1100px,
+  'xl': 1280px,
+  'wide': 1536px,
+);
+
+$z-layers: (
+  'base': 1,
+  'sticky': 10,
+  'menu': 40,
+  'drawer': 60,
+  'dialog': 70,
+  'toast': 90,
+);
+
+$font-sizes: 11, 12, 13, 14, 15, 16, 17, 18, 20, 22, 24, 28, 30, 34, 40;
+
+$sidebar-width: 288px;
+$sidebar-collapsed: 84px;

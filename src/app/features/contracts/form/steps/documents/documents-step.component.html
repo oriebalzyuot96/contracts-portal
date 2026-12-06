@@ -1,0 +1,41 @@
+<div
+  class="drop"
+  [class.drop--over]="dragging()"
+  [class.drop--invalid]="show() && !docs().length"
+  (dragover)="onDragOver($event)"
+  (dragleave)="dragging.set(false)"
+  (drop)="onDrop($event)"
+>
+  <span class="drop__icon"><app-icon name="upload" [size]="28" /></span>
+  <p class="drop__title">{{ 'docs.dropTitle' | t }}</p>
+  <p class="drop__hint">{{ 'docs.dropHint' | t: { max: maxMb } }}</p>
+  <button type="button" class="btn btn--outline" [attr.aria-invalid]="show() && !docs().length" aria-describedby="docs-error" (click)="browse()">
+    <app-icon name="clip" [size]="18" />{{ 'docs.browse' | t }}
+  </button>
+  <input #picker class="visually-hidden" type="file" accept=".pdf,.doc,.docx" multiple tabindex="-1" aria-hidden="true" (change)="onPicked($event)" />
+</div>
+
+@if (show() && !docs().length) {
+  <p class="field__error" id="docs-error" role="alert"><app-icon name="alert" [size]="14" />{{ 'validation.documents' | t }}</p>
+}
+
+@if (docs().length) {
+  <ul class="files" [attr.aria-label]="'docs.list' | t">
+    @for (d of docs(); track d.id; let i = $index) {
+      <li class="file" [class.file--main]="i === 0">
+        <span class="file__badge">{{ ext(d.name) }}</span>
+        <span class="cell">
+          <span class="cell__title">{{ d.name }}</span>
+          <span class="cell__sub">{{ (i === 0 ? 'doc.main' : 'doc.attachment') | t }} · {{ size(d.sizeKb) }}</span>
+        </span>
+        @if (i > 0) {
+          <button type="button" class="btn btn--quiet btn--sm" (click)="makeMain(i)">{{ 'docs.makeMain' | t }}</button>
+        }
+        <button type="button" class="icon-btn icon-btn--danger" [attr.aria-label]="'docs.remove' | t: { name: d.name }" (click)="remove(d.id)">
+          <app-icon name="trash" [size]="18" />
+        </button>
+      </li>
+    }
+  </ul>
+  <p class="note"><app-icon name="info" /><span>{{ 'docs.editorNote' | t }}</span></p>
+}

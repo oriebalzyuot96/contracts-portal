@@ -1,0 +1,122 @@
+// Accessibility choices, mapped from the Digital Contracts appearance panel. Each one is a data
+// attribute on <html>. `!important` is allowed in this file only: these settings must win over
+// every component.
+
+html[data-text-size='s'] { font-size: 92%; }
+html[data-text-size='l'] { font-size: 112%; }
+html[data-text-size='xl'] { font-size: 125%; }
+
+html[data-readable-font='on'] {
+  --font-ui: var(--font-readable);
+}
+
+html[data-spacing='relaxed'] {
+  --line-height: 1.8;
+  --letter-spacing: 0.02em;
+  --word-spacing: 0.08em;
+}
+
+html[data-underline-links='on'] :is(a, .link) {
+  text-decoration: underline !important;
+  text-underline-offset: 2px;
+}
+
+html[data-cursor='large'],
+html[data-cursor='large'] * {
+  cursor: url('./cursors/cursor-large.svg') 4 2, auto !important;
+}
+
+html[data-cursor='xl'],
+html[data-cursor='xl'] * {
+  cursor: url('./cursors/cursor-xl.svg') 6 3, auto !important;
+}
+
+html[data-contrast='high'] {
+  --text: #000000;
+  --text-secondary: #111111;
+  --text-muted: #2b2b33;
+  --border: #4b5563;
+  --border-soft: #6b7280;
+  --border-strong: #000000;
+  --primary-text: #2a14b8;
+  --focus-ring: #000000;
+  --focus-ring-width: 3px;
+}
+
+html[data-theme='dark'][data-contrast='high'] {
+  --surface-page: #000000;
+  --surface: #000000;
+  --surface-raised: #0a0a0a;
+  --surface-sunken: #000000;
+  --surface-head: #111111;
+  --text: #ffffff;
+  --text-secondary: #f1f1f1;
+  --text-muted: #d9d9d9;
+  --border: #d1d5db;
+  --border-soft: #9ca3af;
+  --border-strong: #ffffff;
+  --primary-text: #d4ceff;
+  --focus-ring: #ffffff;
+}
+
+html[data-contrast='yellow'] {
+  color-scheme: dark;
+
+  --surface-page: #000000;
+  --surface: #000000;
+  --surface-raised: #000000;
+  --surface-sunken: #000000;
+  --surface-head: #141400;
+  --surface-hover: #1a1a00;
+  --text: #ffea00;
+  --text-secondary: #fff59d;
+  --text-muted: #fff59d;
+  --border: #ffea00;
+  --border-soft: #ffea00;
+  --border-strong: #ffea00;
+  --primary: #ffea00;
+  --primary-strong: #fff176;
+  --primary-text: #ffea00;
+  --primary-soft: #1a1a00;
+  --primary-soft-strong: #262600;
+  --primary-line: #ffea00;
+  --on-primary: #000000;
+  --focus-ring: #ffffff;
+  --focus-ring-width: 3px;
+
+  @each $tone in success, warning, caution, danger, neutral, info, brand {
+    --#{$tone}-text: #ffea00;
+    --#{$tone}-bg: #000000;
+    --#{$tone}-line: #ffea00;
+  }
+}
+
+html[data-contrast='greyscale'] body {
+  filter: grayscale(1);
+}
+
+html[data-contrast] :focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring) !important;
+  outline-offset: 2px;
+  box-shadow: none !important;
+}
+
+html[data-motion='reduce'] *,
+html[data-motion='reduce'] *::before,
+html[data-motion='reduce'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion='full']) *,
+  html:not([data-motion='full']) *::before,
+  html:not([data-motion='full']) *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

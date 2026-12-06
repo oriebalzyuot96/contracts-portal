@@ -1,0 +1,60 @@
+<button
+  #trigger
+  type="button"
+  class="trigger"
+  aria-haspopup="dialog"
+  [attr.aria-expanded]="open()"
+  [attr.aria-controls]="id"
+  [attr.aria-labelledby]="labelledBy() ? labelledBy() + ' ' + id + '-value' : null"
+  [attr.aria-invalid]="invalid() || null"
+  (click)="toggle()"
+>
+  <app-icon name="calendar" [size]="18" />
+  <span class="trigger__value" [id]="id + '-value'" [class.trigger__value--placeholder]="!value()">
+    {{ display() || ('date.pick' | t) }}
+  </span>
+</button>
+
+<div #panel popover="auto" class="popover-panel calendar" role="dialog" [id]="id" [attr.aria-label]="'date.pick' | t" (toggle)="onToggle($event)">
+  <div class="calendar__head">
+    <button type="button" class="icon-btn icon-btn--bare" [attr.aria-label]="'date.previousMonth' | t" (click)="shiftMonth(-1)">
+      <app-icon name="chevL" [size]="18" class="flip-rtl" />
+    </button>
+    <span class="calendar__month" aria-live="polite">{{ monthLabel() }}</span>
+    <button type="button" class="icon-btn icon-btn--bare" [attr.aria-label]="'date.nextMonth' | t" (click)="shiftMonth(1)">
+      <app-icon name="chevR" [size]="18" class="flip-rtl" />
+    </button>
+  </div>
+  <table class="calendar__grid" role="grid" (keydown)="onGridKey($event)">
+    <thead>
+      <tr>
+        @for (wd of weekdays(); track $index) {
+          <th scope="col" abbr="{{ wd }}">{{ wd }}</th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (week of weeks(); track $index) {
+        <tr>
+          @for (cell of week; track cell.iso) {
+            <td>
+              <button
+                type="button"
+                class="day"
+                [attr.data-iso]="cell.iso"
+                [class.day--out]="!cell.inMonth"
+                [class.day--today]="cell.today"
+                [attr.aria-selected]="cell.iso === value()"
+                [attr.tabindex]="cell.iso === focused() ? 0 : -1"
+                [disabled]="disabledDay(cell.iso)"
+                (click)="pick(cell.iso)"
+              >
+                {{ cell.day }}
+              </button>
+            </td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

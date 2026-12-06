@@ -1,0 +1,68 @@
+@use 'abstracts' as *;
+
+:host {
+  display: block;
+  min-inline-size: 0;
+}
+
+.tabs {
+  display: flex;
+  gap: rem(4px);
+  overflow-x: auto;
+  border-block-end: 1.5px solid var(--border);
+  scrollbar-width: none;
+}
+
+.tab {
+  @include reset-button;
+  display: flex;
+  align-items: center;
+  gap: rem(10px);
+  min-block-size: rem(52px);
+  padding-inline: rem(10px);
+  margin-block-end: -1.5px;
+  border-block-end: 3px solid transparent;
+  font-size: fs(15);
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+  transition: color var(--duration) var(--ease), border-color var(--duration) var(--ease);
+
+  &:hover {
+    color: var(--text);
+  }
+
+  &:focus-visible {
+    outline-offset: -3px;
+  }
+
+  &__icon {
+    @include flex-center;
+    inline-size: rem(32px);
+    block-size: rem(32px);
+    border-radius: var(--radius);
+    background: var(--surface-head);
+  }
+
+  &__count {
+    padding: rem(1px) rem(8px);
+    border-radius: var(--radius-pill);
+    background: var(--primary-soft-strong);
+    color: var(--primary-text);
+    font-size: fs(12);
+  }
+
+  &[aria-selected='true'] {
+    color: var(--primary-text);
+    border-block-end-color: var(--primary);
+
+    .tab__icon {
+      background: var(--primary-soft);
+    }
+
+    .tab__count {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+  }
+}

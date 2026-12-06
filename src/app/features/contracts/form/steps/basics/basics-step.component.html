@@ -1,0 +1,79 @@
+<div class="form-grid">
+  <div class="field form-grid__full">
+    <label class="field__label" for="f-name">{{ 'field.fileName' | t }}<span class="field__required" aria-hidden="true">*</span></label>
+    <input
+      id="f-name"
+      class="input"
+      type="text"
+      autocomplete="off"
+      maxlength="120"
+      [value]="m().fileName"
+      [placeholder]="'field.fileNamePlaceholder' | t"
+      [attr.aria-invalid]="err('fileName')"
+      aria-describedby="f-name-help f-name-error"
+      aria-required="true"
+      (input)="onText('fileName', $event)"
+    />
+    <span class="field__help" id="f-name-help">{{ 'field.fileNameHelp' | t }}</span>
+    @if (err('fileName')) {
+      <span class="field__error" id="f-name-error"><app-icon name="alert" [size]="14" />{{ errors()['fileName']! | t }}</span>
+    }
+  </div>
+
+  <div class="field">
+    <span class="field__label" id="f-type-label">{{ 'field.type' | t }}<span class="field__required" aria-hidden="true">*</span></span>
+    <app-select
+      [options]="typeOptions()"
+      [value]="m().type"
+      labelledBy="f-type-label"
+      [placeholder]="'common.choose' | t"
+      [invalid]="err('type')"
+      (valueChange)="state.patch({ type: $event })"
+    />
+    @if (err('type')) {
+      <span class="field__error"><app-icon name="alert" [size]="14" />{{ errors()['type']! | t }}</span>
+    }
+  </div>
+
+  <div class="field">
+    <span class="field__label" id="f-dep-label">{{ 'field.department' | t }}<span class="field__required" aria-hidden="true">*</span></span>
+    <app-select
+      [options]="departmentOptions()"
+      [value]="m().departmentId"
+      labelledBy="f-dep-label"
+      [placeholder]="'common.choose' | t"
+      [invalid]="err('departmentId')"
+      (valueChange)="state.patch({ departmentId: $event })"
+    />
+    @if (err('departmentId')) {
+      <span class="field__error"><app-icon name="alert" [size]="14" />{{ errors()['departmentId']! | t }}</span>
+    }
+  </div>
+
+  <div class="field form-grid__full">
+    <span class="field__label">{{ 'field.category' | t }}</span>
+    <app-segmented [options]="categoryOptions()" [value]="m().category" [label]="'field.category' | t" (valueChange)="state.patch({ category: $event })" />
+    <span class="field__help">{{ 'field.categoryHelp' | t }}</span>
+  </div>
+
+  <div class="field">
+    <span class="field__label" id="f-start-label">{{ 'field.startDate' | t }}<span class="field__required" aria-hidden="true">*</span></span>
+    <app-date-field [value]="m().startDate" labelledBy="f-start-label" [invalid]="err('startDate')" (valueChange)="state.patch({ startDate: $event })" />
+    @if (err('startDate')) {
+      <span class="field__error"><app-icon name="alert" [size]="14" />{{ errors()['startDate']! | t }}</span>
+    }
+  </div>
+
+  <div class="field">
+    <span class="field__label" id="f-expiry-label">{{ 'field.expiryDate' | t }}<span class="field__required" aria-hidden="true">*</span></span>
+    <app-date-field [value]="m().expiryDate" [min]="m().startDate" labelledBy="f-expiry-label" [invalid]="err('expiryDate')" (valueChange)="state.patch({ expiryDate: $event })" />
+    @if (err('expiryDate')) {
+      <span class="field__error"><app-icon name="alert" [size]="14" />{{ errors()['expiryDate']! | t }}</span>
+    }
+  </div>
+
+  <div class="field form-grid__full">
+    <label class="field__label" for="f-notes">{{ 'field.notes' | t }} <span class="muted">({{ 'common.optional' | t }})</span></label>
+    <textarea id="f-notes" class="input" rows="3" maxlength="500" [value]="m().notes" [placeholder]="'field.notesPlaceholder' | t" (input)="onText('notes', $event)"></textarea>
+  </div>
+</div>

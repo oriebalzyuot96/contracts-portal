@@ -1,0 +1,90 @@
+@use 'sass:math';
+@use 'abstracts' as *;
+
+:root {
+  color-scheme: light;
+
+  @each $n in $font-sizes {
+    --fs-#{$n}: #{math.div($n, 16)}rem;
+  }
+
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-arabic: 'IBM Plex Sans Arabic', 'Inter', system-ui, sans-serif;
+  --font-readable: 'Atkinson Hyperlegible', 'Verdana', 'Tahoma', sans-serif;
+  --font-ui: var(--font-sans);
+  --font-mono: ui-monospace, 'Cascadia Code', 'Consolas', monospace;
+  --line-height: 1.5;
+  --letter-spacing: normal;
+  --word-spacing: normal;
+
+  --primary: #4a2fe6;
+  --primary-strong: #3b22c7;
+  --primary-text: #4a2fe6;
+  --primary-soft: #f3f0fe;
+  --primary-soft-strong: #e5dffc;
+  --primary-line: #c9bef8;
+  --on-primary: #ffffff;
+
+  --text: #15151e;
+  --text-secondary: #43434f;
+  --text-muted: #676775;
+  --text-inverse: #ffffff;
+
+  --surface-page: #ffffff;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-sunken: #f7f7fa;
+  --surface-head: #f4f4f7;
+  --surface-hover: #f4f4f7;
+  --border: #e2e2e9;
+  --border-soft: #eeeef3;
+  --border-strong: #c9c9d4;
+  --overlay: rgb(20 20 30 / 48%);
+  --shadow-sm: 0 1px 3px rgb(20 20 40 / 8%);
+  --shadow: 0 12px 40px rgb(20 20 40 / 18%);
+  --document-paper: #ffffff;
+  --document-ink: #15151e;
+  --document-line: #ececf2;
+  --document-line-strong: #d9d9e2;
+
+  --success-text: #16743a;
+  --success-bg: #e6f5eb;
+  --success-line: #a7dab6;
+  --success-dot: #22a653;
+  --warning-text: #ae4410;
+  --warning-bg: #fff1e6;
+  --warning-line: #f6c4a0;
+  --warning-dot: #f07a2b;
+  --caution-text: #7f5900;
+  --caution-bg: #fff7d6;
+  --caution-line: #edd07a;
+  --caution-dot: #e8b20c;
+  --danger-text: #b42318;
+  --danger-bg: #fdedec;
+  --danger-line: #f2b3ae;
+  --danger-dot: #e5372b;
+  --neutral-text: #52525e;
+  --neutral-bg: #f1f1f4;
+  --neutral-line: #d8d8e0;
+  --neutral-dot: #8a8a97;
+  --info-text: #0f5f99;
+  --info-bg: #e7f2fb;
+  --info-line: #a9cdec;
+  --info-dot: #2b8ad6;
+  --brand-text: var(--primary-text);
+  --brand-bg: var(--primary-soft);
+  --brand-line: var(--primary-line);
+  --brand-dot: var(--primary);
+  --badge-bg: #e5372b;
+  --badge-text: #ffffff;
+
+  --focus-ring: var(--primary);
+  --focus-ring-width: 2px;
+  --radius-sm: #{rem(6px)};
+  --radius: #{rem(8px)};
+  --radius-md: #{rem(10px)};
+  --radius-lg: #{rem(14px)};
+  --radius-pill: 999px;
+  --duration: 180ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}

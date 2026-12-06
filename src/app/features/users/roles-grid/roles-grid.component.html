@@ -1,0 +1,48 @@
+<p class="note">
+  <app-icon name="info" />
+  <span>{{ 'roles.note' | t }}</span>
+</p>
+
+<ul class="roles">
+  @for (card of cards(); track card.role.id) {
+    <li class="role card">
+      <header class="role__head">
+        <span class="role__icon"><app-icon name="shield" [size]="20" /></span>
+        <div class="role__title">
+          <h2>{{ card.name }}</h2>
+          <p>{{ card.description }}</p>
+        </div>
+      </header>
+
+      <h3 class="role__label">{{ 'roles.permissions' | t }}</h3>
+      <ul class="perms">
+        @for (p of card.permissions; track p.id) {
+          <li class="perm" [class.perm--off]="!p.granted">
+            <app-icon [name]="p.granted ? 'check' : 'x'" [size]="14" />
+            <span>{{ p.label }}</span>
+            <span class="visually-hidden">{{ (p.granted ? 'roles.granted' : 'roles.notGranted') | t }}</span>
+          </li>
+        }
+      </ul>
+
+      <footer class="role__foot">
+        <div class="members">
+          @if (card.members.length) {
+            <span class="members__stack" aria-hidden="true">
+              @for (m of card.members.slice(0, maxAvatars); track m.id) {
+                <span class="avatar avatar--sm" [attr.title]="m.name">{{ initials(m.name) }}</span>
+              }
+              @if (card.members.length > maxAvatars) {
+                <span class="avatar avatar--sm members__more">+{{ card.members.length - maxAvatars }}</span>
+              }
+            </span>
+          }
+          <span class="members__count">{{ 'roles.memberCount' | t: { count: card.members.length } }}</span>
+        </div>
+        <button type="button" class="btn btn--ghost btn--sm" [disabled]="!card.members.length" (click)="viewUsers(card.role)">
+          {{ 'roles.viewUsers' | t }}<app-icon name="chevR" [size]="16" class="flip-rtl" />
+        </button>
+      </footer>
+    </li>
+  }
+</ul>

@@ -1,0 +1,53 @@
+<button
+  #trigger
+  type="button"
+  class="trigger"
+  role="combobox"
+  [class.trigger--compact]="compact()"
+  [attr.aria-label]="ariaLabel() || null"
+  [attr.aria-labelledby]="labelledBy()"
+  [attr.aria-expanded]="open()"
+  [attr.aria-controls]="id + '-list'"
+  [attr.aria-activedescendant]="open() && active() >= 0 ? id + '-opt-' + active() : null"
+  aria-haspopup="listbox"
+  [attr.aria-invalid]="invalid() || null"
+  [disabled]="disabled()"
+  (click)="toggle($event)"
+  (keydown)="onKeydown($event)"
+>
+  <span class="trigger__value" [class.trigger__value--placeholder]="!selected()">
+    {{ selected()?.label ?? placeholder() }}
+  </span>
+  <app-icon name="chevD" [size]="18" class="trigger__chev" [class.trigger__chev--open]="open()" />
+</button>
+
+<div
+  #panel
+  popover="auto"
+  class="popover-panel"
+  role="listbox"
+  [id]="id + '-list'"
+  [attr.aria-label]="ariaLabel() || null"
+  (toggle)="onToggle($event)"
+>
+  @for (option of options(); track $index; let i = $index) {
+    <div
+      class="option"
+      role="option"
+      [id]="id + '-opt-' + i"
+      [attr.aria-selected]="option.value === value()"
+      [attr.aria-disabled]="option.disabled || null"
+      [attr.data-active]="i === active()"
+      (click)="pick(option)"
+      (pointerenter)="active.set(i)"
+    >
+      <span>{{ option.label }}</span>
+      @if (option.hint) {
+        <span class="option__hint">{{ option.hint }}</span>
+      }
+      @if (option.value === value()) {
+        <app-icon name="check" [size]="16" class="option__check" />
+      }
+    </div>
+  }
+</div>

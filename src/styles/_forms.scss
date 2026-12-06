@@ -1,0 +1,100 @@
+@use 'abstracts' as *;
+
+.field {
+  @include stack(7px);
+  min-inline-size: 0;
+
+  &__label {
+    font-size: fs(14);
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  &__required {
+    color: var(--danger-text);
+    margin-inline-start: rem(2px);
+  }
+
+  &__help {
+    font-size: fs(13);
+    color: var(--text-muted);
+  }
+
+  &__error {
+    display: flex;
+    align-items: center;
+    gap: rem(6px);
+    font-size: fs(13);
+    color: var(--danger-text);
+  }
+}
+
+.input {
+  inline-size: 100%;
+  min-block-size: rem(44px);
+  padding-inline: rem(14px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: fs(15);
+  color: var(--text);
+  transition: border-color var(--duration) var(--ease);
+
+  &::placeholder {
+    color: var(--text-muted);
+  }
+
+  &:hover {
+    border-color: var(--border-strong);
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring);
+    outline-offset: -1px;
+    border-color: transparent;
+  }
+
+  &[aria-invalid='true'] {
+    border-color: var(--danger-text);
+  }
+
+  &[readonly] {
+    background: var(--surface-head);
+  }
+}
+
+textarea.input {
+  min-block-size: rem(96px);
+  padding-block: rem(12px);
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(rem(240px), 100%), 1fr));
+  gap: rem(18px);
+
+  &__full {
+    grid-column: 1 / -1;
+  }
+}
+
+.search-box {
+  position: relative;
+  flex: 1 1 rem(260px);
+  max-inline-size: rem(420px);
+
+  app-icon {
+    position: absolute;
+    inset-inline-start: rem(14px);
+    inset-block-start: 50%;
+    translate: 0 -50%;
+    color: var(--text-muted);
+    pointer-events: none;
+  }
+
+  .input {
+    padding-inline-start: rem(42px);
+  }
+}

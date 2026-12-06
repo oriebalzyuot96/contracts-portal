@@ -1,0 +1,8 @@
+:host {
+  display: inline-block;
+  flex: none;
+  inline-size: calc(var(--icon-size) / 16 * 1rem);
+  block-size: calc(var(--icon-size) / 16 * 1rem);
+  background-color: currentColor;
+  mask: var(--icon-url) center / contain no-repeat;
+}

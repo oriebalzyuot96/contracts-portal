@@ -1,0 +1,28 @@
+<app-dialog
+  [open]="open()"
+  [heading]="(department() ? 'departments.editTitle' : 'departments.addTitle') | t"
+  [subheading]="'departments.formSub' | t"
+  [size]="size"
+  (closed)="closed.emit()"
+>
+  <form class="department-form" novalidate (submit)="$event.preventDefault(); save()">
+    <div class="field">
+      <label class="field__label" for="dep-name">{{ 'departments.name' | t }}<span class="field__required" aria-hidden="true">*</span></label>
+      <input id="dep-name" class="input" type="text" autocomplete="off" [value]="name()" [attr.aria-invalid]="submitted() && !!errors().name" (input)="onName($event)" />
+      @if (submitted() && errors().name; as key) { <span class="field__error"><app-icon name="alert" [size]="14" />{{ key | t }}</span> }
+    </div>
+    <div class="field">
+      <label class="field__label" for="dep-code">{{ 'departments.code' | t }}<span class="field__required" aria-hidden="true">*</span></label>
+      <input id="dep-code" class="input input--mono" type="text" dir="ltr" maxlength="10" autocomplete="off" placeholder="FIN" [value]="code()" [attr.aria-invalid]="submitted() && !!errors().code" aria-describedby="dep-code-help" (input)="onCode($event)" />
+      <span class="field__help" id="dep-code-help">{{ 'departments.codeHelp' | t }}</span>
+      @if (submitted() && errors().code; as key) { <span class="field__error"><app-icon name="alert" [size]="14" />{{ key | t }}</span> }
+    </div>
+    <button type="submit" class="visually-hidden" tabindex="-1">{{ 'common.save' | t }}</button>
+  </form>
+  <ng-container dialog-actions>
+    <button type="button" class="btn btn--ghost" (click)="closed.emit()">{{ 'common.cancel' | t }}</button>
+    <button type="button" class="btn btn--primary" (click)="save()">
+      <app-icon name="check" [size]="18" />{{ (department() ? 'common.save' : 'departments.create') | t }}
+    </button>
+  </ng-container>
+</app-dialog>

@@ -1,0 +1,104 @@
+<div class="toolbar">
+  <div class="search-box">
+    <app-icon name="search" [size]="18" />
+    <label class="visually-hidden" for="users-search">{{ 'users.search' | t }}</label>
+    <input id="users-search" class="input" type="search" autocomplete="off" [value]="query()" [placeholder]="'users.searchPlaceholder' | t" (input)="onSearch($event)" />
+  </div>
+  <app-filter-menu [label]="'users.role' | t" icon="shield" [options]="roleOptions()" [(selected)]="roles" />
+  <app-filter-menu [label]="'users.department' | t" icon="building" [options]="departmentOptions()" [(selected)]="departments" />
+  <app-filter-menu [label]="'filters.status' | t" [options]="statusOptions()" [(selected)]="statuses" />
+</div>
+
+@if (activeFilterCount()) {
+  <div class="results" aria-live="polite">
+    <span>{{ 'users.results' | t: { count: filtered().length } }}</span>
+    <button type="button" class="link" (click)="clearFilters()">{{ 'filters.clearAll' | t }}</button>
+  </div>
+}
+
+<div class="table-wrap">
+  @if (visible().length) {
+    <div class="table-scroll desktop-only">
+      <table class="table users-table">
+        <caption class="visually-hidden">{{ 'users.tab.users' | t }}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{{ 'users.col.user' | t }}</th>
+            <th scope="col">{{ 'users.mobile' | t }}</th>
+            <th scope="col">{{ 'users.role' | t }}</th>
+            <th scope="col">{{ 'users.department' | t }}</th>
+            <th scope="col">{{ 'col.status' | t }}</th>
+            <th scope="col">{{ 'users.col.lastActive' | t }}</th>
+            <th scope="col" class="table__actions"><span class="visually-hidden">{{ 'col.actions' | t }}</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (u of visible(); track u.id) {
+            <tr [class.row--muted]="u.status === Inactive">
+              <td>
+                <div class="person">
+                  <span class="avatar" aria-hidden="true">{{ initials(u.name) }}</span>
+                  <div class="cell">
+                    <button type="button" class="cell__title user-link" (click)="ui.runUser(u, View)">
+                      {{ u.name }}
+                      @if (ui.isSelf(u)) { <span class="you">{{ 'users.you' | t }}</span> }
+                    </button>
+                    <span class="cell__sub" dir="ltr">{{ u.email }}</span>
+                  </div>
+                </div>
+              </td>
+              <td><span dir="ltr">{{ u.mobile }}</span></td>
+              <td>{{ ui.roleName(u.roleId) }}</td>
+              <td>{{ ui.departmentName(u.departmentId) }}</td>
+              <td><app-pill [tone]="tone(u)">{{ ui.statusLabel(u.status) }}</app-pill></td>
+              <td>
+                @if (u.lastActiveAt) {
+                  <span class="muted">{{ u.lastActiveAt | relative }}</span>
+                } @else {
+                  <span class="muted">{{ 'users.never' | t }}</span>
+                }
+              </td>
+              <td class="table__actions">
+                <div class="row-actions">
+                  <app-menu [items]="ui.userMenu(u)" [label]="'users.actionsFor' | t: { name: u.name }" (picked)="ui.runUser(u, $event)" />
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <ul class="cards mobile-only">
+      @for (u of visible(); track u.id) {
+        <li class="card-row">
+          <div class="card-row__top">
+            <span class="avatar" aria-hidden="true">{{ initials(u.name) }}</span>
+            <div class="cell">
+              <button type="button" class="cell__title user-link" (click)="ui.runUser(u, View)">
+                {{ u.name }}
+                @if (ui.isSelf(u)) { <span class="you">{{ 'users.you' | t }}</span> }
+              </button>
+              <span class="cell__sub" dir="ltr">{{ u.email }}</span>
+            </div>
+            <app-menu [items]="ui.userMenu(u)" [label]="'users.actionsFor' | t: { name: u.name }" (picked)="ui.runUser(u, $event)" />
+          </div>
+          <div class="card-row__meta">
+            <app-pill [tone]="tone(u)">{{ ui.statusLabel(u.status) }}</app-pill>
+            <span class="muted">{{ ui.roleName(u.roleId) }} · {{ ui.departmentName(u.departmentId) }}</span>
+          </div>
+        </li>
+      }
+    </ul>
+
+    <app-pager [total]="filtered().length" [(page)]="page" [(pageSize)]="pageSize" />
+  } @else if (activeFilterCount()) {
+    <app-empty-state icon="search" [heading]="'empty.noMatchTitle' | t" [text]="'users.noMatchText' | t">
+      <button type="button" class="btn btn--ghost" (click)="clearFilters()">{{ 'filters.clearAll' | t }}</button>
+    </app-empty-state>
+  } @else {
+    <app-empty-state icon="users" [heading]="'users.emptyTitle' | t" [text]="'users.emptyText' | t">
+      <button type="button" class="btn btn--primary" (click)="ui.addUser()"><app-icon name="userPlus" [size]="18" />{{ 'users.add' | t }}</button>
+    </app-empty-state>
+  }
+</div>

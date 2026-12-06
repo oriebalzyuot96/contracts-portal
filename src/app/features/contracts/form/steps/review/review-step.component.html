@@ -1,0 +1,87 @@
+@if (invalidSteps().length) {
+  <div class="note note--danger" role="alert">
+    <app-icon name="alert" />
+    <div>
+      <b>{{ 'review.fixTitle' | t }}</b>
+      <ul class="fix-list">
+        @for (s of invalidSteps(); track s) {
+          <li><button type="button" class="link" (click)="edit(s)">{{ stepLabel(s) }}</button></li>
+        }
+      </ul>
+    </div>
+  </div>
+} @else {
+  <p class="note"><app-icon name="check" /><span>{{ 'review.ready' | t }}</span></p>
+}
+
+<section class="summary">
+  <header class="summary__head">
+    <h3>{{ 'wizard.basics' | t }}</h3>
+    <button type="button" class="btn btn--quiet btn--sm" (click)="edit(Step.Basics)"><app-icon name="edit" [size]="16" />{{ 'common.edit' | t }}</button>
+  </header>
+  <dl class="kv">
+    <div class="kv__item"><dt>{{ 'field.fileName' | t }}</dt><dd>{{ m().fileName || '—' }}</dd></div>
+    <div class="kv__item"><dt>{{ 'field.type' | t }}</dt><dd>{{ typeLabel() }}</dd></div>
+    <div class="kv__item"><dt>{{ 'field.department' | t }}</dt><dd>{{ department() }}</dd></div>
+    <div class="kv__item"><dt>{{ 'field.category' | t }}</dt><dd>{{ categoryLabel() }}</dd></div>
+    <div class="kv__item"><dt>{{ 'field.startDate' | t }}</dt><dd>{{ m().startDate + 'T12:00:00' | appDate }}</dd></div>
+    <div class="kv__item"><dt>{{ 'field.expiryDate' | t }}</dt><dd>{{ m().expiryDate + 'T12:00:00' | appDate }}</dd></div>
+  </dl>
+</section>
+
+<section class="summary">
+  <header class="summary__head">
+    <h3>{{ 'wizard.documents' | t }} <span class="muted">({{ m().documents.length }})</span></h3>
+    <button type="button" class="btn btn--quiet btn--sm" (click)="edit(Step.Documents)"><app-icon name="edit" [size]="16" />{{ 'common.edit' | t }}</button>
+  </header>
+  <ul class="plain">
+    @for (d of m().documents; track d.id; let first = $first) {
+      <li><app-icon name="file" [size]="16" />{{ d.name }} @if (first) { <span class="tag">{{ 'doc.main' | t }}</span> }</li>
+    } @empty {
+      <li class="muted">{{ 'review.none' | t }}</li>
+    }
+  </ul>
+</section>
+
+<section class="summary">
+  <header class="summary__head">
+    <h3>{{ 'wizard.recipients' | t }} <span class="muted">· {{ orderLabel() }}</span></h3>
+    <button type="button" class="btn btn--quiet btn--sm" (click)="edit(Step.Recipients)"><app-icon name="edit" [size]="16" />{{ 'common.edit' | t }}</button>
+  </header>
+  <ol class="flow">
+    @for (r of m().recipients; track r.id; let i = $index) {
+      <li class="flow__item">
+        <span class="flow__num">{{ i + 1 }}</span>
+        <span class="cell">
+          <span class="cell__title">{{ r.name || '—' }}</span>
+          <span class="cell__sub">{{ roleLabel(r) }} · {{ kindLabel(r) }} · {{ r.email }}</span>
+        </span>
+      </li>
+    } @empty {
+      <li class="muted">{{ 'review.none' | t }}</li>
+    }
+  </ol>
+</section>
+
+<section class="summary">
+  <header class="summary__head">
+    <h3>{{ 'wizard.settings' | t }}</h3>
+    <button type="button" class="btn btn--quiet btn--sm" (click)="edit(Step.Settings)"><app-icon name="edit" [size]="16" />{{ 'common.edit' | t }}</button>
+  </header>
+  <dl class="kv">
+    <div class="kv__item"><dt>{{ 'field.signMethod' | t }}</dt><dd>{{ signLabel() }}</dd></div>
+    <div class="kv__item"><dt>{{ 'reminder.expiryTitle' | t }}</dt><dd>{{ (m().expiryReminder.enabled ? 'common.on' : 'common.off') | t }}</dd></div>
+    <div class="kv__item"><dt>{{ 'reminder.approvalTitle' | t }}</dt><dd>{{ (m().approvalReminder.enabled ? 'common.on' : 'common.off') | t }}</dd></div>
+    <div class="kv__item">
+      <dt>{{ 'details.promissory' | t }}</dt>
+      <dd>{{ m().promissoryEnabled && m().promissoryAmount ? (amount() | money) : ('common.off' | t) }}</dd>
+    </div>
+  </dl>
+</section>
+
+<div class="consent" [class.consent--on]="consent()" [class.consent--error]="consentError()">
+  <app-checkbox [label]="'review.consent' | t" [checked]="consent()" (checkedChange)="consentChange.emit($event)" />
+  @if (consentError()) {
+    <span class="field__error" role="alert"><app-icon name="alert" [size]="14" />{{ 'review.consentRequired' | t }}</span>
+  }
+</div>

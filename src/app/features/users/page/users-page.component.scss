@@ -1,0 +1,57 @@
+@use 'abstracts' as *;
+
+:host {
+  display: contents;
+}
+
+.summary {
+  @include cluster(10px);
+
+  &__item {
+    --summary-dot: var(--neutral-dot);
+    --summary-bg: var(--neutral-bg);
+
+    @include reset-button;
+    display: inline-flex;
+    align-items: center;
+    gap: rem(8px);
+    padding: rem(8px) rem(14px);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    font-size: fs(14);
+    transition: border-color var(--duration) var(--ease), background-color var(--duration) var(--ease);
+
+    @each $tone in success, info {
+      &[data-tone='#{$tone}'] {
+        --summary-dot: var(--#{$tone}-dot);
+        --summary-bg: var(--#{$tone}-bg);
+      }
+    }
+
+    &:is(:hover, :focus-visible) {
+      border-color: var(--summary-dot);
+    }
+
+    &[aria-pressed='true'] {
+      border-color: var(--summary-dot);
+      background: var(--summary-bg);
+    }
+  }
+
+  &__dot {
+    inline-size: rem(8px);
+    block-size: rem(8px);
+    border-radius: 50%;
+    background: var(--summary-dot);
+  }
+
+  &__value {
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  &__label {
+    color: var(--text-secondary);
+  }
+}

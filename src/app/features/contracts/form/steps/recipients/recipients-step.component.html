@@ -1,0 +1,65 @@
+<div class="order">
+  <div class="field">
+    <span class="field__label">{{ 'field.signingOrder' | t }}</span>
+    <app-segmented [options]="orderOptions()" [value]="state.model().signingOrder" [label]="'field.signingOrder' | t" (valueChange)="state.patch({ signingOrder: $event })" />
+    <span class="field__help">{{ 'recipients.orderHelp' | t }}</span>
+  </div>
+</div>
+
+@if (show() && state.recipientsErrors()['recipients']; as e) {
+  <p class="note note--danger" role="alert"><app-icon name="alert" /><span>{{ e | t }}</span></p>
+}
+
+@if (list().length) {
+  <ol class="list">
+    @for (r of list(); track r.id; let i = $index; let first = $first; let last = $last) {
+      <li class="recipient" [attr.aria-label]="'recipients.item' | t: { n: i + 1 }">
+        <div class="recipient__head">
+          <span class="recipient__num">{{ i + 1 }}</span>
+          <app-segmented class="recipient__kind" [options]="kindOptions()" [value]="r.kind" [label]="'recipients.kind' | t" (valueChange)="state.patchRecipient(r.id, { kind: $event })" />
+          <app-select class="recipient__role" [options]="roleOptions()" [value]="r.role" [ariaLabel]="'recipients.role' | t" [compact]="true" (valueChange)="state.patchRecipient(r.id, { role: $event! })" />
+          <span class="spacer"></span>
+          <button type="button" class="icon-btn" [disabled]="first" [attr.aria-label]="'recipients.moveUp' | t" (click)="move(i, -1)"><app-icon name="up" [size]="18" /></button>
+          <button type="button" class="icon-btn" [disabled]="last" [attr.aria-label]="'recipients.moveDown' | t" (click)="move(i, 1)"><app-icon name="down" [size]="18" /></button>
+          <button type="button" class="icon-btn icon-btn--danger" [attr.aria-label]="'recipients.remove' | t: { n: i + 1 }" (click)="remove(r.id)"><app-icon name="trash" [size]="18" /></button>
+        </div>
+
+        <div class="form-grid recipient__body">
+          <div class="field">
+            <label class="field__label" [for]="r.id + '-name'">{{ (r.kind === Kind.Entity ? 'recipients.entityName' : 'recipients.fullName') | t }}<span class="field__required" aria-hidden="true">*</span></label>
+            <input class="input" type="text" [id]="r.id + '-name'" [value]="r.name" autocomplete="off" [attr.aria-invalid]="err(r.id, 'name')" (input)="onField(r.id, 'name', $event)" />
+            @if (err(r.id, 'name')) { <span class="field__error"><app-icon name="alert" [size]="14" />{{ errKey(r.id, 'name')! | t }}</span> }
+          </div>
+          <div class="field">
+            <label class="field__label" [for]="r.id + '-id'">{{ (r.kind === Kind.Entity ? 'recipients.unified' : 'recipients.nationalId') | t }}<span class="field__required" aria-hidden="true">*</span></label>
+            <input class="input" type="text" inputmode="numeric" maxlength="10" dir="ltr" [id]="r.id + '-id'" [value]="r.idNumber" autocomplete="off" [placeholder]="r.kind === Kind.Entity ? '7000000000' : '1000000000'" [attr.aria-invalid]="err(r.id, 'idNumber')" (input)="onField(r.id, 'idNumber', $event)" />
+            @if (err(r.id, 'idNumber')) { <span class="field__error"><app-icon name="alert" [size]="14" />{{ errKey(r.id, 'idNumber')! | t }}</span> }
+          </div>
+          <div class="field">
+            <label class="field__label" [for]="r.id + '-email'">{{ 'recipients.email' | t }}<span class="field__required" aria-hidden="true">*</span></label>
+            <input class="input" type="email" dir="ltr" [id]="r.id + '-email'" [value]="r.email" autocomplete="off" placeholder="name@example.sa" [attr.aria-invalid]="err(r.id, 'email')" (input)="onField(r.id, 'email', $event)" />
+            @if (err(r.id, 'email')) { <span class="field__error"><app-icon name="alert" [size]="14" />{{ errKey(r.id, 'email')! | t }}</span> }
+          </div>
+          <div class="field">
+            <label class="field__label" [for]="r.id + '-mobile'">{{ 'recipients.mobile' | t }}<span class="field__required" aria-hidden="true">*</span></label>
+            <input class="input" type="tel" inputmode="numeric" maxlength="10" dir="ltr" [id]="r.id + '-mobile'" [value]="r.mobile" autocomplete="off" placeholder="05XXXXXXXX" [attr.aria-invalid]="err(r.id, 'mobile')" (input)="onField(r.id, 'mobile', $event)" />
+            @if (err(r.id, 'mobile')) { <span class="field__error"><app-icon name="alert" [size]="14" />{{ errKey(r.id, 'mobile')! | t }}</span> }
+          </div>
+        </div>
+      </li>
+    }
+  </ol>
+} @else {
+  <div class="empty-hint">
+    <app-icon name="userPlus" [size]="28" />
+    <p>{{ 'recipients.empty' | t }}</p>
+  </div>
+}
+
+<div class="add">
+  <button type="button" class="btn btn--outline" (click)="add(Kind.Individual)"><app-icon name="user" [size]="18" />{{ 'recipients.addIndividual' | t }}</button>
+  <button type="button" class="btn btn--outline" (click)="add(Kind.Entity)"><app-icon name="building" [size]="18" />{{ 'recipients.addEntity' | t }}</button>
+  <div class="add__colleague">
+    <app-select [options]="colleagueOptions()" [value]="colleague()" [placeholder]="'recipients.addColleague' | t" [ariaLabel]="'recipients.addColleague' | t" (valueChange)="addColleague($event)" />
+  </div>
+</div>

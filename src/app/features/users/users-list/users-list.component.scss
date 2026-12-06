@@ -1,0 +1,41 @@
+@use 'abstracts' as *;
+
+:host {
+  display: contents;
+}
+
+.users-table {
+  min-inline-size: rem(900px);
+
+  .row--muted td:not(.table__actions) {
+    opacity: 0.62;
+  }
+}
+
+.user-link {
+  @include reset-button;
+  display: inline-flex;
+  align-items: center;
+  gap: rem(8px);
+  color: var(--text);
+  text-align: start;
+
+  &:hover {
+    color: var(--primary-text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+.you {
+  padding: rem(1px) rem(8px);
+  border-radius: var(--radius-pill);
+  background: var(--primary-soft);
+  color: var(--primary-text);
+  font-size: fs(11);
+  font-weight: 700;
+}

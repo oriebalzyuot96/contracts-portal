@@ -1,0 +1,96 @@
+@use 'abstracts' as *;
+
+.profile {
+  display: flex;
+  align-items: center;
+  gap: rem(16px);
+  margin-block-end: rem(20px);
+
+  &__text {
+    @include stack(6px);
+    align-items: flex-start;
+    min-inline-size: 0;
+  }
+
+  &__name {
+    display: flex;
+    align-items: center;
+    gap: rem(8px);
+    font-size: fs(19);
+    font-weight: 750;
+  }
+
+  &__role {
+    font-size: fs(14);
+    color: var(--text-secondary);
+  }
+}
+
+.you {
+  padding: rem(1px) rem(8px);
+  border-radius: var(--radius-pill);
+  background: var(--primary-soft);
+  color: var(--primary-text);
+  font-size: fs(11);
+  font-weight: 700;
+}
+
+.note {
+  margin-block-end: rem(18px);
+}
+
+.block {
+  @include stack(10px);
+  margin-block-start: rem(22px);
+
+  &__title {
+    font-size: fs(13);
+    font-weight: 700;
+    color: var(--text-secondary);
+  }
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: rem(10px);
+}
+
+.stat {
+  @include stack(2px);
+  padding: rem(12px);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  background: var(--surface-sunken);
+  color: inherit;
+  text-decoration: none;
+
+  &:is(a):is(:hover, :focus-visible) {
+    border-color: var(--primary-line);
+  }
+
+  &__value {
+    font-size: fs(22);
+    font-weight: 800;
+  }
+
+  &__label {
+    font-size: fs(12);
+    color: var(--text-secondary);
+  }
+}
+
+.perms {
+  @include stack(8px);
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: rem(8px);
+    font-size: fs(14);
+
+    app-icon {
+      color: var(--success-text);
+    }
+  }
+}

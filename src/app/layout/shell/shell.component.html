@@ -1,0 +1,24 @@
+<a class="skip-link" href="#main" (click)="focusMain($event)">{{ 'shell.skip' | t }}</a>
+
+<div class="shell" [class.shell--collapsed]="collapsed()" [class.shell--nav-open]="mobileNav()">
+  <app-sidebar
+    class="shell__side"
+    [collapsed]="collapsed()"
+    (toggleCollapse)="collapsed.set(!collapsed())"
+    (closeMobile)="mobileNav.set(false)"
+  />
+  @if (mobileNav()) {
+    <button type="button" class="shell__scrim" [attr.aria-label]="'shell.closeMenu' | t" (click)="mobileNav.set(false)"></button>
+  }
+
+  <div class="shell__main">
+    <app-topbar (openMenu)="mobileNav.set(true)" (openAppearance)="appearanceOpen.set(true)" />
+    <main id="main" class="shell__content" tabindex="-1">
+      <router-outlet />
+    </main>
+  </div>
+</div>
+
+<app-appearance-panel [open]="appearanceOpen()" (closed)="appearanceOpen.set(false)" />
+<app-toast-host />
+<app-confirm-host />

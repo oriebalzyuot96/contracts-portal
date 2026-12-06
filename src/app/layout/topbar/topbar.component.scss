@@ -1,0 +1,119 @@
+@use 'abstracts' as *;
+
+.top {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: z('sticky');
+  display: flex;
+  align-items: center;
+  gap: rem(12px);
+  min-block-size: rem(72px);
+  padding: rem(12px) fluid(16px, 36px);
+  border-block-end: 1px solid var(--border-soft);
+  background: color-mix(in srgb, var(--surface-page) 88%, transparent);
+  backdrop-filter: blur(10px);
+
+  &__menu {
+    @include nav-desktop {
+      display: none;
+    }
+  }
+
+  &__search {
+    position: relative;
+    flex: 1 1 rem(320px);
+    max-inline-size: rem(480px);
+
+    > app-icon {
+      position: absolute;
+      inset-inline-start: rem(14px);
+      inset-block-start: 50%;
+      translate: 0 -50%;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .input {
+      padding-inline: rem(42px) rem(40px);
+      background: var(--surface-sunken);
+    }
+
+    @include mq-max('sm') {
+      display: none;
+    }
+  }
+
+  &__kbd {
+    position: absolute;
+    inset-inline-end: rem(10px);
+    inset-block-start: 50%;
+    translate: 0 -50%;
+    padding: rem(1px) rem(6px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: fs(12);
+    color: var(--text-muted);
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: rem(4px);
+    margin-inline-start: auto;
+  }
+
+  &__action {
+    position: relative;
+    inline-size: rem(42px);
+    block-size: rem(42px);
+  }
+
+  &__badge {
+    position: absolute;
+    inset-block-start: rem(3px);
+    inset-inline-end: rem(2px);
+    @include flex-center;
+    min-inline-size: rem(18px);
+    block-size: rem(18px);
+    padding-inline: rem(4px);
+    border: 2px solid var(--surface-page);
+    border-radius: var(--radius-pill);
+    background: var(--badge-bg);
+    color: var(--badge-text);
+    font-size: fs(11);
+    font-weight: 700;
+  }
+
+  &__lang span {
+    @include mq-max('md') {
+      display: none;
+    }
+  }
+
+  &__me {
+    display: flex;
+    align-items: center;
+    gap: rem(8px);
+    margin-inline-start: rem(8px);
+    padding-inline-start: rem(12px);
+    border-inline-start: 1px solid var(--border);
+  }
+
+  &__me-text {
+    @include stack(0);
+    line-height: 1.25;
+
+    b {
+      font-size: fs(14);
+    }
+
+    span {
+      font-size: fs(12);
+      color: var(--text-muted);
+    }
+
+    @include mq-max('lg') {
+      display: none;
+    }
+  }
+}

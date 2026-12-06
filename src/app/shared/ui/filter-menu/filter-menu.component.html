@@ -1,0 +1,40 @@
+<button
+  #trigger
+  type="button"
+  class="chip"
+  [class.chip--on]="count() > 0"
+  aria-haspopup="menu"
+  [attr.aria-expanded]="open()"
+  [attr.aria-controls]="id"
+  (click)="toggleOpen()"
+>
+  <app-icon [name]="icon()" [size]="18" />
+  <span>{{ label() }}</span>
+  @if (count()) {
+    <span class="chip__count">{{ count() }}</span>
+  }
+  <app-icon name="chevD" [size]="16" />
+</button>
+
+<div #panel popover="auto" class="popover-panel" role="menu" [id]="id" [attr.aria-label]="label()" (toggle)="onToggle($event)" (keydown)="onKey($event)">
+  @for (option of options(); track $index) {
+    <button type="button" role="menuitemcheckbox" class="option" [attr.aria-checked]="isOn(option.value)" (click)="flip(option.value)">
+      <span class="box" aria-hidden="true">
+        @if (isOn(option.value)) {
+          <app-icon name="check" [size]="14" />
+        }
+      </span>
+      <span>{{ option.label }}</span>
+      @if (option.hint) {
+        <span class="option__hint">{{ option.hint }}</span>
+      }
+    </button>
+  }
+  @if (count()) {
+    <div class="menu-sep" role="separator"></div>
+    <button type="button" class="option" (click)="clear()">
+      <app-icon name="x" [size]="16" />
+      <span>{{ 'filters.clear' | t }}</span>
+    </button>
+  }
+</div>

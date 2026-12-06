@@ -1,0 +1,34 @@
+@let request = service.pending();
+<app-dialog [open]="!!request" [heading]="request?.heading ?? ''" [size]="size" (closed)="cancel()">
+  @if (request) {
+    <div class="confirm" [class.confirm--danger]="request.danger">
+      <span class="confirm__icon"><app-icon [name]="request.danger ? 'alert' : 'info'" [size]="22" /></span>
+      <p class="confirm__text">{{ request.text }}</p>
+    </div>
+    @if (request.reasonLabel) {
+      <label class="field">
+        <span class="field__label">{{ request.reasonLabel }}<span class="field__required" aria-hidden="true">*</span></span>
+        <textarea
+          class="input"
+          rows="3"
+          [value]="reason()"
+          [attr.aria-invalid]="touched() && reasonInvalid()"
+          aria-describedby="confirm-reason-error"
+          (input)="onInput($event)"
+          (blur)="touched.set(true)"
+        ></textarea>
+        @if (touched() && reasonInvalid()) {
+          <span class="field__error" id="confirm-reason-error">
+            <app-icon name="alert" [size]="14" />{{ 'validation.reason' | t: { min: minReason } }}
+          </span>
+        }
+      </label>
+    }
+  }
+  <ng-container dialog-actions>
+    <button type="button" class="btn btn--ghost" (click)="cancel()">{{ 'common.cancel' | t }}</button>
+    <button type="button" class="btn" [class]="request?.danger ? 'btn btn--danger-solid' : 'btn btn--primary'" (click)="confirm()">
+      {{ request?.confirmLabel }}
+    </button>
+  </ng-container>
+</app-dialog>

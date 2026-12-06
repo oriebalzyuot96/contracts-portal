@@ -1,0 +1,87 @@
+<app-dialog [open]="!!user()" [heading]="'users.viewTitle' | t" [variant]="drawer" (closed)="closed.emit()">
+  @if (current(); as u) {
+    <div class="profile">
+      <span class="avatar avatar--lg" aria-hidden="true">{{ initials(u.name) }}</span>
+      <div class="profile__text">
+        <p class="profile__name">
+          {{ u.name }}
+          @if (ui.isSelf(u)) { <span class="you">{{ 'users.you' | t }}</span> }
+        </p>
+        <p class="profile__role">{{ ui.roleName(u.roleId) }} · {{ ui.departmentName(u.departmentId) }}</p>
+        <app-pill [tone]="tone(u)">{{ ui.statusLabel(u.status) }}</app-pill>
+      </div>
+    </div>
+
+    @if (u.status === Status.Invited) {
+      <p class="note">
+        <app-icon name="mail" />
+        <span>{{ 'users.invitedNote' | t: { email: u.email } }}</span>
+      </p>
+    }
+
+    <dl class="kv">
+      <div class="kv__item">
+        <dt>{{ 'users.email' | t }}</dt>
+        <dd><a class="link" dir="ltr" [href]="'mailto:' + u.email">{{ u.email }}</a></dd>
+      </div>
+      <div class="kv__item">
+        <dt>{{ 'users.mobile' | t }}</dt>
+        <dd dir="ltr">{{ u.mobile }}</dd>
+      </div>
+      <div class="kv__item">
+        <dt>{{ 'users.addedOn' | t }}</dt>
+        <dd>{{ u.createdAt | appDate }}</dd>
+      </div>
+      <div class="kv__item">
+        <dt>{{ 'users.col.lastActive' | t }}</dt>
+        <dd>
+          @if (u.lastActiveAt) { {{ u.lastActiveAt | relative }} } @else { {{ 'users.never' | t }} }
+        </dd>
+      </div>
+    </dl>
+
+    <section class="block">
+      <h3 class="block__title">{{ 'users.activity' | t }}</h3>
+      <div class="stats">
+        <a class="stat" routerLink="/contracts" (click)="closed.emit()">
+          <span class="stat__value">{{ stats().created }}</span>
+          <span class="stat__label">{{ 'users.stat.created' | t }}</span>
+        </a>
+        <div class="stat">
+          <span class="stat__value">{{ stats().open }}</span>
+          <span class="stat__label">{{ 'users.stat.open' | t }}</span>
+        </div>
+        <div class="stat">
+          <span class="stat__value">{{ stats().awaiting }}</span>
+          <span class="stat__label">{{ 'users.stat.awaiting' | t }}</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="block">
+      <h3 class="block__title">{{ 'roles.permissions' | t }}</h3>
+      @if (permissions().length) {
+        <ul class="perms">
+          @for (p of permissions(); track p) {
+            <li><app-icon name="check" [size]="14" />{{ p }}</li>
+          }
+        </ul>
+      } @else {
+        <p class="muted">{{ 'users.noPermissions' | t }}</p>
+      }
+    </section>
+  }
+
+  <ng-container dialog-actions>
+    @if (current(); as u) {
+      @if (u.status === Status.Active) {
+        <button type="button" class="btn btn--ghost" (click)="ui.runUser(u, Action.Reset)">
+          <app-icon name="lock" [size]="18" />{{ 'users.action.reset' | t }}
+        </button>
+      }
+      <button type="button" class="btn btn--primary" (click)="ui.runUser(u, Action.Edit)">
+        <app-icon name="edit" [size]="18" />{{ 'users.action.edit' | t }}
+      </button>
+    }
+  </ng-container>
+</app-dialog>

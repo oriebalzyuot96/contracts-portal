@@ -1,0 +1,79 @@
+// Dark surfaces follow Digital Contracts: navy by default, graphite and black on request.
+@mixin dark-base {
+  color-scheme: dark;
+
+  --primary: #5b44f0;
+  --primary-strong: #6e5af5;
+  --primary-text: #b3a9ff;
+  --primary-soft: #221d40;
+  --primary-soft-strong: #2c2657;
+  --primary-line: #4b4190;
+  --on-primary: #ffffff;
+
+  --text: #ececf3;
+  --text-secondary: #c3c3cf;
+  --text-muted: #a3a3b3;
+
+  --overlay: rgb(0 0 0 / 60%);
+  --shadow-sm: 0 1px 3px rgb(0 0 0 / 40%);
+  --shadow: 0 12px 40px rgb(0 0 0 / 50%);
+  --document-paper: #f6f6f9;
+
+  --success-text: #6fd394;
+  --success-bg: #14301f;
+  --success-line: #245a38;
+  --warning-text: #ffad7a;
+  --warning-bg: #3a2111;
+  --warning-line: #6b3a1c;
+  --caution-text: #f2cf6b;
+  --caution-bg: #33290c;
+  --caution-line: #5e4c16;
+  --danger-text: #ff9c93;
+  --danger-bg: #3a1615;
+  --danger-line: #6e2a26;
+  --neutral-text: #b9b9c6;
+  --neutral-bg: #25252f;
+  --neutral-line: #3a3a47;
+  --info-text: #8ec8f4;
+  --info-bg: #10263a;
+  --info-line: #1f4a6e;
+  --focus-ring: #b3a9ff;
+}
+
+html[data-theme='dark'] {
+  @include dark-base;
+
+  --surface-page: #0f1729;
+  --surface: #141d33;
+  --surface-raised: #18223b;
+  --surface-sunken: #111a2e;
+  --surface-head: #1b2540;
+  --surface-hover: #1e2946;
+  --border: #2a3654;
+  --border-soft: #222d48;
+  --border-strong: #3d4b70;
+}
+
+html[data-theme='dark'][data-dark-surface='graphite'] {
+  --surface-page: #13131a;
+  --surface: #181820;
+  --surface-raised: #1d1d26;
+  --surface-sunken: #1a1a23;
+  --surface-head: #20202a;
+  --surface-hover: #25252f;
+  --border: #30303c;
+  --border-soft: #282833;
+  --border-strong: #464656;
+}
+
+html[data-theme='dark'][data-dark-surface='black'] {
+  --surface-page: #000000;
+  --surface: #0a0a0c;
+  --surface-raised: #111114;
+  --surface-sunken: #060607;
+  --surface-head: #141418;
+  --surface-hover: #1a1a1f;
+  --border: #2a2a31;
+  --border-soft: #1d1d22;
+  --border-strong: #44444e;
+}

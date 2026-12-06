@@ -1,0 +1,50 @@
+<app-dialog
+  [open]="open()"
+  [heading]="(user() ? 'users.editTitle' : 'users.addTitle') | t"
+  [subheading]="(user() ? 'users.editSub' : 'users.addSub') | t"
+  [variant]="drawer"
+  (closed)="closed.emit()"
+>
+  <form class="user-form" novalidate (submit)="$event.preventDefault(); save()">
+    <div class="field">
+      <label class="field__label" for="u-name">{{ 'users.name' | t }}<span class="field__required" aria-hidden="true">*</span></label>
+      <input id="u-name" class="input" type="text" autocomplete="name" [value]="model().name" [attr.aria-invalid]="err('name')" (input)="onText('name', $event)" />
+      @if (err('name')) { <span class="field__error"><app-icon name="alert" [size]="14" />{{ errors().name! | t }}</span> }
+    </div>
+    <div class="field">
+      <label class="field__label" for="u-email">{{ 'users.email' | t }}<span class="field__required" aria-hidden="true">*</span></label>
+      <input id="u-email" class="input" type="email" dir="ltr" autocomplete="email" placeholder="name@company.sa" [value]="model().email" [attr.aria-invalid]="err('email')" (input)="onText('email', $event)" />
+      @if (err('email')) { <span class="field__error"><app-icon name="alert" [size]="14" />{{ errors().email! | t }}</span> }
+    </div>
+    <div class="field">
+      <label class="field__label" for="u-mobile">{{ 'users.mobile' | t }}<span class="field__required" aria-hidden="true">*</span></label>
+      <input id="u-mobile" class="input" type="tel" inputmode="numeric" maxlength="10" dir="ltr" autocomplete="tel" placeholder="05XXXXXXXX" [value]="model().mobile" [attr.aria-invalid]="err('mobile')" aria-describedby="u-mobile-help" (input)="onText('mobile', $event)" />
+      <span class="field__help" id="u-mobile-help">{{ 'users.mobileHelp' | t }}</span>
+      @if (err('mobile')) { <span class="field__error"><app-icon name="alert" [size]="14" />{{ errors().mobile! | t }}</span> }
+    </div>
+    <div class="field">
+      <span class="field__label" id="u-role">{{ 'users.role' | t }}<span class="field__required" aria-hidden="true">*</span></span>
+      <app-select [options]="roleOptions()" [value]="model().roleId" labelledBy="u-role" [placeholder]="'common.choose' | t" [invalid]="err('roleId')" (valueChange)="patch({ roleId: $event })" />
+      @if (err('roleId')) { <span class="field__error"><app-icon name="alert" [size]="14" />{{ errors().roleId! | t }}</span> }
+    </div>
+    <div class="field">
+      <span class="field__label" id="u-dep">{{ 'users.department' | t }}<span class="field__required" aria-hidden="true">*</span></span>
+      <app-select [options]="departmentOptions()" [value]="model().departmentId" labelledBy="u-dep" [placeholder]="'common.choose' | t" [invalid]="err('departmentId')" (valueChange)="patch({ departmentId: $event })" />
+      @if (err('departmentId')) { <span class="field__error"><app-icon name="alert" [size]="14" />{{ errors().departmentId! | t }}</span> }
+    </div>
+    @if (!user()) {
+      <div class="field">
+        <span class="field__label">{{ 'users.notify' | t }}</span>
+        <app-segmented [options]="notifyOptions()" [value]="model().notify" [label]="'users.notify' | t" (valueChange)="patch({ notify: $event })" />
+        <span class="field__help">{{ 'users.notifyHelp' | t }}</span>
+      </div>
+    }
+    <button type="submit" class="visually-hidden" tabindex="-1">{{ 'common.save' | t }}</button>
+  </form>
+  <ng-container dialog-actions>
+    <button type="button" class="btn btn--ghost" (click)="closed.emit()">{{ 'common.cancel' | t }}</button>
+    <button type="button" class="btn btn--primary" (click)="save()">
+      <app-icon [name]="user() ? 'check' : 'userPlus'" [size]="18" />{{ (user() ? 'common.save' : 'users.addAndInvite') | t }}
+    </button>
+  </ng-container>
+</app-dialog>

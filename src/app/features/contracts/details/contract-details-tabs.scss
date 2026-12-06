@@ -1,0 +1,155 @@
+@use 'abstracts' as *;
+
+.cell__title--regular {
+  font-weight: 500;
+}
+
+.side-stack {
+  @include stack(22px);
+}
+
+.notes {
+  @include stack(4px);
+  padding-block-start: rem(12px);
+  border-block-start: 1px solid var(--border-soft);
+}
+
+.people {
+  @include stack(0);
+}
+
+.person-row {
+  display: flex;
+  align-items: center;
+  gap: rem(12px);
+  padding: rem(12px) rem(22px);
+  border-block-end: 1px solid var(--border-soft);
+
+  &:last-child {
+    border-block-end: 0;
+  }
+
+  .cell {
+    flex: 1;
+  }
+
+  .avatar[data-state='done'] {
+    background: var(--success-bg);
+    color: var(--success-text);
+  }
+
+  .avatar[data-state='current'] {
+    background: var(--primary);
+    color: var(--on-primary);
+  }
+}
+
+.docs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(rem(340px), 100%), 1fr));
+  gap: rem(14px);
+}
+
+.doc {
+  display: flex;
+  align-items: center;
+  gap: rem(14px);
+  padding: rem(14px) rem(16px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+
+  .cell {
+    flex: 1;
+  }
+
+  &__badge {
+    @include flex-center;
+    flex: none;
+    inline-size: rem(44px);
+    block-size: rem(44px);
+    border-radius: var(--radius);
+    background: var(--danger-bg);
+    color: var(--danger-text);
+    font-size: fs(11);
+    font-weight: 700;
+  }
+}
+
+.activity-head {
+  max-inline-size: rem(560px);
+}
+
+.timeline {
+  @include stack(0);
+  padding-inline-start: rem(4px);
+}
+
+.event {
+  --event-text: var(--brand-text);
+  --event-bg: var(--brand-bg);
+
+  position: relative;
+  display: flex;
+  gap: rem(14px);
+  padding-block-end: rem(20px);
+
+  &:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    inset-block: rem(34px) 0;
+    inset-inline-start: rem(16px);
+    inline-size: 2px;
+    background: var(--border);
+  }
+
+  @each $tone in success, danger, caution {
+    &[data-tone='#{$tone}'] {
+      --event-text: var(--#{$tone}-text);
+      --event-bg: var(--#{$tone}-bg);
+    }
+  }
+
+  &__icon {
+    @include flex-center;
+    flex: none;
+    inline-size: rem(34px);
+    block-size: rem(34px);
+    border-radius: var(--radius-pill);
+    background: var(--event-bg);
+    color: var(--event-text);
+  }
+
+  &__body {
+    @include stack(3px);
+    padding-block-start: rem(5px);
+  }
+
+  &__title {
+    font-size: fs(14);
+  }
+
+  &__note {
+    padding: rem(8px) rem(12px);
+    border-radius: var(--radius);
+    background: var(--surface-sunken);
+    font-size: fs(14);
+    color: var(--text-secondary);
+  }
+
+  &__time {
+    font-size: fs(12);
+    color: var(--text-muted);
+  }
+}
+
+.reminders {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(rem(340px), 100%), 1fr));
+  gap: rem(18px);
+  align-items: start;
+
+  &__now {
+    align-self: flex-start;
+  }
+}

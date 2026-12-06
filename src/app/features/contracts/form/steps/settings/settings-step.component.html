@@ -1,0 +1,60 @@
+<section class="block">
+  <h3 class="block__title"><app-icon name="sign" [size]="18" />{{ 'field.signMethod' | t }}</h3>
+  <app-segmented [options]="signOptions()" [value]="m().signMethod" [label]="'field.signMethod' | t" (valueChange)="state.patch({ signMethod: $event })" />
+  <p class="field__help">{{ 'settings.signHelp' | t }}</p>
+</section>
+
+<section class="block">
+  <app-switch [label]="'reminder.expiryTitle' | t" [hint]="'settings.expiryHint' | t" [checked]="m().expiryReminder.enabled" (checkedChange)="expiry({ enabled: $event })" />
+  @if (m().expiryReminder.enabled) {
+    <div class="form-grid block__fields">
+      <div class="field">
+        <span class="field__label" id="s-exp-method">{{ 'reminder.method' | t }}</span>
+        <app-select [options]="methodOptions()" [value]="m().expiryReminder.method" labelledBy="s-exp-method" (valueChange)="expiry({ method: $event! })" />
+      </div>
+      <div class="field">
+        <span class="field__label" id="s-exp-before">{{ 'reminder.before' | t }}</span>
+        <app-select [options]="daysOptions()" [value]="m().expiryReminder.daysBefore" labelledBy="s-exp-before" (valueChange)="expiry({ daysBefore: $event! })" />
+      </div>
+      <div class="field">
+        <span class="field__label" id="s-exp-repeat">{{ 'reminder.repeat' | t }}</span>
+        <app-select [options]="repeatOptions()" [value]="m().expiryReminder.repeatEveryDays" labelledBy="s-exp-repeat" (valueChange)="expiry({ repeatEveryDays: $event! })" />
+      </div>
+    </div>
+  }
+</section>
+
+<section class="block">
+  <app-switch [label]="'reminder.approvalTitle' | t" [hint]="'settings.approvalHint' | t" [checked]="m().approvalReminder.enabled" (checkedChange)="approval({ enabled: $event })" />
+  @if (m().approvalReminder.enabled) {
+    <div class="form-grid block__fields">
+      <div class="field">
+        <span class="field__label" id="s-ap-method">{{ 'reminder.method' | t }}</span>
+        <app-select [options]="methodOptions()" [value]="m().approvalReminder.method" labelledBy="s-ap-method" (valueChange)="approval({ method: $event! })" />
+      </div>
+      <div class="field">
+        <span class="field__label" id="s-ap-after">{{ 'reminder.after' | t }}</span>
+        <app-select [options]="hoursOptions()" [value]="m().approvalReminder.afterHours" labelledBy="s-ap-after" (valueChange)="approval({ afterHours: $event! })" />
+      </div>
+    </div>
+  }
+</section>
+
+<section class="block">
+  <app-switch [label]="'details.promissory' | t" [hint]="'settings.promissoryHint' | t" [checked]="m().promissoryEnabled" (checkedChange)="state.patch({ promissoryEnabled: $event })" />
+  @if (m().promissoryEnabled) {
+    <div class="form-grid block__fields">
+      <div class="field">
+        <label class="field__label" for="s-amount">{{ 'field.amount' | t }} (SAR)<span class="field__required" aria-hidden="true">*</span></label>
+        <input id="s-amount" class="input" type="text" inputmode="decimal" dir="ltr" [value]="m().promissoryAmount" placeholder="250000" [attr.aria-invalid]="err('promissoryAmount')" (input)="onAmount($event)" />
+        @if (err('promissoryAmount')) {
+          <span class="field__error"><app-icon name="alert" [size]="14" />{{ state.settingsErrors()['promissoryAmount']! | t }}</span>
+        }
+      </div>
+      <div class="field">
+        <span class="field__label" id="s-due">{{ 'field.dueDate' | t }}<span class="field__required" aria-hidden="true">*</span></span>
+        <app-date-field [value]="m().promissoryDueDate" labelledBy="s-due" [invalid]="err('promissoryDueDate')" (valueChange)="state.patch({ promissoryDueDate: $event })" />
+      </div>
+    </div>
+  }
+</section>

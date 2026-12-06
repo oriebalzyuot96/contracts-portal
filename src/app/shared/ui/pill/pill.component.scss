@@ -1,0 +1,36 @@
+@use 'abstracts' as *;
+
+:host {
+  --pill-text: var(--neutral-text);
+  --pill-bg: var(--neutral-bg);
+  --pill-line: var(--neutral-line);
+  --pill-dot: var(--neutral-dot);
+
+  display: inline-flex;
+  align-items: center;
+  gap: rem(6px);
+  padding: rem(3px) rem(10px);
+  border: 1px solid var(--pill-line);
+  border-radius: var(--radius-pill);
+  background: var(--pill-bg);
+  color: var(--pill-text);
+  font-size: fs(13);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+@each $tone in success, warning, caution, danger, info, brand {
+  :host([data-tone='#{$tone}']) {
+    --pill-text: var(--#{$tone}-text);
+    --pill-bg: var(--#{$tone}-bg);
+    --pill-line: var(--#{$tone}-line);
+    --pill-dot: var(--#{$tone}-dot);
+  }
+}
+
+.dot {
+  inline-size: rem(8px);
+  block-size: rem(8px);
+  border-radius: var(--radius-pill);
+  background: var(--pill-dot);
+}

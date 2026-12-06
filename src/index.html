@@ -1,11 +1,32 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="utf-8">
-  <title>ContractsPortal</title>
+  <title>Contracts · Company Portal</title>
   <base href="/">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Company portal redesign: contracts and user management.">
+  <meta name="color-scheme" content="light dark">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      try {
+        var root = document.documentElement;
+        var theme = localStorage.getItem('cp-theme');
+        var dark = theme === 'dark' || (!theme && matchMedia('(prefers-color-scheme: dark)').matches);
+        root.dataset.theme = dark ? 'dark' : 'light';
+        var lang = localStorage.getItem('cp-lang');
+        if (lang === 'ar') { root.lang = 'ar'; root.dir = 'rtl'; }
+        var d = JSON.parse(localStorage.getItem('cp-display') || '{}');
+        if (d.textSize) root.dataset.textSize = d.textSize;
+        if (d.contrast && d.contrast !== 'normal') root.dataset.contrast = d.contrast;
+        if (d.darkSurface && d.darkSurface !== 'navy') root.dataset.darkSurface = d.darkSurface;
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body>
   <app-root></app-root>

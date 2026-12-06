@@ -1,0 +1,38 @@
+@use 'abstracts' as *;
+
+:host {
+  display: inline-flex;
+}
+
+.checkbox {
+  @include reset-button;
+  display: inline-flex;
+  align-items: center;
+  gap: rem(10px);
+  min-block-size: rem(32px);
+  font-size: fs(14);
+
+  &:focus-visible {
+    outline: none;
+
+    .checkbox__box {
+      @include focus-ring;
+    }
+  }
+
+  &__box {
+    @include flex-center;
+    inline-size: rem(20px);
+    block-size: rem(20px);
+    border: 1.5px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--on-primary);
+    transition: background-color var(--duration) var(--ease);
+  }
+
+  &:is([aria-checked='true'], [aria-checked='mixed']) .checkbox__box {
+    border-color: var(--primary);
+    background: var(--primary);
+  }
+}

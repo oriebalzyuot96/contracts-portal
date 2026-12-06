@@ -1,0 +1,43 @@
+<header class="top">
+  <button type="button" class="icon-btn icon-btn--bare top__menu" [attr.aria-label]="'shell.openMenu' | t" (click)="openMenu.emit()">
+    <app-icon name="menu" />
+  </button>
+
+  <form class="top__search" role="search" (submit)="search($event)">
+    <app-icon name="search" [size]="18" />
+    <label class="visually-hidden" for="global-search">{{ 'shell.search' | t }}</label>
+    <input id="global-search" name="q" class="input" type="search" autocomplete="off" [placeholder]="'shell.searchPlaceholder' | t" />
+    <kbd class="top__kbd" aria-hidden="true">↵</kbd>
+  </form>
+
+  <div class="top__actions">
+    <button type="button" class="icon-btn icon-btn--bare icon-btn--round top__action" [attr.aria-label]="'shell.pending' | t: { count: pending() }" (click)="openPending()">
+      <app-icon name="bell" [size]="22" />
+      @if (pending()) {
+        <span class="top__badge" aria-hidden="true">{{ pending() }}</span>
+      }
+    </button>
+
+    <button type="button" class="icon-btn icon-btn--bare icon-btn--round top__action" [attr.aria-label]="(dark() ? 'shell.lightMode' : 'shell.darkMode') | t" [attr.aria-pressed]="dark()" (click)="theme.toggle()">
+      <app-icon [name]="dark() ? 'sun' : 'moon'" [size]="22" />
+    </button>
+
+    <button type="button" class="icon-btn icon-btn--bare icon-btn--round top__action" [attr.aria-label]="'appearance.title' | t" (click)="openAppearance.emit()">
+      <app-icon name="a11y" [size]="22" />
+    </button>
+
+    <button type="button" class="btn btn--quiet btn--sm top__lang" [attr.lang]="i18n.lang() === 'ar' ? 'en' : 'ar'" (click)="i18n.toggle()">
+      <app-icon name="globe" [size]="18" />
+      <span>{{ otherLanguage() }}</span>
+    </button>
+
+    <div class="top__me">
+      <span class="avatar" aria-hidden="true">{{ myInitials() }}</span>
+      <span class="top__me-text">
+        <b>{{ me()?.name }}</b>
+        <span>{{ myRole() }}</span>
+      </span>
+      <app-menu [items]="accountItems()" [label]="'shell.account' | t" icon="chevD" (picked)="onAccount($event)" />
+    </div>
+  </div>
+</header>

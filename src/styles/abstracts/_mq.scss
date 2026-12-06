@@ -1,0 +1,58 @@
+@use 'sass:meta';
+@use 'functions' as fn;
+
+@mixin mq-min($query) {
+  $width: $query;
+  @if meta.type-of($query) == string {
+    $width: fn.bp($query);
+  }
+  @media screen and (min-width: $width) {
+    @content;
+  }
+}
+
+@mixin mq-max($query) {
+  $width: $query;
+  @if meta.type-of($query) == string {
+    $width: fn.bp($query) - 1px;
+  }
+  @media screen and (max-width: $width) {
+    @content;
+  }
+}
+
+@mixin mq-between($min, $max) {
+  @media screen and (min-width: fn.bp($min)) and (max-width: fn.bp($max) - 1px) {
+    @content;
+  }
+}
+
+@mixin nav-desktop {
+  @include mq-min('nav') {
+    @content;
+  }
+}
+
+@mixin nav-mobile {
+  @include mq-max('nav') {
+    @content;
+  }
+}
+
+@mixin reduced-motion {
+  @media (prefers-reduced-motion: reduce) {
+    @content;
+  }
+
+  :root[data-motion='reduce'] & {
+    @content;
+  }
+}
+
+@mixin hover {
+  @media (hover: hover) {
+    &:hover {
+      @content;
+    }
+  }
+}

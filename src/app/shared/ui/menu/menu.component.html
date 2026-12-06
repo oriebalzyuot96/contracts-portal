@@ -1,0 +1,36 @@
+<button
+  #trigger
+  type="button"
+  [class]="text() ? 'btn btn--ghost' : 'icon-btn icon-btn--bare'"
+  [attr.aria-label]="text() ? null : label()"
+  aria-haspopup="menu"
+  [attr.aria-expanded]="open()"
+  [attr.aria-controls]="id"
+  (click)="toggle()"
+  (keydown)="onTriggerKey($event)"
+>
+  <app-icon [name]="icon()" [size]="20" />
+  @if (text()) {
+    <span>{{ text() }}</span>
+    <app-icon name="chevD" [size]="16" />
+  }
+</button>
+
+<div #panel popover="auto" class="popover-panel" role="menu" [id]="id" [attr.aria-label]="label()" (toggle)="onToggle($event)" (keydown)="onMenuKey($event)">
+  @for (item of items(); track item.id) {
+    @if (item.separatorBefore) {
+      <div class="menu-sep" role="separator"></div>
+    }
+    <button
+      type="button"
+      role="menuitem"
+      class="option"
+      [class.option--danger]="item.danger"
+      [disabled]="item.disabled"
+      (click)="pick(item)"
+    >
+      <app-icon [name]="item.icon" [size]="18" />
+      <span>{{ item.label }}</span>
+    </button>
+  }
+</div>

@@ -1,0 +1,15 @@
+<div class="seg" role="radiogroup" [attr.aria-label]="label()">
+  @for (option of options(); track $index; let i = $index) {
+    <button
+      type="button"
+      role="radio"
+      class="seg__opt"
+      [attr.aria-checked]="option.value === value()"
+      [attr.tabindex]="option.value === value() ? 0 : -1"
+      (click)="value.set(option.value)"
+      (keydown)="onKey($event, i)"
+    >
+      {{ option.label }}
+    </button>
+  }
+</div>

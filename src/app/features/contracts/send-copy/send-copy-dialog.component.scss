@@ -1,0 +1,62 @@
+@use 'abstracts' as *;
+
+.intro {
+  font-size: fs(14);
+  color: var(--text-secondary);
+}
+
+.chips-input {
+  display: flex;
+  flex-wrap: wrap;
+  gap: rem(6px);
+  align-items: center;
+  min-block-size: rem(48px);
+  padding: rem(6px) rem(10px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+
+  &:focus-within {
+    outline: var(--focus-ring-width) solid var(--focus-ring);
+    outline-offset: -1px;
+  }
+
+  &--invalid {
+    border-color: var(--danger-text);
+  }
+
+  &__field {
+    flex: 1 1 rem(160px);
+    min-block-size: rem(34px);
+    border: 0;
+    background: transparent;
+    font-size: fs(15);
+
+    &:focus {
+      outline: none;
+    }
+  }
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: rem(4px);
+  padding: rem(4px) rem(4px) rem(4px) rem(10px);
+  border-radius: var(--radius-sm);
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: fs(13);
+
+  &__remove {
+    @include reset-button;
+    @include flex-center;
+    inline-size: rem(22px);
+    block-size: rem(22px);
+    border-radius: var(--radius-sm);
+
+    &:is(:hover, :focus-visible) {
+      background: color-mix(in srgb, var(--on-primary) 20%, transparent);
+    }
+  }
+}

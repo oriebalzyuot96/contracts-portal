@@ -1,0 +1,43 @@
+<app-dialog [open]="open()" [heading]="'appearance.title' | t" [subheading]="'appearance.sub' | t" [variant]="drawer" (closed)="closed.emit()">
+  <section class="group" aria-labelledby="ap-theme">
+    <h3 class="group__title" id="ap-theme"><app-icon name="moon" [size]="18" />{{ 'appearance.theme' | t }}</h3>
+    <app-segmented [options]="themeOptions()" [value]="theme.preference()" [label]="'appearance.theme' | t" (valueChange)="theme.setPreference($event)" />
+    <p class="group__label">{{ 'appearance.darkSurface' | t }}</p>
+    <app-segmented [options]="surfaceOptions()" [value]="s().darkSurface" [label]="'appearance.darkSurface' | t" (valueChange)="display.set('darkSurface', $event)" />
+  </section>
+
+  <section class="group" aria-labelledby="ap-text">
+    <h3 class="group__title" id="ap-text"><app-icon name="type" [size]="18" />{{ 'appearance.textSize' | t }}</h3>
+    <div class="stepper">
+      <button type="button" class="icon-btn" [disabled]="!display.canDecreaseText()" [attr.aria-label]="'appearance.smaller' | t" (click)="display.decreaseText()">
+        <app-icon name="minus" [size]="18" />
+      </button>
+      <output class="stepper__value" aria-live="polite">{{ textLabel() }}</output>
+      <button type="button" class="icon-btn" [disabled]="!display.canIncreaseText()" [attr.aria-label]="'appearance.larger' | t" (click)="display.increaseText()">
+        <app-icon name="plus" [size]="18" />
+      </button>
+    </div>
+    <app-switch [label]="'appearance.readableFont' | t" [hint]="'appearance.readableFontHint' | t" [checked]="s().readableFont" (checkedChange)="display.set('readableFont', $event)" />
+    <app-switch [label]="'appearance.spacing' | t" [hint]="'appearance.spacingHint' | t" [checked]="relaxed()" (checkedChange)="setSpacing($event)" />
+    <app-switch [label]="'appearance.underline' | t" [checked]="s().underlineLinks" (checkedChange)="display.set('underlineLinks', $event)" />
+  </section>
+
+  <section class="group" aria-labelledby="ap-contrast">
+    <h3 class="group__title" id="ap-contrast"><app-icon name="contrast" [size]="18" />{{ 'appearance.contrast' | t }}</h3>
+    <app-segmented [options]="contrastOptions()" [value]="s().contrast" [label]="'appearance.contrast' | t" (valueChange)="display.set('contrast', $event)" />
+  </section>
+
+  <section class="group" aria-labelledby="ap-motion">
+    <h3 class="group__title" id="ap-motion"><app-icon name="motion" [size]="18" />{{ 'appearance.motion' | t }}</h3>
+    <app-segmented [options]="motionOptions()" [value]="s().motion" [label]="'appearance.motion' | t" (valueChange)="display.set('motion', $event)" />
+    <p class="group__label">{{ 'appearance.cursor' | t }}</p>
+    <app-segmented [options]="cursorOptions()" [value]="s().cursor" [label]="'appearance.cursor' | t" (valueChange)="display.set('cursor', $event)" />
+  </section>
+
+  <ng-container dialog-actions>
+    <button type="button" class="btn btn--ghost" [disabled]="!display.changed()" (click)="display.reset()">
+      <app-icon name="refresh" [size]="18" />{{ 'appearance.reset' | t }}
+    </button>
+    <button type="button" class="btn btn--primary" (click)="closed.emit()">{{ 'common.done' | t }}</button>
+  </ng-container>
+</app-dialog>

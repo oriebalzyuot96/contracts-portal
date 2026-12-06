@@ -1,0 +1,31 @@
+<dialog
+  #dialog
+  class="dialog"
+  [attr.data-variant]="variant()"
+  [attr.data-size]="size()"
+  [attr.aria-labelledby]="titleId"
+  (cancel)="onCancel($event)"
+  (click)="onBackdrop($event)"
+>
+  @if (open()) {
+    <div class="dialog__surface">
+      <header class="dialog__head">
+        <div class="dialog__titles">
+          <h2 class="dialog__title" [id]="titleId">{{ heading() }}</h2>
+          @if (subheading()) {
+            <p class="dialog__sub">{{ subheading() }}</p>
+          }
+        </div>
+        <button type="button" class="icon-btn icon-btn--bare" [attr.aria-label]="i18n.t('common.close')" (click)="closed.emit()">
+          <app-icon name="x" />
+        </button>
+      </header>
+      <div class="dialog__body">
+        <ng-content />
+      </div>
+      <footer class="dialog__foot">
+        <ng-content select="[dialog-actions]" />
+      </footer>
+    </div>
+  }
+</dialog>

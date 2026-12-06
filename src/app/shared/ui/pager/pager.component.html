@@ -1,0 +1,23 @@
+<nav class="pager" [attr.aria-label]="'pager.label' | t">
+  <div class="pager__size">
+    <span id="pager-size-label">{{ 'pager.rows' | t }}</span>
+    <app-select
+      class="pager__select"
+      [options]="sizes"
+      [value]="pageSize()"
+      labelledBy="pager-size-label"
+      [compact]="true"
+      (valueChange)="setSize($event)"
+    />
+  </div>
+  <span class="pager__summary" aria-live="polite">{{ summary() }}</span>
+  <div class="pager__nav">
+    <button type="button" class="icon-btn icon-btn--round" [disabled]="page() <= 1" [attr.aria-label]="'pager.previous' | t" (click)="go(page() - 1)">
+      <app-icon name="chevL" [size]="16" class="flip-rtl" />
+    </button>
+    <span class="pager__current">{{ page() }} / {{ pages() }}</span>
+    <button type="button" class="icon-btn icon-btn--round" [disabled]="page() >= pages()" [attr.aria-label]="'pager.next' | t" (click)="go(page() + 1)">
+      <app-icon name="chevR" [size]="16" class="flip-rtl" />
+    </button>
+  </div>
+</nav>

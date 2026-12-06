@@ -1,0 +1,109 @@
+@if (notFound()) {
+  <div class="page">
+    <app-empty-state icon="search" [heading]="'details.notFound' | t" [text]="'details.notFoundText' | t">
+      <a class="btn btn--primary" routerLink="/contracts">{{ 'details.back' | t }}</a>
+    </app-empty-state>
+  </div>
+} @else if (!editable()) {
+  <div class="page">
+    <app-empty-state icon="lock" [heading]="'wizard.lockedTitle' | t" [text]="'wizard.lockedText' | t">
+      <a class="btn btn--primary" [routerLink]="['/contracts', id()]">{{ 'wizard.openContract' | t }}</a>
+    </app-empty-state>
+  </div>
+} @else {
+  <div class="page wizard">
+    <nav class="crumbs" [attr.aria-label]="'common.breadcrumb' | t">
+      <a routerLink="/contracts">{{ 'nav.contracts' | t }}</a>
+      <app-icon name="chevR" [size]="14" class="flip-rtl" />
+      <span aria-current="page">{{ heading() | t }}</span>
+    </nav>
+
+    <header class="page-head">
+      <div>
+        <h1 class="page-head__title">{{ heading() | t }}</h1>
+        <p class="page-head__sub">{{ 'wizard.sub' | t }}</p>
+      </div>
+      @if (state.dirty()) {
+        <span class="unsaved"><span class="unsaved__dot" aria-hidden="true"></span>{{ 'wizard.unsaved' | t }}</span>
+      }
+    </header>
+
+    @if (resubmitting() && existing()?.reason) {
+      <div class="note note--warning"><app-icon name="alert" /><div><b>{{ 'details.rejectedReason' | t }}</b><p>{{ existing()?.reason }}</p></div></div>
+    }
+
+    <div class="layout">
+      <nav class="steps" [attr.aria-label]="'wizard.steps' | t">
+        <ol>
+          @for (s of steps; track s.id; let i = $index) {
+            <li>
+              <button
+                type="button"
+                class="steps__item"
+                [attr.data-state]="stepState(s.id)"
+                [attr.aria-current]="s.id === state.step() ? 'step' : null"
+                [disabled]="!canJump(s.id)"
+                (click)="jump(s.id)"
+              >
+                <span class="steps__dot" aria-hidden="true">
+                  @switch (stepState(s.id)) {
+                    @case ('done') { <app-icon name="check" [size]="16" /> }
+                    @case ('error') { <app-icon name="alert" [size]="16" /> }
+                    @default { {{ i + 1 }} }
+                  }
+                </span>
+                <span class="steps__text">
+                  <span class="steps__label">{{ s.label | t }}</span>
+                  <span class="steps__hint">{{ s.hint | t }}</span>
+                </span>
+                @if (stepState(s.id) === 'error') {
+                  <span class="visually-hidden">{{ 'wizard.hasErrors' | t }}</span>
+                }
+              </button>
+            </li>
+          }
+        </ol>
+      </nav>
+
+      <section class="body card" [attr.aria-labelledby]="'step-title'">
+        <header class="body__head">
+          <span class="body__icon"><app-icon [name]="current().icon" [size]="22" /></span>
+          <div>
+            <p class="body__count">{{ 'wizard.stepOf' | t: { n: state.index() + 1, total: steps.length } }}</p>
+            <h2 class="step-title" id="step-title" tabindex="-1">{{ current().label | t }}</h2>
+          </div>
+        </header>
+        <div class="body__content">
+          @switch (state.step()) {
+            @case (Step.Basics) { <app-basics-step /> }
+            @case (Step.Documents) { <app-documents-step /> }
+            @case (Step.Recipients) { <app-recipients-step /> }
+            @case (Step.Settings) { <app-settings-step /> }
+            @case (Step.Review) {
+              <app-review-step [consent]="consent()" [consentError]="consentError()" (consentChange)="setConsent($event)" />
+            }
+          }
+        </div>
+      </section>
+    </div>
+
+    <footer class="foot">
+      <button type="button" class="btn btn--ghost" [disabled]="state.index() === 0" (click)="back()">
+        <app-icon name="chevL" [size]="18" class="flip-rtl" />{{ 'wizard.back' | t }}
+      </button>
+      <span class="spacer"></span>
+      <button type="button" class="btn btn--quiet" (click)="saveDraft()">
+        <app-icon name="draft" [size]="18" />{{ 'wizard.saveDraft' | t }}
+      </button>
+      @if (isLast()) {
+        <button type="button" class="btn btn--primary" (click)="send()">
+          <app-icon name="send" [size]="18" />{{ (resubmitting() ? 'wizard.resubmit' : 'wizard.send') | t }}
+        </button>
+      } @else {
+        <button type="button" class="btn btn--primary" (click)="next()">
+          {{ 'wizard.next' | t }}<app-icon name="chevR" [size]="18" class="flip-rtl" />
+        </button>
+      }
+    </footer>
+  </div>
+}

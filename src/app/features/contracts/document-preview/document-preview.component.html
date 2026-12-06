@@ -1,0 +1,26 @@
+<app-dialog [open]="!!document()" [heading]="document()?.name ?? ''" [subheading]="contractName()" [size]="size" (closed)="close()">
+  <div class="viewer">
+    <article class="paper" [attr.aria-label]="'preview.page' | t: { page: page(), total: pages() }">
+      <div class="paper__head"></div>
+      @for (w of lines(); track $index) {
+        <div class="paper__line" [style.inline-size.%]="w"></div>
+      }
+      <div class="paper__sign">
+        <div class="paper__sign-box">{{ 'preview.signHere' | t }}</div>
+        <div class="paper__sign-box">{{ 'preview.signHere' | t }}</div>
+      </div>
+    </article>
+  </div>
+  <p class="note"><app-icon name="info" [size]="18" /><span>{{ 'preview.note' | t }}</span></p>
+  <ng-container dialog-actions>
+    <button type="button" class="icon-btn" [disabled]="page() <= 1" [attr.aria-label]="'pager.previous' | t" (click)="go(-1)">
+      <app-icon name="chevL" [size]="18" class="flip-rtl" />
+    </button>
+    <span class="counter" aria-live="polite">{{ 'preview.page' | t: { page: page(), total: pages() } }}</span>
+    <button type="button" class="icon-btn" [disabled]="page() >= pages()" [attr.aria-label]="'pager.next' | t" (click)="go(1)">
+      <app-icon name="chevR" [size]="18" class="flip-rtl" />
+    </button>
+    <span class="spacer"></span>
+    <button type="button" class="btn btn--primary" (click)="close()">{{ 'common.close' | t }}</button>
+  </ng-container>
+</app-dialog>

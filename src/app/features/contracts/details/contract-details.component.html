@@ -1,0 +1,287 @@
+@if (contract(); as c) {
+  <div class="page">
+    <nav class="crumbs" [attr.aria-label]="'common.breadcrumb' | t">
+      <a routerLink="/contracts">{{ 'nav.contracts' | t }}</a>
+      <app-icon name="chevR" [size]="14" class="flip-rtl" />
+      <span aria-current="page">{{ c.fileName }}</span>
+    </nav>
+
+    <header class="hero">
+      <a class="icon-btn hero__back" routerLink="/contracts" [attr.aria-label]="'details.back' | t">
+        <app-icon name="chevL" [size]="18" class="flip-rtl" />
+      </a>
+      <span class="hero__icon"><app-icon name="contract" [size]="26" /></span>
+      <div class="hero__text">
+        <div class="hero__title-row">
+          <h1 class="hero__title">{{ c.fileName }}</h1>
+          <app-pill [tone]="tone()">{{ statusLabel(c.status) }}</app-pill>
+        </div>
+        <p class="hero__meta">
+          <button type="button" class="hero__ref" [attr.aria-label]="'details.copyRef' | t: { ref: c.reference }" (click)="copyReference()">
+            {{ c.reference }} <app-icon name="copy" [size]="14" />
+          </button>
+          <span aria-hidden="true">·</span>
+          <span>{{ typeLabel(c.type) }}</span>
+          <span aria-hidden="true">·</span>
+          <span>{{ 'details.updated' | t: { when: (c.updatedAt | relative) } }}</span>
+        </p>
+      </div>
+      <div class="hero__actions">
+        @if (primary(); as p) {
+          <button type="button" class="btn btn--primary" (click)="run(p)">
+            <app-icon [name]="actions.icon(p)" [size]="18" />{{ actions.label(c, p) }}
+          </button>
+        }
+        @if (actions.awaitingMe(c)) {
+          <button type="button" class="btn btn--danger" (click)="run(Action.Reject)">
+            <app-icon name="ban" [size]="18" />{{ 'action.reject' | t }}
+          </button>
+        }
+        <app-menu [items]="menu()" [label]="'details.more' | t" [text]="'details.more' | t" icon="dots" (picked)="run($event)" />
+      </div>
+    </header>
+
+    @if (actions.awaitingMe(c)) {
+      <div class="note"><app-icon name="review" /><span>{{ 'details.yourTurn' | t }}</span></div>
+    }
+    @if (c.reason && (c.status === Status.Rejected || c.status === Status.Cancelled)) {
+      <div class="note note--danger" role="note">
+        <app-icon name="alert" />
+        <div>
+          <b>{{ (c.status === Status.Rejected ? 'details.rejectedReason' : 'details.cancelledReason') | t }}</b>
+          <p>{{ c.reason }}</p>
+        </div>
+      </div>
+    }
+    @if (actions.expiringSoon(c)) {
+      <div class="note note--warning"><app-icon name="clock" /><span>{{ 'details.expiringSoon' | t: { days: daysLeft() } }}</span></div>
+    }
+
+    @if (flow().length) {
+      <section class="tracker card" [attr.aria-label]="'details.tracker' | t">
+        <div class="tracker__head">
+          <h2>{{ 'details.tracker' | t }}</h2>
+          <span class="muted">{{ 'contracts.progress' | t: { done: progress().done, total: progress().total } }}</span>
+        </div>
+        <ol class="tracker__steps">
+          @for (r of flow(); track r.id; let i = $index) {
+            <li class="step" [attr.data-state]="r.state">
+              <span class="step__dot" aria-hidden="true">
+                @switch (r.state) {
+                  @case (State.Done) { <app-icon name="check" [size]="16" /> }
+                  @case (State.Rejected) { <app-icon name="x" [size]="16" /> }
+                  @default { {{ i + 1 }} }
+                }
+              </span>
+              <span class="step__body">
+                <b class="step__name">{{ r.name }}</b>
+                <span class="step__role">{{ roleLabel(r) }}</span>
+                <span class="step__state">
+                  {{ stateLabel(r) }}
+                  @if (r.actedAt) { · {{ r.actedAt | appDate }} }
+                </span>
+              </span>
+            </li>
+          }
+        </ol>
+      </section>
+    }
+
+    <app-tabs [tabs]="tabs()" [(active)]="tab" [label]="'details.sections' | t" idPrefix="details" />
+
+    <div id="details-panel" role="tabpanel" [attr.aria-labelledby]="'details-tab-' + tab()" class="panel">
+      @switch (tab()) {
+        @case (Tab.Overview) {
+          <div class="two-col">
+            <section class="card">
+              <div class="card__head"><h2>{{ 'details.info' | t }}</h2></div>
+              <div class="card__body">
+                <dl class="kv">
+                  <div class="kv__item"><dt>{{ 'field.fileName' | t }}</dt><dd>{{ c.fileName }}</dd></div>
+                  <div class="kv__item"><dt>{{ 'field.reference' | t }}</dt><dd>{{ c.reference }}</dd></div>
+                  <div class="kv__item"><dt>{{ 'field.type' | t }}</dt><dd>{{ typeLabel(c.type) }}</dd></div>
+                  <div class="kv__item"><dt>{{ 'field.category' | t }}</dt><dd>{{ categoryLabel() }}</dd></div>
+                  <div class="kv__item"><dt>{{ 'field.department' | t }}</dt><dd>{{ department()?.name ?? '—' }}</dd></div>
+                  <div class="kv__item"><dt>{{ 'field.creator' | t }}</dt><dd>{{ creator()?.name ?? '—' }}</dd></div>
+                  <div class="kv__item"><dt>{{ 'field.created' | t }}</dt><dd>{{ c.createdAt | appDate: true }}</dd></div>
+                  <div class="kv__item"><dt>{{ 'field.startDate' | t }}</dt><dd>{{ c.startDate + 'T12:00:00' | appDate }}</dd></div>
+                  <div class="kv__item"><dt>{{ 'field.expiryDate' | t }}</dt><dd>{{ c.expiryDate + 'T12:00:00' | appDate }}</dd></div>
+                  <div class="kv__item"><dt>{{ 'field.signMethod' | t }}</dt><dd>{{ signLabel() }}</dd></div>
+                  <div class="kv__item"><dt>{{ 'field.signingOrder' | t }}</dt><dd>{{ orderLabel() }}</dd></div>
+                </dl>
+                @if (c.notes) {
+                  <div class="notes">
+                    <span class="muted">{{ 'field.notes' | t }}</span>
+                    <p>{{ c.notes }}</p>
+                  </div>
+                }
+              </div>
+            </section>
+
+            <div class="side-stack">
+              <section class="card">
+                <div class="card__head"><h2>{{ 'details.people' | t }}</h2></div>
+                <ul class="people">
+                  @for (r of c.recipients; track r.id) {
+                    <li class="person-row">
+                      <span class="avatar" [attr.data-state]="r.state">{{ initials(r.name) }}</span>
+                      <span class="cell">
+                        <span class="cell__title">{{ r.name }}</span>
+                        <span class="cell__sub">{{ roleLabel(r) }} · {{ kindLabel(r) }}</span>
+                      </span>
+                      <app-pill [tone]="recipientTone(r.state)">{{ stateLabel(r) }}</app-pill>
+                    </li>
+                  }
+                </ul>
+              </section>
+
+              @if (c.promissoryNote.enabled) {
+                <section class="card">
+                  <div class="card__head"><h2>{{ 'details.promissory' | t }}</h2><app-icon name="money" /></div>
+                  <div class="card__body">
+                    <dl class="kv">
+                      <div class="kv__item"><dt>{{ 'field.amount' | t }}</dt><dd>{{ c.promissoryNote.amount | money }}</dd></div>
+                      <div class="kv__item"><dt>{{ 'field.dueDate' | t }}</dt><dd>{{ c.promissoryNote.dueDate + 'T12:00:00' | appDate }}</dd></div>
+                    </dl>
+                  </div>
+                </section>
+              }
+            </div>
+          </div>
+        }
+
+        @case (Tab.Recipients) {
+          <div class="table-wrap">
+            <div class="table-scroll">
+              <table class="table">
+                <caption class="visually-hidden">{{ 'details.tabRecipients' | t }}</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">{{ 'col.name' | t }}</th>
+                    <th scope="col">{{ 'col.role' | t }}</th>
+                    <th scope="col">{{ 'col.idNumber' | t }}</th>
+                    <th scope="col">{{ 'col.contact' | t }}</th>
+                    <th scope="col">{{ 'col.status' | t }}</th>
+                    <th scope="col">{{ 'col.actedAt' | t }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (r of c.recipients; track r.id; let i = $index) {
+                    <tr>
+                      <td>{{ i + 1 }}</td>
+                      <td>
+                        <div class="person">
+                          <span class="avatar avatar--sm">{{ initials(r.name) }}</span>
+                          <div class="cell"><span class="cell__title">{{ r.name }}</span><span class="cell__sub">{{ kindLabel(r) }}</span></div>
+                        </div>
+                      </td>
+                      <td>{{ roleLabel(r) }}</td>
+                      <td dir="ltr">{{ r.idNumber }}</td>
+                      <td>
+                        <div class="cell"><span class="cell__title cell__title--regular">{{ r.email }}</span><span class="cell__sub" dir="ltr">{{ r.mobile }}</span></div>
+                      </td>
+                      <td><app-pill [tone]="recipientTone(r.state)">{{ stateLabel(r) }}</app-pill></td>
+                      <td>{{ r.actedAt ? (r.actedAt | appDate: true) : '—' }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        }
+
+        @case (Tab.Documents) {
+          <ul class="docs">
+            @for (d of c.documents; track d.id) {
+              <li class="doc">
+                <span class="doc__badge">PDF</span>
+                <span class="cell">
+                  <span class="cell__title">{{ d.name }}</span>
+                  <span class="cell__sub">{{ (d.kind === DocKind.Main ? 'doc.main' : 'doc.attachment') | t }} · {{ 'doc.pages' | t: { count: d.pages } }} · {{ formatSize(d.sizeKb) }}</span>
+                </span>
+                <button type="button" class="btn btn--ghost btn--sm" (click)="previewDoc.set(d)"><app-icon name="eye" [size]="16" />{{ 'doc.view' | t }}</button>
+              </li>
+            }
+          </ul>
+        }
+
+        @case (Tab.Activity) {
+          <div class="activity-head">
+            <app-segmented [options]="activityOptions()" [(value)]="activityFilter" [label]="'details.tabActivity' | t" />
+          </div>
+          @if (activity().length) {
+            <ol class="timeline">
+              @for (h of activity(); track h.id) {
+                <li class="event" [attr.data-tone]="historyTone(h)">
+                  <span class="event__icon"><app-icon [name]="historyIcon(h)" [size]="16" /></span>
+                  <div class="event__body">
+                    <p class="event__title"><b>{{ h.actor }}</b> {{ historyLabel(h) }}</p>
+                    @if (h.note) {
+                      <p class="event__note">{{ h.note }}</p>
+                    }
+                    <time class="event__time" [attr.datetime]="h.at">{{ h.at | appDate: true }} · {{ h.at | relative }}</time>
+                  </div>
+                </li>
+              }
+            </ol>
+          } @else {
+            <app-empty-state icon="history" [heading]="'empty.activityTitle' | t" />
+          }
+        }
+
+        @case (Tab.Reminders) {
+          <div class="reminders">
+            <section class="card">
+              <div class="card__head">
+                <h2>{{ 'reminder.expiryTitle' | t }}</h2>
+                <app-pill [tone]="c.expiryReminder.enabled ? ToneEnum.Success : ToneEnum.Neutral">{{ (c.expiryReminder.enabled ? 'common.on' : 'common.off') | t }}</app-pill>
+              </div>
+              <div class="card__body">
+                @if (c.expiryReminder.enabled) {
+                  <dl class="kv">
+                    <div class="kv__item"><dt>{{ 'reminder.method' | t }}</dt><dd>{{ methodLabel(c.expiryReminder.method) }}</dd></div>
+                    <div class="kv__item"><dt>{{ 'reminder.before' | t }}</dt><dd>{{ 'reminder.days' | t: { count: c.expiryReminder.daysBefore } }}</dd></div>
+                    <div class="kv__item"><dt>{{ 'reminder.repeat' | t }}</dt><dd>{{ 'reminder.everyDays' | t: { count: c.expiryReminder.repeatEveryDays } }}</dd></div>
+                  </dl>
+                } @else {
+                  <p class="muted">{{ 'reminder.expiryOff' | t }}</p>
+                }
+              </div>
+            </section>
+            <section class="card">
+              <div class="card__head">
+                <h2>{{ 'reminder.approvalTitle' | t }}</h2>
+                <app-pill [tone]="c.approvalReminder.enabled ? ToneEnum.Success : ToneEnum.Neutral">{{ (c.approvalReminder.enabled ? 'common.on' : 'common.off') | t }}</app-pill>
+              </div>
+              <div class="card__body">
+                @if (c.approvalReminder.enabled) {
+                  <dl class="kv">
+                    <div class="kv__item"><dt>{{ 'reminder.method' | t }}</dt><dd>{{ methodLabel(c.approvalReminder.method) }}</dd></div>
+                    <div class="kv__item"><dt>{{ 'reminder.after' | t }}</dt><dd>{{ 'reminder.hours' | t: { count: c.approvalReminder.afterHours } }}</dd></div>
+                  </dl>
+                } @else {
+                  <p class="muted">{{ 'reminder.approvalOff' | t }}</p>
+                }
+                @if (store.isOpen(c)) {
+                  <button type="button" class="btn btn--outline btn--sm reminders__now" (click)="run(Action.Remind)">
+                    <app-icon name="bell" [size]="16" />{{ 'reminder.sendNow' | t }}
+                  </button>
+                }
+              </div>
+            </section>
+          </div>
+        }
+      }
+    </div>
+  </div>
+
+  <app-document-preview [document]="previewDoc()" [contractName]="c.fileName" (closed)="previewDoc.set(null)" />
+  <app-send-copy-dialog />
+} @else {
+  <div class="page">
+    <app-empty-state icon="search" [heading]="'details.notFound' | t" [text]="'details.notFoundText' | t">
+      <a class="btn btn--primary" routerLink="/contracts">{{ 'details.back' | t }}</a>
+    </app-empty-state>
+  </div>
+}

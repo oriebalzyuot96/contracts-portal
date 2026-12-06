@@ -1,0 +1,68 @@
+<div class="page">
+  <nav class="crumbs" [attr.aria-label]="'common.breadcrumb' | t">
+    <span>{{ 'nav.management' | t }}</span>
+    <app-icon name="chevR" [size]="14" class="flip-rtl" />
+    <span aria-current="page">{{ 'nav.users' | t }}</span>
+  </nav>
+
+  <header class="page-head">
+    <div>
+      <h1 class="page-head__title">{{ 'users.title' | t }}</h1>
+      <p class="page-head__sub">{{ 'users.sub' | t }}</p>
+    </div>
+    <div class="page-head__actions">
+      @if (tab() === Tab.Departments) {
+        <button type="button" class="btn btn--primary" (click)="ui.addDepartment()">
+          <app-icon name="plus" [size]="18" />{{ 'departments.add' | t }}
+        </button>
+      } @else {
+        <button type="button" class="btn btn--primary" (click)="ui.addUser()">
+          <app-icon name="userPlus" [size]="18" />{{ 'users.add' | t }}
+        </button>
+      }
+    </div>
+  </header>
+
+  <section class="summary" [attr.aria-label]="'users.summaryLabel' | t">
+    <button type="button" class="summary__item" data-tone="success" [attr.aria-pressed]="isOnlyStatus(Status.Active)" (click)="showStatus(Status.Active)">
+      <span class="summary__dot"></span>
+      <span class="summary__value">{{ summary().active }}</span>
+      <span class="summary__label">{{ 'userStatus.active' | t }}</span>
+    </button>
+    <button type="button" class="summary__item" data-tone="info" [attr.aria-pressed]="isOnlyStatus(Status.Invited)" (click)="showStatus(Status.Invited)">
+      <span class="summary__dot"></span>
+      <span class="summary__value">{{ summary().invited }}</span>
+      <span class="summary__label">{{ 'users.awaitingSignup' | t }}</span>
+    </button>
+    <button type="button" class="summary__item" data-tone="neutral" [attr.aria-pressed]="isOnlyStatus(Status.Inactive)" (click)="showStatus(Status.Inactive)">
+      <span class="summary__dot"></span>
+      <span class="summary__value">{{ summary().inactive }}</span>
+      <span class="summary__label">{{ 'userStatus.inactive' | t }}</span>
+    </button>
+  </section>
+
+  <app-tabs [tabs]="tabs()" [active]="tab()" [label]="'users.title' | t" idPrefix="users" (activeChange)="setTab($event)" />
+
+  <div class="panel" id="users-panel" role="tabpanel" [attr.aria-labelledby]="'users-tab-' + tab()">
+    @switch (tab()) {
+      @case (Tab.Users) {
+        <app-users-list [(roles)]="roleFilter" [(departments)]="departmentFilter" [(statuses)]="statusFilter" />
+      }
+      @case (Tab.Roles) {
+        <app-roles-grid />
+      }
+      @case (Tab.Departments) {
+        <app-departments-list />
+      }
+    }
+  </div>
+</div>
+
+<app-user-form [open]="ui.userForm().open" [user]="ui.userForm().user" (closed)="ui.userForm.set({ open: false, user: null })" />
+<app-user-view [user]="ui.viewing()" (closed)="ui.viewing.set(null)" />
+<app-reset-password [user]="ui.resetting()" (closed)="ui.resetting.set(null)" />
+<app-department-form
+  [open]="ui.departmentForm().open"
+  [department]="ui.departmentForm().department"
+  (closed)="ui.departmentForm.set({ open: false, department: null })"
+/>

@@ -1,0 +1,136 @@
+@use 'abstracts' as *;
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: rem(8px);
+  min-block-size: rem(44px);
+  padding-inline: rem(18px);
+  border: 1.5px solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  font-size: fs(15);
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+  color: var(--text);
+  transition: background-color var(--duration) var(--ease), border-color var(--duration) var(--ease),
+    color var(--duration) var(--ease);
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  &--primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--on-primary);
+
+    &:not(:disabled):is(:hover, :focus-visible) {
+      background: var(--primary-strong);
+      border-color: var(--primary-strong);
+    }
+  }
+
+  &--outline {
+    background: var(--surface);
+    border-color: var(--primary-line);
+    color: var(--primary-text);
+
+    &:not(:disabled):is(:hover, :focus-visible) {
+      background: var(--primary-soft);
+    }
+  }
+
+  &--ghost {
+    background: var(--surface);
+    border-color: var(--border);
+
+    &:not(:disabled):is(:hover, :focus-visible) {
+      background: var(--surface-hover);
+    }
+  }
+
+  &--quiet {
+    &:not(:disabled):is(:hover, :focus-visible) {
+      background: var(--surface-hover);
+    }
+  }
+
+  &--danger {
+    background: var(--surface);
+    border-color: var(--danger-line);
+    color: var(--danger-text);
+
+    &:not(:disabled):is(:hover, :focus-visible) {
+      background: var(--danger-bg);
+    }
+  }
+
+  &--danger-solid {
+    background: var(--danger-text);
+    border-color: var(--danger-text);
+    color: var(--surface);
+  }
+
+  &--sm {
+    min-block-size: rem(36px);
+    padding-inline: rem(12px);
+    font-size: fs(14);
+  }
+
+  &--block {
+    inline-size: 100%;
+  }
+}
+
+.icon-btn {
+  @include flex-center;
+  flex: none;
+  inline-size: rem(38px);
+  block-size: rem(38px);
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text-secondary);
+  transition: background-color var(--duration) var(--ease);
+
+  &:not(:disabled):is(:hover, :focus-visible) {
+    background: var(--surface-hover);
+    color: var(--text);
+  }
+
+  &:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  &--bare {
+    border-color: transparent;
+    background: transparent;
+  }
+
+  &--round {
+    border-radius: var(--radius-pill);
+  }
+
+  &--danger:not(:disabled):is(:hover, :focus-visible) {
+    background: var(--danger-bg);
+    border-color: var(--danger-line);
+    color: var(--danger-text);
+  }
+}
+
+.link {
+  @include reset-button;
+  color: var(--primary-text);
+  font-weight: 600;
+  text-align: start;
+
+  &:is(:hover, :focus-visible) {
+    text-decoration: underline;
+  }
+}

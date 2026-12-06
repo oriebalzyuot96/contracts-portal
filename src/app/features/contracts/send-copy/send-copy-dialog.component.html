@@ -1,0 +1,44 @@
+<app-dialog
+  [open]="!!contract()"
+  [heading]="'sendCopy.title' | t"
+  [subheading]="contract()?.fileName ?? ''"
+  (closed)="contract.set(null)"
+>
+  <p class="intro">{{ 'sendCopy.intro' | t }}</p>
+  <div class="field">
+    <label class="field__label" for="send-copy-input">{{ 'sendCopy.emails' | t }}<span class="field__required" aria-hidden="true">*</span></label>
+    <div class="chips-input" [class.chips-input--invalid]="error() || empty()">
+      @for (email of emails(); track email) {
+        <span class="chip">
+          {{ email }}
+          <button type="button" class="chip__remove" [attr.aria-label]="'sendCopy.remove' | t: { email: email }" (click)="remove(email)">
+            <app-icon name="x" [size]="14" />
+          </button>
+        </span>
+      }
+      <input
+        id="send-copy-input"
+        class="chips-input__field"
+        type="email"
+        autocomplete="off"
+        [value]="draft()"
+        [placeholder]="emails().length ? '' : ('sendCopy.placeholder' | t)"
+        [attr.aria-invalid]="error() || empty()"
+        aria-describedby="send-copy-help send-copy-error"
+        (input)="onInput($event)"
+        (keydown)="onKey($event)"
+        (blur)="commit()"
+      />
+    </div>
+    <span class="field__help" id="send-copy-help">{{ 'sendCopy.help' | t }}</span>
+    @if (error()) {
+      <span class="field__error" id="send-copy-error" role="alert"><app-icon name="alert" [size]="14" />{{ 'validation.email' | t }}</span>
+    } @else if (empty()) {
+      <span class="field__error" id="send-copy-error" role="alert"><app-icon name="alert" [size]="14" />{{ 'sendCopy.required' | t }}</span>
+    }
+  </div>
+  <ng-container dialog-actions>
+    <button type="button" class="btn btn--ghost" (click)="contract.set(null)">{{ 'common.cancel' | t }}</button>
+    <button type="button" class="btn btn--primary" (click)="send()"><app-icon name="send" [size]="18" />{{ 'sendCopy.send' | t }}</button>
+  </ng-container>
+</app-dialog>

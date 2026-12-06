@@ -1,0 +1,227 @@
+<div class="page">
+  <nav class="crumbs" [attr.aria-label]="'common.breadcrumb' | t">
+    <span>{{ 'nav.management' | t }}</span>
+    <app-icon name="chevR" [size]="14" class="flip-rtl" />
+    <span aria-current="page">{{ 'nav.contracts' | t }}</span>
+  </nav>
+
+  <header class="page-head">
+    <div>
+      <h1 class="page-head__title">{{ 'contracts.title' | t }}</h1>
+      <p class="page-head__sub">{{ 'contracts.sub' | t }}</p>
+    </div>
+    <div class="page-head__actions">
+      <button type="button" class="btn btn--ghost" (click)="exportCsv(false)">
+        <app-icon name="dl" [size]="18" />{{ 'contracts.export' | t }}
+      </button>
+      <a class="btn btn--primary" routerLink="/contracts/new">
+        <app-icon name="plus" [size]="18" />{{ 'contracts.create' | t }}
+      </a>
+    </div>
+  </header>
+
+  <section class="kpis" [attr.aria-label]="'kpi.label' | t">
+    @for (k of kpis(); track k.id) {
+      <button
+        type="button"
+        class="kpi"
+        [attr.data-tone]="k.tone"
+        [attr.aria-pressed]="quick() === k.id"
+        (click)="toggleQuick(k.id)"
+      >
+        <span class="kpi__icon"><app-icon [name]="k.icon" [size]="22" /></span>
+        <span class="kpi__text">
+          <span class="kpi__value">{{ k.value }}</span>
+          <span class="kpi__label">{{ k.label | t }}</span>
+        </span>
+        @if (quick() === k.id) {
+          <span class="kpi__on"><app-icon name="check" [size]="14" /></span>
+        }
+      </button>
+    }
+  </section>
+
+  <app-tabs
+    [tabs]="tabs()"
+    [active]="tab()"
+    [label]="'contracts.title' | t"
+    idPrefix="contracts"
+    (activeChange)="setTab($event)"
+  />
+
+  <div class="panel" id="contracts-panel" role="tabpanel" [attr.aria-labelledby]="'contracts-tab-' + tab()">
+    @if (tab() === Tab.Mine && filtered().length) {
+      <p class="note"><app-icon name="review" /><span>{{ 'contracts.mineNote' | t: { count: filtered().length } }}</span></p>
+    }
+
+    <div class="toolbar">
+      <div class="search-box">
+        <app-icon name="search" [size]="18" />
+        <label class="visually-hidden" for="contracts-search">{{ 'contracts.search' | t }}</label>
+        <input id="contracts-search" class="input" type="search" autocomplete="off" [value]="query()" [placeholder]="'contracts.searchPlaceholder' | t" (input)="onSearch($event)" />
+      </div>
+      <app-filter-menu [label]="'filters.status' | t" [options]="statusOptions()" [(selected)]="statuses" />
+      <app-filter-menu [label]="'filters.type' | t" icon="file" [options]="typeOptions()" [(selected)]="types" />
+      <app-filter-menu [label]="'filters.department' | t" icon="building" [options]="departmentOptions()" [(selected)]="departments" />
+      <app-select class="toolbar__select" [options]="rangeOptions()" [(value)]="range" [ariaLabel]="'filters.created' | t" [compact]="true" />
+      <span class="spacer"></span>
+      <app-select class="toolbar__select" [options]="sortOptions()" [(value)]="sort" [ariaLabel]="'filters.sort' | t" [compact]="true" />
+    </div>
+
+    @if (activeFilterCount()) {
+      <div class="results" aria-live="polite">
+        <span>{{ 'contracts.results' | t: { count: filtered().length } }}</span>
+        <button type="button" class="link" (click)="clearFilters()">{{ 'filters.clearAll' | t }}</button>
+      </div>
+    }
+
+    @if (selected().size) {
+      <div class="bulk" role="region" [attr.aria-label]="'bulk.label' | t">
+        <b>{{ 'bulk.selected' | t: { count: selected().size } }}</b>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn--ghost btn--sm" [disabled]="!canBulkRemind()" (click)="bulkRemind()">
+          <app-icon name="bell" [size]="16" />{{ 'bulk.remind' | t }}
+        </button>
+        <button type="button" class="btn btn--ghost btn--sm" (click)="exportCsv(true)">
+          <app-icon name="dl" [size]="16" />{{ 'bulk.export' | t }}
+        </button>
+        <button type="button" class="btn btn--danger btn--sm" [disabled]="!canBulkDelete()" [attr.title]="canBulkDelete() ? null : ('bulk.deleteHint' | t)" (click)="bulkDelete()">
+          <app-icon name="trash" [size]="16" />{{ 'bulk.delete' | t }}
+        </button>
+        <button type="button" class="icon-btn icon-btn--bare" [attr.aria-label]="'bulk.clear' | t" (click)="clearSelection()">
+          <app-icon name="x" [size]="18" />
+        </button>
+      </div>
+    }
+
+    <div class="table-wrap">
+      @if (visible().length) {
+        <div class="table-scroll desktop-only">
+          <table class="table contracts-table">
+            <caption class="visually-hidden">{{ 'contracts.title' | t }}</caption>
+            <thead>
+              <tr>
+                <th scope="col" class="col-check">
+                  <app-checkbox [label]="'bulk.selectPage' | t" [hideLabel]="true" [checked]="allVisibleSelected()" [mixed]="someVisibleSelected()" (checkedChange)="toggleAllVisible($event)" />
+                </th>
+                <th scope="col">{{ 'col.contract' | t }}</th>
+                <th scope="col">{{ 'col.recipients' | t }}</th>
+                <th scope="col">{{ 'col.status' | t }}</th>
+                <th scope="col">{{ 'col.created' | t }}</th>
+                <th scope="col">{{ 'col.expiry' | t }}</th>
+                <th scope="col" class="table__actions"><span class="visually-hidden">{{ 'col.actions' | t }}</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (c of visible(); track c.id) {
+                <tr [class.row--selected]="isSelected(c.id)" [class.row--mine]="actions.awaitingMe(c)">
+                  <td class="col-check">
+                    <app-checkbox [label]="'bulk.selectRow' | t: { name: c.fileName }" [hideLabel]="true" [checked]="isSelected(c.id)" (checkedChange)="toggleRow(c.id, $event)" />
+                  </td>
+                  <td>
+                    <div class="contract-cell">
+                      <span class="contract-cell__icon"><app-icon name="contract" [size]="20" /></span>
+                      <div class="cell">
+                        <a class="cell__title contract-cell__link" [routerLink]="['/contracts', c.id]">{{ c.fileName }}</a>
+                        <span class="cell__sub">{{ c.reference }} · {{ typeLabel(c.type) }}</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    @if (signers(c).length) {
+                      <div class="recipients">
+                        <div class="stack-avatars" aria-hidden="true">
+                          @for (r of signers(c).slice(0, 3); track r.id) {
+                            <span class="avatar avatar--sm" [attr.data-state]="r.state" [attr.title]="r.name">{{ initials(r.name) }}</span>
+                          }
+                        </div>
+                        <div class="progress">
+                          <span class="progress__label">{{ progressLabel(c) }}</span>
+                          <span class="progress__bar"><span class="progress__fill" [style.inline-size.%]="progressPercent(c)"></span></span>
+                        </div>
+                      </div>
+                    } @else {
+                      <span class="muted">{{ 'contracts.noRecipients' | t }}</span>
+                    }
+                  </td>
+                  <td>
+                    <app-pill [tone]="tone(c.status)">{{ statusLabel(c.status) }}</app-pill>
+                    @if (actions.awaitingMe(c)) {
+                      <span class="mine-tag">{{ 'contracts.yourTurn' | t }}</span>
+                    }
+                  </td>
+                  <td>
+                    <div class="cell">
+                      <span class="cell__title cell__title--regular">{{ c.createdAt | appDate }}</span>
+                      <span class="cell__sub">{{ creatorName(c) }}</span>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="cell">
+                      <span class="cell__title cell__title--regular">{{ c.expiryDate + 'T12:00:00' | appDate }}</span>
+                      @if (expiryNote(c)) {
+                        <span class="cell__sub" [class.expiring]="actions.expiringSoon(c)">{{ expiryNote(c) }}</span>
+                      }
+                    </div>
+                  </td>
+                  <td class="table__actions">
+                    <div class="row-actions">
+                      @if (actions.primary(c); as p) {
+                        <button type="button" class="btn btn--outline btn--sm" (click)="actions.run(c, p)">{{ actions.label(c, p) }}</button>
+                      }
+                      <app-menu [items]="actions.menu(c)" [label]="'contracts.actionsFor' | t: { name: c.fileName }" (picked)="actions.run(c, $event)" />
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <ul class="cards mobile-only">
+          @for (c of visible(); track c.id) {
+            <li class="card-row" [class.row--mine]="actions.awaitingMe(c)">
+              <div class="card-row__top">
+                <app-checkbox [label]="'bulk.selectRow' | t: { name: c.fileName }" [hideLabel]="true" [checked]="isSelected(c.id)" (checkedChange)="toggleRow(c.id, $event)" />
+                <div class="cell">
+                  <a class="cell__title contract-cell__link" [routerLink]="['/contracts', c.id]">{{ c.fileName }}</a>
+                  <span class="cell__sub">{{ c.reference }}</span>
+                </div>
+                <app-menu [items]="actions.menu(c)" [label]="'contracts.actionsFor' | t: { name: c.fileName }" (picked)="actions.run(c, $event)" />
+              </div>
+              <div class="card-row__meta">
+                <app-pill [tone]="tone(c.status)">{{ statusLabel(c.status) }}</app-pill>
+                <span class="muted">{{ c.createdAt | relative }}</span>
+              </div>
+              @if (signers(c).length) {
+                <div class="progress">
+                  <span class="progress__label">{{ progressLabel(c) }}</span>
+                  <span class="progress__bar"><span class="progress__fill" [style.inline-size.%]="progressPercent(c)"></span></span>
+                </div>
+              }
+              @if (actions.primary(c); as p) {
+                <button type="button" class="btn btn--outline btn--sm btn--block" (click)="actions.run(c, p)">{{ actions.label(c, p) }}</button>
+              }
+            </li>
+          }
+        </ul>
+
+        <app-pager [total]="filtered().length" [(page)]="page" [(pageSize)]="pageSize" />
+      } @else {
+        @if (activeFilterCount()) {
+          <app-empty-state icon="search" [heading]="'empty.noMatchTitle' | t" [text]="'empty.noMatchText' | t">
+            <button type="button" class="btn btn--ghost" (click)="clearFilters()">{{ 'filters.clearAll' | t }}</button>
+          </app-empty-state>
+        } @else if (tab() === Tab.Mine) {
+          <app-empty-state icon="check" [heading]="'empty.mineTitle' | t" [text]="'empty.mineText' | t" />
+        } @else {
+          <app-empty-state icon="contract" [heading]="'empty.contractsTitle' | t" [text]="'empty.contractsText' | t">
+            <a class="btn btn--primary" routerLink="/contracts/new"><app-icon name="plus" [size]="18" />{{ 'contracts.create' | t }}</a>
+          </app-empty-state>
+        }
+      }
+    </div>
+  </div>
+</div>
+
+<app-send-copy-dialog />

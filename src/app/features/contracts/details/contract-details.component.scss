@@ -1,0 +1,187 @@
+@use 'abstracts' as *;
+
+:host {
+  display: contents;
+}
+
+.hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: rem(16px);
+
+  &__back {
+    flex: none;
+  }
+
+  &__icon {
+    @include flex-center;
+    flex: none;
+    inline-size: rem(56px);
+    block-size: rem(56px);
+    border-radius: var(--radius-lg);
+    background: var(--primary-soft);
+    color: var(--primary-text);
+  }
+
+  &__text {
+    @include stack(6px);
+    flex: 1 1 rem(320px);
+    min-inline-size: 0;
+  }
+
+  &__title-row {
+    @include cluster(12px);
+  }
+
+  &__title {
+    font-size: fluid(22px, 28px);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
+  }
+
+  &__meta {
+    @include cluster(8px);
+    font-size: fs(14);
+    color: var(--text-muted);
+  }
+
+  &__ref {
+    @include reset-button;
+    display: inline-flex;
+    align-items: center;
+    gap: rem(4px);
+    padding: rem(2px) rem(8px);
+    border-radius: var(--radius-sm);
+    background: var(--surface-head);
+    font-family: ui-monospace, 'SFMono-Regular', Consolas, monospace;
+    font-size: fs(13);
+    color: var(--text-secondary);
+
+    &:is(:hover, :focus-visible) {
+      color: var(--primary-text);
+    }
+  }
+
+  &__actions {
+    @include cluster(10px);
+  }
+}
+
+.note p {
+  margin-block-start: rem(4px);
+}
+
+.tracker {
+  @include stack(16px);
+  padding: rem(18px) rem(22px);
+
+  &__head {
+    @include flex-between;
+    flex-wrap: wrap;
+    gap: rem(8px);
+
+    h2 {
+      font-size: fs(16);
+      font-weight: 700;
+    }
+  }
+
+  &__steps {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(rem(180px), 1fr);
+    gap: rem(12px);
+    overflow-x: auto;
+    padding-block-end: rem(4px);
+  }
+}
+
+.step {
+  --step-color: var(--border-strong);
+  --step-text: var(--text-muted);
+
+  position: relative;
+  display: flex;
+  gap: rem(12px);
+  align-items: flex-start;
+
+  &:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    inset-block-start: rem(16px);
+    inset-inline-start: rem(40px);
+    inset-inline-end: rem(-8px);
+    block-size: 2px;
+    background: var(--step-color);
+    opacity: 0.5;
+  }
+
+  &[data-state='done'] {
+    --step-color: var(--success-dot);
+    --step-text: var(--success-text);
+  }
+
+  &[data-state='current'] {
+    --step-color: var(--primary);
+    --step-text: var(--primary-text);
+  }
+
+  &[data-state='rejected'] {
+    --step-color: var(--danger-dot);
+    --step-text: var(--danger-text);
+  }
+
+  &__dot {
+    @include flex-center;
+    position: relative;
+    z-index: 1;
+    flex: none;
+    inline-size: rem(32px);
+    block-size: rem(32px);
+    border: 2px solid var(--step-color);
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    color: var(--step-text);
+    font-size: fs(13);
+    font-weight: 700;
+  }
+
+  &[data-state='done'] &__dot,
+  &[data-state='current'] &__dot,
+  &[data-state='rejected'] &__dot {
+    background: var(--step-color);
+    color: var(--surface);
+  }
+
+  &[data-state='current'] &__dot {
+    box-shadow: 0 0 0 4px var(--primary-soft-strong);
+  }
+
+  &__body {
+    @include stack(1px);
+    min-inline-size: 0;
+    padding-block-start: rem(2px);
+  }
+
+  &__name {
+    font-size: fs(14);
+    @include truncate;
+  }
+
+  &__role {
+    font-size: fs(12);
+    color: var(--text-muted);
+  }
+
+  &__state {
+    font-size: fs(12);
+    font-weight: 600;
+    color: var(--step-text);
+  }
+}
+
+.panel {
+  @include stack(16px);
+}

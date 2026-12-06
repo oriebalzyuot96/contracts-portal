@@ -1,0 +1,45 @@
+@use 'sass:math';
+@use 'sass:map';
+@use 'sass:meta';
+@use 'variables' as v;
+
+@function rem($px) {
+  @return math.div($px, 16px) * 1rem;
+}
+
+@function strip-unit($value) {
+  @if meta.type-of($value) == number and not math.is-unitless($value) {
+    @return math.div($value, $value * 0 + 1);
+  }
+  @return $value;
+}
+
+@function bp($name) {
+  $value: map.get(v.$breakpoints, $name);
+  @if $value == null {
+    @error 'Unknown breakpoint `#{$name}`. Known: #{map.keys(v.$breakpoints)}.';
+  }
+  @return $value;
+}
+
+@function z($name) {
+  $value: map.get(v.$z-layers, $name);
+  @if $value == null {
+    @error 'Unknown z-layer `#{$name}`. Known: #{map.keys(v.$z-layers)}.';
+  }
+  @return $value;
+}
+
+@function fs($n) {
+  @return var(--fs-#{$n});
+}
+
+@function fluid($min, $max, $from: 360px, $to: 1366px) {
+  $min-n: strip-unit($min);
+  $max-n: strip-unit($max);
+  $from-n: strip-unit($from);
+  $to-n: strip-unit($to);
+  $slope: math.div($max-n - $min-n, $to-n - $from-n);
+  $y: $min-n - $slope * $from-n;
+  @return clamp(#{math.div($min-n, 16)}rem, #{math.div($y, 16)}rem + #{$slope * 100}vw, #{math.div($max-n, 16)}rem);
+}

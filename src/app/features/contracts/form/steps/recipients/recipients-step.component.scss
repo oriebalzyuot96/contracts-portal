@@ -1,0 +1,71 @@
+@use 'abstracts' as *;
+
+:host {
+  @include stack(18px);
+}
+
+.order {
+  max-inline-size: rem(520px);
+}
+
+.list {
+  @include stack(14px);
+}
+
+.recipient {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+
+  &__head {
+    @include cluster(8px);
+    padding: rem(10px) rem(14px);
+    border-block-end: 1px solid var(--border-soft);
+    border-start-start-radius: var(--radius-lg);
+    border-start-end-radius: var(--radius-lg);
+    background: var(--surface-sunken);
+  }
+
+  &__num {
+    @include flex-center;
+    flex: none;
+    inline-size: rem(30px);
+    block-size: rem(30px);
+    border-radius: var(--radius-pill);
+    background: var(--primary);
+    color: var(--on-primary);
+    font-size: fs(13);
+    font-weight: 700;
+  }
+
+  &__kind {
+    inline-size: rem(240px);
+  }
+
+  &__role {
+    inline-size: rem(170px);
+  }
+
+  &__body {
+    padding: rem(16px);
+  }
+}
+
+.empty-hint {
+  @include stack(8px);
+  align-items: center;
+  padding: rem(28px);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-lg);
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.add {
+  @include cluster(10px);
+
+  &__colleague {
+    flex: 1 1 rem(220px);
+    max-inline-size: rem(300px);
+  }
+}

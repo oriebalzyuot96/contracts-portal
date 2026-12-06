@@ -1,0 +1,144 @@
+@use 'abstracts' as *;
+
+:host {
+  display: contents;
+}
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(rem(210px), 100%), 1fr));
+  gap: rem(14px);
+
+  @include mq-max('sm') {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: rem(10px);
+  }
+}
+
+.kpi {
+  --kpi-text: var(--brand-text);
+  --kpi-bg: var(--brand-bg);
+  --kpi-line: var(--brand-line);
+
+  @include reset-button;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: rem(14px);
+  padding: rem(16px) rem(18px);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  text-align: start;
+  transition: border-color var(--duration) var(--ease), background-color var(--duration) var(--ease),
+    translate var(--duration) var(--ease);
+
+  @each $tone in success, warning, caution {
+    &[data-tone='#{$tone}'] {
+      --kpi-text: var(--#{$tone}-text);
+      --kpi-bg: var(--#{$tone}-bg);
+      --kpi-line: var(--#{$tone}-line);
+    }
+  }
+
+  &:is(:hover, :focus-visible) {
+    border-color: var(--kpi-line);
+    translate: 0 -1px;
+  }
+
+  &[aria-pressed='true'] {
+    border-color: var(--kpi-text);
+    background: var(--kpi-bg);
+  }
+
+  @include mq-max('sm') {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: rem(10px);
+    padding: rem(14px);
+  }
+
+  &__icon {
+    @include flex-center;
+    flex: none;
+    inline-size: rem(46px);
+    block-size: rem(46px);
+
+    @include mq-max('sm') {
+      inline-size: rem(36px);
+      block-size: rem(36px);
+    }
+
+    border-radius: var(--radius-md);
+    background: var(--kpi-bg);
+    color: var(--kpi-text);
+  }
+
+  &[aria-pressed='true'] &__icon {
+    background: var(--surface);
+  }
+
+  &__text {
+    @include stack(0);
+  }
+
+  &__value {
+    font-size: fs(28);
+
+    @include mq-max('sm') {
+      font-size: fs(22);
+    }
+
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  &__label {
+    font-size: fs(14);
+
+    @include mq-max('sm') {
+      font-size: fs(13);
+    }
+
+    color: var(--text-secondary);
+  }
+
+  &__on {
+    @include flex-center;
+    position: absolute;
+    inset-block-start: rem(10px);
+    inset-inline-end: rem(10px);
+    inline-size: rem(22px);
+    block-size: rem(22px);
+    border-radius: var(--radius-pill);
+    background: var(--kpi-text);
+    color: var(--surface);
+  }
+}
+
+.toolbar__select {
+  inline-size: rem(170px);
+
+  @include mq-max('sm') {
+    flex: 1 1 0;
+    inline-size: auto;
+    min-inline-size: 0;
+  }
+}
+
+.bulk {
+  @include cluster(10px);
+  padding: rem(10px) rem(14px);
+  border: 1px solid var(--primary-line);
+  border-radius: var(--radius-md);
+  background: var(--primary-soft);
+  font-size: fs(14);
+  animation: bulk-in var(--duration) var(--ease);
+}
+
+@keyframes bulk-in {
+  from {
+    opacity: 0;
+    translate: 0 -4px;
+  }
+}

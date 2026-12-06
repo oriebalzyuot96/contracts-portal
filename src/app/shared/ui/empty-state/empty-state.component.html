@@ -1,0 +1,8 @@
+<div class="empty" role="status">
+  <span class="empty__icon"><app-icon [name]="icon()" [size]="28" /></span>
+  <h3 class="empty__title">{{ heading() }}</h3>
+  @if (text()) {
+    <p class="empty__text">{{ text() }}</p>
+  }
+  <ng-content />
+</div>

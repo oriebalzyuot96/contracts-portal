@@ -1,0 +1,90 @@
+@use 'abstracts' as *;
+
+.skip-link {
+  position: fixed;
+  inset-block-start: rem(8px);
+  inset-inline-start: rem(8px);
+  z-index: z('toast');
+  padding: rem(10px) rem(16px);
+  border-radius: var(--radius);
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 600;
+  text-decoration: none;
+  translate: 0 -200%;
+  transition: translate var(--duration) var(--ease);
+
+  &:focus-visible {
+    translate: 0 0;
+  }
+}
+
+.shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-block-size: 100dvh;
+
+  @include nav-desktop {
+    grid-template-columns: rem($sidebar-width) minmax(0, 1fr);
+    transition: grid-template-columns var(--duration) var(--ease);
+
+    &--collapsed {
+      grid-template-columns: rem($sidebar-collapsed) minmax(0, 1fr);
+    }
+  }
+
+  &__side {
+    @include nav-mobile {
+      position: fixed;
+      inset-block: 0;
+      inset-inline-start: 0;
+      z-index: z('drawer');
+      inline-size: min(rem($sidebar-width), 86vw);
+      translate: -100% 0;
+      transition: translate var(--duration) var(--ease);
+
+      :host-context([dir='rtl']) & {
+        translate: 100% 0;
+      }
+    }
+  }
+
+  &--nav-open &__side {
+    @include nav-mobile {
+      translate: 0 0;
+      box-shadow: var(--shadow);
+
+      :host-context([dir='rtl']) & {
+        translate: 0 0;
+      }
+    }
+  }
+
+  &__scrim {
+    @include reset-button;
+    position: fixed;
+    inset: 0;
+    z-index: z('drawer') - 1;
+    background: var(--overlay);
+
+    @include nav-desktop {
+      display: none;
+    }
+  }
+
+  &__main {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+
+  &__content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+
+    &:focus {
+      outline: none;
+    }
+  }
+}

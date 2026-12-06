@@ -1,0 +1,37 @@
+@use 'abstracts' as *;
+
+:host {
+  display: block;
+}
+
+.seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: rem(4px);
+  padding: rem(4px);
+  border-radius: var(--radius-md);
+  background: var(--surface-head);
+
+  &__opt {
+    @include reset-button;
+    flex: 1 1 auto;
+    min-block-size: rem(38px);
+    padding-inline: rem(14px);
+    border-radius: var(--radius);
+    font-size: fs(14);
+    font-weight: 600;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    transition: background-color var(--duration) var(--ease), color var(--duration) var(--ease);
+
+    &:hover {
+      color: var(--text);
+    }
+
+    &[aria-checked='true'] {
+      background: var(--surface-raised);
+      color: var(--primary-text);
+      box-shadow: var(--shadow-sm);
+    }
+  }
+}

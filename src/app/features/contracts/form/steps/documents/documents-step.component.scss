@@ -1,0 +1,79 @@
+@use 'abstracts' as *;
+
+:host {
+  @include stack(16px);
+}
+
+.drop {
+  @include stack(10px);
+  align-items: center;
+  padding: rem(32px) rem(20px);
+  border: 2px dashed var(--primary-line);
+  border-radius: var(--radius-lg);
+  background: var(--primary-soft);
+  text-align: center;
+  transition: background-color var(--duration) var(--ease), border-color var(--duration) var(--ease);
+
+  &--over {
+    border-color: var(--primary);
+    background: var(--primary-soft-strong);
+  }
+
+  &--invalid {
+    border-color: var(--danger-text);
+  }
+
+  &__icon {
+    @include flex-center;
+    inline-size: rem(60px);
+    block-size: rem(60px);
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    color: var(--primary-text);
+  }
+
+  &__title {
+    font-size: fs(16);
+    font-weight: 700;
+  }
+
+  &__hint {
+    font-size: fs(13);
+    color: var(--text-muted);
+  }
+}
+
+.files {
+  @include stack(10px);
+}
+
+.file {
+  display: flex;
+  align-items: center;
+  gap: rem(12px);
+  padding: rem(12px) rem(14px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+
+  &--main {
+    border-color: var(--primary-line);
+    background: var(--primary-soft);
+  }
+
+  .cell {
+    flex: 1;
+  }
+
+  &__badge {
+    @include flex-center;
+    flex: none;
+    inline-size: rem(42px);
+    block-size: rem(42px);
+    border-radius: var(--radius);
+    background: var(--danger-bg);
+    color: var(--danger-text);
+    font-size: fs(11);
+    font-weight: 700;
+  }
+}

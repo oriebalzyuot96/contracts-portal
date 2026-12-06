@@ -1,0 +1,132 @@
+@use 'abstracts' as *;
+
+.contracts-table {
+  min-inline-size: rem(980px);
+
+  .col-check {
+    inline-size: rem(52px);
+    padding-inline-end: 0;
+  }
+
+  .row--selected td {
+    background: var(--primary-soft);
+  }
+
+  .row--mine td:first-child {
+    box-shadow: inset 3px 0 0 var(--primary);
+  }
+}
+
+[dir='rtl'] .contracts-table .row--mine td:first-child {
+  box-shadow: inset -3px 0 0 var(--primary);
+}
+
+.cell__title--regular {
+  font-weight: 500;
+}
+
+.contract-cell {
+  display: flex;
+  align-items: center;
+  gap: rem(12px);
+  min-inline-size: 0;
+  max-inline-size: rem(340px);
+
+  &__icon {
+    @include flex-center;
+    flex: none;
+    inline-size: rem(40px);
+    block-size: rem(40px);
+    border-radius: var(--radius);
+    background: var(--primary-soft);
+    color: var(--primary-text);
+  }
+
+  &__link {
+    color: var(--text);
+    text-decoration: none;
+
+    &:is(:hover, :focus-visible) {
+      color: var(--primary-text);
+      text-decoration: underline;
+    }
+  }
+}
+
+.recipients {
+  display: flex;
+  align-items: center;
+  gap: rem(12px);
+}
+
+.stack-avatars {
+  display: flex;
+
+  .avatar {
+    border: 2px solid var(--surface);
+
+    & + .avatar {
+      margin-inline-start: rem(-8px);
+    }
+
+    &[data-state='done'] {
+      background: var(--success-bg);
+      color: var(--success-text);
+    }
+
+    &[data-state='current'] {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    &[data-state='rejected'] {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+    }
+  }
+}
+
+.progress {
+  @include stack(5px);
+  min-inline-size: rem(110px);
+
+  &__label {
+    font-size: fs(13);
+    color: var(--text-secondary);
+  }
+
+  &__bar {
+    display: block;
+    block-size: rem(6px);
+    border-radius: var(--radius-pill);
+    background: var(--surface-head);
+    overflow: hidden;
+  }
+
+  &__fill {
+    display: block;
+    block-size: 100%;
+    border-radius: inherit;
+    background: var(--success-dot);
+    transition: inline-size var(--duration) var(--ease);
+  }
+}
+
+.mine-tag {
+  display: block;
+  margin-block-start: rem(4px);
+  font-size: fs(12);
+  font-weight: 700;
+  color: var(--primary-text);
+}
+
+.expiring {
+  color: var(--warning-text);
+  font-weight: 600;
+}
+
+.card-row {
+  &.row--mine {
+    border-inline-start: 3px solid var(--primary);
+  }
+}

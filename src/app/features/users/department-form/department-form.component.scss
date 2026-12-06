@@ -1,0 +1,10 @@
+@use 'abstracts' as *;
+
+.department-form {
+  @include stack(18px);
+}
+
+.input--mono {
+  font-family: var(--font-mono);
+  letter-spacing: 0.06em;
+}

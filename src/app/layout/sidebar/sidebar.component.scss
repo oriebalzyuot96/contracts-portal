@@ -1,0 +1,188 @@
+@use 'abstracts' as *;
+
+:host {
+  display: block;
+}
+
+.side {
+  position: sticky;
+  inset-block-start: 0;
+  display: flex;
+  flex-direction: column;
+  gap: rem(18px);
+  block-size: 100dvh;
+  overflow-y: auto;
+  padding: rem(20px) rem(14px);
+  border-inline-end: 1px solid var(--border-soft);
+  background: var(--surface-sunken);
+
+  &__brand {
+    display: flex;
+    align-items: center;
+    gap: rem(12px);
+    padding: rem(2px) rem(8px) rem(10px);
+  }
+
+  &__logo {
+    @include flex-center;
+    flex: none;
+    inline-size: rem(44px);
+    block-size: rem(44px);
+    border-radius: var(--radius-md);
+    background: var(--primary);
+    color: var(--on-primary);
+  }
+
+  &__brand-text {
+    @include stack(0);
+    flex: 1;
+    min-inline-size: 0;
+    line-height: 1.2;
+
+    b {
+      font-size: fs(20);
+      letter-spacing: -0.01em;
+    }
+
+    span {
+      font-size: fs(13);
+      color: var(--text-muted);
+    }
+  }
+
+  &__close {
+    @include nav-desktop {
+      display: none;
+    }
+  }
+
+  &__nav {
+    flex: 1;
+
+    ul {
+      @include stack(4px);
+    }
+  }
+
+  &__section {
+    padding: rem(4px) rem(12px) rem(8px);
+    font-size: fs(12);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  &__link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: rem(12px);
+    min-block-size: rem(46px);
+    padding-inline: rem(12px);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-size: fs(15);
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color var(--duration) var(--ease);
+
+    app-icon {
+      color: var(--text-muted);
+    }
+
+    &:is(:hover, :focus-visible) {
+      background: var(--surface-hover);
+    }
+
+    &--active {
+      background: var(--primary-soft);
+      color: var(--primary-text);
+      font-weight: 700;
+
+      app-icon {
+        color: var(--primary-text);
+      }
+
+      &::before {
+        content: '';
+        position: absolute;
+        inset-block: rem(8px);
+        inset-inline-start: rem(-14px);
+        inline-size: rem(4px);
+        border-start-end-radius: rem(3px);
+        border-end-end-radius: rem(3px);
+        background: var(--primary);
+      }
+    }
+  }
+
+  &__label {
+    flex: 1;
+    @include truncate;
+  }
+
+  &__badge {
+    @include flex-center;
+    min-inline-size: rem(22px);
+    block-size: rem(22px);
+    padding-inline: rem(6px);
+    border-radius: var(--radius-pill);
+    background: var(--badge-bg);
+    color: var(--badge-text);
+    font-size: fs(12);
+    font-weight: 700;
+  }
+
+  &__collapse {
+    @include reset-button;
+    display: none;
+    align-items: center;
+    gap: rem(12px);
+    min-block-size: rem(42px);
+    padding-inline: rem(12px);
+    border-radius: var(--radius);
+    color: var(--text-muted);
+    font-size: fs(14);
+
+    &:hover {
+      background: var(--surface-hover);
+    }
+
+    @include nav-desktop {
+      display: flex;
+    }
+  }
+
+  &--collapsed {
+    @include nav-desktop {
+      align-items: center;
+
+      .side__brand-text,
+      .side__label,
+      .side__section {
+        display: none;
+      }
+
+      .side__brand {
+        padding-inline: 0;
+      }
+
+      .side__link {
+        justify-content: center;
+        inline-size: rem(52px);
+        padding-inline: 0;
+      }
+
+      .side__badge {
+        position: absolute;
+        inset-block-start: rem(2px);
+        inset-inline-end: rem(2px);
+      }
+
+      .side__collapse app-icon {
+        rotate: 180deg;
+      }
+    }
+  }
+}

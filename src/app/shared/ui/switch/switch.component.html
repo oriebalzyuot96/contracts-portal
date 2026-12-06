@@ -1,0 +1,16 @@
+<button
+  type="button"
+  role="switch"
+  class="switch"
+  [attr.aria-checked]="checked()"
+  [disabled]="disabled()"
+  (click)="checked.set(!checked())"
+>
+  <span class="switch__text">
+    <span class="switch__label">{{ label() }}</span>
+    @if (hint()) {
+      <span class="switch__hint">{{ hint() }}</span>
+    }
+  </span>
+  <span class="switch__track" aria-hidden="true"><span class="switch__thumb"></span></span>
+</button>

@@ -1,0 +1,77 @@
+<div class="toolbar">
+  <div class="search-box">
+    <app-icon name="search" [size]="18" />
+    <label class="visually-hidden" for="departments-search">{{ 'departments.search' | t }}</label>
+    <input id="departments-search" class="input" type="search" autocomplete="off" [value]="query()" [placeholder]="'departments.searchPlaceholder' | t" (input)="onSearch($event)" />
+  </div>
+</div>
+
+<div class="table-wrap">
+  @if (rows().length) {
+    <div class="table-scroll desktop-only">
+      <table class="table departments-table">
+        <caption class="visually-hidden">{{ 'users.tab.departments' | t }}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{{ 'departments.name' | t }}</th>
+            <th scope="col">{{ 'departments.code' | t }}</th>
+            <th scope="col">{{ 'departments.members' | t }}</th>
+            <th scope="col">{{ 'col.status' | t }}</th>
+            <th scope="col" class="table__actions"><span class="visually-hidden">{{ 'col.actions' | t }}</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of rows(); track r.department.id) {
+            <tr>
+              <td>
+                <div class="person">
+                  <span class="dep-icon" aria-hidden="true"><app-icon name="building" [size]="18" /></span>
+                  <span class="cell__title">{{ r.department.name }}</span>
+                </div>
+              </td>
+              <td><code class="code">{{ r.department.code }}</code></td>
+              <td>
+                @if (r.members) {
+                  <button type="button" class="link" (click)="viewUsers(r.department)">{{ 'departments.memberCount' | t: { count: r.members } }}</button>
+                } @else {
+                  <span class="muted">{{ 'departments.noMembers' | t }}</span>
+                }
+              </td>
+              <td><app-pill [tone]="tone(r.department)">{{ (r.department.active ? 'departments.active' : 'departments.inactive') | t }}</app-pill></td>
+              <td class="table__actions">
+                <div class="row-actions">
+                  <app-menu [items]="ui.departmentMenu(r.department)" [label]="'departments.actionsFor' | t: { name: r.department.name }" (picked)="ui.runDepartment(r.department, $event)" />
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <ul class="cards mobile-only">
+      @for (r of rows(); track r.department.id) {
+        <li class="card-row">
+          <div class="card-row__top">
+            <span class="dep-icon" aria-hidden="true"><app-icon name="building" [size]="18" /></span>
+            <div class="cell">
+              <span class="cell__title">{{ r.department.name }}</span>
+              <span class="cell__sub"><code class="code">{{ r.department.code }}</code></span>
+            </div>
+            <app-menu [items]="ui.departmentMenu(r.department)" [label]="'departments.actionsFor' | t: { name: r.department.name }" (picked)="ui.runDepartment(r.department, $event)" />
+          </div>
+          <div class="card-row__meta">
+            <app-pill [tone]="tone(r.department)">{{ (r.department.active ? 'departments.active' : 'departments.inactive') | t }}</app-pill>
+            <span class="muted">{{ 'departments.memberCount' | t: { count: r.members } }}</span>
+          </div>
+        </li>
+      }
+    </ul>
+  } @else if (query()) {
+    <app-empty-state icon="search" [heading]="'empty.noMatchTitle' | t" [text]="'departments.noMatchText' | t" />
+  } @else {
+    <app-empty-state icon="building" [heading]="'departments.emptyTitle' | t" [text]="'departments.emptyText' | t">
+      <button type="button" class="btn btn--primary" (click)="ui.addDepartment()"><app-icon name="plus" [size]="18" />{{ 'departments.add' | t }}</button>
+    </app-empty-state>
+  }
+</div>
