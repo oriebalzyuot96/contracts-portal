@@ -25,6 +25,7 @@ import { ContractFormState } from './contract-form.state';
 import { FORM_STEPS, FormStep } from './contract-form.types';
 import { BasicsStepComponent } from './steps/basics/basics-step.component';
 import { DocumentsStepComponent } from './steps/documents/documents-step.component';
+import { FieldsStepComponent } from './steps/fields/fields-step.component';
 import { RecipientsStepComponent } from './steps/recipients/recipients-step.component';
 import { ReviewStepComponent } from './steps/review/review-step.component';
 import { SettingsStepComponent } from './steps/settings/settings-step.component';
@@ -40,6 +41,7 @@ const STEP_META: readonly StepMeta[] = [
   { id: FormStep.Basics, label: 'wizard.basics', hint: 'wizard.basicsHint', icon: 'file' },
   { id: FormStep.Documents, label: 'wizard.documents', hint: 'wizard.documentsHint', icon: 'upload' },
   { id: FormStep.Recipients, label: 'wizard.recipients', hint: 'wizard.recipientsHint', icon: 'users' },
+  { id: FormStep.Fields, label: 'wizard.fields', hint: 'wizard.fieldsHint', icon: 'edit' },
   { id: FormStep.Settings, label: 'wizard.settings', hint: 'wizard.settingsHint', icon: 'sliders' },
   { id: FormStep.Review, label: 'wizard.review', hint: 'wizard.reviewHint', icon: 'check' },
 ];
@@ -53,6 +55,7 @@ const STEP_META: readonly StepMeta[] = [
     BasicsStepComponent,
     DocumentsStepComponent,
     RecipientsStepComponent,
+    FieldsStepComponent,
     SettingsStepComponent,
     ReviewStepComponent,
     TranslatePipe,
@@ -97,6 +100,8 @@ export class ContractFormComponent {
   });
   protected readonly isLast = computed(() => this.state.index() === FORM_STEPS.length - 1);
   protected readonly current = computed(() => STEP_META[this.state.index()]);
+  /** The editors need the width, so the step list shrinks to its numbers while fields are prepared. */
+  protected readonly rail = computed(() => this.state.step() === FormStep.Fields);
 
   constructor() {
     effect(() => {
@@ -211,6 +216,10 @@ export class ContractFormComponent {
 
   private scrollTop(): void {
     this.document.defaultView?.scrollTo({ top: 0 });
-    queueMicrotask(() => this.host.nativeElement.querySelector<HTMLElement>('.step-title')?.focus({ preventScroll: true }));
+    queueMicrotask(() => {
+      const root = this.host.nativeElement;
+      root.querySelector<HTMLElement>('.steps__item[aria-current="step"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      root.querySelector<HTMLElement>('.step-title')?.focus({ preventScroll: true });
+    });
   }
 }

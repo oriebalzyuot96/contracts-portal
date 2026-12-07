@@ -1,0 +1,34 @@
+@let c = crop();
+<dc-wce-dialog [heading]="(isChart() ? 'WORD_EDITOR_CHART' : 'WORD_EDITOR_PICTURE_TITLE') | translate" [closeLabel]="'WORD_EDITOR_CLOSE' | translate" testId="picture-dialog" [width]="520" [full]="true" (closed)="closed.emit()">
+  <section class="wce-group" aria-labelledby="pic-alt">
+    <h3 id="pic-alt">{{ 'WORD_EDITOR_PICTURE_ALT' | translate }}</h3>
+    <dc-wce-textarea [label]="'WORD_EDITOR_PICTURE_ALT' | translate" [caption]="'WORD_EDITOR_PICTURE_ALT_HINT' | translate" testId="picture-alt" [rows]="3" [maxLength]="maxAlt"
+      [value]="alt()" (valueChange)="alt.set($event)" />
+  </section>
+
+  @if (!isChart()) {
+  <section class="wce-group" aria-labelledby="pic-crop">
+    <div class="wce-head">
+      <h3 id="pic-crop">{{ 'WORD_EDITOR_PICTURE_CROP' | translate }}</h3>
+      <dc-wce-button size="sm" variant="plain" testId="picture-crop-reset" [disabled]="!cropped()" (click)="reset()">{{ 'WORD_EDITOR_PICTURE_CROP_RESET' | translate }}</dc-wce-button>
+    </div>
+    <div class="wce-crop">
+      <div class="wce-grid2">
+        @for (e of edges; track e.key) {
+          <dc-wce-text-field type="number" dir="ltr" inputMode="decimal" [min]="0" [max]="95" [step]="1" [caption]="e.label | translate" [label]="e.label | translate"
+            [testId]="'picture-crop-' + e.key" [value]="percent(c[e.key])" (committed)="setEdge(e.key, $event)" />
+        }
+      </div>
+      <figure class="wce-preview" data-testid="picture-preview" [attr.aria-busy]="!previewLoaded()">
+        @if (!previewLoaded()) { <dc-wce-skeleton kind="preview" testId="picture-preview-skeleton" /> }
+        <img [src]="src()" [alt]="alt()" [style.object-view-box]="viewBox()" [class.wce-loading-img]="!previewLoaded()" (load)="previewLoaded.set(true)" (error)="previewLoaded.set(true)" />
+      </figure>
+    </div>
+  </section>
+  }
+
+  <div dialog-footer class="wce-foot">
+    <dc-wce-button testId="picture-cancel" (click)="closed.emit()">{{ 'WORD_EDITOR_CANCEL' | translate }}</dc-wce-button>
+    <dc-wce-button variant="primary" testId="picture-apply" (click)="apply()">{{ 'WORD_EDITOR_APPLY' | translate }}</dc-wce-button>
+  </div>
+</dc-wce-dialog>

@@ -1,0 +1,11 @@
+@for (badge of badges(); track badge.key) {
+  <span
+    class="tob"
+    aria-hidden="true"
+    data-testid="pdf-tab-badge"
+    [class.tob-selected]="badge.selected"
+    [style.left.px]="badge.x * zoom()"
+    [style.top.px]="badge.y * zoom()"
+    >{{ badge.number }}</span
+  >
+}

@@ -1,0 +1,259 @@
+<div class="bk-scrim" (click)="close()"></div>
+<section
+  class="bk-dialog"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="pdf-booklet-title"
+  aria-describedby="pdf-booklet-intro"
+  data-testid="pdf-booklet-panel"
+  (keydown)="onKeydown($event)"
+>
+  <header class="bk-head">
+    <h2 id="pdf-booklet-title" class="bk-title" tabindex="-1" data-dialog-title>
+      {{ 'PDF_EDITOR_BOOKLET_TITLE' | translate }}
+    </h2>
+    <button
+      type="button"
+      class="bk-close"
+      data-testid="pdf-booklet-close"
+      [attr.aria-label]="'PDF_EDITOR_FEATURE_CLOSE' | translate"
+      (click)="close()"
+    >
+      <mat-icon aria-hidden="true">close</mat-icon>
+    </button>
+  </header>
+
+  <p id="pdf-booklet-intro" class="bk-hint">{{ 'PDF_EDITOR_BOOKLET_INTRO' | translate }}</p>
+
+  @if (service.blockedReason(); as reason) {
+    <p
+      id="pdf-booklet-blocked"
+      class="bk-notice bk-notice-blocked"
+      data-testid="pdf-booklet-blocked"
+    >
+      <mat-icon aria-hidden="true">block</mat-icon>
+      <span>{{ blockKeys[reason] | translate }}</span>
+    </p>
+  }
+
+  @let settings = service.settings();
+  <div class="bk-body">
+    <div class="bk-form">
+      <div class="bk-card bk-pair">
+        <div class="bk-field">
+          <label class="bk-label" for="pdf-booklet-size">{{
+            'PDF_EDITOR_BOOKLET_SIZE' | translate
+          }}</label>
+          <dc-pdf-feature-select
+            inputId="pdf-booklet-size"
+            data-testid="pdf-booklet-size"
+            [options]="sizeOptions"
+            [value]="settings.size"
+            (picked)="onSize($event)"
+          />
+        </div>
+        <div class="bk-field">
+          <label class="bk-label" for="pdf-booklet-orientation">{{
+            'PDF_EDITOR_BOOKLET_ORIENTATION' | translate
+          }}</label>
+          <dc-pdf-feature-select
+            inputId="pdf-booklet-orientation"
+            data-testid="pdf-booklet-orientation"
+            [options]="orientationOptions"
+            [value]="settings.orientation"
+            (picked)="onOrientation($event)"
+          />
+        </div>
+      </div>
+
+      <fieldset class="bk-group" aria-describedby="pdf-booklet-binding-hint">
+        <legend class="bk-label">{{ 'PDF_EDITOR_BOOKLET_BINDING' | translate }}</legend>
+        <div class="bk-row">
+          @for (binding of bindings; track binding) {
+            <label class="bk-choice">
+              <input
+                type="radio"
+                name="pdf-booklet-binding"
+                [value]="binding"
+                [checked]="binding === settings.binding"
+                [attr.data-testid]="'pdf-booklet-binding-' + binding"
+                (change)="onBinding($event)"
+              />
+              {{ bindingKeys[binding] | translate }}
+            </label>
+          }
+        </div>
+        <p id="pdf-booklet-binding-hint" class="bk-hint" data-testid="pdf-booklet-binding-hint">
+          {{ bindingHintKey() | translate }}
+        </p>
+      </fieldset>
+
+      <div class="bk-card">
+        <div class="bk-field">
+          <label class="bk-label" for="pdf-booklet-creep">{{
+            'PDF_EDITOR_BOOKLET_CREEP' | translate
+          }}</label>
+          <input
+            id="pdf-booklet-creep"
+            class="bk-input bk-creep"
+            type="number"
+            inputmode="decimal"
+            min="0"
+            step="0.1"
+            dir="ltr"
+            aria-describedby="pdf-booklet-creep-hint"
+            data-testid="pdf-booklet-creep"
+            [attr.max]="maxCreep"
+            [value]="settings.creepMm"
+            (change)="onCreep($event)"
+          />
+          <p id="pdf-booklet-creep-hint" class="bk-hint">
+            {{ 'PDF_EDITOR_BOOKLET_CREEP_HINT' | translate: { max: maxCreep } }}
+          </p>
+        </div>
+
+        <div class="bk-marks">
+          <label class="bk-mark">
+            <input
+              type="checkbox"
+              data-testid="pdf-booklet-fold-marks"
+              [checked]="settings.foldMarks"
+              (change)="service.patch({ foldMarks: checked($event) })"
+            />
+            {{ 'PDF_EDITOR_BOOKLET_FOLD_MARKS' | translate }}
+          </label>
+          <label class="bk-mark">
+            <input
+              type="checkbox"
+              data-testid="pdf-booklet-crop-marks"
+              [checked]="settings.cropMarks"
+              (change)="service.patch({ cropMarks: checked($event) })"
+            />
+            {{ 'PDF_EDITOR_BOOKLET_CROP_MARKS' | translate }}
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="bk-preview">
+      <dl class="bk-facts" data-testid="pdf-booklet-facts">
+        <div class="bk-fact">
+          <dt>{{ 'PDF_EDITOR_BOOKLET_PAGES' | translate }}</dt>
+          <dd data-testid="pdf-booklet-pages">{{ service.pageCount() }}</dd>
+        </div>
+        <div class="bk-fact">
+          <dt>{{ 'PDF_EDITOR_BOOKLET_SHEETS' | translate }}</dt>
+          <dd data-testid="pdf-booklet-sheets">{{ service.sheetCount() }}</dd>
+        </div>
+        <div class="bk-fact">
+          <dt>{{ 'PDF_EDITOR_BOOKLET_BLANKS' | translate }}</dt>
+          <dd data-testid="pdf-booklet-blanks">{{ service.blankCount() }}</dd>
+        </div>
+      </dl>
+
+      <div class="bk-order-card">
+        <table class="bk-order" data-testid="pdf-booklet-order">
+          <caption class="bk-caption">
+            {{
+              'PDF_EDITOR_BOOKLET_ORDER' | translate
+            }}
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">{{ 'PDF_EDITOR_BOOKLET_ORDER_COL_SIDE' | translate }}</th>
+              <th scope="col">{{ 'PDF_EDITOR_BOOKLET_ORDER_COL_PAGES' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (side of service.previewSides(); track $index) {
+              @let left = side.left === null ? ('PDF_EDITOR_BOOKLET_BLANK' | translate) : side.left;
+              @let right =
+                side.right === null ? ('PDF_EDITOR_BOOKLET_BLANK' | translate) : side.right;
+              <tr data-testid="pdf-booklet-side">
+                <th scope="row">
+                  {{
+                    'PDF_EDITOR_BOOKLET_ORDER_SIDE'
+                      | translate
+                        : {
+                            sheet: side.sheet,
+                            side:
+                              (side.side === Side.Front
+                                ? 'PDF_EDITOR_BOOKLET_SIDE_FRONT'
+                                : 'PDF_EDITOR_BOOKLET_SIDE_BACK'
+                              ) | translate,
+                          }
+                  }}
+                </th>
+                <td>
+                  <span
+                    class="bk-sheet"
+                    role="img"
+                    dir="ltr"
+                    [attr.aria-label]="
+                      'PDF_EDITOR_BOOKLET_ORDER_PAGES_LABEL'
+                        | translate: { left: left, right: right }
+                    "
+                  >
+                    <span
+                      class="bk-half"
+                      data-testid="pdf-booklet-left"
+                      [class.bk-blank]="side.left === null"
+                      >{{ side.left ?? '–' }}</span
+                    >
+                    <span
+                      class="bk-half"
+                      data-testid="pdf-booklet-right"
+                      [class.bk-blank]="side.right === null"
+                      >{{ side.right ?? '–' }}</span
+                    >
+                  </span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        @if (service.hiddenSides() > 0) {
+          <p class="bk-hint bk-more" data-testid="pdf-booklet-more">
+            {{ 'PDF_EDITOR_BOOKLET_ORDER_MORE' | translate: { n: service.hiddenSides() } }}
+          </p>
+        }
+      </div>
+    </div>
+  </div>
+
+  <p class="bk-status" role="status" aria-live="polite" data-testid="pdf-booklet-status">
+    @if (service.check() === Check.Checking) {
+      {{ 'PDF_EDITOR_BOOKLET_CHECKING' | translate }}
+    } @else if (service.status() === Status.Working) {
+      {{ 'PDF_EDITOR_BOOKLET_WORKING' | translate }}
+    } @else if (service.status() === Status.Failed) {
+      {{ 'PDF_EDITOR_BOOKLET_FAILED' | translate }}
+    } @else if (service.status() === Status.Done) {
+      {{ 'PDF_EDITOR_BOOKLET_DONE' | translate }}
+    } @else if (service.check() === Check.Ready) {
+      {{ 'PDF_EDITOR_BOOKLET_COPY_HINT' | translate }}
+    }
+  </p>
+
+  <footer class="bk-footer">
+    <button type="button" class="bk-btn" data-testid="pdf-booklet-cancel" (click)="close()">
+      {{
+        (service.status() === Status.Done
+          ? 'PDF_EDITOR_FEATURE_CLOSE'
+          : 'PDF_EDITOR_FEATURE_CANCEL'
+        ) | translate
+      }}
+    </button>
+    <button
+      type="button"
+      class="bk-btn bk-btn-primary"
+      data-testid="pdf-booklet-create"
+      [disabled]="!service.canCreate()"
+      [attr.aria-describedby]="service.blockedReason() ? 'pdf-booklet-blocked' : null"
+      (click)="create()"
+    >
+      <mat-icon aria-hidden="true">menu_book</mat-icon>
+      {{ 'PDF_EDITOR_BOOKLET_CREATE' | translate }}
+    </button>
+  </footer>
+</section>

@@ -1,0 +1,13 @@
+<dc-wce-progress-ring [value]="ratio()" />
+<div class="wce-text">
+  <strong data-testid="sign-progress" aria-live="polite">{{ complete() ? ('WORD_EDITOR_ALL_DONE' | translate) : ('WORD_EDITOR_SIGN_PROGRESS' | translate: { done: progress().done, total: progress().total }) }}</strong>
+  <dc-wce-dropdown class="wce-signer" [label]="'WORD_EDITOR_RECIPIENT' | translate" testId="sign-as" [options]="signerChoices()" [value]="activeSigner()" (changed)="signing.setSigner($event)" />
+</div>
+<dc-wce-icon-button icon="up" [label]="'WORD_EDITOR_PREV_FIELD' | translate" testId="prev-field" (click)="signing.stepField(Step.Back)" />
+@if (complete()) {
+  <dc-wce-button variant="primary" icon="check" testId="finish-signing" (click)="signing.finish()">{{ 'WORD_EDITOR_FINISH' | translate }}</dc-wce-button>
+} @else if (!started()) {
+  <dc-wce-button variant="primary" iconEnd="down" testId="start-signing" (click)="start()">{{ 'WORD_EDITOR_START_SIGNING' | translate }}</dc-wce-button>
+} @else {
+  <dc-wce-button variant="primary" iconEnd="down" testId="next-field" (click)="next()">{{ 'WORD_EDITOR_NEXT_FIELD' | translate }}</dc-wce-button>
+}

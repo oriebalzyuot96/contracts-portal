@@ -1,0 +1,394 @@
+@let src = source();
+@let e = edit();
+@let box = imageBox();
+<dc-wce-dialog
+  [heading]="'WORD_EDITOR_INSERT_IMAGE' | translate"
+  [closeLabel]="'WORD_EDITOR_CLOSE' | translate"
+  testId="insert-picture-dialog"
+  [width]="760"
+  [full]="true"
+  (closed)="closed.emit()"
+>
+  <div class="wce-pic" [class.wce-empty]="!src">
+    <div class="wce-pic-main">
+      @if (src) {
+        <div
+          #stage
+          class="wce-stage"
+          dir="ltr"
+          data-testid="insert-picture-stage"
+          [class.wce-pannable]="zoom() > zoomRange.min"
+          (pointerdown)="onPointerDown($event)"
+          (pointermove)="onPointerMove($event)"
+          (pointerup)="onPointerUp($event)"
+          (pointercancel)="onPointerUp($event)"
+          (dragover)="onDragOver($event)"
+          (dragleave)="dragOver.set(false)"
+          (drop)="onDrop($event)"
+        >
+          <div
+            #frame
+            class="wce-frame"
+            [style.--wce-pic-ratio]="oriented().w / oriented().h"
+            [style.--wce-pic-zoom]="zoom() / 100"
+            [style.translate]="pan().x + 'px ' + pan().y + 'px'"
+          >
+            <img
+              class="wce-turned"
+              [src]="src.url"
+              alt=""
+              draggable="false"
+              [style.width.%]="box.width"
+              [style.height.%]="box.height"
+              [style.transform]="box.transform"
+              [style.filter]="filter()"
+            />
+            <div
+              class="wce-crop-box"
+              tabindex="0"
+              role="group"
+              data-testid="insert-picture-crop"
+              [attr.aria-label]="'WORD_EDITOR_PICTURE_CROP_AREA' | translate"
+              aria-describedby="insert-picture-crop-hint"
+              [style.left.%]="e.crop.x * 100"
+              [style.top.%]="e.crop.y * 100"
+              [style.width.%]="e.crop.w * 100"
+              [style.height.%]="e.crop.h * 100"
+              (keydown)="onCropKey($event)"
+            >
+              @for (h of handles; track h) {
+                <span class="wce-handle" [attr.data-handle]="h" aria-hidden="true"></span>
+              }
+            </div>
+          </div>
+        </div>
+        <p id="insert-picture-crop-hint" class="wce-hint">
+          {{ 'WORD_EDITOR_PICTURE_CROP_HINT' | translate }}
+        </p>
+        <div class="wce-tools">
+          <dc-wce-icon-button
+            icon="rotateLeft"
+            size="sm"
+            [label]="'WORD_EDITOR_ROTATE_LEFT' | translate"
+            [tooltip]="'WORD_EDITOR_ROTATE_LEFT' | translate"
+            testId="insert-picture-rotate-left"
+            (click)="turn(-1)"
+          />
+          <dc-wce-icon-button
+            icon="rotateRight"
+            size="sm"
+            [label]="'WORD_EDITOR_ROTATE_RIGHT' | translate"
+            [tooltip]="'WORD_EDITOR_ROTATE_RIGHT' | translate"
+            testId="insert-picture-rotate-right"
+            (click)="turn(1)"
+          />
+          <dc-wce-icon-button
+            icon="flipH"
+            size="sm"
+            [label]="'WORD_EDITOR_FLIP_HORIZONTAL' | translate"
+            [tooltip]="'WORD_EDITOR_FLIP_HORIZONTAL' | translate"
+            testId="insert-picture-flip-h"
+            [pressed]="e.flipH"
+            (click)="flip(true)"
+          />
+          <dc-wce-icon-button
+            icon="flipV"
+            size="sm"
+            [label]="'WORD_EDITOR_FLIP_VERTICAL' | translate"
+            [tooltip]="'WORD_EDITOR_FLIP_VERTICAL' | translate"
+            testId="insert-picture-flip-v"
+            [pressed]="e.flipV"
+            (click)="flip(false)"
+          />
+          <span class="wce-spacer"></span>
+          <dc-wce-file-button
+            look="button"
+            icon="upload"
+            [accept]="accept"
+            [label]="'WORD_EDITOR_PICTURE_REPLACE' | translate"
+            testId="insert-picture-replace"
+            (fileChosen)="choose($event)"
+            >{{ 'WORD_EDITOR_PICTURE_REPLACE' | translate }}</dc-wce-file-button
+          >
+        </div>
+      } @else {
+        <div
+          class="wce-drop"
+          [class.wce-over]="dragOver()"
+          (dragover)="onDragOver($event)"
+          (dragleave)="dragOver.set(false)"
+          (drop)="onDrop($event)"
+        >
+          <dc-wce-file-button
+            look="area"
+            icon="image"
+            [accept]="accept"
+            [busy]="loading()"
+            [label]="'WORD_EDITOR_PICTURE_CHOOSE' | translate"
+            testId="insert-picture-file"
+            boxTestId="insert-picture-drop"
+            (fileChosen)="choose($event)"
+          >
+            <span>{{ 'WORD_EDITOR_PICTURE_DROP' | translate }}</span>
+            <small>{{ 'WORD_EDITOR_PICTURE_TYPES' | translate: { mb: maxMb } }}</small>
+          </dc-wce-file-button>
+        </div>
+      }
+      @if (error(); as err) {
+        <p class="wce-error" role="alert" data-testid="insert-picture-error">
+          {{ err.key | translate: err.params }}
+        </p>
+      }
+    </div>
+
+    @if (src) {
+      <div class="wce-pic-side">
+        <figure class="wce-result" data-testid="insert-picture-preview">
+          <div class="wce-result-box" dir="ltr" [style.aspect-ratio]="resultBox().ratio">
+            <div
+              class="wce-result-pic"
+              [style.width.%]="resultBox().width"
+              [style.height.%]="resultBox().height"
+              [style.left.%]="resultBox().left"
+              [style.top.%]="resultBox().top"
+            >
+              <img
+                class="wce-turned"
+                [src]="src.url"
+                [alt]="alt()"
+                draggable="false"
+                [style.width.%]="box.width"
+                [style.height.%]="box.height"
+                [style.transform]="box.transform"
+                [style.filter]="filter()"
+              />
+            </div>
+          </div>
+          <figcaption dir="ltr">
+            {{ displayCm().w }} × {{ displayCm().h }} cm · {{ estimate() }}
+          </figcaption>
+        </figure>
+
+        <dc-wce-segmented
+          [options]="tabs"
+          [value]="tab()"
+          [label]="'WORD_EDITOR_PICTURE_SECTIONS' | translate"
+          [columns]="4"
+          (changed)="tab.set($event)"
+        />
+
+        @switch (tab()) {
+          @case (Tab.Crop) {
+            <section class="wce-group" aria-labelledby="insert-picture-aspect">
+              <div class="wce-head">
+                <h3 id="insert-picture-aspect">{{ 'WORD_EDITOR_PICTURE_ASPECT' | translate }}</h3>
+                <dc-wce-button
+                  size="sm"
+                  variant="plain"
+                  testId="insert-picture-crop-reset"
+                  (click)="resetCrop()"
+                  >{{ 'WORD_EDITOR_PICTURE_RESET' | translate }}</dc-wce-button
+                >
+              </div>
+              <dc-wce-segmented
+                [options]="aspects"
+                [value]="aspect()"
+                [label]="'WORD_EDITOR_PICTURE_ASPECT' | translate"
+                [columns]="3"
+                (changed)="pickAspect($event)"
+              />
+              <dc-wce-slider
+                [label]="'WORD_EDITOR_ZOOM' | translate"
+                unit="%"
+                testId="insert-picture-zoom"
+                [min]="zoomRange.min"
+                [max]="zoomRange.max"
+                [step]="10"
+                [value]="zoom()"
+                (valueChange)="setZoom($event)"
+              />
+              @if (zoom() > zoomRange.min) {
+                <p class="wce-hint">{{ 'WORD_EDITOR_PICTURE_PAN_HINT' | translate }}</p>
+              }
+            </section>
+          }
+          @case (Tab.Adjust) {
+            <section class="wce-group" aria-labelledby="insert-picture-filters">
+              <h3 id="insert-picture-filters">{{ 'WORD_EDITOR_PICTURE_FILTERS' | translate }}</h3>
+              <div class="wce-filters">
+                @for (f of filters; track f.id) {
+                  <button
+                    type="button"
+                    class="wce-filter"
+                    [attr.aria-pressed]="activeFilter() === f.id"
+                    [attr.data-testid]="'insert-picture-filter-' + f.id"
+                    (click)="pickFilter(f.id)"
+                  >
+                    <span class="wce-thumb"
+                      ><img
+                        [src]="src.url"
+                        alt=""
+                        draggable="false"
+                        [style.filter]="f.css"
+                        [style.transform]="box.thumb"
+                    /></span>
+                    <span>{{ f.label | translate }}</span>
+                  </button>
+                }
+              </div>
+              @for (s of sliders; track s.key) {
+                <dc-wce-slider
+                  [label]="s.label | translate"
+                  unit="%"
+                  [testId]="'insert-picture-' + s.key"
+                  [min]="adjustRange.min"
+                  [max]="adjustRange.max"
+                  [step]="5"
+                  [value]="percent(e.adjust[s.key])"
+                  (valueChange)="setAdjust(s.key, $event)"
+                />
+              }
+            </section>
+          }
+          @case (Tab.Size) {
+            <section class="wce-group" aria-labelledby="insert-picture-size">
+              <div class="wce-head">
+                <h3 id="insert-picture-size">{{ 'WORD_EDITOR_PICTURE_SIZE' | translate }}</h3>
+                <dc-wce-button
+                  size="sm"
+                  variant="plain"
+                  icon="fitWidth"
+                  testId="insert-picture-fit"
+                  [disabled]="fitted()"
+                  (click)="fitWidth()"
+                  >{{ 'WORD_EDITOR_PICTURE_FIT_WIDTH' | translate }}</dc-wce-button
+                >
+              </div>
+              <div class="wce-size">
+                <dc-wce-text-field
+                  type="number"
+                  dir="ltr"
+                  inputMode="decimal"
+                  [min]="0.2"
+                  [step]="0.1"
+                  [caption]="'WORD_EDITOR_PICTURE_WIDTH_CM' | translate"
+                  [label]="'WORD_EDITOR_PICTURE_WIDTH_CM' | translate"
+                  testId="insert-picture-width"
+                  [value]="displayCm().w"
+                  (committed)="setSide(Side.Width, $event)"
+                />
+                <dc-wce-icon-button
+                  icon="lock"
+                  size="sm"
+                  [label]="'WORD_EDITOR_PICTURE_LOCK_RATIO' | translate"
+                  [tooltip]="'WORD_EDITOR_PICTURE_LOCK_RATIO' | translate"
+                  testId="insert-picture-lock"
+                  [pressed]="lockRatio()"
+                  (click)="toggleLock()"
+                />
+                <dc-wce-text-field
+                  type="number"
+                  dir="ltr"
+                  inputMode="decimal"
+                  [min]="0.2"
+                  [step]="0.1"
+                  [caption]="'WORD_EDITOR_PICTURE_HEIGHT_CM' | translate"
+                  [label]="'WORD_EDITOR_PICTURE_HEIGHT_CM' | translate"
+                  testId="insert-picture-height"
+                  [value]="displayCm().h"
+                  (committed)="setSide(Side.Height, $event)"
+                />
+              </div>
+              <p class="wce-hint" dir="ltr" data-testid="insert-picture-px">
+                {{ displayPx().w }} × {{ displayPx().h }} px
+              </p>
+            </section>
+            <section class="wce-group" aria-labelledby="insert-picture-format">
+              <h3 id="insert-picture-format">{{ 'WORD_EDITOR_PICTURE_FORMAT' | translate }}</h3>
+              @if (unchanged()) {
+                <p class="wce-hint" data-testid="insert-picture-format-note">
+                  {{ 'WORD_EDITOR_PICTURE_FORMAT_ORIGINAL' | translate: { size: estimate() } }}
+                </p>
+              } @else if (outType() === 'image/png') {
+                <p class="wce-hint" data-testid="insert-picture-format-note">
+                  {{ 'WORD_EDITOR_PICTURE_FORMAT_PNG' | translate: { size: estimate() } }}
+                </p>
+              } @else {
+                <p class="wce-hint" data-testid="insert-picture-format-note">
+                  {{ 'WORD_EDITOR_PICTURE_FORMAT_JPEG' | translate: { size: estimate() } }}
+                </p>
+              }
+              @if (outType() === 'image/jpeg') {
+                <dc-wce-slider
+                  [label]="'WORD_EDITOR_PICTURE_QUALITY' | translate"
+                  unit="%"
+                  testId="insert-picture-quality"
+                  [min]="40"
+                  [max]="100"
+                  [step]="5"
+                  [value]="quality()"
+                  (valueChange)="setQuality($event)"
+                />
+              }
+            </section>
+          }
+          @case (Tab.Details) {
+            <section class="wce-group">
+              <dc-wce-textarea
+                [label]="'WORD_EDITOR_PICTURE_ALT' | translate"
+                [caption]="'WORD_EDITOR_PICTURE_ALT' | translate"
+                testId="insert-picture-alt"
+                [rows]="3"
+                [maxLength]="maxAlt"
+                [value]="alt()"
+                (valueChange)="alt.set($event)"
+              />
+              <p class="wce-hint">{{ 'WORD_EDITOR_PICTURE_ALT_HINT' | translate }}</p>
+            </section>
+            <section class="wce-group" aria-labelledby="insert-picture-wrap">
+              <h3 id="insert-picture-wrap">{{ 'WORD_EDITOR_WRAP' | translate }}</h3>
+              <dc-wce-segmented
+                [options]="wraps"
+                [value]="wrap()"
+                [label]="'WORD_EDITOR_WRAP' | translate"
+                [columns]="2"
+                (changed)="wrap.set($event)"
+              />
+            </section>
+          }
+        }
+      </div>
+    }
+  </div>
+
+  <div dialog-footer class="wce-foot">
+    @if (src) {
+      <dc-wce-button
+        size="sm"
+        variant="plain"
+        testId="insert-picture-start-over"
+        [disabled]="unchanged() && fitted()"
+        (click)="startOver()"
+        >{{ 'WORD_EDITOR_PICTURE_START_OVER' | translate }}</dc-wce-button
+      >
+    }
+    <span class="wce-spacer"></span>
+    <dc-wce-button testId="insert-picture-cancel" (click)="closed.emit()">{{
+      'WORD_EDITOR_CANCEL' | translate
+    }}</dc-wce-button>
+    <dc-wce-button
+      testId="insert-picture-insert"
+      [disabled]="!src || busy()"
+      [busy]="busy()"
+      (click)="insert(false)"
+      >{{ 'WORD_EDITOR_PICTURE_INSERT_EDITED' | translate }}</dc-wce-button
+    >
+    <dc-wce-button
+      variant="primary"
+      testId="insert-picture-as-is"
+      [disabled]="!src || busy()"
+      (click)="insert(true)"
+      >{{ 'WORD_EDITOR_PICTURE_USE_AS_IS' | translate }}</dc-wce-button
+    >
+  </div>
+</dc-wce-dialog>

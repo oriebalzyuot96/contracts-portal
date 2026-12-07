@@ -1,0 +1,5 @@
+:host { display: block; }
+.wce-empty-state { display: grid; justify-items: center; gap: 6px; padding: 22px 12px; text-align: center; color: var(--wce-muted); }
+.wce-glyph { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: var(--wce-accent-soft); color: var(--wce-accent); }
+.wce-heading { margin: 4px 0 0; font: 600 var(--fs-13-5) var(--wce-font-ui); color: var(--wce-ink); }
+.wce-hint { margin: 0; max-width: 28ch; font-size: var(--fs-12-5); line-height: 1.5; }

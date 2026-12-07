@@ -1,0 +1,268 @@
+<div class="it-scrim" (click)="close()"></div>
+<section
+  class="it-dialog"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="pdf-splitrange-title"
+  aria-describedby="pdf-splitrange-intro"
+  data-testid="pdf-splitrange-panel"
+  [attr.aria-busy]="service.busy()"
+  (keydown)="onKeydown($event)"
+>
+  <header class="it-head">
+    <h2 id="pdf-splitrange-title" class="it-title" tabindex="-1" data-dialog-title>
+      {{ 'PDF_EDITOR_SPLIT_RANGE_TITLE' | translate }}
+    </h2>
+    <button
+      type="button"
+      class="it-close"
+      data-testid="pdf-splitrange-close"
+      [attr.aria-label]="'PDF_EDITOR_FEATURE_CLOSE' | translate"
+      (click)="close()"
+    >
+      <mat-icon aria-hidden="true">close</mat-icon>
+    </button>
+  </header>
+
+  <p id="pdf-splitrange-intro" class="it-hint">{{ 'PDF_EDITOR_SPLIT_RANGE_INTRO' | translate }}</p>
+
+  @if (service.blocked(); as reason) {
+    <p class="it-notice it-notice-warning" data-testid="pdf-splitrange-blocked">
+      <mat-icon aria-hidden="true">block</mat-icon>
+      <span>{{ blockKeys[reason] | translate }}</span>
+    </p>
+  } @else {
+    @if (service.signed()) {
+      <p class="it-notice it-notice-info" data-testid="pdf-splitrange-signed">
+        <mat-icon aria-hidden="true">verified</mat-icon>
+        <span>{{ 'PDF_EDITOR_SPLIT_RANGE_SIGNED' | translate }}</span>
+      </p>
+    }
+
+    <section class="sr-card">
+      <div class="sr-field" role="group" aria-labelledby="pdf-splitrange-mode-label">
+        <span id="pdf-splitrange-mode-label" class="sr-card-title">{{
+          'PDF_EDITOR_SPLIT_RANGE_MODE' | translate
+        }}</span>
+        <div class="sr-segments">
+          @for (mode of modes; track mode) {
+            <button
+              type="button"
+              class="sr-segment"
+              [attr.data-testid]="'pdf-splitrange-mode-' + mode"
+              [attr.aria-pressed]="service.mode() === mode"
+              (click)="service.mode.set(mode)"
+            >
+              <mat-icon aria-hidden="true">{{ modeIcons[mode] }}</mat-icon>
+              {{ modeKeys[mode] | translate }}
+            </button>
+          }
+        </div>
+      </div>
+
+      @switch (service.mode()) {
+        @case (Mode.Ranges) {
+          <div class="sr-field sr-divided">
+            <label class="it-label" for="pdf-splitrange-ranges">{{
+              'PDF_EDITOR_SPLIT_RANGE_RANGES' | translate
+            }}</label>
+            <input
+              #ranges
+              id="pdf-splitrange-ranges"
+              class="it-input"
+              type="text"
+              autocomplete="off"
+              dir="ltr"
+              data-testid="pdf-splitrange-ranges"
+              aria-describedby="pdf-splitrange-ranges-hint"
+              [value]="service.ranges()"
+              [attr.aria-invalid]="!!service.problem()"
+              (input)="onRanges(ranges)"
+            />
+            <p
+              id="pdf-splitrange-ranges-hint"
+              class="sr-hint"
+              [class.sr-problem]="!!service.problem()"
+            >
+              @if (service.problem(); as problem) {
+                <span data-testid="pdf-splitrange-problem">{{
+                  problemKeys[problem]
+                    | translate: { token: service.problemToken(), pages: host.pagesCount() | pdfPages }
+                }}</span>
+              } @else {
+                {{ 'PDF_EDITOR_SPLIT_RANGE_RANGES_HINT_PAGES' | translate: { pages: host.pagesCount() | pdfPages } }}
+              }
+            </p>
+          </div>
+        }
+        @case (Mode.Every) {
+          <div class="sr-field sr-divided">
+            <label class="it-label" for="pdf-splitrange-every">{{
+              'PDF_EDITOR_SPLIT_RANGE_EVERY' | translate
+            }}</label>
+            <input
+              #every
+              id="pdf-splitrange-every"
+              class="it-input sr-every"
+              type="number"
+              min="1"
+              step="1"
+              inputmode="numeric"
+              data-testid="pdf-splitrange-every"
+              aria-describedby="pdf-splitrange-every-hint"
+              [value]="service.every()"
+              [attr.aria-invalid]="!!service.problem()"
+              (input)="onEvery(every)"
+            />
+            <p
+              id="pdf-splitrange-every-hint"
+              class="sr-hint"
+              [class.sr-problem]="!!service.problem()"
+            >
+              @if (service.problem(); as problem) {
+                <span data-testid="pdf-splitrange-problem">{{
+                  problemKeys[problem]
+                    | translate: { token: service.problemToken(), pages: host.pagesCount() | pdfPages }
+                }}</span>
+              } @else {
+                {{ 'PDF_EDITOR_SPLIT_RANGE_EVERY_HINT' | translate }}
+              }
+            </p>
+          </div>
+        }
+      }
+
+      <div class="sr-field sr-divided">
+        <label class="it-label" for="pdf-splitrange-pattern">{{
+          'PDF_EDITOR_SPLIT_RANGE_PATTERN' | translate
+        }}</label>
+        <input
+          #pattern
+          id="pdf-splitrange-pattern"
+          class="it-input sr-pattern"
+          type="text"
+          autocomplete="off"
+          dir="auto"
+          data-testid="pdf-splitrange-pattern"
+          aria-describedby="pdf-splitrange-pattern-hint"
+          [value]="service.pattern()"
+          (input)="onPattern(pattern)"
+        />
+        <p id="pdf-splitrange-pattern-hint" class="sr-hint">
+          {{ 'PDF_EDITOR_SPLIT_RANGE_PATTERN_HINT' | translate }}
+        </p>
+      </div>
+    </section>
+
+    @if (service.files().length) {
+      <section class="sr-card" aria-labelledby="pdf-splitrange-files-title">
+        <h3 id="pdf-splitrange-files-title" class="sr-card-title">
+          {{ 'PDF_EDITOR_SPLIT_RANGE_FILES' | translate: { n: service.files().length } }}
+        </h3>
+        <ol class="sr-list" data-testid="pdf-splitrange-files">
+          @for (file of service.files(); track file.index) {
+            <li class="sr-row" data-testid="pdf-splitrange-file">
+              <span class="sr-tile" aria-hidden="true"><mat-icon>description</mat-icon></span>
+              <span class="sr-text">
+                <span class="sr-name" dir="auto" data-testid="pdf-splitrange-name">{{
+                  file.fileName
+                }}</span>
+                <span class="sr-meta" data-testid="pdf-splitrange-pages">
+                  @if (file.pages.length === 1) {
+                    {{ 'PDF_EDITOR_SPLIT_RANGE_PAGES_ONE' | translate: { first: file.firstPage } }}
+                  } @else {
+                    {{
+                      'PDF_EDITOR_SPLIT_RANGE_PAGES'
+                        | translate
+                          : { first: file.firstPage, last: file.lastPage, n: file.pages.length }
+                    }}
+                  }
+                </span>
+              </span>
+              <button
+                type="button"
+                class="it-btn sr-download"
+                [attr.data-testid]="'pdf-splitrange-download-' + file.index"
+                [attr.aria-label]="
+                  'PDF_EDITOR_SPLIT_RANGE_DOWNLOAD_LABEL' | translate: { name: file.fileName }
+                "
+                [attr.aria-disabled]="service.busy()"
+                (click)="download(file.index)"
+              >
+                <mat-icon aria-hidden="true">download</mat-icon>
+                {{ 'PDF_EDITOR_SPLIT_RANGE_DOWNLOAD' | translate }}
+              </button>
+            </li>
+          }
+        </ol>
+      </section>
+    }
+  }
+
+  @if (service.progress(); as progress) {
+    <div class="sr-progress">
+      <label class="it-label" for="pdf-splitrange-progress">{{
+        'PDF_EDITOR_SPLIT_RANGE_PROGRESS' | translate
+      }}</label>
+      <progress
+        id="pdf-splitrange-progress"
+        data-testid="pdf-splitrange-progress"
+        [value]="progress.value"
+        [max]="progress.max"
+      ></progress>
+    </div>
+  }
+
+  <p class="sr-status" role="status" aria-live="polite" data-testid="pdf-splitrange-status">
+    @switch (service.stage()) {
+      @case (Stage.Preparing) {
+        {{ 'PDF_EDITOR_SPLIT_RANGE_PREPARING' | translate }}
+      }
+      @case (Stage.Working) {
+        {{
+          'PDF_EDITOR_SPLIT_RANGE_WORKING'
+            | translate
+              : { n: (service.progress()?.value ?? 0) + 1, total: service.progress()?.max ?? 1 }
+        }}
+      }
+      @case (Stage.Zipping) {
+        {{
+          'PDF_EDITOR_SPLIT_RANGE_ZIPPING' | translate: { percent: service.progress()?.value ?? 0 }
+        }}
+      }
+      @case (Stage.Done) {
+        {{ 'PDF_EDITOR_SPLIT_RANGE_DONE' | translate }}
+      }
+      @case (Stage.Cancelled) {
+        {{ 'PDF_EDITOR_SPLIT_RANGE_CANCELLED' | translate }}
+      }
+      @case (Stage.Failed) {
+        {{ 'PDF_EDITOR_SPLIT_RANGE_FAILED' | translate }}
+      }
+    }
+  </p>
+
+  <footer class="it-footer">
+    @if (stoppable()) {
+      <button type="button" class="it-btn" data-testid="pdf-splitrange-stop" (click)="stop()">
+        <mat-icon aria-hidden="true">stop_circle</mat-icon>
+        {{ 'PDF_EDITOR_SPLIT_RANGE_STOP' | translate }}
+      </button>
+    }
+    <button type="button" class="it-btn" data-testid="pdf-splitrange-cancel" (click)="close()">
+      {{ 'PDF_EDITOR_FEATURE_CLOSE' | translate }}
+    </button>
+    @if (!service.blocked()) {
+      <button
+        type="button"
+        class="it-btn it-btn-primary"
+        data-testid="pdf-splitrange-zip"
+        [attr.aria-disabled]="!service.canSave()"
+        (click)="downloadAll()"
+      >
+        <mat-icon aria-hidden="true">folder_zip</mat-icon>
+        {{ 'PDF_EDITOR_SPLIT_RANGE_ZIP' | translate }}
+      </button>
+    }
+  </footer>
+</section>

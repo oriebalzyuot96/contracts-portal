@@ -38,7 +38,7 @@
 }
 
 @mixin focus-ring {
-  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline: var(--cp-focus-ring-width) solid var(--cp-focus-ring);
   outline-offset: 2px;
 }
 

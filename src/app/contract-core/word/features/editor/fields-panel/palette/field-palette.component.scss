@@ -1,0 +1,155 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.wce-overline {
+  display: block;
+  margin: 8px 2px 2px;
+  color: var(--wce-muted);
+  font-size: var(--fs-11);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+.wce-signers {
+  display: grid;
+  gap: 6px;
+}
+.wce-signer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding-inline: 4px 6px;
+  border: 1px solid var(--wce-line);
+  border-radius: 12px;
+  background: var(--wce-surface);
+  transition:
+    border-color var(--wce-dur-fast) var(--wce-ease),
+    background-color var(--wce-dur-fast) var(--wce-ease),
+    box-shadow var(--wce-dur-fast) var(--wce-ease);
+}
+.wce-signer:hover,
+.wce-signer:focus-visible {
+  border-color: color-mix(in oklab, var(--signer) 50%, var(--wce-line));
+}
+.wce-signer.wce-on {
+  border-color: var(--signer);
+  background: color-mix(in oklab, var(--signer) 9%, var(--wce-surface));
+  box-shadow: inset 3px 0 0 var(--signer);
+}
+:host-context([dir='rtl']) .wce-signer.wce-on {
+  box-shadow: inset -3px 0 0 var(--signer);
+}
+.wce-who {
+  --wce-btn-padding: 3px;
+  --wce-btn-radius: 50%;
+  --wce-btn-cursor: grab;
+  touch-action: none;
+}
+/* The name reads as text until it is hovered or edited. */
+.wce-name {
+  flex: 1;
+  --wce-control-min-height: 30px;
+  --wce-control-padding: 3px 6px;
+  --wce-control-radius: 8px;
+  --wce-control-border: transparent;
+  --wce-control-bg: transparent;
+  --wce-control-font: 600 var(--fs-13) var(--wce-font-ui);
+}
+.wce-name:hover,
+.wce-name:focus-within {
+  --wce-control-border: var(--wce-line);
+  --wce-control-bg: var(--wce-surface);
+}
+.wce-add-signer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.wce-add-signer dc-wce-text-field {
+  flex: 1;
+  --wce-control-min-height: 34px;
+}
+
+.wce-hint {
+  margin: 4px 2px 2px;
+  font-size: var(--fs-12);
+}
+
+.wce-detect {
+  --wce-btn-padding: 10px 12px;
+  --wce-btn-gap: 10px;
+  --wce-btn-border: 1px dashed color-mix(in oklab, var(--wce-accent) 55%, var(--wce-line));
+  --wce-btn-hover-border: var(--wce-accent);
+  --wce-btn-radius: 12px;
+  --wce-btn-bg: color-mix(in oklab, var(--wce-accent) 6%, var(--wce-surface));
+  --wce-btn-hover-bg: color-mix(in oklab, var(--wce-accent) 11%, var(--wce-surface));
+  --wce-btn-color: var(--wce-ink);
+  margin-top: 6px;
+}
+.wce-detect dc-wce-icon {
+  color: var(--wce-accent);
+}
+.wce-detect-text {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+.wce-detect-text b {
+  font-size: var(--fs-13);
+}
+.wce-detect-text small {
+  font-size: var(--fs-11-5);
+  color: var(--wce-muted);
+}
+
+.wce-group-title {
+  margin: 12px 2px 4px;
+  letter-spacing: 0.06em;
+}
+.wce-items {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.wce-item {
+  --wce-btn-min-height: 40px;
+  --wce-btn-padding: 6px 8px;
+  --wce-btn-gap: 8px;
+  --wce-btn-border: 1px solid var(--wce-line);
+  --wce-btn-hover-border: color-mix(in oklab, var(--signer) 45%, var(--wce-line));
+  --wce-btn-radius: 10px;
+  --wce-btn-bg: var(--wce-surface);
+  --wce-btn-color: var(--wce-ink);
+  --wce-btn-font: 500 var(--fs-12-5)/1.2 var(--wce-font-ui);
+  --wce-btn-cursor: grab;
+  --wce-btn-hover-shadow: var(--wce-shadow-sm);
+  min-width: 0;
+  touch-action: none;
+  user-select: none;
+}
+.wce-ico {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border-radius: 8px;
+  color: var(--signer);
+  background: color-mix(in oklab, var(--signer) 12%, transparent);
+}
+.wce-lbl {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wce-name-fixed {
+  padding: 3px 6px;
+  font: 600 var(--fs-13) var(--wce-font-ui);
+  color: var(--wce-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

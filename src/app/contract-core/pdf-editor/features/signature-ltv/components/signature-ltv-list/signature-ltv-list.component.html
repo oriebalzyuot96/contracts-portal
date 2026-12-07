@@ -1,0 +1,50 @@
+@if (ltv.available) {
+  <section
+    class="ll"
+    data-testid="pdf-signature-ltv-list"
+    [class.is-rtl]="rtl()"
+    [attr.dir]="rtl() ? 'rtl' : 'ltr'"
+    [attr.aria-busy]="working()"
+  >
+    <header class="ll-head">
+      <h3 class="ll-title">{{ 'PDF_EDITOR_LTV_LIST_TITLE' | translate }}</h3>
+      <button
+        type="button"
+        class="ll-refresh"
+        data-testid="pdf-ltv-refresh"
+        [attr.aria-label]="'PDF_EDITOR_LTV_REFRESH' | translate"
+        [disabled]="working()"
+        (click)="refresh()"
+      >
+        <mat-icon aria-hidden="true">refresh</mat-icon>
+      </button>
+    </header>
+
+    @if (working()) {
+      <p class="ll-status" role="status" data-testid="pdf-ltv-working">
+        {{ 'PDF_EDITOR_LTV_WORKING' | translate }}
+      </p>
+    } @else if (failed()) {
+      <p class="ll-error" role="alert" data-testid="pdf-ltv-failed">
+        {{ 'PDF_EDITOR_LTV_FAILED' | translate }}
+      </p>
+    } @else if (!ltv.infos().length) {
+      <p class="ll-status" role="status" data-testid="pdf-ltv-none">
+        {{ 'PDF_EDITOR_LTV_NONE' | translate }}
+      </p>
+    } @else {
+      <ul class="ll-list dc-plain-list">
+        @for (info of ltv.infos(); track info.fieldName) {
+          <li class="ll-item" [attr.data-field]="info.fieldName">
+            <bdi class="ll-name">{{
+              isGeneratedFieldName(info.fieldName)
+                ? ('PDF_EDITOR_LTV_FIELD_N' | translate: { n: $index + 1 })
+                : info.fieldName
+            }}</bdi>
+            <dc-pdf-signature-ltv [info]="info" />
+          </li>
+        }
+      </ul>
+    }
+  </section>
+}

@@ -1,0 +1,81 @@
+:host {
+  display: contents;
+}
+
+.wce-ld {
+  display: grid;
+  gap: 12px;
+}
+
+.wce-hint {
+  margin: -6px 0 0;
+  color: var(--wce-muted);
+  font-size: var(--fs-12);
+}
+
+.wce-ld-places {
+  display: grid;
+  gap: 2px;
+  max-height: 200px;
+  margin: 0;
+  padding: 4px;
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid var(--wce-line);
+  border-radius: 10px;
+  background: var(--wce-surface);
+
+  .wce-hint {
+    margin: 0;
+    padding: 12px;
+    text-align: center;
+  }
+}
+
+.wce-ld-place {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  padding: 7px 10px;
+  padding-inline-start: calc(10px + var(--wce-ld-level, 0) * 14px);
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--wce-ink);
+  font-family: var(--wce-font-ui);
+  font-size: var(--fs-13);
+  text-align: start;
+  cursor: pointer;
+
+  span {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  em {
+    flex: 1;
+    overflow: hidden;
+    color: var(--wce-muted);
+    font-size: var(--fs-12);
+    font-style: normal;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  &:hover,
+  &:focus-visible {
+    background: var(--wce-accent-soft);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--wce-focus);
+    outline-offset: -2px;
+  }
+  &[aria-selected='true'] {
+    background: var(--wce-accent);
+    color: var(--wce-on-accent);
+
+    em {
+      color: inherit;
+    }
+  }
+}

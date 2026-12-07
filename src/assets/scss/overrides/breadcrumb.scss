@@ -1,0 +1,39 @@
+.breadcrumb-color {
+  color: var(--darrk-black-level-2);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: var(--fs-14);
+  font-style: normal;
+  font-weight: 500;
+  line-height: normal;
+  cursor: pointer;
+
+  ol > li:last-child,
+  .last-breadcrumb {
+    color: var(--brand-text);
+  }
+}
+
+.title-page {
+  color: var(--darrk-black-level-2);
+  font-size: var(--fs-24);
+  font-style: normal;
+  font-weight: 800;
+  line-height: normal;
+  margin-bottom: 15px;
+}
+.xng-breadcrumb-item {
+  letter-spacing: 0 !important;
+}
+@media (max-width: 975px) {
+  .ngb-dp-month {
+    width: 16rem !important;
+  }
+
+  .ngb-dp-day,
+  .ngb-dp-weekday {
+    width: 5rem !important;
+    height: 3rem;
+  }
+}

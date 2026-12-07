@@ -1,0 +1,31 @@
+<dc-wce-dialog [heading]="'WORD_EDITOR_SPECIAL_TITLE' | translate" [closeLabel]="'WORD_EDITOR_CLOSE' | translate" testId="special-char-dialog" [width]="520" [full]="true" (closed)="closed.emit()">
+  <section class="wce-group">
+    <div class="wce-grid2">
+      <dc-wce-dropdown [label]="'WORD_EDITOR_SPECIAL_BLOCK' | translate" testId="special-block" [options]="blockOptions" [value]="block()" (changed)="block.set($event)" />
+      <dc-wce-text-field [label]="'WORD_EDITOR_SPECIAL_SEARCH' | translate" [caption]="'WORD_EDITOR_SPECIAL_SEARCH' | translate" testId="special-search" [value]="query()" (valueChange)="query.set($event)" />
+    </div>
+    <ul class="wce-special-grid" role="listbox" [attr.aria-label]="'WORD_EDITOR_SPECIAL_TITLE' | translate" data-testid="special-grid">
+      @for (c of shown(); track c.code) {
+        <li role="presentation">
+          <button type="button" class="wce-special" role="option" [attr.data-testid]="'special-' + c.code.toString(16)" [attr.aria-selected]="selected()?.code === c.code"
+            [attr.aria-label]="c.char + ' U+' + c.code.toString(16).toUpperCase()" (click)="pick(c)" (dblclick)="pick(c); insert(c)">{{ c.char }}</button>
+        </li>
+      } @empty {
+        <li class="wce-hint" data-testid="special-empty">{{ 'WORD_EDITOR_SPECIAL_EMPTY' | translate }}</li>
+      }
+    </ul>
+    <p class="wce-hint" data-testid="special-detail" aria-live="polite">
+      @if (selected(); as c) {
+        <span class="wce-special-big" dir="auto">{{ c.char }}</span> {{ code() }}
+      } @else {
+        {{ 'WORD_EDITOR_SPECIAL_PICK' | translate }}
+      }
+    </p>
+  </section>
+
+  <div dialog-footer class="wce-foot">
+    <dc-wce-button testId="special-favourite" [disabled]="!selected()" (click)="toggleFavourite()">{{ (favourite() ? 'WORD_EDITOR_SPECIAL_UNFAVOURITE' : 'WORD_EDITOR_SPECIAL_FAVOURITE') | translate }}</dc-wce-button>
+    <dc-wce-button testId="special-close" (click)="closed.emit()">{{ 'WORD_EDITOR_CLOSE' | translate }}</dc-wce-button>
+    <dc-wce-button variant="primary" testId="special-insert" [disabled]="!selected()" (click)="insert()">{{ 'WORD_EDITOR_INSERT' | translate }}</dc-wce-button>
+  </div>
+</dc-wce-dialog>

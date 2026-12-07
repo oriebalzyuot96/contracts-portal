@@ -1,0 +1,5 @@
+:host { display: grid; gap: 8px; }
+.wce-who { display: flex; align-items: center; gap: 8px; font-size: var(--fs-12-5); }
+.wce-counter { justify-self: end; color: var(--wce-muted); font-size: var(--fs-11); }
+.wce-row-actions { display: flex; justify-content: flex-end; gap: 6px; }
+.wce-confirm { display: grid; gap: 6px; padding: 8px; border-radius: 10px; background: var(--wce-chip); font-size: var(--fs-12-5); }

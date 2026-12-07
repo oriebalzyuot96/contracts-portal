@@ -1,0 +1,175 @@
+.canvas-slot {
+  display: contents;
+
+  &.viewer-renderer {
+    display: block;
+    position: relative;
+    flex: 1 1 auto;
+    align-self: stretch;
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+.canvas-container-1 {
+  width: 100%;
+  height: inherit;
+  position: relative;
+  background-color: var(--surface);
+  padding-top: 0;
+  overflow: auto;
+  overflow-anchor: none;
+  margin: 0 0 20px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.canvas-container-2 {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.canvas-container-3 {
+  width: 100%;
+  height: 100%;
+}
+
+.canvas-container-4 {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.canvas-container-5 {
+  height: 100%;
+  margin: 0 auto;
+}
+
+.pdf-thumbnails-disabled,
+.toolbar-editor--fields-disabled {
+  pointer-events: none;
+  cursor: progress;
+  opacity: 0.75;
+  user-select: none;
+  transition: opacity var(--dur-fast) ease-in-out;
+}
+
+.pdf-editor-field-batch-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 50001;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+  background: var(--surface-neutral-100-a45);
+}
+
+.pdf-page-container {
+  background-color: var(--surface-orange-63);
+}
+
+.pdf-canvas {
+  direction: ltr;
+  position: absolute;
+  border: solid 1px var(--border-neutral-95-2);
+  box-shadow: 5px 5px 10px var(--shadow-neutral-85);
+  overflow: scroll;
+}
+
+.canvas-container-6-zoom-1 {
+  opacity: 0;
+  margin: 20px;
+  position: relative;
+  overflow-anchor: none;
+}
+
+.canvas-container-6 {
+  opacity: 1;
+  position: relative;
+  padding-bottom: 50px;
+  overflow-anchor: none;
+}
+
+.pdf-large-view {
+  display: flex;
+  width: 100%;
+  min-height: 0;
+  align-items: stretch;
+
+  .canvas-container-1 {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: auto !important;
+    // The pages' scrollbar is always there, faint, so a long document shows that it scrolls; it
+    // darkens and thickens under the pointer, over a faint track.
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+    scrollbar-color: var(--editor-scrollbar-thumb) transparent;
+
+    &::-webkit-scrollbar {
+      width: 12px;
+      height: 12px;
+    }
+
+    &::-webkit-scrollbar-track {
+      margin-block: 6px;
+      border-radius: 999px;
+      background: transparent;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      min-block-size: 40px;
+      border-radius: 999px;
+      border: 4px solid transparent;
+      background-clip: padding-box;
+      background-color: var(--editor-scrollbar-thumb);
+    }
+
+    &::-webkit-scrollbar-corner {
+      background: transparent;
+    }
+
+    &:hover,
+    &:focus-within {
+      scrollbar-color: var(--scrollbar-thumb) transparent;
+
+      &::-webkit-scrollbar-track {
+        background: var(--editor-scrollbar-track);
+      }
+
+      &::-webkit-scrollbar-thumb {
+        border-width: 3px;
+        background-color: var(--scrollbar-thumb);
+      }
+
+      &::-webkit-scrollbar-thumb:hover,
+      &::-webkit-scrollbar-thumb:active {
+        background-color: var(--scrollbar-thumb-hover);
+      }
+    }
+  }
+
+  @media (hover: none) {
+    .canvas-container-1 {
+      scrollbar-color: var(--scrollbar-thumb) transparent;
+
+      &::-webkit-scrollbar {
+        width: 10px;
+        height: 10px;
+      }
+
+      &::-webkit-scrollbar-thumb {
+        background-color: var(--scrollbar-thumb);
+        border-width: 2px;
+      }
+    }
+  }
+
+  &.toolbar-editor-reverse {
+    flex-direction: row-reverse;
+  }
+}

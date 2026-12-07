@@ -1,0 +1,74 @@
+@use '../../../editor-port/feature-panel' as panel;
+
+:host {
+  display: grid;
+  gap: 12px;
+}
+
+.so-field,
+.so-group {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.so-label {
+  @include panel.label;
+  margin: 0;
+  padding: 0;
+}
+
+.so-input {
+  @include panel.input;
+}
+
+.so-range {
+  width: 100%;
+  min-height: 40px;
+  accent-color: var(--brand);
+  @include panel.focus-ring;
+}
+
+.so-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.so-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  font-size: var(--fs-13);
+  color: var(--text-primary);
+}
+
+.so-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding-block: 8px;
+  padding-inline: 14px;
+  font-size: var(--fs-14);
+  font-weight: 500;
+  background: var(--surface-page);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+
+  &:has(> input:checked) {
+    background: var(--icon-tile-surface);
+    border-color: var(--brand);
+  }
+}
+
+.so-hint {
+  @include panel.body-text;
+  margin: 0;
+  font-size: var(--fs-13);
+}

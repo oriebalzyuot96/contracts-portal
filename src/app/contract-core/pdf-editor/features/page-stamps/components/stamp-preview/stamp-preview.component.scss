@@ -1,0 +1,69 @@
+@use '../../../editor-port/feature-panel' as panel;
+@use '../../../editor-port/dialog-content' as content;
+
+:host {
+  @include content.preview-frame;
+  position: sticky;
+  inset-block-start: 0;
+  gap: 12px;
+  padding: 16px;
+}
+
+.sp-paper {
+  @include panel.paper;
+  width: 100%;
+  max-height: 46vh;
+  margin-inline: auto;
+  container-type: inline-size;
+  box-shadow:
+    0 10px 24px var(--shadow-neutral-0-a10),
+    0 2px 6px var(--shadow-neutral-0-a10);
+}
+
+.sp-page {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+}
+
+.sp-stamp {
+  position: absolute;
+  max-width: none;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.sp-strip {
+  position: absolute;
+  overflow: hidden;
+  pointer-events: none;
+
+  img {
+    position: absolute;
+    max-width: none;
+  }
+}
+
+.sp-note {
+  margin: 0;
+  padding-block: 4px;
+  padding-inline: 12px;
+  font-size: var(--fs-12);
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--text-secondary);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.sp-note-out {
+  color: var(--text-amber-46);
+  background: var(--surface-amber-95);
+  border-color: var(--border-amber-83);
+}

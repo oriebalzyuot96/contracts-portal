@@ -32,7 +32,7 @@
       <div class="note note--warning"><app-icon name="alert" /><div><b>{{ 'details.rejectedReason' | t }}</b><p>{{ existing()?.reason }}</p></div></div>
     }
 
-    <div class="layout">
+    <div class="layout" [class.layout--rail]="rail()">
       <nav class="steps" [attr.aria-label]="'wizard.steps' | t">
         <ol>
           @for (s of steps; track s.id; let i = $index) {
@@ -43,6 +43,7 @@
                 [attr.data-state]="stepState(s.id)"
                 [attr.aria-current]="s.id === state.step() ? 'step' : null"
                 [disabled]="!canJump(s.id)"
+                [attr.title]="rail() ? (s.label | t) : null"
                 (click)="jump(s.id)"
               >
                 <span class="steps__dot" aria-hidden="true">
@@ -78,6 +79,7 @@
             @case (Step.Basics) { <app-basics-step /> }
             @case (Step.Documents) { <app-documents-step /> }
             @case (Step.Recipients) { <app-recipients-step /> }
+            @case (Step.Fields) { <app-fields-step /> }
             @case (Step.Settings) { <app-settings-step /> }
             @case (Step.Review) {
               <app-review-step [consent]="consent()" [consentError]="consentError()" (consentChange)="setConsent($event)" />

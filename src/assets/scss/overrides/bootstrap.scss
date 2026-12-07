@@ -1,0 +1,368 @@
+.row {
+  margin-bottom: 1rem;
+
+  &.no-margin-bottom {
+    margin-bottom: 0;
+  }
+
+  &.no-margin {
+    margin: 0;
+  }
+
+  &.no-padding {
+    padding: 0;
+  }
+}
+
+.row-datepicker-gregorian-hijri {
+  .col-md-6 {
+    padding-right: 0;
+    padding-left: 0;
+    width: unset;
+    flex: 1;
+  }
+
+  .dc-input {
+    border: 0 !important;
+  }
+
+  .col-md-6:first-child {
+    .input-date-group-container::after {
+      content: '';
+      border-left: 2px solid var(--light-primary-2);
+      height: 70%;
+      position: absolute;
+      margin: 0 -3.8px;
+      right: 0;
+      z-index: 201;
+      top: 6px;
+    }
+  }
+
+  .container-input {
+    border: 1px solid var(--light-primary-2) !important;
+    border-radius: 5px;
+  }
+
+  display: flex;
+  --bs-gutter-x: 0;
+  gap: 0 5px;
+  margin-bottom: 0 !important;
+}
+
+.row-datepicker-gregorian-hijri:has(.dc-input.ng-invalid.ng-touched) {
+  .container-input {
+    border: 1px solid var(--error-red--secondary) !important;
+  }
+}
+
+.btn {
+  border: none;
+  box-shadow: none;
+  padding: 8px 24px;
+  outline: none;
+  border-radius: 3px;
+  white-space: nowrap;
+  font-weight: 500;
+  -webkit-transition: all 0.15s ease-out;
+  -moz-transition: all 0.15s ease-out;
+  -o-transition: all 0.15s ease-out;
+  transition: all 0.15s ease-out;
+
+  .spinner {
+    display: flex;
+  }
+
+  &:hover,
+  &:focus,
+  &:active,
+  &:focus:active {
+    outline: none;
+    box-shadow: none;
+    color: var(--white);
+  }
+
+  &[disabled] {
+    opacity: 0.6;
+    pointer-events: none;
+    color: var(--text-color);
+  }
+}
+
+.btn-sm {
+  padding: 4px 16px;
+  min-width: 90px;
+}
+
+.btn-lg {
+  padding: 12px 24px;
+}
+
+.btn-link,
+.btn-transparent {
+  border: none;
+  background: none;
+  box-shadow: none;
+
+  &:hover,
+  &:focus,
+  &:active {
+    transform: none;
+    box-shadow: none;
+  }
+}
+
+.btn-transparent {
+  opacity: 0.8;
+  color: var(--grey-level-17);
+  background: transparent;
+  border: none;
+  box-shadow: none;
+
+  &:hover,
+  &:focus,
+  &:active {
+    background: transparent;
+    opacity: 1;
+    color: var(--text-color);
+  }
+}
+
+a {
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: none;
+  }
+}
+
+.btn-success,
+.btn-secondary,
+.btn-danger,
+.btn-warning,
+.btn-primary {
+  color: var(--dark-grey);
+}
+
+.btn-success {
+  background-color: var(--green) !important;
+
+  &:hover,
+  &:active,
+  &:focus {
+    background-color: var(--surface-green-51) !important;
+  }
+}
+
+.btn-danger {
+  background-color: var(--red) !important;
+
+  &:hover,
+  &:active,
+  &:focus {
+    background-color: var(--dark-red) !important;
+  }
+}
+
+.btn-warning {
+  background-color: var(--yellow) !important;
+
+  &:hover,
+  &:active,
+  &:focus {
+    background-color: var(--dark-yellow) !important;
+  }
+}
+
+.btn-secondary {
+  background-color: var(--surface-indigo-58);
+
+  &:hover,
+  &:active,
+  &:focus {
+    background-color: var(--brand);
+  }
+}
+
+.btn-primary {
+  background-color: var(--surface-blue-88);
+
+  &:hover,
+  &:active,
+  &:focus {
+    background-color: var(--dark-primary);
+  }
+
+  &[disabled] {
+    background-color: var(--surface-blue-88);
+  }
+}
+
+.text-secondary {
+  color: var(--secondary) !important;
+}
+
+a.text-secondary:hover,
+a.text-secondary:focus {
+  color: var(--brand-text) !important;
+}
+
+.text-danger {
+  color: var(--error-red) !important;
+}
+
+a.text-danger:hover,
+a.text-danger:focus {
+  color: var(--text-orange-64) !important;
+}
+
+@media (max-width: 991px) {
+  .section-margin-lg {
+    margin-bottom: 25px;
+  }
+}
+
+--bs-font-sans-serif {
+  font-family: 'AlmaraiRegular', sans-serif !important;
+}
+
+.ngb-dp-arrow-btn {
+  color: var(--brand-text) !important;
+}
+
+.ngb-dp-arrow-btn:hover {
+  opacity: 0.8 !important;
+}
+
+.ngb-dp-weekday {
+  color: var(--brand-text) !important;
+}
+
+.input-date-group-container .mat-icon:hover {
+  color: var(--brand-text) !important;
+}
+
+.ngb-datepicker {
+  z-index: 200 !important;
+
+  .dropdown-menu {
+    z-index: 500;
+  }
+}
+
+.ngb-dp-month {
+  width: 23rem !important;
+}
+
+.ngb-dp-day,
+.ngb-dp-weekday {
+  width: 5rem !important;
+  height: 3rem;
+}
+
+.ngb-dp-arrow {
+  flex: 0 0 auto !important;
+}
+
+.ngb-dp-weekday,
+.ngb-dp-week-number {
+  font-style: unset !important;
+}
+
+@media (max-width: 975px) {
+  .ngb-dp-arrow-btn,
+  .form-select {
+  }
+
+  .ngb-dp-month {
+    width: 16rem !important;
+  }
+
+  .ngb-dp-day,
+  .ngb-dp-weekday {
+    width: 5rem !important;
+    height: 3rem;
+  }
+}
+
+.editor-tooltip {
+  z-index: 12000 !important;
+
+  &.bs-tooltip-top .tooltip-arrow::before {
+    border-top-color: var(--dark-secondary) !important;
+  }
+
+  &.bs-tooltip-bottom .tooltip-arrow::before {
+    border-bottom-color: var(--dark-secondary) !important;
+  }
+
+  &.bs-tooltip-start .tooltip-arrow::before {
+    border-left-color: var(--dark-secondary) !important;
+  }
+
+  &.bs-tooltip-end .tooltip-arrow::before {
+    border-right-color: var(--dark-secondary) !important;
+  }
+
+  .tooltip-inner {
+    background-color: var(--brand);
+  }
+}
+
+.auth-provider-tooltip {
+  // Bootstrap fades the whole tooltip to .9, which lets the form show through the brand fill.
+  --bs-tooltip-opacity: 1;
+  // Bootstrap's tooltip default is $font-size-sm (14px); the design is 13px.
+  --bs-tooltip-font-size: var(--fs-13);
+  --bs-tooltip-border-radius: 12px;
+
+  .tooltip-inner {
+    max-width: 320px;
+    padding: 12px;
+    text-align: start;
+  }
+
+  .auth-provider-tooltip-title {
+    display: block;
+    font-weight: 700;
+    line-height: 1.35;
+    margin-bottom: 4px;
+  }
+
+  .auth-provider-tooltip-body {
+    display: block;
+    line-height: 1.35;
+  }
+}
+
+.plan-card-tooltip {
+  --bs-tooltip-opacity: 1;
+  --bs-tooltip-font-size: var(--fs-12);
+  --bs-tooltip-border-radius: 8px;
+  --bs-tooltip-arrow-width: 16px;
+  --bs-tooltip-arrow-height: 6px;
+
+  .tooltip-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 320px;
+    max-width: 320px;
+    padding: 12px;
+    color: var(--on-fill);
+    line-height: 18px;
+    text-align: start;
+    word-break: break-word;
+    box-shadow:
+      0 4px 6px -2px var(--shadow-indigo-21-a3),
+      0 12px 16px -4px var(--shadow-indigo-21-a8);
+  }
+
+  &__title {
+    font-weight: 600;
+  }
+
+  &__text {
+    font-weight: 500;
+  }
+}

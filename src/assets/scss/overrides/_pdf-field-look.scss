@@ -1,0 +1,50 @@
+// Fields placed on a page: rounded boxes in the recipient's colour with a solid edge and a soft
+// lift, and a ring with round controls while picked. Scoped to the editor root so it out-ranks the
+// field component's own rules.
+#pdf-edtior-viewer dc-pdf-field-view {
+  .field-scene {
+    border-radius: var(--pdf-field-radius, 3px);
+    transition: box-shadow var(--dur-fast) ease;
+  }
+
+  .field-shapes > rect:first-of-type:not(.round) {
+    rx: var(--pdf-field-radius, 3px);
+    ry: var(--pdf-field-radius, 3px);
+    stroke-dasharray: var(--pdf-field-dash, none);
+    stroke-width: var(--pdf-field-stroke-width, 1.5px);
+  }
+
+  .field-text {
+    font-weight: 600;
+  }
+
+  .control-square {
+    width: 24px;
+    height: 24px;
+    background: var(--pdf-field-control-surface);
+    border: 1px solid var(--pdf-field-control-border);
+    border-radius: 50%;
+    box-shadow: 0 6px 14px -6px var(--pdf-field-shadow);
+    transition: transform var(--dur-fast) cubic-bezier(0.2, 0.8, 0.2, 1);
+
+    &:hover,
+    &:focus-visible {
+      transform: scale(1.12);
+    }
+  }
+
+  .gear {
+    border-radius: 6px;
+  }
+}
+
+#pdf-edtior-viewer dc-pdf-field-view.interactive:hover .field-scene,
+#pdf-edtior-viewer dc-pdf-field-view.interactive:focus-within .field-scene {
+  box-shadow: 0 10px 22px -12px var(--pdf-field-shadow);
+}
+
+#pdf-edtior-viewer dc-pdf-field-view:has(.owner-chip-on) .field-scene {
+  box-shadow:
+    0 0 0 1.5px var(--pdf-field-ring),
+    0 10px 24px -14px var(--pdf-field-shadow);
+}

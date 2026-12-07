@@ -1,0 +1,62 @@
+<p class="pdf-search-live" role="status" aria-live="polite" data-testid="pdf-search-live">
+  @let status = search.find();
+  @if (status.state === State.NotFound) {
+    {{ 'PDF_EDITOR_SEARCH_LIVE_NONE' | translate: { query: status.query } }}
+  } @else if (status.total) {
+    {{
+      'PDF_EDITOR_SEARCH_LIVE_MATCH'
+        | translate: { current: status.current, total: status.total, page: currentPage() }
+    }}
+  }
+</p>
+@if (active()) {
+  <div
+    class="pdf-search-tools"
+    role="group"
+    data-testid="pdf-search-tools"
+    [attr.aria-label]="'PDF_EDITOR_SEARCH_COPY_GROUP' | translate"
+  >
+    <button
+      type="button"
+      class="pdf-search-tool"
+      data-testid="pdf-search-copy-match"
+      [disabled]="!search.currentHit()"
+      (click)="copyMatch()"
+    >
+      <mat-icon aria-hidden="true">content_copy</mat-icon>
+      {{ 'PDF_EDITOR_SEARCH_COPY_MATCH' | translate }}
+    </button>
+    <button
+      type="button"
+      class="pdf-search-tool"
+      data-testid="pdf-search-copy-page"
+      (click)="copyPage()"
+    >
+      <mat-icon aria-hidden="true">description</mat-icon>
+      {{ 'PDF_EDITOR_SEARCH_COPY_PAGE' | translate: { n: host.currentPage() + 1 } }}
+    </button>
+    @if (search.canRedact()) {
+      <button type="button" class="pdf-search-tool" data-testid="pdf-search-redact-all" (click)="search.redactMatches()">
+        <mat-icon aria-hidden="true">format_strikethrough</mat-icon>
+        {{ 'PDF_EDITOR_SEARCH_REDACT_ALL' | translate: { count: search.hits().length } }}
+      </button>
+    }
+    @if (search.redacted() !== null) {
+      <span class="pdf-search-note" role="status" data-testid="pdf-search-redacted">
+        {{ 'PDF_EDITOR_SEARCH_REDACTED' | translate: { count: search.redacted() } }}
+      </span>
+    }
+    <span class="pdf-search-copied" role="status" data-testid="pdf-search-copied">
+      @if (search.copied() === true) {
+        {{ 'PDF_EDITOR_SEARCH_COPIED' | translate }}
+      } @else if (search.copied() === false) {
+        {{ 'PDF_EDITOR_SEARCH_COPY_FAILED' | translate }}
+      }
+    </span>
+    @if (search.fallbackPages().length) {
+      <span class="pdf-search-note" data-testid="pdf-search-fallback">
+        {{ 'PDF_EDITOR_SEARCH_FALLBACK' | translate: { n: search.fallbackPages().length } }}
+      </span>
+    }
+  </div>
+}

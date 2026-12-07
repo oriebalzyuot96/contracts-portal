@@ -1,0 +1,31 @@
+<dc-wce-dialog
+  [heading]="'WORD_EDITOR_AUTHORITIES_TITLE' | translate"
+  [closeLabel]="'WORD_EDITOR_CLOSE' | translate"
+  testId="authorities-dialog"
+  [width]="420"
+  [full]="true"
+  (closed)="closed.emit()"
+>
+  <section class="wce-group">
+    <dc-wce-dropdown
+      [label]="'WORD_EDITOR_AUTHORITY_CATEGORY' | translate"
+      testId="authorities-category"
+      [options]="categories"
+      [value]="category()"
+      (changed)="category.set($event)"
+    />
+    <p class="wce-hint" data-testid="authorities-hint">
+      {{
+        (marked ? 'WORD_EDITOR_AUTHORITIES_HINT' : 'WORD_EDITOR_AUTHORITIES_HINT_NONE') | translate
+      }}
+    </p>
+  </section>
+  <div dialog-footer class="wce-foot">
+    <dc-wce-button testId="authorities-cancel" (click)="closed.emit()">{{
+      'WORD_EDITOR_CANCEL' | translate
+    }}</dc-wce-button>
+    <dc-wce-button variant="primary" testId="authorities-apply" (click)="apply()">{{
+      'WORD_EDITOR_INSERT' | translate
+    }}</dc-wce-button>
+  </div>
+</dc-wce-dialog>

@@ -1,0 +1,217 @@
+@if (open()) {
+  <div class="anchor-scrim" (pointerdown)="close()"></div>
+  <form
+    class="anchor-dialog"
+    role="dialog"
+    aria-modal="true"
+    data-testid="pdf-anchor-dialog"
+    [attr.aria-label]="'PDF_EDITOR_ANCHOR_TITLE' | translate"
+    (submit)="$event.preventDefault(); apply()"
+  >
+    <header class="anchor-head">
+      <span class="anchor-head__icon" aria-hidden="true">
+        <dc-inline-svg [svgPath]="'/assets/images/icons/mra-search.svg'"></dc-inline-svg>
+      </span>
+      <div class="anchor-head__text">
+        <h3>{{ 'PDF_EDITOR_ANCHOR_TITLE' | translate }}</h3>
+        <p>{{ 'PDF_EDITOR_ANCHOR_SUB' | translate }}</p>
+      </div>
+      <button
+        type="button"
+        class="anchor-close"
+        [attr.aria-label]="'CLOSE' | translate"
+        (click)="close()"
+      >
+        <dc-inline-svg [svgPath]="'/assets/images/icons/mra-close.svg'"></dc-inline-svg>
+      </button>
+    </header>
+
+    <div class="anchor-body">
+      <label class="anchor-field anchor-field--phrase">
+        <span class="anchor-label">{{ 'PDF_EDITOR_ANCHOR_PHRASE' | translate }}</span>
+        <span class="anchor-search">
+          <dc-inline-svg
+            class="anchor-search__icon"
+            aria-hidden="true"
+            [svgPath]="'/assets/images/icons/mra-search.svg'"
+          ></dc-inline-svg>
+          <input
+            class="anchor-input anchor-input--search"
+            type="text"
+            data-testid="pdf-anchor-phrase"
+            [placeholder]="'PDF_EDITOR_ANCHOR_PHRASE_HINT' | translate"
+            [value]="phrase()"
+            (input)="phrase.set($any($event.target).value)"
+          />
+        </span>
+      </label>
+
+      <div
+        class="anchor-field"
+        role="group"
+        [attr.aria-label]="'PDF_EDITOR_ANCHOR_TYPE' | translate"
+      >
+        <span class="anchor-label">{{ 'PDF_EDITOR_ANCHOR_TYPE' | translate }}</span>
+        <div class="anchor-types">
+          @for (item of types(); track item.type) {
+            <button
+              type="button"
+              class="anchor-type"
+              [class.is-on]="type() === item.type"
+              [attr.aria-pressed]="type() === item.type"
+              (click)="type.set(item.type)"
+            >
+              <span class="anchor-type__icon" aria-hidden="true">
+                <dc-inline-svg [svgPath]="item.icon"></dc-inline-svg>
+              </span>
+              <span class="anchor-type__label">{{ item.label | translate }}</span>
+            </button>
+          }
+        </div>
+      </div>
+
+      @if (choosable().length) {
+        <div
+          class="anchor-field"
+          role="group"
+          [attr.aria-label]="'PDF_EDITOR_ANCHOR_RECIPIENT' | translate"
+        >
+          <span class="anchor-label">{{ 'PDF_EDITOR_ANCHOR_RECIPIENT' | translate }}</span>
+          <div class="anchor-chips">
+            @for (recipient of choosable(); track recipient.key) {
+              <button
+                type="button"
+                class="anchor-chip"
+                [class.is-on]="recipientKey() === recipient.key"
+                [attr.aria-pressed]="recipientKey() === recipient.key"
+                (click)="recipientKey.set(recipient.key)"
+              >
+                <span class="anchor-dot" [style.background]="recipient.color"></span>
+                {{ recipient.name }}
+              </button>
+            }
+          </div>
+        </div>
+      }
+
+      <div class="anchor-row">
+        <div
+          class="anchor-field"
+          role="group"
+          [attr.aria-label]="'PDF_EDITOR_ANCHOR_ALIGN' | translate"
+        >
+          <span class="anchor-label">{{ 'PDF_EDITOR_ANCHOR_ALIGN' | translate }}</span>
+          <div class="anchor-grid">
+            <span class="anchor-grid__phrase" aria-hidden="true">Aa</span>
+            @for (spot of aligns; track spot) {
+              <button
+                type="button"
+                class="anchor-spot"
+                [class.is-on]="align() === spot"
+                [attr.aria-pressed]="align() === spot"
+                [attr.aria-label]="'PDF_EDITOR_ANCHOR_AT_' + spot | translate"
+                [title]="'PDF_EDITOR_ANCHOR_AT_' + spot | translate"
+                [attr.data-testid]="'pdf-anchor-at-' + spot"
+                (click)="align.set(spot)"
+              ></button>
+            }
+          </div>
+        </div>
+        <div class="anchor-offsets">
+          <label class="anchor-field">
+            <span class="anchor-label">{{ 'PDF_EDITOR_ANCHOR_OFFSET_X' | translate }}</span>
+            <input
+              class="anchor-input"
+              type="text"
+              dir="ltr"
+              inputmode="decimal"
+              data-testid="pdf-anchor-x"
+              [value]="offsetX()"
+              (change)="offsetOf($event, 'x')"
+            />
+          </label>
+          <label class="anchor-field">
+            <span class="anchor-label">{{ 'PDF_EDITOR_ANCHOR_OFFSET_Y' | translate }}</span>
+            <input
+              class="anchor-input"
+              type="text"
+              dir="ltr"
+              inputmode="decimal"
+              data-testid="pdf-anchor-y"
+              [value]="offsetY()"
+              (change)="offsetOf($event, 'y')"
+            />
+          </label>
+        </div>
+      </div>
+
+      <div
+        class="anchor-field"
+        role="group"
+        [attr.aria-label]="'PDF_EDITOR_ANCHOR_WHICH' | translate"
+      >
+        <span class="anchor-label">{{ 'PDF_EDITOR_ANCHOR_WHICH' | translate }}</span>
+        <div class="anchor-chips">
+          @for (choice of picks; track choice) {
+            <button
+              type="button"
+              class="anchor-chip"
+              [class.is-on]="pick() === choice"
+              [attr.aria-pressed]="pick() === choice"
+              [attr.data-testid]="'pdf-anchor-pick-' + choice"
+              (click)="pick.set(choice)"
+            >
+              {{ 'PDF_EDITOR_ANCHOR_PICK_' + choice | translate }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="anchor-field">
+        <span class="anchor-label" role="status" aria-live="polite">
+          @if (scanning()) {
+            {{ 'PDF_EDITOR_ANCHOR_SCANNING' | translate: { done: scanned(), total: pageCount() } }}
+          } @else if (phrase().trim() && !matches().length) {
+            {{ 'PDF_EDITOR_ANCHOR_NONE' | translate }}
+          } @else if (matches().length) {
+            {{ 'PDF_EDITOR_ANCHOR_MATCHES' | translate: { n: matches().length } }}
+            @if (capped()) {
+              · {{ 'PDF_EDITOR_ANCHOR_CAPPED' | translate }}
+            }
+          }
+        </span>
+        @if (matches().length) {
+          <ul class="anchor-list" data-testid="pdf-anchor-list">
+            @for (match of matches(); track $index) {
+              <li>
+                <label class="anchor-match">
+                  <input type="checkbox" [checked]="isChecked($index)" (change)="toggle($index)" />
+                  <span class="anchor-page">{{
+                    'PDF_EDITOR_ANCHOR_PAGE' | translate: { page: match.page + 1 }
+                  }}</span>
+                  <span class="anchor-snippet" [attr.dir]="match.rtl ? 'rtl' : 'ltr'">{{
+                    match.snippet
+                  }}</span>
+                </label>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    </div>
+
+    <div class="anchor-foot">
+      <button type="button" class="anchor-btn" (click)="close()">
+        {{ 'PDF_EDITOR_SIZE_CANCEL' | translate }}
+      </button>
+      <button
+        type="submit"
+        class="anchor-btn anchor-primary"
+        data-testid="pdf-anchor-apply"
+        [disabled]="!checkedCount()"
+      >
+        {{ 'PDF_EDITOR_ANCHOR_APPLY' | translate: { n: checkedCount() } }}
+      </button>
+    </div>
+  </form>
+}

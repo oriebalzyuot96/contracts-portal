@@ -1,0 +1,26 @@
+<dc-wce-dialog [heading]="'WORD_EDITOR_PASTE_SPECIAL_TITLE' | translate" [closeLabel]="'WORD_EDITOR_CLOSE' | translate" testId="paste-special-dialog" [width]="440" (closed)="closed.emit()">
+  <section class="wce-group">
+    @if (loading()) {
+      <p class="wce-hint" role="status" data-testid="paste-special-loading">{{ 'WORD_EDITOR_PASTE_SPECIAL_LOADING' | translate }}</p>
+    } @else if (!choices().length) {
+      <p class="wce-note" role="status" data-testid="paste-special-empty">{{ 'WORD_EDITOR_PASTE_SPECIAL_EMPTY' | translate }}</p>
+    } @else {
+      <div role="radiogroup" class="wce-paste-special" [attr.aria-label]="'WORD_EDITOR_PASTE_SPECIAL_TITLE' | translate">
+        @for (c of choices(); track c.kind) {
+          <label class="wce-paste-choice">
+            <input type="radio" name="paste-special" [attr.data-testid]="'paste-special-' + c.kind" [checked]="selected() === c.kind" (change)="picked.set(c.kind)" />
+            <span>{{ c.label | translate }}</span>
+          </label>
+        }
+      </div>
+      @if (preview()) {
+        <p class="wce-hint" dir="auto" data-testid="paste-special-preview">{{ preview() }}</p>
+      }
+    }
+  </section>
+
+  <div dialog-footer class="wce-foot">
+    <dc-wce-button testId="paste-special-cancel" (click)="closed.emit()">{{ 'WORD_EDITOR_CANCEL' | translate }}</dc-wce-button>
+    <dc-wce-button variant="primary" testId="paste-special-apply" [disabled]="!selected()" (click)="paste()">{{ 'WORD_EDITOR_PASTE' | translate }}</dc-wce-button>
+  </div>
+</dc-wce-dialog>

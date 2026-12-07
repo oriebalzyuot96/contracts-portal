@@ -1,0 +1,273 @@
+.pl-diff {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  background: var(--pdf-diff-add-surface);
+  border-inline-start: 2px solid var(--pdf-diff-add-text);
+  opacity: 0.75;
+}
+.pl-ghost {
+  position: absolute;
+  z-index: 4;
+  pointer-events: none;
+  border: 1.5px dashed var(--pdf-guide-line);
+  border-radius: 4px;
+  background: var(--pdf-text-hover);
+}
+:host {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+// The insert menu hangs below the page, so its layer must paint above the next page's layer.
+:host(.has-insert-open) {
+  z-index: 8;
+}
+// While signing, an enlarged field stays on its page: what reaches past the edge is cut there,
+// so it never widens the scroll area or runs off the screen.
+:host(.is-approval) {
+  overflow: clip;
+  overflow-clip-margin: 6px;
+}
+.suggestion {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  padding: 0 4px;
+  overflow: hidden;
+  background: var(--surface-hover);
+  border: 1.5px dashed var(--brand);
+  border-radius: 4px;
+  cursor: copy;
+  pointer-events: auto;
+  animation: suggestion-pulse calc(1.6s * var(--motion-scale, 1)) ease-in-out 2;
+}
+.suggestion.is-uncertain {
+  border-style: dotted;
+}
+.suggestion.is-current {
+  border-style: solid;
+  border-width: 2px;
+  box-shadow: 0 0 0 4px var(--surface-hover);
+  animation: none;
+}
+.suggestion:hover,
+.suggestion:focus-visible {
+  border-style: solid;
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+.suggestion-label {
+  font-size: var(--fs-11);
+  color: var(--brand-text);
+  white-space: nowrap;
+}
+.pg-insert {
+  position: absolute;
+  inset-inline: 0;
+  bottom: -48px;
+  z-index: 6;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  height: 48px;
+  pointer-events: auto;
+}
+.pg-insert-line {
+  position: absolute;
+  inset-inline: 8%;
+  top: 50%;
+  height: 2px;
+  margin-block-start: -1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--brand) 18%,
+    var(--brand) 82%,
+    transparent
+  );
+  border-radius: 2px;
+  opacity: 0;
+  transform: scaleX(0.6);
+  transition:
+    opacity var(--dur-fast),
+    transform var(--dur-base);
+}
+.pg-insert-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 4px;
+  color: var(--on-fill);
+  background: var(--brand);
+  border: 2px solid var(--surface);
+  border-radius: 999px;
+  box-shadow: 0 4px 12px var(--shadow-neutral-0-a15);
+  cursor: pointer;
+  opacity: 0;
+  transform: scale(0.8);
+  transition:
+    opacity var(--dur-fast),
+    transform var(--dur-fast),
+    gap var(--dur-base),
+    padding var(--dur-base);
+}
+.pg-insert-btn mat-icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  font-size: var(--fs-18);
+}
+.pg-insert-label {
+  max-width: 0;
+  overflow: hidden;
+  font-size: var(--fs-12);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  transition: max-width var(--dur-base);
+}
+.pg-insert:hover .pg-insert-btn:not([aria-expanded='true']),
+.pg-insert-btn:focus-visible:not([aria-expanded='true']) {
+  gap: 6px;
+  padding-inline: 4px 12px;
+
+  .pg-insert-label {
+    max-width: 220px;
+  }
+}
+.pg-insert:hover .pg-insert-line,
+.pg-insert-open .pg-insert-line {
+  opacity: 1;
+  transform: none;
+}
+.pg-insert:hover .pg-insert-btn,
+.pg-insert-open .pg-insert-btn,
+.pg-insert-btn:focus-visible {
+  opacity: 1;
+  transform: none;
+}
+.pg-insert-btn:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.pg-insert-menu {
+  position: absolute;
+  top: 30px;
+  display: grid;
+  min-width: 220px;
+  padding: 6px;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 12px 32px var(--shadow-neutral-0-a15);
+  animation: pg-insert-in var(--dur-fast) ease-out;
+}
+.pg-insert-menu button,
+.pg-insert-file {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  font-size: var(--fs-13);
+  color: var(--text-primary);
+  text-align: start;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.pg-insert-menu button:hover,
+.pg-insert-file:hover,
+.pg-insert-file:focus-within {
+  background: var(--surface-hover);
+}
+.pg-insert-menu mat-icon {
+  width: 20px;
+  height: 20px;
+  font-size: var(--fs-20);
+  color: var(--brand-text);
+}
+.pg-insert-file input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.pg-insert-error {
+  position: absolute;
+  top: 30px;
+  margin: 0;
+  padding: 6px 10px;
+  font-size: var(--fs-12);
+  color: var(--pdf-danger-text);
+  background: var(--pdf-danger-surface);
+  border-radius: 8px;
+}
+@keyframes pg-insert-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+.ruler-guide {
+  position: absolute;
+  z-index: 3;
+  pointer-events: auto;
+  touch-action: none;
+}
+.ruler-guide::before {
+  content: '';
+  position: absolute;
+  background: var(--pdf-guide-line);
+}
+.ruler-guide.is-vertical {
+  top: 0;
+  bottom: 0;
+  width: 9px;
+  margin-left: -4px;
+  cursor: col-resize;
+}
+.ruler-guide.is-vertical::before {
+  top: 0;
+  bottom: 0;
+  left: 4px;
+  width: 1px;
+}
+.ruler-guide.is-horizontal {
+  left: 0;
+  right: 0;
+  height: 9px;
+  margin-top: -4px;
+  cursor: row-resize;
+}
+.ruler-guide.is-horizontal::before {
+  left: 0;
+  right: 0;
+  top: 4px;
+  height: 1px;
+}
+.ruler-guide:focus-visible {
+  outline: none;
+}
+.ruler-guide:focus-visible::before {
+  background: var(--brand);
+  box-shadow: 0 0 0 1px var(--brand);
+}
+.ruler-guide.is-draft {
+  pointer-events: none;
+}
+.ruler-guide.is-draft::before {
+  opacity: 0.7;
+}
+@keyframes suggestion-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}

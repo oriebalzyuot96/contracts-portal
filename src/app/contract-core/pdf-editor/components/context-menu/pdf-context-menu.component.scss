@@ -1,0 +1,273 @@
+@use '../../shared/pdf-motion' as motion;
+:host {
+  display: contents;
+}
+.pdf-menu {
+  position: fixed;
+  z-index: 1100;
+  min-width: 220px;
+  padding: 6px;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 8px 28px var(--shadow-neutral-0-a15);
+  @include motion.popover-in(top left);
+}
+.pdf-menu > * {
+  @include motion.stagger(16, 18ms, 40ms);
+}
+.pdf-menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  width: 100%;
+  padding: 8px 10px;
+  font-size: var(--fs-14);
+  color: var(--text-primary);
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  text-align: start;
+  cursor: pointer;
+}
+.pdf-menu-item:hover:not(:disabled),
+.pdf-menu-item:focus-visible {
+  background: var(--surface-hover);
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+.pdf-menu-item:disabled {
+  color: var(--text-muted);
+  cursor: default;
+}
+.pdf-menu-danger:not(:disabled) {
+  color: var(--pdf-danger-text);
+}
+kbd {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  font: inherit;
+  font-size: var(--fs-12);
+  color: var(--text-muted);
+}
+.pdf-menu-heading {
+  padding: 6px 10px 4px;
+  font-size: var(--fs-12);
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.pdf-menu-recipients {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: 300px;
+  padding: 2px 8px 8px;
+}
+.pdf-menu-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 140px;
+  padding: 4px 10px;
+  font-size: var(--fs-12);
+  color: var(--text-primary);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.pdf-menu-chip:hover,
+.pdf-menu-chip:focus-visible {
+  background: var(--surface-hover);
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+.pdf-menu-chip-current {
+  border-color: var(--chip-color, var(--brand));
+  box-shadow: inset 0 0 0 1px var(--chip-color, var(--brand));
+  font-weight: 600;
+}
+.pdf-menu-chip-dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--chip-color, var(--brand));
+}
+.pdf-menu-chip-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pdf-menu-separator {
+  height: 1px;
+  margin: 4px 2px;
+  background: var(--border);
+}
+
+// Compact: tighter rows and smaller words, and never taller than most of the window; a long menu
+// scrolls inside itself.
+.pdf-menu {
+  min-width: 200px;
+  max-height: min(70vh, 440px);
+  padding: 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.pdf-menu-item {
+  gap: 16px;
+  min-height: 32px;
+  padding: 5px 10px;
+  font-size: var(--fs-13);
+}
+
+.pdf-menu-separator {
+  margin-block: 3px;
+}
+
+// The field types show as a grid of tiles (icon over name), so the whole list fits without
+// scrolling; every other row spans the grid.
+.pdf-menu:has(.pdf-menu-tile) {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 2px;
+  inline-size: 300px;
+  max-inline-size: calc(100vw - 16px);
+  max-height: min(80vh, 560px);
+
+  > :not(.pdf-menu-tile) {
+    grid-column: 1 / -1;
+  }
+
+  > .pdf-menu-tile {
+    margin-block: 1px;
+  }
+}
+
+.pdf-menu-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-inline-size: 0;
+  min-height: 58px;
+  padding: 6px 4px;
+  font-size: var(--fs-12);
+  line-height: 1.25;
+  color: var(--text-primary);
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.pdf-menu-tile:hover:not(:disabled),
+.pdf-menu-tile:focus-visible {
+  background: var(--surface-hover);
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+
+.pdf-menu-tile:hover:not(:disabled) .pdf-menu-tile-icon {
+  background: var(--tile-color, var(--brand));
+  color: var(--surface);
+}
+
+.pdf-menu-tile:disabled {
+  color: var(--text-muted);
+  cursor: default;
+  opacity: 0.6;
+}
+
+.pdf-menu-tile-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 30px;
+  block-size: 30px;
+  border-radius: 8px;
+  background: color-mix(in oklab, var(--tile-color, var(--brand)) 14%, var(--surface));
+  color: var(--brand-text);
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+
+  dc-inline-svg,
+  svg {
+    display: block;
+    inline-size: 18px;
+    block-size: 18px;
+  }
+}
+
+.pdf-menu--tinted .pdf-menu-tile-icon {
+  color: color-mix(in oklab, var(--tile-color) 65%, var(--text-primary));
+}
+
+.pdf-menu-tile-label {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.pdf-menu-check {
+  font-size: 18px;
+  color: var(--brand-text);
+}
+
+// A type the one-per-page rule refuses here: its tile is dimmed with a small "1/1", and a note
+// under the grid says it can go on another page.
+.pdf-menu-tile {
+  position: relative;
+}
+
+.pdf-menu-tile-badge {
+  position: absolute;
+  inset-block-start: 4px;
+  inset-inline-end: 6px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--brand) 12%, var(--surface));
+  color: var(--brand-text);
+  font-size: var(--fs-10);
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.pdf-menu-note {
+  grid-column: 1 / -1;
+  margin: 6px 4px 2px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--brand) 8%, var(--surface));
+  color: var(--text-secondary);
+  font-size: var(--fs-12);
+  line-height: 1.45;
+}
+
+.pdf-menu-tile-badge.is-full {
+  background: var(--surface-hover);
+  color: var(--text-muted);
+}
+
+.pdf-menu-note.is-limited {
+  background: color-mix(in srgb, var(--brand) 14%, var(--surface));
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+// Other types: a plain count of what the recipient already has on this page.
+.pdf-menu-tile-badge--count {
+  min-inline-size: 1.5em;
+  text-align: center;
+  background: var(--surface-hover);
+  color: var(--text-secondary);
+}

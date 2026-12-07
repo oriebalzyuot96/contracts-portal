@@ -1,0 +1,32 @@
+<dc-wce-dialog [heading]="title()" [closeLabel]="'WORD_EDITOR_CLOSE' | translate" testId="fill-dialog" (closed)="closed.emit()">
+  @if (field().hint) { <p class="wce-intro">{{ field().hint }}</p> }
+  <div class="wce-group wce-fill">
+  @switch (kind()) {
+    @case (Kind.Date) {
+      <dc-wce-text-field type="date" dir="ltr" [label]="'WORD_EDITOR_DATE' | translate" testId="fill-date" [value]="draft()" (valueChange)="draft.set($event)" />
+      <p class="wce-hint">{{ preview() }}</p>
+    }
+    @case (Kind.Radio) {
+      <dc-wce-choice-list [label]="title()" [options]="field().options ?? []" [value]="draft()" (changed)="draft.set($event)" />
+    }
+    @case (Kind.Multi) {
+      <dc-wce-choice-list [label]="title()" [multiple]="true" [options]="field().options ?? []" [value]="draft()" (changed)="draft.set($event)" />
+    }
+    @case (Kind.Dropdown) {
+      <dc-wce-dropdown [label]="'WORD_EDITOR_CHOOSE' | translate" testId="fill-dropdown" [options]="options()" [value]="draft()" [placeholder]="'WORD_EDITOR_CHOOSE' | translate" (changed)="draft.set($event)" />
+    }
+    @default {
+      <dc-wce-text-field [type]="inputType()" [label]="title()" testId="fill-text" [maxLength]="field().characterLimit || null" [invalid]="!valid()"
+        [describedBy]="valid() ? null : 'fill-invalid'" [dir]="dir()" [value]="draft()" (valueChange)="draft.set($event)" (entered)="valid() && confirm()" />
+      @if (field().characterLimit) { <p class="wce-hint" dir="ltr">{{ draft().length }}/{{ field().characterLimit }}</p> }
+      @if (!valid()) { <p class="wce-hint wce-warn" id="fill-invalid" data-testid="fill-invalid">{{ 'WORD_EDITOR_INVALID_VALUE' | translate }}</p> }
+    }
+  }
+  </div>
+  <div dialog-footer class="wce-foot">
+    <dc-wce-button testId="fill-clear" (click)="done.emit(null)">{{ 'WORD_EDITOR_CLEAR_FIELD' | translate }}</dc-wce-button>
+    <span class="wce-spacer"></span>
+    <dc-wce-button (click)="closed.emit()">{{ 'WORD_EDITOR_CANCEL' | translate }}</dc-wce-button>
+    <dc-wce-button variant="primary" icon="check" testId="fill-ok" [disabled]="!valid()" (click)="confirm()">{{ 'WORD_EDITOR_FILL' | translate }}</dc-wce-button>
+  </div>
+</dc-wce-dialog>

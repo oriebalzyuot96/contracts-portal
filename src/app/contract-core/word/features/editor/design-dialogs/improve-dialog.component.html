@@ -1,0 +1,25 @@
+<dc-wce-dialog [heading]="'WORD_EDITOR_IMPROVE_TITLE' | translate" [closeLabel]="'WORD_EDITOR_CLOSE' | translate" testId="improve-dialog" icon="brush" [width]="560" (closed)="closed.emit()">
+  <p class="wce-hint">{{ 'WORD_EDITOR_IMPROVE_INTRO' | translate }}</p>
+  @if (nothing) {
+    <p class="wce-improve-none" role="status" data-testid="improve-none">{{ 'WORD_EDITOR_IMPROVE_NONE' | translate }}</p>
+  }
+  <ul class="wce-improve-list">
+    @for (r of rows; track r.kind) {
+      <li class="wce-improve-row" [class.wce-improve-off]="!r.count" [attr.data-testid]="'improve-row-' + r.kind">
+        <dc-wce-checkbox [testId]="'improve-' + r.kind" [checked]="ticked().has(r.kind)" [disabled]="!r.count" (checkedChange)="toggle(r.kind, $event)">
+          <span class="wce-improve-label">{{ r.label | translate }}</span>
+          <span class="wce-improve-hint">{{ r.hint | translate }}</span>
+        </dc-wce-checkbox>
+        <span class="wce-improve-count" [attr.data-testid]="'improve-count-' + r.kind" [attr.aria-label]="'WORD_EDITOR_IMPROVE_FOUND' | translate: { count: r.count }">{{ r.count }}</span>
+        @if (r.kind === Kind.Tables && ticked().has(r.kind)) {
+          <dc-wce-improve-table-designs class="wce-improve-more" [selected]="tableStyle()" (picked)="tableStyle.set($event)" />
+        }
+      </li>
+    }
+  </ul>
+
+  <div dialog-footer class="wce-foot">
+    <dc-wce-button testId="improve-cancel" (click)="closed.emit()">{{ 'WORD_EDITOR_CANCEL' | translate }}</dc-wce-button>
+    <dc-wce-button variant="primary" testId="improve-apply" [disabled]="!canApply()" (click)="apply()">{{ 'WORD_EDITOR_IMPROVE_APPLY' | translate }}</dc-wce-button>
+  </div>
+</dc-wce-dialog>

@@ -1,0 +1,100 @@
+@let list = items();
+<dc-wce-dialog
+  [heading]="'WORD_EDITOR_SELECTION_PANE' | translate"
+  [closeLabel]="'WORD_EDITOR_CLOSE' | translate"
+  testId="selection-pane"
+  [width]="400"
+  (closed)="closed.emit()"
+>
+  <p class="wce-hint">
+    {{ 'WORD_EDITOR_SELECTION_PANE_HINT' | translate: { page: session.currentPage() } }}
+  </p>
+  @if (list.length) {
+    <div class="wce-all">
+      <dc-wce-button size="sm" testId="selection-show-all" [disabled]="!anyHidden()" (click)="hideAll(false)">{{
+        'WORD_EDITOR_SELECTION_SHOW_ALL' | translate
+      }}</dc-wce-button>
+      <dc-wce-button size="sm" testId="selection-hide-all" [disabled]="allHidden()" (click)="hideAll(true)">{{
+        'WORD_EDITOR_SELECTION_HIDE_ALL' | translate
+      }}</dc-wce-button>
+    </div>
+    <ul
+      class="wce-objects"
+      role="listbox"
+      [attr.aria-label]="'WORD_EDITOR_SELECTION_PANE' | translate"
+    >
+      @for (o of list; track o.key) {
+        <li class="wce-row" role="option" [attr.aria-selected]="isSelected(o.ref)" [class.wce-hidden]="o.hidden">
+          @if (renaming() === o.key) {
+            <dc-wce-text-field
+              class="wce-rename"
+              [compact]="true"
+              [autofocus]="true"
+              [maxLength]="80"
+              [label]="'WORD_EDITOR_SELECTION_RENAME' | translate"
+              [testId]="'selection-name-' + o.n"
+              [value]="o.label || (o.kindLabel | translate) + ' ' + o.n"
+              (entered)="rename(o.ref, $event)"
+              (blurred)="rename(o.ref, $event)"
+              (escaped)="renaming.set(null)"
+            />
+          } @else {
+            <button
+              type="button"
+              class="wce-object"
+              [class.wce-on]="isSelected(o.ref)"
+              [attr.data-testid]="'selection-item-' + o.n"
+              (click)="pick(o.ref)"
+              (dblclick)="renaming.set(o.key)"
+            >
+              <dc-wce-icon [name]="o.icon" [size]="16" />
+              <span class="wce-name">{{ o.label || (o.kindLabel | translate) + ' ' + o.n }}</span>
+              <span class="wce-kind">{{ o.kindLabel | translate }}</span>
+            </button>
+            <dc-wce-icon-button
+              size="sm"
+              icon="pen"
+              [iconSize]="14"
+              [testId]="'selection-rename-' + o.n"
+              [label]="'WORD_EDITOR_SELECTION_RENAME' | translate"
+              (click)="renaming.set(o.key)"
+            />
+          }
+          <dc-wce-icon-button
+            size="sm"
+            icon="eye"
+            [iconSize]="14"
+            [testId]="'selection-eye-' + o.n"
+            [pressed]="!o.hidden"
+            [label]="(o.hidden ? 'WORD_EDITOR_SELECTION_SHOW' : 'WORD_EDITOR_SELECTION_HIDE') | translate"
+            (click)="toggleHidden(o.ref, !o.hidden)"
+          />
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="wce-empty" data-testid="selection-empty">
+      {{ 'WORD_EDITOR_SELECTION_PANE_EMPTY' | translate }}
+    </p>
+  }
+
+  <div dialog-footer class="wce-foot">
+    <dc-wce-button
+      size="sm"
+      testId="selection-forward"
+      [disabled]="position() <= 0"
+      (click)="move(Move.Forward)"
+      >{{ 'WORD_EDITOR_BRING_FORWARD' | translate }}</dc-wce-button
+    >
+    <dc-wce-button
+      size="sm"
+      testId="selection-backward"
+      [disabled]="position() < 0 || position() >= list.length - 1"
+      (click)="move(Move.Backward)"
+      >{{ 'WORD_EDITOR_SEND_BACKWARD' | translate }}</dc-wce-button
+    >
+    <dc-wce-button size="sm" variant="primary" testId="selection-close" (click)="closed.emit()">{{
+      'WORD_EDITOR_CLOSE' | translate
+    }}</dc-wce-button>
+  </div>
+</dc-wce-dialog>

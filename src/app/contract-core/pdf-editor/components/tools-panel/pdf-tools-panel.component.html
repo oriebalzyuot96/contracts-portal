@@ -1,0 +1,280 @@
+@if (context.toolsPanel(); as tab) {
+  <aside
+    class="dt"
+    data-testid="pdf-tools-panel"
+    [attr.aria-label]="'PDF_EDITOR_TOOLS' | translate"
+    (keydown.escape)="close()"
+  >
+    <header class="dt-head">
+      <span class="dt-badge" aria-hidden="true"
+        ><mat-icon>{{ icons[tab] }}</mat-icon></span
+      >
+      <h3 class="dt-title">{{ 'PDF_EDITOR_TOOLS' | translate }}</h3>
+      <button
+        type="button"
+        class="dt-close"
+        [attr.aria-label]="'PDF_EDITOR_SHORTCUTS_CLOSE' | translate"
+        (click)="close()"
+      >
+        <mat-icon>close</mat-icon>
+      </button>
+    </header>
+    <div class="dt-tabs" role="tablist">
+      @for (t of tabs(); track t) {
+        <button
+          type="button"
+          role="tab"
+          class="dt-tab"
+          [class.dt-tab-on]="t === tab"
+          [attr.aria-selected]="t === tab"
+          [attr.data-testid]="'pdf-tools-tab-' + t"
+          (click)="context.toolsPanel.set(t)"
+        >
+          <mat-icon aria-hidden="true">{{ icons[t] }}</mat-icon>
+          <span>{{ 'PDF_EDITOR_TOOLS_' + t | translate }}</span>
+        </button>
+      }
+    </div>
+
+    <div class="dt-body" role="tabpanel">
+      @switch (tab) {
+        @case (Tab.Bookmarks) {
+          @if (outline() === null) {
+            <p class="dt-muted">{{ 'PDF_EDITOR_WC_COUNTING' | translate }}</p>
+          } @else if (!outline()!.length) {
+            <p class="dt-empty">
+              <mat-icon>bookmark_border</mat-icon>{{ 'PDF_EDITOR_BOOKMARKS_NONE' | translate }}
+            </p>
+          } @else {
+            <ul class="dt-tree dc-plain-list" data-testid="pdf-bookmarks">
+              @for (entry of outline()!; track $index) {
+                <ng-container *ngTemplateOutlet="node; context: { $implicit: entry, depth: 0 }" />
+              }
+            </ul>
+          }
+          @if (!context.isView()) {
+            <form
+              class="dt-form dt-add-form"
+              (submit)="$event.preventDefault(); addBookmark(bookmarkTitle.value)"
+            >
+              <label class="dt-label" for="dt-bookmark-title">{{
+                'PDF_EDITOR_BOOKMARK_TITLE' | translate
+              }}</label>
+              <input
+                #bookmarkTitle
+                id="dt-bookmark-title"
+                class="dt-input"
+                type="text"
+                dir="auto"
+                maxlength="200"
+                data-testid="pdf-bookmark-title"
+                [value]="'PDF_EDITOR_BOOKMARK_DEFAULT' | translate: { n: engine.currentPage() + 1 }"
+              />
+              <button
+                type="submit"
+                class="dt-primary"
+                data-testid="pdf-bookmark-add"
+                [disabled]="busy()"
+              >
+                <mat-icon aria-hidden="true">bookmark_add</mat-icon
+                >{{ 'PDF_EDITOR_BOOKMARK_ADD' | translate }}
+              </button>
+            </form>
+            @if (panels && context.features().editBookmarks) {
+              <button
+                type="button"
+                class="dt-primary"
+                data-testid="pdf-bookmarks-edit"
+                (click)="panels.show(Panel.BookmarksEditor)"
+              >
+                <mat-icon aria-hidden="true">edit_note</mat-icon
+                >{{ 'PDF_EDITOR_BOOKMARKS_EDIT_OPEN' | translate }}
+              </button>
+            }
+          }
+        }
+        @case (Tab.Comments) {
+          @if (resolvedCount()) {
+            <label class="dt-toggle">
+              <input
+                type="checkbox"
+                data-testid="pdf-comments-show-resolved"
+                [checked]="showResolved()"
+                (change)="showResolved.set(!showResolved())"
+              />
+              {{ 'PDF_EDITOR_COMMENTS_SHOW_RESOLVED' | translate: { n: resolvedCount() } }}
+            </label>
+          }
+          @if (!notes().length) {
+            <p class="dt-empty">
+              <mat-icon>forum</mat-icon>{{ 'PDF_EDITOR_COMMENTS_NONE' | translate }}
+            </p>
+          } @else {
+            <ul class="dt-list dc-plain-list" data-testid="pdf-comments">
+              @for (note of notes(); track note.key) {
+                <li class="dt-comment" [class.dt-comment-resolved]="note.resolved">
+                  <span class="dt-comment-page">{{
+                    'PDF_EDITOR_COMPARE_PAGE' | translate: { n: note.page + 1 }
+                  }}</span>
+                  <p class="dt-comment-text" dir="auto">{{ note.text }}</p>
+                  <form
+                    class="dt-reply"
+                    (submit)="
+                      $event.preventDefault(); reply(note, replyInput.value); replyInput.value = ''
+                    "
+                  >
+                    <input
+                      #replyInput
+                      class="dt-input"
+                      type="text"
+                      dir="auto"
+                      [attr.aria-label]="'PDF_EDITOR_COMMENTS_REPLY' | translate"
+                      [placeholder]="'PDF_EDITOR_COMMENTS_REPLY' | translate"
+                      [attr.data-testid]="'pdf-comment-reply-input-' + $index"
+                    />
+                    <button
+                      type="submit"
+                      class="dt-btn"
+                      [attr.data-testid]="'pdf-comment-reply-' + $index"
+                    >
+                      <mat-icon aria-hidden="true">send</mat-icon
+                      >{{ 'PDF_EDITOR_COMMENTS_SEND' | translate }}
+                    </button>
+                  </form>
+                  <div class="dt-comment-actions">
+                    <button
+                      type="button"
+                      class="dt-btn"
+                      [attr.data-testid]="'pdf-comment-goto-' + $index"
+                      (click)="goToNote(note)"
+                    >
+                      <mat-icon aria-hidden="true">my_location</mat-icon
+                      >{{ 'PDF_EDITOR_COMMENTS_GOTO' | translate }}
+                    </button>
+                    <button
+                      type="button"
+                      class="dt-btn"
+                      [attr.data-testid]="'pdf-comment-resolve-' + $index"
+                      (click)="setResolved(note, !note.resolved)"
+                    >
+                      <mat-icon aria-hidden="true">{{
+                        note.resolved ? 'undo' : 'task_alt'
+                      }}</mat-icon
+                      >{{
+                        (note.resolved ? 'PDF_EDITOR_COMMENTS_REOPEN' : 'PDF_EDITOR_COMMENTS_RESOLVE')
+                          | translate
+                      }}
+                    </button>
+                  </div>
+                </li>
+              }
+            </ul>
+          }
+        }
+        @case (Tab.Versions) {
+          <p class="dt-muted">{{ 'PDF_EDITOR_VERSIONS_HINT' | translate }}</p>
+          <p class="dt-note" role="status" data-testid="pdf-versions-device-only">
+            <mat-icon aria-hidden="true">devices</mat-icon
+            >{{ 'PDF_EDITOR_VERSIONS_DEVICE_ONLY' | translate }}
+          </p>
+          @if (!versions().length) {
+            <p class="dt-empty">
+              <mat-icon>history</mat-icon>{{ 'PDF_EDITOR_VERSIONS_NONE' | translate }}
+            </p>
+          } @else {
+            <ol class="dt-list" data-testid="pdf-versions">
+              @for (version of versions(); track version.id) {
+                <li class="dt-item">
+                  <span class="dt-dot" aria-hidden="true"></span>
+                  <span class="dt-item-text">
+                    <strong>{{ version.label | translate }}</strong>
+                    <small>
+                      {{ time(version.at) }} ·
+                      {{ version.pages | pdfPages }}
+                    </small>
+                  </span>
+                  <span class="dt-item-actions">
+                    <button
+                      type="button"
+                      class="dt-btn"
+                      [attr.data-testid]="'pdf-version-restore-' + $index"
+                      [disabled]="busy()"
+                      (click)="restore(version)"
+                    >
+                      <mat-icon aria-hidden="true">restore</mat-icon
+                      >{{ 'PDF_EDITOR_VERSIONS_RESTORE' | translate }}
+                    </button>
+                  </span>
+                </li>
+              }
+            </ol>
+          }
+        }
+        @case (Tab.Compare) {
+          <dc-pdf-compare-versions />
+        }
+        @case (Tab.Extract) {
+          <p class="dt-muted">
+            {{ 'PDF_EDITOR_EXTRACT_HINT' | translate: { n: engine.pagesCount() } }}
+          </p>
+          <form class="dt-form" (submit)="$event.preventDefault(); extract(range.value)">
+            <label class="dt-label" for="dt-range">{{
+              'PDF_EDITOR_EXTRACT_PAGES' | translate
+            }}</label>
+            <input
+              #range
+              id="dt-range"
+              class="dt-input"
+              type="text"
+              dir="ltr"
+              data-testid="pdf-extract-range"
+              [placeholder]="'1-3, 5'"
+              [value]="defaultRange()"
+            />
+            @if (rangeError()) {
+              <span class="dt-error" role="alert">{{
+                'PDF_EDITOR_EXTRACT_INVALID' | translate
+              }}</span>
+            }
+            <button
+              type="submit"
+              class="dt-primary"
+              data-testid="pdf-extract-save"
+              [disabled]="busy()"
+            >
+              <mat-icon aria-hidden="true">file_download</mat-icon
+              >{{ 'PDF_EDITOR_EXTRACT_SAVE' | translate }}
+            </button>
+          </form>
+        }
+      }
+    </div>
+  </aside>
+}
+
+<ng-template #node let-entry let-depth="depth">
+  <li>
+    <button
+      type="button"
+      class="dt-node"
+      [style.padding-inline-start.px]="10 + depth * 14"
+      [disabled]="entry.page === null"
+      (click)="engine.goToPage(entry.page)"
+    >
+      <mat-icon aria-hidden="true">{{
+        entry.children.length ? 'folder_open' : 'bookmark'
+      }}</mat-icon>
+      <span>{{ entry.title }}</span>
+      @if (entry.page !== null) {
+        <small dir="ltr">{{ entry.page + 1 }}</small>
+      }
+    </button>
+    @if (entry.children.length) {
+      <ul class="dt-tree dc-plain-list">
+        @for (child of entry.children; track $index) {
+          <ng-container *ngTemplateOutlet="node; context: { $implicit: child, depth: depth + 1 }" />
+        }
+      </ul>
+    }
+  </li>
+</ng-template>

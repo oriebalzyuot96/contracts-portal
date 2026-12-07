@@ -1,0 +1,641 @@
+@use 'sass:map';
+
+.dc-add-recipient {
+  $recipient-border-width: 1px;
+  $recipient-border-color: var(--border);
+
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  input:-webkit-autofill:active {
+    -webkit-text-fill-color: var(--darrk-black-level-5) !important;
+    -webkit-box-shadow: 0 0 0px 1000px var(--shadow-neutral-100) inset !important;
+    box-shadow: 0 0 0px 1000px var(--shadow-neutral-100) inset !important;
+  }
+  .success-text {
+    color: var(--text-green-67) !important;
+    font-weight: 700;
+    font-size: var(--fs-14);
+    line-height: 3;
+  }
+
+  .col-details-checkbox {
+    width: 170px;
+  }
+
+  .file-information-container-header {
+    background: var(--surface-neutral-98-2) !important;
+    display: flex;
+    align-items: center;
+    position: relative;
+
+    .header-grid {
+      font-weight: 700;
+      font-size: var(--fs-12);
+      display: flex;
+      align-items: center;
+      color: var(--darrk-black-level-5);
+    }
+
+    .header-grid.additional-header {
+      width: 13px;
+    }
+
+    .header-recipients {
+      margin: 0 5px;
+      gap: 4px !important;
+    }
+  }
+
+  .file-information-container-header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 5px;
+    height: 100%;
+    background-color: var(--surface-neutral-98-2) !important;
+  }
+
+  .disabled-tag label {
+    opacity: 0.5;
+    height: 40px;
+    cursor: default !important;
+  }
+
+  .child {
+    flex: 1;
+  }
+
+  .col-variable-large {
+    width: calc(70% - 4px);
+  }
+
+  .con-variable {
+    gap: 8px;
+  }
+
+  .col-variable {
+    width: calc(50% - 8px);
+  }
+
+  .main-variable {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .mdc-checkbox__checkmark {
+    scale: 0.8 !important;
+  }
+
+  .check-box-container-upload {
+    .mat-mdc-checkbox .mdc-checkbox {
+      --mat-checkbox-state-layer-size: 20px !important;
+      --mat-ripple-surface-height: 20px !important;
+      --mat-ripple-surface-width: 20px !important;
+      scale: 0.8;
+
+      .mdc-label {
+        cursor: pointer;
+      }
+    }
+
+    .mat-mdc-checkbox-ripple,
+    .mdc-checkbox__ripple {
+      height: 18px;
+      width: 18px;
+      border-radius: 3px !important;
+      left: 1px;
+      top: 1px;
+      right: 1px;
+    }
+  }
+
+  .container-stepper {
+    gap: 30px;
+  }
+
+  .dc-label-bold {
+    font-size: var(--fs-20);
+    font-weight: 700;
+    color: var(--darrk-black-level-5);
+    margin-bottom: 10px;
+  }
+
+  .file-information-container {
+    .header-grid {
+      font-weight: 700;
+      font-size: var(--fs-12);
+      display: flex;
+      align-items: center;
+      color: var(--darrk-black-level-5);
+    }
+
+    .container-information-sec {
+      position: relative;
+    }
+
+    .container-information-sec::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 5px;
+      height: 100%;
+    }
+
+    .tag-promissory,
+    .tag-details {
+      border-radius: 5px;
+      font-size: var(--fs-14);
+      font-weight: 800;
+      color: var(--darrk-black-level-5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.2s ease;
+    }
+
+    .tag-promissory {
+      border: 1px solid $recipient-border-color;
+      height: 32px;
+      min-width: 32px;
+      padding: 2px;
+    }
+
+    .tag-guarantor,
+    .tag-promissory-note {
+      width: 112px;
+      height: 35px;
+      border-radius: 5px;
+      border: 1px solid var(--border-strong);
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      position: relative;
+
+      dc-inline-svg {
+        width: 16px;
+        height: 16px;
+        transition: filter 0.2s ease;
+        opacity: 1;
+        position: relative;
+        top: 0;
+        left: 0;
+      }
+
+      &:hover:not(.disabled) {
+        border-color: var(--dark-secondary);
+
+        img:not(.nafath-icon-no-hover img),
+        dc-inline-svg:not(.nafath-icon-no-hover) {
+          filter: brightness(0) saturate(100%) invert(27%) sepia(95%) saturate(1352%)
+            hue-rotate(230deg) brightness(95%) contrast(92%);
+        }
+      }
+    }
+
+    .nafath-icon-no-hover {
+      img,
+      dc-inline-svg {
+        filter: none !important;
+      }
+    }
+
+    .tag-promissory-note:hover:not(.disabled) .nafath-icon-no-hover,
+    .check-box-container-promissory:hover:not(.disabled-tag) .nafath-icon-no-hover {
+      img,
+      dc-inline-svg {
+        filter: none !important;
+      }
+    }
+
+    .tag-guarantor img {
+      transform: rotate(90deg);
+    }
+
+    .tag-delete,
+    .tag-customize {
+      width: 30px;
+      height: 30px;
+      border-radius: 4.69px;
+      border: 0.94px solid var(--border-strong);
+      min-width: 30px;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+
+      dc-inline-svg {
+        width: 16px;
+        height: 16px;
+        transition: filter 0.2s ease;
+        opacity: 1;
+        position: relative;
+        top: 0;
+        left: 0;
+      }
+
+      .delete-img {
+        width: 16px !important;
+        height: 16px !important;
+      }
+
+      &:hover {
+        border-color: var(--dark-secondary);
+
+        img,
+        dc-inline-svg {
+          filter: brightness(0) saturate(100%) invert(27%) sepia(95%) saturate(1352%)
+            hue-rotate(230deg) brightness(95%) contrast(92%);
+        }
+      }
+    }
+
+    .tag-details {
+      border: 1px solid $recipient-border-color;
+      min-width: 35px;
+      height: 35px;
+
+      img {
+        width: 23px;
+        height: 23px;
+      }
+
+      .delete-img {
+        width: 16px !important;
+        height: 16px !important;
+      }
+    }
+
+    .tag-details-empty {
+      min-width: 35px;
+      height: 35px;
+      border: none;
+    }
+
+    input::placeholder {
+      font-size: var(--fs-13);
+    }
+
+    .contract-child {
+      gap: 8px;
+
+      .child {
+        width: calc(100% - 40px);
+      }
+
+      .tag-details {
+        min-height: 40px;
+      }
+    }
+  }
+
+  .dc-label-field,
+  .dc-label {
+    font-size: var(--fs-16);
+    font-weight: 500;
+    color: var(--darrk-black-level-5);
+    margin-bottom: 10px;
+  }
+
+  .gap-8 {
+    gap: 8px;
+  }
+
+  .col-table-row {
+    .col-table-child {
+      width: 24.3%;
+    }
+
+    .col-table-child-half {
+      width: 50%;
+    }
+
+    display: flex;
+    gap: 8px;
+    flex: 1;
+    box-sizing: border-box;
+  }
+
+  .col-divider {
+    width: 79px;
+  }
+
+  .col-table-row-label {
+    .col-table-child {
+      width: 24.3%;
+    }
+
+    .col-table-child-half {
+      width: 50%;
+    }
+
+    display: flex;
+    gap: 10px;
+    flex: 1;
+    box-sizing: border-box;
+  }
+
+  .individual-configure {
+    margin-right: 10px;
+  }
+
+  .promissory-note-header {
+    margin-right: 0px;
+    padding-inline-start: 10px;
+  }
+
+  .promissory-note-col,
+  .granter-col {
+    flex: 0 0 112px;
+    min-width: 112px;
+  }
+
+  .entity-mode {
+    .promissory-note-header {
+      margin-right: 0;
+    }
+  }
+
+  .beneficiaries-header {
+    background: var(--surface-neutral-87-a10);
+    border-bottom: solid 1px var(--light-primary-2);
+  }
+
+  .beneficiaries-header {
+    .col-table-row-label {
+      .col-table-child.header-grid {
+        padding-inline-start: 4px;
+      }
+    }
+  }
+
+  [dir='rtl'] {
+    .individual-configure {
+      margin-inline-start: 10px;
+    }
+
+    .promissory-note-header {
+      margin-inline-start: 4px;
+    }
+
+    .entity-mode {
+      .promissory-note-header {
+        margin-left: 0;
+      }
+    }
+
+    .individual-table-row {
+      margin-inline-start: 15px;
+      margin-inline-end: 0;
+    }
+
+    .header-grid {
+      margin-inline-end: 5px;
+    }
+
+    .configure-header {
+      margin-inline-start: 5px;
+    }
+  }
+
+  .drag {
+    cursor: move;
+  }
+
+  .dc-button .outline-filter {
+    border-radius: 3px !important;
+    border: 1px solid var(--gray-level-8) !important;
+    color: var(--text-indigo-71-2) !important;
+    font-weight: 400 !important;
+    padding: 8px !important;
+    font-size: var(--fs-14);
+  }
+
+  .dc-button.outline-filter:hover,
+  .dc-button .outline-filter.active,
+  .dc-button .outline-filter:focus {
+    background: var(--brand);
+    color: var(--white) !important;
+    border: 1px solid var(--dark-secondary) !important;
+  }
+
+  .icon-setting {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 3px 3px 0;
+  }
+
+  .icon-collapse {
+    transition: transform 0.3s ease-in-out;
+    transform: rotate(180deg);
+  }
+
+  .check-box-table {
+    border: 1px solid $recipient-border-color;
+    border-radius: 5px;
+  }
+
+  .check-box-table-empty {
+    min-width: 93px;
+    height: 40px;
+    border: none;
+    display: flex;
+  }
+
+  .check-box-container-promissory {
+    min-width: 93px;
+  }
+
+  .check-box-container {
+    border-radius: 5px !important;
+    border: 1px solid var(--border) !important;
+    color: var(--darrk-black-level-5) !important;
+    font-weight: 400 !important;
+    font-size: var(--fs-14);
+    padding: 3.7px 8px;
+    background: var(--surface);
+    display: flex;
+    gap: 3px;
+    align-items: center;
+  }
+
+  .col-setting {
+    padding: 0;
+  }
+
+  .check-box-table {
+    padding: 7px !important;
+    background-color: var(--surface);
+
+    .promissory-note-icon-upload {
+      padding-left: 4px;
+    }
+
+    .mat-mdc-checkbox-touch-target {
+      height: 18px !important;
+      width: 18px !important;
+    }
+
+    dc-inline-svg {
+      width: 16px;
+      height: 16px;
+      opacity: 1;
+      transition: filter 0.2s ease;
+    }
+
+    &:hover {
+      img:not(.nafath-icon-no-hover img),
+      dc-inline-svg:not(.nafath-icon-no-hover dc-inline-svg) {
+        filter: brightness(0) saturate(100%) invert(27%) sepia(95%) saturate(1352%)
+          hue-rotate(230deg) brightness(95%) contrast(92%);
+      }
+
+      .nafath-icon-no-hover {
+        img,
+        dc-inline-svg {
+          filter: none !important;
+        }
+      }
+    }
+  }
+
+  .check-box-container,
+  .check-box-table {
+    .mdc-label {
+      color: var(--darrk-black-level-5) !important;
+      font-size: var(--fs-12);
+    }
+
+    .img-main {
+      user-select: none !important;
+      pointer-events: none;
+      cursor: pointer;
+      width: 16px;
+      height: 16px;
+      opacity: 1;
+      transition: filter 0.2s ease;
+    }
+
+    .mdc-checkbox
+      .mdc-checkbox__native-control:enabled:not(:checked):not(:indeterminate):not(
+        [data-indeterminate='true']
+      )
+      ~ .mdc-checkbox__background {
+      border-color: var(--gray-level-8);
+    }
+  }
+
+  .check-box-container-promissory {
+    &:hover:not(.disabled-tag) {
+      border-color: var(--dark-secondary);
+
+      .img-main:not(.nafath-icon-no-hover .img-main),
+      dc-inline-svg:not(.nafath-icon-no-hover dc-inline-svg) {
+        filter: brightness(0) saturate(100%) invert(27%) sepia(95%) saturate(1352%)
+          hue-rotate(230deg) brightness(95%) contrast(92%);
+      }
+
+      .nafath-icon-no-hover {
+        img,
+        dc-inline-svg {
+          filter: none !important;
+        }
+      }
+    }
+  }
+
+  .pagination-container {
+    padding: 12px 16px !important;
+
+    .pagination-drop-down {
+      min-width: 90px;
+      background-color: var(--surface);
+      color: var(--darrk-black-level-3) !important;
+      border: 1px solid var(--border-neutral-65);
+      border-radius: 8px;
+      min-height: 32px;
+
+      .mat-mdc-select-trigger {
+        padding: 5px !important;
+      }
+    }
+
+    .pagination-label-view {
+      color: var(--darrk-black-level-3) !important;
+      font-size: var(--fs-16);
+      font-weight: 500;
+    }
+  }
+
+  .p-16px {
+    padding: 16px;
+  }
+
+  .error-container {
+    .error-message {
+      padding: 0 5px;
+    }
+  }
+
+  .col-information {
+    display: flex;
+    flex-direction: row;
+    gap: 5px;
+
+    .child-info-primary {
+      width: 20.5%;
+    }
+
+    .child-info-secondary {
+      width: 79.5%;
+    }
+  }
+
+  .error-tag {
+    border: 1px solid var(--error-red--secondary) !important;
+  }
+
+  .file-divider {
+    border-bottom: $recipient-border-width solid $recipient-border-color;
+  }
+
+  @media (max-width: 768px) {
+    .col-information {
+      flex-direction: column;
+    }
+
+    .col-details {
+      width: 100%;
+      flex: unset;
+    }
+  }
+}
+
+.guranter-label {
+  font-size: var(--fs-14);
+  color: var(--text-strong);
+}
+
+.guranter-label-success {
+  font-size: var(--fs-14);
+  color: var(--text-green-50);
+}
+
+// A promissory note needs the DGA provider: with another provider its button is faded and does
+// nothing; the tooltip says why.
+.promissory-note-needs-dga {
+  cursor: not-allowed !important;
+  opacity: 0.45;
+  filter: grayscale(0.6);
+
+  &:hover {
+    border-color: inherit;
+  }
+}

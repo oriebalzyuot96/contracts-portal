@@ -1,0 +1,12 @@
+<dc-wce-textarea [label]="label()" [placeholder]="placeholder()" [testId]="testId()" [value]="value()" [rows]="rows()" [maxLength]="maxLength()" [autosize]="true"
+  [controls]="listId" [expanded]="suggestions().length > 0" (valueChange)="onInput($event)" (keydown)="onKey($event)" (click)="query.set(null)" />
+@if (suggestions().length) {
+  <div class="wce-suggestions" role="listbox" data-testid="mention-list" [id]="listId" [attr.aria-label]="'WORD_EDITOR_MENTION_PEOPLE' | translate">
+    @for (u of suggestions(); track u; let i = $index) {
+      <dc-wce-button class="wce-option" variant="plain" role="option" testId="mention-option" [selected]="i === index()" [tabIndex]="-1"
+        (mousedown)="$event.preventDefault()" (click)="pick(u)">
+        <dc-wce-avatar [name]="u" [color]="color(u)" [size]="20" /><span>{{ u }}</span>
+      </dc-wce-button>
+    }
+  </div>
+}

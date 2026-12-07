@@ -1,0 +1,13 @@
+@if (paste.current(); as o) {
+  <div class="wce-paste-chip" role="toolbar" data-testid="paste-options" [attr.aria-label]="'WORD_EDITOR_PASTE_OPTIONS' | translate" [style.left.px]="o.x" [style.top.px]="o.y + 6"
+    (keydown)="onKey($event)" (mousedown)="$event.preventDefault()">
+    <dc-wce-icon name="paste" [size]="14" />
+    <span class="wce-paste-title">{{ 'WORD_EDITOR_PASTE_OPTIONS' | translate }}</span>
+    @for (m of modes; track m.mode) {
+      <button type="button" class="wce-paste-option" [attr.data-testid]="m.testId" [attr.aria-pressed]="o.mode === m.mode" (click)="paste.choose(m.mode)">{{ m.label | translate }}</button>
+    }
+    <button type="button" class="wce-paste-option wce-paste-close" data-testid="paste-options-close" [attr.aria-label]="'WORD_EDITOR_CLOSE' | translate" (click)="paste.dismiss()">
+      <dc-wce-icon name="x" [size]="12" />
+    </button>
+  </div>
+}

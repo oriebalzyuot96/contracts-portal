@@ -1,0 +1,21 @@
+/* Panel chrome lives in the global panels sheet. */
+:host { display: contents; }
+
+.wce-stack { margin-bottom: 8px; }
+/* The kind of change shows as a status dot before its label, not as a side stripe. */
+.wce-card.wce-rev { --wce-rev-color: var(--wce-warning); }
+.wce-card.wce-rev[data-type='delete'], .wce-card.wce-rev[data-type='paragraph-delete'], .wce-card.wce-rev[data-type='row-delete'] { --wce-rev-color: var(--wce-danger); }
+.wce-card.wce-rev[data-type='insert'], .wce-card.wce-rev[data-type='paragraph-insert'], .wce-card.wce-rev[data-type='row-insert'] { --wce-rev-color: var(--wce-success); }
+.wce-kind::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-inline-end: 6px;
+  border-radius: 50%;
+  background: var(--wce-rev-color);
+  vertical-align: middle;
+}
+.wce-key { display: flex; --wce-btn-justify: space-between; --wce-btn-padding: 2px 0 4px; --wce-btn-color: var(--wce-accent); --wce-btn-font: 600 var(--fs-13) var(--wce-font-ui); }
+.wce-key:hover, .wce-key:focus-within { text-decoration: underline; }
+.wce-pair.wce-nav { margin-top: 10px; }

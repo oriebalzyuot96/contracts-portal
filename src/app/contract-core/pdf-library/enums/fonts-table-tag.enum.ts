@@ -1,0 +1,22 @@
+/** sfnt table tags read or written by this module. */
+export enum TableTag {
+  Cff = 'CFF ',
+  Cff2 = 'CFF2',
+  Cmap = 'cmap',
+  Cvt = 'cvt ',
+  Fpgm = 'fpgm',
+  Gasp = 'gasp',
+  Gdef = 'GDEF',
+  Glyf = 'glyf',
+  Gpos = 'GPOS',
+  Gsub = 'GSUB',
+  Head = 'head',
+  Hhea = 'hhea',
+  Hmtx = 'hmtx',
+  Loca = 'loca',
+  Maxp = 'maxp',
+  Name = 'name',
+  Os2 = 'OS/2',
+  Post = 'post',
+  Prep = 'prep',
+}

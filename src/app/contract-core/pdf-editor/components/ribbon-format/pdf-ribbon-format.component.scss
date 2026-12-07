@@ -1,0 +1,57 @@
+@use '../text-toolbar/pdf-tool-ui' as ui;
+
+:host {
+  --pdf-ribbon-btn: 32px;
+  display: block;
+  min-width: 0;
+  border-block-start: 1px solid var(--border);
+}
+
+// Groups that do not fit the width go on to a second row, so every tool stays in view.
+.rf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  row-gap: 4px;
+  min-height: 40px;
+  padding-inline: 6px;
+  padding-block: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.rf::-webkit-scrollbar {
+  display: none;
+}
+.rf-group {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 5px;
+  border-inline-end: 1px solid var(--border);
+}
+.rf-group:last-child {
+  border-inline-end: 0;
+}
+.rf-tools,
+.rf-radios {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.rf-name {
+  display: none;
+  font-size: var(--fs-11);
+  line-height: 14px;
+  white-space: nowrap;
+  color: var(--text-muted);
+}
+
+@include ui.buttons;
+
+@container (min-width: 900px) {
+  .rf-name {
+    display: block;
+  }
+}

@@ -1,0 +1,463 @@
+:root {
+  --primary: #a3e4ff;
+  --dark-primary: #6ed1f9;
+  --light-primary: #e8f8ff;
+  --light-primary-2: #e3e7ef;
+  --light-primary-3: #ebf5ff;
+  --light-primary-4: rgba(232, 248, 255, 0.5);
+  --light-primary-5: #f1faff;
+  --light-primary-6: #4534e405;
+  --light-primary-7: rgba(203, 213, 225, 0.15);
+  --light-primary-8: rgba(227, 231, 239, 0.1);
+  --light-dark-secondary: rgba(92, 77, 230, 0.1);
+  --secondary: #6b5bf9;
+  --dark-secondary: #4534e4;
+  --dark-secondary-level-1: #3024a0;
+  --light-secondary: #b8a9f3;
+  --light-secondary-1: #d4cbf8;
+  --light-secondary-2: rgba(92, 77, 230, 0.1);
+  --light-secondary-3: #9747ff;
+  --light-secondary-4: #9d87ef;
+  --light-secondary-5: rgba(203, 213, 225, 0.2);
+  --blue--secondary: #3f51b5;
+  --grey: #6a6a6a;
+  --dark-grey: #2d2d2d;
+  --light-grey: #e6e6e6;
+  --light-grey-1: #ddd;
+  --grey-level-1: #dfdfdf;
+  --grey-level-2: #f9f9f9;
+  --grey-level-3: #666d7a;
+  --grey-level-4: #666d7a;
+  --grey-level-5: #4b5360;
+  --grey-level-6: #e9edf7;
+  --gray-level-7: #97a3b7;
+  --gray-level-8: #99a1bd;
+  --gray-level-9: #666d7a;
+  --gray-level-10: #dbdbdb;
+  --gray-level-11: rgba(153, 161, 183, 0.2);
+  --gray-level-12: #cfd6dc;
+  --gray-level-13: #666d7a;
+  --gray-level-14: #5c6671;
+  --gray-level-15: #666d7a;
+  --grey-level-16: #cdd5e0;
+  --grey-level-17: #666666;
+  --grey-level-18: #cfd6dc;
+  --grey-level-19: #6c737f;
+  --grey-level-20: #e5e7eb;
+  --grey-level-21: #4d5761;
+  --grey-level-22: #d2d6db;
+  --grid-cell-divider: #cbd5e1;
+  --grey-level-23: #667085;
+  --grey-level-24: #666d7a;
+  --grey-level-25: #666d7a;
+  --grey-level-26: #666d7a;
+  --grey-level-27: #d5d7da;
+  --grey-level-28: #666d7a;
+  --grey-level-29: #64748b;
+  --locked-block-outline: #94a3b8;
+  --toggle-bg-inactive: rgba(205, 213, 224, 1);
+  --toggle-bg-active: rgba(227, 231, 239, 1);
+
+  --bg-color: #ffffff;
+  --bg-color-level-1: #f5f3f3;
+  --bg-color-level-2: #e6e6e6;
+  --bg-color-level-3: #cccccc;
+  --bg-color-level-4: #b3b3b3;
+  --bg-color-level-5: #999999;
+  --bg-color-level-7: #fcfcfc;
+  --bg-color-level-8: rgba(69, 52, 228, 0.05);
+  --bg-color-level-9: rgba(110, 209, 249, 0.2);
+  --bg-color-level-10: rgba(151, 71, 255, 0.2);
+  --bg-color-level-11: rgba(69, 52, 228, 0.1);
+  --bg-color-black: #1f1f1f;
+  --bg-color-level-12: #e8f5f9;
+  --bg-color-level-13: #f1f4fa;
+  --bg-color-level-14: #f3f4f6;
+
+  --loading-overlay-bg-fallback: rgba(0, 0, 0, 0.2);
+  --loading-overlay-bg: rgba(0, 0, 0, 0.2);
+  --system-loader-scrim: rgba(255, 255, 255, 0.4);
+  --skeleton-surface: #d8d8e8;
+  --skeleton-bar-start: rgba(236, 236, 236, 0.51);
+  --skeleton-bar-end: #dadada;
+
+  --text-color: var(--dark-grey);
+  --text-color-light: var(--grey-level-7);
+
+  --green: #00ba7a;
+  --dark-green: #037320;
+  --light-green: #66d6af;
+  --green-secondary: #3fbc63;
+  --light-green-secondary: #8de87f;
+  --light-green-third: #17b26a;
+
+  --orange: var(--primary);
+  --dark-orange: var(--dark-primary);
+  --light-orange: var(--light-primary);
+
+  --red: #ff0000;
+  --dark-red: #ac001a;
+  --light-red: #ff6666;
+  --error-red: var(--red);
+  --error-red--secondary: #f04438;
+  --notification-badge-surface: #d92d20;
+  --error-red--primary: #dc3545;
+  --error-red--message: #ff3636;
+  --yellow: #ffcb14;
+  --dark-yellow: #ca8608;
+  --light-yellow: #ffe072;
+  --light-orange-secondary: #f1c21b;
+  --light-orange-third: #ff832b;
+
+  // Warning notice treatment — a soft amber panel with readable dark-amber text. Used by the
+  // "Cancellation Details" panel on the contract record, per its design.
+  --notice-warning-surface: #fffcf5;
+  --notice-warning-border: #fec84b;
+  --notice-warning-text: #b54708;
+
+  // Reason notice treatment — the panel that displays a recorded reason (cancellation, rejection).
+  // Per design: a near-white ground, a soft red hairline border, and dark red text.
+  // Named for the role rather than the colour, so CN-1290's rejection panel reuses these rather than
+  // introducing a second set.
+  --reason-notice-surface: #fffbfa;
+  --reason-notice-border: #fda29b;
+  --reason-notice-text: #b42318;
+  // The saturated bar that marks the row a reason belongs to. Matches the notice icon's stroke.
+  --reason-notice-accent: #d92d20;
+
+  --icon-tile-surface: rgba(157, 135, 239, 0.1);
+  --icon-tile-surface-hover: rgba(110, 209, 249, 0.1);
+  --shadow-xs: 0px 1px 2px rgba(16, 24, 40, 0.05);
+  --shadow-card: 0px 4px 12px rgba(0, 0, 0, 0.04);
+  --shadow-segment: 0px 4px 4px rgba(0, 0, 0, 0.05);
+  --shadow-input: 0px 1px 2px rgba(10, 13, 18, 0.05);
+  --segment-track-surface: #f8f9fb;
+  --preview-surface: #f8fafc;
+  --palette-tile-surface: #f9f8ff;
+  --type-chip-surface: rgba(79, 111, 245, 0.08);
+  --upload-zone-surface: #f9f8ff;
+  --featured-icon-surface: #f5f5f5;
+  --icon-chip-surface: #f8f9fb;
+  --info-notice-surface: #f2f0ff;
+  --info-notice-text: #666673;
+  --reminder-panel-border: #dfdcf5;
+  --input-addon-surface: #f5f5f7;
+  --info-notice-border: #b5adf6;
+  --info-notice-accent: #4534e4;
+  --space-block-surface: #f5f5ff;
+  --space-block-stripe: rgba(69, 52, 228, 0.08);
+  --language-chip-surface: #f1f1f8;
+  --language-chip-text: #8a8a9e;
+  --shadow-md: 0px 4px 6px -1px rgba(10, 13, 18, 0.1), 0px 2px 4px -2px rgba(10, 13, 18, 0.06);
+  --shadow-grid: 0px 2px 4px -2px rgba(0, 0, 0, 0.1), 0px 4px 6px -1px rgba(0, 0, 0, 0.1);
+  --shadow-email-frame: 0px 10px 30px rgba(0, 0, 0, 0.06);
+  --email-frame-radius: 24px;
+  --shadow-floating-toolbar: 0px 4px 12px rgba(0, 0, 0, 0.15);
+  --divider-on-brand: rgba(255, 255, 255, 0.25);
+  --preview-stage-surface: #f1f3f7;
+  --shadow-dialog-lg: 0px 24px 48px rgba(0, 0, 0, 0.2);
+  --shadow-alert-floating: 0px 8px 24px rgba(16, 24, 40, 0.12);
+  --shadow-dropdown-lg:
+    0px 12px 16px -4px rgba(10, 13, 18, 0.08), 0px 4px 6px -2px rgba(10, 13, 18, 0.03),
+    0px 2px 2px -1px rgba(10, 13, 18, 0.04);
+  --shadow-sticky-footer: 0px -2px 10px 0px rgba(0, 0, 0, 0.1);
+  --settings-card-surface: #f9fafb;
+  --settings-card-border: #eaecf0;
+  --terms-panel-surface: #f6f8fb;
+  --terms-panel-border: var(--settings-card-border);
+  --terms-panel-divider: var(--grey-level-20);
+  --terms-link-text: var(--link);
+  --terms-item-text: var(--grey-level-21);
+  --terms-footer-surface: var(--grey-level-6);
+  --required-marker: var(--error-red--secondary);
+  --inline-link-text: #2563eb;
+  --tooltip-list-text: #475467;
+  --drop-zone-surface: #f0effd;
+  --stamp-dialog-shadow: 0px 20px 60px rgba(14, 12, 34, 0.14), 0px 4px 16px rgba(14, 12, 34, 0.07);
+  --stamp-dialog-title: #0e0c22;
+  --stamp-dialog-muted: #6b6a8b;
+  --stamp-dialog-cancel-surface: #f4f3f8;
+  --stamp-dialog-cancel-text: #4b4870;
+  --upload-zone-surface: linear-gradient(
+    99.98deg,
+    rgba(79, 70, 229, 0.03) 0%,
+    rgba(124, 58, 237, 0.04) 100%
+  );
+  --upload-zone-border: rgba(79, 70, 229, 0.3);
+  --upload-zone-title: #111827;
+  --upload-zone-muted: #9ca3af;
+  --shadow-tooltip: 0px 4px 10px rgba(16, 24, 40, 0.16);
+
+  // Entity pickers — a selected value shown as a removable tag with the entity's logo, and
+  // dropdown rows that pair the entity name with a supporting line such as its email.
+  --entity-tag-text: #414651;
+  --entity-avatar-surface: #f2f4f7;
+  --entity-avatar-icon: #475467;
+  --entity-option-title: #181d27;
+  --entity-option-support: #535862;
+  --entity-option-surface: #fafafa;
+
+  --black: #24292e;
+  --darrk-black: #24292e;
+  --darrk-black-level-2: #000000;
+  --darrk-black-level-3: #111b29;
+  --darrk-black-level-4: #333;
+  --darrk-black-level-5: #0d0b26;
+  --darrk-black-level-6: #1c1b1f;
+
+  --violet: #7f00ff;
+  --soft-blue: #7aa7fa;
+  --teal: #46859f;
+  --lavender-blue: #7a88ce;
+  --cyan-blue: #1695b1;
+  --magenta-purple: #b240e7;
+  --blue-gray: #4f7ace;
+
+  --light-blue-1: #63bce0;
+  --light-blue-2: #48a3ec;
+
+  --bg-light-dark-secondary: rgba(69, 52, 228, 0.2);
+  --bg-soft-blue-opacity: rgba(99, 188, 224, 0.2);
+  --violet-opacity: rgba(127, 0, 255, 0.2);
+  --dark-secondary-opacity: rgba(48, 36, 160, 0.2);
+  --soft-blue-opacity: rgba(122, 167, 250, 0.2);
+  --light-teal-opacity: rgba(118, 156, 170, 0.2);
+  --light-lavender-blue-opacity: rgba(122, 136, 206, 0.2);
+  --light-cyan-blue-opacity: rgba(22, 149, 177, 0.2);
+  --light-magenta-purple-opacity: rgba(178, 64, 231, 0.2);
+  --light-cyan-blue-opacity-1: rgba(72, 163, 236, 0.2);
+  --darrk-black-level-7: #0d121c;
+
+  --white: #ffffff;
+  --white-level-1: #fdfdfe;
+  --m-input-height: 35px;
+  --m-input-bg: white;
+  --placeholder-color: #82899c;
+
+  // Public company-registration pages (see shared/_onboarding-theme.scss).
+  --ob-ink: #14142b;
+  --ob-ink-2: #4a4a66;
+  --ob-muted: #6b6b84;
+  --ob-placeholder: #6b6b84;
+  --ob-brand: var(--dark-secondary);
+  --ob-brand-d: var(--dark-secondary-level-1);
+  --ob-brand-ink: var(--dark-secondary-level-1);
+  --ob-brand-soft: #eeecfd;
+  --ob-brand-line: #cfcbfa;
+  --ob-brand-tint: #f7f6fe;
+  --ob-brand-disabled: #c8c6e8;
+  --ob-paper: var(--white);
+  --ob-canvas: #f4f4f9;
+  --ob-line: #e4e4ef;
+  --ob-ok: #0a7058;
+  --ob-ok-d: #0a6b53;
+  --ob-ok-soft: #e6f5f0;
+  --ob-alert: #c4322b;
+  --ob-alert-soft: #fcedec;
+  --ob-alert-d: #8c2621;
+  --ob-fix: #b4530a;
+  --ob-fix-d: #8a4408;
+  --ob-fix-soft: #fdf3e2;
+  --ob-amber: #9a6200;
+  --ob-amber-line: #f0d9ae;
+  --ob-checkbox-line: #767676;
+  --ob-fix-field-line: #e4762a;
+  --ob-fix-field: #fffbf6;
+  --ob-r: 14px;
+  --ob-r-sm: 9px;
+  --ob-fs-body: 14.5px;
+  --ob-fs-note: 12.5px;
+  --ob-fs-hint: 12.5px;
+  --ob-fs-plan-name: 15.5px;
+
+  --status-tab-label: rgba(153, 161, 183, 0.7);
+  --status-tab-count: #666d7a;
+  --status-tab-count-surface: rgba(153, 161, 183, 0.07);
+  --status-tab-active: #4534e4;
+  --status-tab-active-surface: rgba(69, 52, 228, 0.1);
+  --status-tab-divider: #e3e7ef;
+  --detail-card-surface: rgba(227, 231, 239, 0.1);
+  --page-status-pending-surface: #f59e0b;
+  --page-status-pending-text: #2b1a00;
+  --page-status-done-surface: #15803d;
+  --page-status-done-text: #ffffff;
+  --detail-card-border: #e3e7ef;
+  --detail-card-header-surface: rgba(227, 231, 239, 0.35);
+  --detail-label: #000000;
+  --detail-label-muted: #666d7a;
+  --detail-input-text: #000000;
+  --detail-required: #d4380d;
+  --detail-flag-border: #f0b35a;
+  --detail-flag-surface: #fffaf2;
+  --detail-flag-text: #b86e00;
+  --detail-summary-value: #5c6671;
+  --detail-field-surface: #ffffff;
+  --detail-field-text: #666d7a;
+  --detail-field-edited-surface: #eef0f4;
+  --detail-accent: #4534e4;
+  --detail-accent-contrast: #ffffff;
+  --detail-badge-due: #f1c21b;
+  --detail-badge-due-surface: rgba(255, 240, 0, 0.1);
+  --detail-badge-paid: #3fbc63;
+  --detail-badge-paid-surface: rgba(63, 188, 99, 0.1);
+  --field-picker-text: #14142b;
+  --field-picker-muted: #6b6b84;
+  --field-picker-border: #e4e4ef;
+  --field-picker-border-hover: #cfcde8;
+  --field-picker-surface: #ffffff;
+  --field-picker-flag: #e4762a;
+  --field-picker-flag-surface: #fffbf6;
+  --field-picker-flag-contrast: #ffffff;
+  --field-picker-focus: #3b2fd4;
+  --field-picker-focus-ring: #eeedfc;
+  --tracker-brand: #4534e4;
+  --tracker-pending: #f1c21b;
+  --tracker-attention: #ff832b;
+  --tracker-success: #3fbc63;
+  --tracker-danger: #da1e28;
+  --tracker-muted: #e3e7ef;
+  --tracker-muted-label: #c4c9d4;
+  --tracker-label: #000000;
+  --tracker-marker-surface: #ffffff;
+  --destructive-action: #c81e2c;
+  --destructive-action-hover: #a8141f;
+  --destructive-icon-surface: #fdeaea;
+  --dialog-title-text: #111927;
+  --dialog-body-text: var(--grey-level-21);
+  --dialog-secondary-border: var(--grey-level-22);
+  // PDF editor grid and ruler guides: drawn on the page, which stays paper in every theme.
+  --pdf-grid-line: rgba(80, 96, 120, 0.35);
+  --pdf-guide-line: #0091c7;
+  --pdf-adjust-handle: #ffc000;
+  // PDF editor destructive actions: deleting a page, a field, error text.
+  --pdf-danger-text: #b4232f;
+  --pdf-danger-fill: #c81e2c;
+  --pdf-danger-fill-hover: #a8141f;
+  --pdf-danger-surface: #fdeaea;
+  // Page samples drawn as paper, the same in every theme.
+  --pdf-paper: #ffffff;
+  --pdf-paper-ink: #5b6475;
+  --pdf-paper-ink-soft: #9aa3b2;
+  // Text editing on the page: a line under the pointer, and the outline of a box not being typed in.
+  --pdf-text-hover: rgba(0, 145, 199, 0.12);
+  --pdf-text-box-line: rgba(0, 145, 199, 0.45);
+  // Redaction boxes and link areas while editing: drawn on the page, which stays paper.
+  --pdf-redact-fill: #000000;
+  --pdf-link-fill: rgba(29, 78, 216, 0.1);
+  // PDF editor ribbon: a pressed tool, the edit-mode chip and the floating format bar shadow.
+  --pdf-ribbon-on-surface: rgba(0, 145, 199, 0.12);
+  --pdf-ribbon-chip-surface: rgba(0, 145, 199, 0.1);
+  --pdf-ribbon-chip-text: #006b94;
+  --pdf-ribbon-shadow: rgba(16, 24, 40, 0.16);
+  --pdf-link-line: #1d4ed8;
+  // Lines added when comparing two PDFs.
+  --pdf-diff-add-text: #166534;
+  --pdf-diff-add-surface: #dcfce7;
+  // The area behind the PDF pages (the pages stay paper).
+  --pdf-canvas-white: #ffffff;
+  --pdf-canvas-grey: #eef0f4;
+  --pdf-canvas-tint: #f1effe;
+  --pdf-canvas-pattern: rgba(69, 52, 228, 0.16);
+  // The look of fields placed on a page: control surface, edge, lift and selection ring.
+  --pdf-field-control-surface: rgba(255, 255, 255, 0.9);
+  --pdf-field-control-border: rgba(69, 52, 228, 0.14);
+  --pdf-field-shadow: rgba(30, 27, 75, 0.24);
+  --pdf-field-ring: rgba(107, 91, 249, 0.35);
+  // Approval signing page: decision buttons, chips and the progress stepper.
+  --sign-approve-fill: #10b981;
+  --sign-approve-fill-hover: #059669;
+  --sign-reject-text: #dc2626;
+  --sign-reject-border: rgba(239, 68, 68, 0.35);
+  --sign-reject-surface-hover: #fef2f2;
+  --sign-delegate-text: #b45309;
+  --sign-delegate-border: #f59e0b;
+  --sign-delegate-surface-hover: #fffbeb;
+  --sign-expiry-text: #b45309;
+  --sign-expiry-surface: #fffbeb;
+  --sign-expiry-border: rgba(245, 158, 11, 0.25);
+  --sign-step-done: #6e56cf;
+  --sign-step-active: #9d87ef;
+  --sign-step-pending: #d5d7da;
+  --sign-step-chip-surface: #fafafa;
+  --sign-step-chip-border: #e9eaeb;
+  --sign-step-chip-text: #414651;
+  --sign-step-chip-active-surface: #f3f0ff;
+  --sign-step-chip-active-border: rgba(110, 86, 207, 0.3);
+  --sign-success-surface: rgba(23, 178, 106, 0.1);
+  --sign-success-border: #12b76a;
+  --sign-success-border-soft: rgba(18, 183, 106, 0.28);
+  --sign-ink: #0e0c22;
+  --sign-ink-label: #6b6a8b;
+  --sign-tile-surface: #f4f3f8;
+  --sign-stage-surface: #f5f3fb;
+  /* Approval pages (Individual Portal design): brand and status colours of the reference. */
+  --sign-brand: #6e56cf;
+  --sign-brand-text: #6e56cf;
+  --sign-brand-text-strong: #5b46b5;
+  --sign-brand-surface: #f3f0ff;
+  --sign-brand-border: rgba(110, 86, 207, 0.3);
+  --sign-line-strong: rgba(14, 12, 34, 0.13);
+  --sign-indigo: #4f46e5;
+  --sign-indigo-surface: #eef2ff;
+  --sign-green: #10b981;
+  --sign-green-surface: #ecfdf5;
+  --sign-green-ink: #047857;
+  --sign-green-border: rgba(16, 185, 129, 0.22);
+  --sign-red: #ef4444;
+  --sign-red-ink: #dc2626;
+  --sign-red-surface: #fef2f2;
+  --sign-red-border: rgba(239, 68, 68, 0.22);
+  // Error alerts, error rows and the success icon of the contract send outcome.
+  --text-red: #d92d20;
+  --surface-red-97: #fef3f2;
+  --surface-neutral-100: #f9fafb;
+  --icon-success: #17b26a;
+  --sign-amber: #f59e0b;
+  --sign-step-active: #9d87ef;
+  --sign-track: #eaecf0;
+  // Main contract / attachment pills on uploaded file rows.
+  --upload-pill-main-surface: rgba(138, 63, 252, 0.1);
+  --upload-pill-main-border: #8a3ffc;
+  --upload-pill-main-text: #5b21b6;
+  --upload-pill-attachment-surface: #fef0c7;
+  --upload-pill-attachment-border: #dc6803;
+  --upload-pill-attachment-text: #93370d;
+  --colour-wheel: conic-gradient(#f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+  --sign-accepted-ink: #10b981;
+  --sign-accepted-surface: #ecfdf5;
+  --sign-page-shadow: 0 4px 16px rgba(14, 12, 34, 0.08);
+  --sign-field-border: rgba(110, 86, 207, 0.32);
+  --sign-field-border-focus: #6e56cf;
+  --sign-field-surface: rgba(110, 86, 207, 0.04);
+  --sign-field-ring: #f3f0ff;
+  --sign-field-name: #6e56cf;
+  --sign-field-ink: #0e0c22;
+  --sign-field-placeholder: #9896b3;
+  --sign-field-line: rgba(14, 12, 34, 0.14);
+  --sign-field-filled-border: #10b981;
+  --sign-field-filled-surface: #ecfdf5;
+  --sign-field-invalid-border: #ef4444;
+  --sign-field-invalid-surface: #fef2f2;
+  --sign-field-mine-surface: color-mix(in oklab, var(--sign-field-border-focus) 14%, var(--surface));
+  --sign-field-active-ring: color-mix(in oklab, var(--sign-field-border-focus) 40%, transparent);
+  --sign-field-empty-ring: color-mix(in oklab, var(--sign-field-empty-mark) 34%, transparent);
+  --sign-field-lift: 0 2px 8px -2px color-mix(in oklab, var(--sign-field-ink) 28%, transparent);
+  --sign-ink2: #4b4870;
+  --sign-ink3: #9896b3;
+  --sign-row-border: rgba(14, 12, 34, 0.07);
+  --sign-row-hover-surface: #faf9fd;
+  --sign-row-active-surface: #f3f0ff;
+  --sign-file-pdf: #ef4444;
+  --sign-file-image: #10b981;
+  --sign-file-other: #9896b3;
+  --sign-success-text: #067647;
+  --sign-warning-fill: #f99b00;
+  --sign-neutral-tint-surface: rgba(148, 163, 184, 0.08);
+  --sign-log-created: #4534e4;
+  --sign-log-sent: #2e90fa;
+  --sign-log-done: #12b76a;
+  --sign-log-stopped: #f04438;
+  --sign-log-pending: #f79009;
+  --sign-log-neutral: #98a2b3;
+  --sign-log-pending-surface: #fffaeb;
+}

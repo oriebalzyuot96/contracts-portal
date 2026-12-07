@@ -1,0 +1,24 @@
+/* Panel chrome (.wce-side, .wce-pair, .wce-hint, ...) lives in the global panels sheet. */
+:host { display: contents; }
+
+.wce-tools { display: flex; gap: 8px; align-items: center; margin-block-end: 8px; }
+.wce-tools dc-wce-dropdown { flex: 1; min-width: 0; }
+.wce-styles { margin: 10px 0 14px; padding: 0; list-style: none; }
+.wce-row { display: flex; align-items: center; gap: 4px; border-radius: 10px; }
+.wce-row.wce-on { background: var(--wce-chip); }
+.wce-row:hover .wce-acts, .wce-row:focus-within .wce-acts, .wce-row.wce-on .wce-acts { opacity: 1; }
+.wce-name {
+  flex: 1;
+  --wce-btn-padding: 6px 8px;
+  --wce-btn-radius: 10px;
+  --wce-btn-justify: space-between;
+  --wce-btn-min-height: 34px;
+  --wce-btn-color: var(--wce-ink);
+  --wce-btn-border: 1px solid transparent;
+}
+.wce-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.3; }
+.wce-kind { flex: none; color: var(--wce-muted); font: 600 var(--fs-11) var(--wce-font-ui); }
+.wce-acts { display: flex; gap: 2px; opacity: 0.55; transition: opacity var(--wce-dur-fast) var(--wce-ease); }
+.wce-direct { margin: 0 0 6px; padding: 0; list-style: none; font-size: var(--fs-12-5); color: var(--wce-muted); }
+.wce-direct li { padding: 2px 0; overflow-wrap: anywhere; }
+@media (hover: none) { .wce-acts { opacity: 1; } }

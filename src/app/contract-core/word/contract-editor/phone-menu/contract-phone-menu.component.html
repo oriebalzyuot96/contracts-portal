@@ -1,0 +1,159 @@
+<dc-wce-icon-button
+  class="wce-phone-menu-btn"
+  icon="more"
+  testId="contract-phone-menu"
+  [label]="'WORD_EDITOR_PHONE_FILE_ACTIONS' | translate"
+  [pressed]="open()"
+  (click)="open.set(!open())"
+/>
+
+@if (open()) {
+  <dc-wce-bottom-sheet
+    [label]="'WORD_EDITOR_PHONE_FILE_ACTIONS' | translate"
+    [closeLabel]="'WORD_EDITOR_CLOSE' | translate"
+    [heading]="true"
+    [lockScroll]="true"
+    testId="phone-sheet-file"
+    sheetClass="wce-phone-sheet"
+    (closed)="open.set(false)"
+  >
+    <ul class="wce-phone-actions wce-plain-list">
+      @if (featureSet.download()) {
+        <li>
+          <dc-wce-button
+            variant="plain"
+            icon="download"
+            [iconSize]="20"
+            [block]="true"
+            testId="phone-download"
+            [disabled]="!session.ready() || files.exporting()"
+            (click)="download()"
+            >{{ 'WORD_EDITOR_CONTRACT_DOWNLOAD' | translate }}</dc-wce-button
+          >
+        </li>
+        @if (featureSet.exportPdf()) {
+          <li>
+            <dc-wce-button
+              variant="plain"
+              icon="filePdf"
+              [iconSize]="20"
+              [block]="true"
+              testId="phone-export-pdf"
+              [disabled]="!session.ready() || files.exporting()"
+              (click)="exportPdf(PdfKind.Standard)"
+              >{{ 'WORD_EDITOR_EXPORT_PDF' | translate }}</dc-wce-button
+            >
+          </li>
+          <li>
+            <dc-wce-button
+              variant="plain"
+              icon="filePdf"
+              [iconSize]="20"
+              [block]="true"
+              testId="phone-export-pdfa"
+              [disabled]="!session.ready() || files.exporting()"
+              (click)="exportPdf(PdfKind.Archive)"
+              >{{ 'WORD_EDITOR_EXPORT_PDFA' | translate }}</dc-wce-button
+            >
+          </li>
+        }
+      }
+      @if (featureSet.importPdf() && !session.locked()) {
+        <li>
+          <dc-wce-button
+            variant="plain"
+            icon="upload"
+            [iconSize]="20"
+            [block]="true"
+            testId="phone-import-pdf"
+            [disabled]="!session.ready() || pdfImport.busy()"
+            (click)="importPdf()"
+            >{{ 'WORD_EDITOR_IMPORT_PDF' | translate }}</dc-wce-button
+          >
+        </li>
+      }
+      @if (featureSet.ocr() && !host.readonly()) {
+        <li>
+          <dc-wce-button
+            variant="plain"
+            icon="scanText"
+            [iconSize]="20"
+            [block]="true"
+            testId="phone-ocr"
+            [disabled]="!session.canEdit()"
+            (click)="ocr()"
+            >{{ 'WORD_EDITOR_OCR_ENTRY' | translate }}</dc-wce-button
+          >
+        </li>
+      }
+      @if (featureSet.display() && !host.embedded()) {
+        <li>
+          <dc-wce-button
+            variant="plain"
+            icon="accessibility"
+            [iconSize]="20"
+            [block]="true"
+            testId="phone-display"
+            (click)="showDisplay()"
+            >{{ 'WORD_EDITOR_DISPLAY_TITLE' | translate }}</dc-wce-button
+          >
+        </li>
+      }
+      @if (appearance.switchShown()) {
+        <li>
+          <dc-wce-button
+            variant="plain"
+            icon="sparkles"
+            [iconSize]="20"
+            [block]="true"
+            testId="phone-look"
+            [pressed]="appearance.advanced()"
+            (click)="appearance.toggle()"
+            >{{
+              (appearance.advanced() ? 'WORD_EDITOR_LOOK_SIMPLE' : 'WORD_EDITOR_LOOK_ADVANCED')
+                | translate
+            }}</dc-wce-button
+          >
+        </li>
+      }
+      @if (featureSet.theme() && !host.embedded()) {
+        <li>
+          <dc-wce-button
+            variant="plain"
+            [icon]="host.dark() ? 'sun' : 'moon'"
+            [iconSize]="20"
+            [block]="true"
+            testId="phone-theme"
+            [pressed]="host.dark()"
+            (click)="theme.toggle()"
+            >{{
+              (host.dark() ? 'WORD_EDITOR_THEME_TO_LIGHT' : 'WORD_EDITOR_THEME_TO_DARK') | translate
+            }}</dc-wce-button
+          >
+        </li>
+      }
+      <li>
+        <dc-wce-button
+          variant="plain"
+          icon="info"
+          [iconSize]="20"
+          [block]="true"
+          testId="phone-guide"
+          (click)="guide()"
+          >{{ 'WORD_EDITOR_GUIDE_TITLE' | translate }}</dc-wce-button
+        >
+      </li>
+      <li>
+        <dc-wce-button
+          variant="plain"
+          icon="help"
+          [iconSize]="20"
+          [block]="true"
+          testId="phone-tour"
+          (click)="tour()"
+          >{{ 'WORD_EDITOR_TOUR_REPLAY' | translate }}</dc-wce-button
+        >
+      </li>
+    </ul>
+  </dc-wce-bottom-sheet>
+}

@@ -1,0 +1,231 @@
+<svg
+  class="ms-overlay"
+  aria-hidden="true"
+  focusable="false"
+  data-testid="pdf-measure-overlay"
+  [style.clip-path]="clip()"
+>
+  @for (shape of shapes(); track shape.id) {
+    <g class="ms-shape" [class.is-draft]="shape.draft" [attr.data-shape]="shape.id">
+      @if (shape.rect; as rect) {
+        <rect
+          class="ms-area"
+          [attr.x]="rect.x"
+          [attr.y]="rect.y"
+          [attr.width]="rect.width"
+          [attr.height]="rect.height"
+        />
+      } @else {
+        <polyline class="ms-line" [attr.points]="shape.path" />
+      }
+      @for (point of shape.points; track $index) {
+        <circle class="ms-dot" r="4" [attr.cx]="point.x" [attr.cy]="point.y" />
+      }
+      @if (shape.label) {
+        <text class="ms-label" [attr.x]="shape.labelAt.x" [attr.y]="shape.labelAt.y">
+          {{ shape.label }}
+        </text>
+      }
+    </g>
+  }
+</svg>
+
+<section
+  class="ms-bar"
+  role="region"
+  aria-labelledby="pdf-measure-title"
+  data-testid="pdf-measure-bar"
+>
+  <header class="ms-head">
+    <h2 id="pdf-measure-title" class="ms-title" tabindex="-1" data-dialog-title>
+      {{ 'PDF_EDITOR_MEASURE_TITLE' | translate }}
+    </h2>
+    <button
+      type="button"
+      class="ms-icon"
+      data-testid="pdf-measure-close"
+      [attr.aria-label]="'PDF_EDITOR_MEASURE_CLOSE' | translate"
+      [attr.title]="'PDF_EDITOR_MEASURE_CLOSE' | translate"
+      (click)="close()"
+    >
+      <mat-icon aria-hidden="true">close</mat-icon>
+    </button>
+  </header>
+
+  <div class="ms-modes" role="group" [attr.aria-label]="'PDF_EDITOR_MEASURE_MODES' | translate">
+    @for (item of modes; track item.mode) {
+      <button
+        type="button"
+        class="ms-mode"
+        [attr.data-testid]="'pdf-measure-mode-' + item.mode"
+        [attr.aria-pressed]="service.mode() === item.mode"
+        (click)="setMode(item.mode)"
+      >
+        <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
+        <span>{{ item.labelKey | translate }}</span>
+      </button>
+    }
+  </div>
+
+  <div class="ms-options">
+    <div class="ms-field">
+      <label class="ms-label-text" for="pdf-measure-unit">{{
+        'PDF_EDITOR_MEASURE_UNIT' | translate
+      }}</label>
+      <dc-pdf-feature-select
+        inputId="pdf-measure-unit"
+        data-testid="pdf-measure-unit"
+        [options]="unitOptions"
+        [value]="service.unit()"
+        (picked)="setUnit($event)"
+      />
+    </div>
+    <label class="ms-check">
+      <input
+        type="checkbox"
+        data-testid="pdf-measure-snap"
+        [checked]="service.snap()"
+        (change)="service.snap.set(!service.snap())"
+      />
+      {{ 'PDF_EDITOR_MEASURE_SNAP' | translate }}
+    </label>
+  </div>
+
+  @if (scaleText(); as ratio) {
+    <p class="ms-scale" data-testid="pdf-measure-scale">
+      {{ 'PDF_EDITOR_MEASURE_SCALE_SET' | translate }}
+      <bdi dir="ltr">{{ ratio }}</bdi>
+      <button
+        type="button"
+        class="ms-link"
+        data-testid="pdf-measure-scale-reset"
+        (click)="service.resetScale()"
+      >
+        {{ 'PDF_EDITOR_MEASURE_SCALE_RESET' | translate }}
+      </button>
+    </p>
+  }
+
+  @if (service.pendingScale(); as pending) {
+    <form
+      class="ms-calibrate"
+      data-testid="pdf-measure-calibrate"
+      (submit)="$event.preventDefault(); applyScale(real.value)"
+    >
+      <p class="ms-hint">{{ 'PDF_EDITOR_MEASURE_CALIBRATE_ASK' | translate }}</p>
+      <div class="ms-calibrate-row">
+        <label class="ms-sr" for="pdf-measure-real">{{
+          'PDF_EDITOR_MEASURE_REAL_LENGTH' | translate
+        }}</label>
+        <input
+          #real
+          id="pdf-measure-real"
+          class="ms-input"
+          type="text"
+          inputmode="decimal"
+          dir="ltr"
+          autocomplete="off"
+          data-testid="pdf-measure-real"
+          [attr.aria-invalid]="service.scaleInvalid()"
+          [attr.placeholder]="'PDF_EDITOR_MEASURE_REAL_LENGTH' | translate"
+        />
+        <label class="ms-sr" for="pdf-measure-real-unit">{{
+          'PDF_EDITOR_MEASURE_UNIT' | translate
+        }}</label>
+        <dc-pdf-feature-select
+          class="ms-unit-pick"
+          inputId="pdf-measure-real-unit"
+          data-testid="pdf-measure-real-unit"
+          [options]="unitOptions"
+          [value]="realUnit()"
+          (picked)="pickRealUnit($event)"
+        />
+        <button type="submit" class="ms-button ms-primary" data-testid="pdf-measure-scale-apply">
+          {{ 'PDF_EDITOR_MEASURE_SCALE_APPLY' | translate }}
+        </button>
+        <button
+          type="button"
+          class="ms-button"
+          data-testid="pdf-measure-scale-cancel"
+          (click)="service.cancel()"
+        >
+          {{ 'PDF_EDITOR_MEASURE_CANCEL' | translate }}
+        </button>
+      </div>
+      @if (service.scaleInvalid()) {
+        <p class="ms-error" role="alert" data-testid="pdf-measure-scale-error">
+          {{ 'PDF_EDITOR_MEASURE_REAL_INVALID' | translate }}
+        </p>
+      }
+    </form>
+  } @else {
+    <p class="ms-hint" data-testid="pdf-measure-hint">
+      {{
+        (service.mode() === Mode.Polyline
+          ? 'PDF_EDITOR_MEASURE_HINT_PATH'
+          : service.mode() === Mode.Area
+            ? 'PDF_EDITOR_MEASURE_HINT_AREA'
+            : service.mode() === Mode.Calibrate
+              ? 'PDF_EDITOR_MEASURE_HINT_SCALE'
+              : 'PDF_EDITOR_MEASURE_HINT_DISTANCE'
+        ) | translate
+      }}
+    </p>
+  }
+
+  <p class="ms-live" aria-hidden="true" data-testid="pdf-measure-live">
+    @if (liveText(); as text) {
+      <bdi dir="ltr">{{ text }}</bdi>
+    } @else {
+      &nbsp;
+    }
+  </p>
+
+  @if (results().length) {
+    <ul class="ms-results dc-plain-list" role="status" data-testid="pdf-measure-results">
+      @for (item of results(); track item.id) {
+        <li class="ms-result">
+          <bdi>{{ item.key | translate: item.params }}</bdi>
+        </li>
+      }
+    </ul>
+  }
+
+  <div class="ms-actions">
+    @if (service.draft().length) {
+      <button
+        type="button"
+        class="ms-button"
+        data-testid="pdf-measure-undo"
+        (click)="service.undoPoint()"
+      >
+        <mat-icon aria-hidden="true">undo</mat-icon>
+        {{ 'PDF_EDITOR_MEASURE_UNDO_POINT' | translate }}
+      </button>
+    }
+    @if (service.canFinish()) {
+      <button
+        type="button"
+        class="ms-button ms-primary"
+        data-testid="pdf-measure-finish"
+        (click)="service.finish()"
+      >
+        <mat-icon aria-hidden="true">check</mat-icon>
+        {{ 'PDF_EDITOR_MEASURE_FINISH' | translate }}
+      </button>
+    }
+    <button
+      type="button"
+      class="ms-button"
+      data-testid="pdf-measure-clear"
+      [disabled]="!service.measurements().length && !service.draft().length"
+      (click)="service.clear()"
+    >
+      <mat-icon aria-hidden="true">delete_sweep</mat-icon>
+      {{ 'PDF_EDITOR_MEASURE_CLEAR' | translate }}
+    </button>
+    <button type="button" class="ms-button" data-testid="pdf-measure-done" (click)="close()">
+      {{ 'PDF_EDITOR_MEASURE_CLOSE' | translate }}
+    </button>
+  </div>
+</section>

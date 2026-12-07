@@ -1,0 +1,14 @@
+<div class="rp" role="status" aria-live="polite">
+  <div class="rp-text">
+    <span>{{ message() | translate: params() }}</span>
+    @if (note(); as text) {
+      <small>{{ text | translate: params() }}</small>
+    }
+  </div>
+  <button type="button" class="rp-btn rp-btn--primary" (click)="accepted.emit()">
+    {{ acceptLabel() | translate }}
+  </button>
+  <button type="button" class="rp-btn" (click)="declined.emit()">
+    {{ declineLabel() | translate }}
+  </button>
+</div>

@@ -1,0 +1,25 @@
+<dc-wce-dialog
+  icon="help"
+  testId="feature-guide-dialog"
+  [heading]="'WORD_EDITOR_GUIDE_TITLE' | translate"
+  [closeLabel]="'WORD_EDITOR_CLOSE' | translate"
+  [width]="520"
+  (closed)="closed.emit()"
+>
+  <ul class="wce-guide">
+    @for (f of features; track f.title) {
+      <li class="wce-guide-item">
+        <span class="wce-guide-icon"><dc-wce-icon [name]="f.icon" [size]="18" /></span>
+        <div>
+          <h3 class="wce-guide-title">{{ f.title | translate }}</h3>
+          <p class="wce-guide-text">{{ f.text | translate }}</p>
+        </div>
+      </li>
+    }
+  </ul>
+  <div dialog-footer class="wce-foot">
+    <dc-wce-button variant="primary" icon="sparkles" testId="feature-guide-tour" (click)="tour.emit()">{{
+      'WORD_EDITOR_TOUR_REPLAY' | translate
+    }}</dc-wce-button>
+  </div>
+</dc-wce-dialog>

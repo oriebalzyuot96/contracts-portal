@@ -1,0 +1,10 @@
+/* Panel chrome lives in the global panels sheet. */
+:host { display: contents; }
+.wce-tools { display: grid; gap: 10px; }
+.wce-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.wce-item { display: grid; gap: 6px; }
+.wce-item.wce-active { border-color: color-mix(in oklab, var(--wce-accent) 40%, var(--wce-line)); box-shadow: 0 0 0 3px var(--wce-accent-soft); }
+.wce-item.wce-done:not(.wce-active) { opacity: 0.7; }
+.wce-jump { --wce-btn-justify: start; --wce-btn-radius: 8px; --wce-btn-hover-border: transparent; --wce-btn-hover-bg: var(--wce-chip); min-width: 0; }
+.wce-jump .wce-quote { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: start; }
+.wce-count { font-weight: 600; color: var(--wce-muted); }

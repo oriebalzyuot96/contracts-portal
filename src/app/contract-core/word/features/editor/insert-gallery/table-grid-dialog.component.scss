@@ -1,0 +1,47 @@
+:host {
+  display: contents;
+}
+
+.wce-tg-size {
+  margin: 0 0 8px;
+  color: var(--wce-ink);
+  font-size: var(--fs-13);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.wce-tg {
+  display: grid;
+  grid-template-columns: repeat(var(--wce-tg-cols), 1fr);
+  gap: 3px;
+  width: fit-content;
+  padding: 6px;
+  border: 1px solid var(--wce-line);
+  border-radius: 10px;
+  background: var(--wce-surface);
+}
+
+.wce-tg-cell {
+  width: 24px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--wce-line-strong);
+  border-radius: 3px;
+  background: var(--wce-paper);
+  cursor: pointer;
+
+  &.wce-tg-on {
+    border-color: var(--wce-accent);
+    background: var(--wce-accent-soft);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--wce-focus);
+    outline-offset: 1px;
+  }
+}
+
+.wce-hint {
+  margin: 8px 0 0;
+  color: var(--wce-muted);
+  font-size: var(--fs-12);
+}

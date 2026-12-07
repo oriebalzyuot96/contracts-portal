@@ -1,0 +1,46 @@
+<aside class="wce-side" data-testid="review-panel" [attr.aria-label]="'WORD_EDITOR_REVIEW' | translate">
+  <header class="wce-side-head">
+    <h2><dc-wce-icon name="review" [size]="16" />{{ 'WORD_EDITOR_REVIEW' | translate }}</h2>
+    <dc-wce-icon-button size="sm" icon="x" [iconSize]="16" [label]="'WORD_EDITOR_CLOSE' | translate" (click)="session.toggleSide(Panel.Review)" />
+  </header>
+  <div class="wce-side-body">
+    <section class="wce-card">
+      <dc-wce-text-field class="wce-stack" [caption]="'WORD_EDITOR_REVIEWER_NAME' | translate" [label]="'WORD_EDITOR_REVIEWER_NAME' | translate" testId="author" [value]="session.author()" (committed)="setAuthor($event)" />
+      <dc-wce-button [variant]="session.tracking() ? 'primary' : 'ghost'" [block]="true" icon="track" testId="track" [pressed]="session.tracking()" [disabled]="session.forcedTracking()"
+        (click)="commands.toggleTracking()">{{ (session.forcedTracking() ? 'WORD_EDITOR_TRACKING_FORCED' : session.tracking() ? 'WORD_EDITOR_TRACKING_ON' : 'WORD_EDITOR_TRACKING_ENABLE') | translate }}</dc-wce-button>
+      <div class="wce-pair wce-nav">
+        <dc-wce-button size="sm" icon="prevChange" [iconSize]="15" [title]="'WORD_EDITOR_PREV_CHANGE' | translate" (click)="review.stepChange(Step.Back)">{{ 'WORD_EDITOR_PREVIOUS' | translate }}</dc-wce-button>
+        <dc-wce-button size="sm" icon="nextChange" [iconSize]="15" [title]="'WORD_EDITOR_NEXT_CHANGE' | translate" (click)="review.stepChange(Step.Forward)">{{ 'WORD_EDITOR_NEXT' | translate }}</dc-wce-button>
+      </div>
+      <dc-wce-button size="sm" [block]="true" icon="review" [iconSize]="15" testId="compare-documents" [title]="'WORD_EDITOR_COMPARE_DOCS_HINT' | translate"
+        [disabled]="!session.canEdit()" (click)="compareDocs.request()">{{ 'WORD_EDITOR_COMPARE_DOCS' | translate }}</dc-wce-button>
+    </section>
+
+    <section aria-labelledby="changes-title">
+      <h3 id="changes-title">{{ 'WORD_EDITOR_CHANGES' | translate }} <span class="wce-count">{{ session.revisions().length }}</span></h3>
+      @if (session.revisions().length && session.canResolve()) {
+        <div class="wce-pair">
+          <dc-wce-button size="sm" icon="acceptAll" [iconSize]="15" testId="accept-all" (click)="review.resolveAll(true)">{{ 'WORD_EDITOR_ACCEPT_ALL' | translate }}</dc-wce-button>
+          <dc-wce-button size="sm" icon="rejectAll" [iconSize]="15" testId="reject-all" (click)="review.resolveAll(false)">{{ 'WORD_EDITOR_REJECT_ALL' | translate }}</dc-wce-button>
+        </div>
+      }
+      @if (!session.revisions().length) { <dc-wce-empty-state icon="track" testId="review-empty" [heading]="'WORD_EDITOR_NO_TRACKED_CHANGES' | translate" [hint]="'WORD_EDITOR_EMPTY_REVIEW_HINT' | translate" /> }
+      <ul class="wce-plain-list">
+        @for (r of session.revisions(); track r.key) {
+          <li class="wce-card wce-rev" data-testid="revision" [attr.data-type]="r.type">
+            <dc-wce-button class="wce-key" variant="plain" (click)="review.goRevision(r)">
+              <span class="wce-kind">{{ r.type | revisionLabel }}</span><span class="wce-count">{{ r.author }}</span>
+            </dc-wce-button>
+            @if (r.text) { <p class="wce-quote" dir="auto">{{ r.text }}</p> }
+            @if (session.canResolve()) {
+              <div class="wce-pair">
+                <dc-wce-button size="sm" icon="check" [iconSize]="15" testId="accept" (click)="review.resolve(r, true)">{{ 'WORD_EDITOR_ACCEPT' | translate }}</dc-wce-button>
+                <dc-wce-button size="sm" icon="x" [iconSize]="15" testId="reject" (click)="review.resolve(r, false)">{{ 'WORD_EDITOR_REJECT' | translate }}</dc-wce-button>
+              </div>
+            }
+          </li>
+        }
+      </ul>
+    </section>
+  </div>
+</aside>

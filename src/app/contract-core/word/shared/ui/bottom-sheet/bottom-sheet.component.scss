@@ -1,0 +1,61 @@
+:host { display: contents; }
+.wce-sheet-backdrop { position: fixed; inset: 0; z-index: var(--wce-z-drawer); background: var(--wce-scrim); animation: wce-fade var(--wce-dur-sheet) var(--wce-ease); }
+.wce-bottom-sheet {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: 0;
+  z-index: var(--wce-z-drawer);
+  display: flex;
+  flex-direction: column;
+  max-height: 60dvh;
+  padding-block-end: env(safe-area-inset-bottom);
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+  border-start-start-radius: 20px;
+  border-start-end-radius: 20px;
+  background: var(--wce-panel);
+  color: var(--wce-ink);
+  box-shadow: var(--wce-shadow-lg);
+  outline: none;
+  transform: translateY(var(--wce-drag, 0px));
+  transition: max-height var(--wce-dur-sheet) var(--wce-ease), transform var(--wce-dur-sheet) var(--wce-ease);
+  animation: wce-sheet var(--wce-dur-sheet) var(--wce-ease);
+}
+.wce-bottom-sheet.wce-full { max-height: calc(100dvh - 24px - env(safe-area-inset-top)); height: calc(100dvh - 24px - env(safe-area-inset-top)); }
+.wce-bottom-sheet.wce-dragging { transition: none; }
+/* Something is being dragged out of the sheet onto the page: the sheet steps aside. */
+.wce-bottom-sheet.wce-away, .wce-sheet-backdrop.wce-away { opacity: 0; pointer-events: none; }
+.wce-grabber { display: grid; place-items: center; flex: none; width: 100%; height: 22px; padding: 0; border: 0; background: none; cursor: grab; touch-action: none; }
+.wce-grabber span { width: 40px; height: 4px; border-radius: 2px; background: var(--wce-line-strong); }
+.wce-grabber:focus-visible span { outline: 2px solid var(--wce-accent); outline-offset: 3px; }
+.wce-content { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 4px 14px 14px; }
+/* Phones: a titled sheet up to three quarters of the screen, its title and close button kept in view above the scrolling content. */
+@media (max-width: 767.98px) {
+  .wce-sheet-backdrop { touch-action: none; overscroll-behavior: contain; }
+  .wce-bottom-sheet.wce-titled { overscroll-behavior: contain; }
+  .wce-bottom-sheet.wce-titled:not(.wce-full) { max-height: 75dvh; }
+  .wce-sheet-head {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 48px;
+    padding-block: 0 4px;
+    padding-inline: 16px 8px;
+    border-block-end: 1px solid var(--wce-line);
+  }
+  .wce-sheet-title {
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    font: 700 var(--fs-15) var(--wce-font-ui);
+    color: var(--wce-ink);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .wce-sheet-head dc-wce-icon-button { --wce-icon-btn-size: 44px; }
+  .wce-titled .wce-content { padding-block-start: 8px; }
+}
+@keyframes wce-sheet { from { transform: translateY(calc(40px * var(--wce-motion-scale))); opacity: 0; } }
+@keyframes wce-fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .wce-bottom-sheet, .wce-sheet-backdrop { animation: none; transition: none; } }

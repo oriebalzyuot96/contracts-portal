@@ -1,0 +1,15 @@
+<dc-wce-dialog [heading]="'WORD_EDITOR_QR_TITLE' | translate" [closeLabel]="'WORD_EDITOR_CLOSE' | translate" testId="qr-dialog" [width]="440" (closed)="closed.emit()">
+  <section class="wce-group">
+    <dc-wce-textarea [label]="'WORD_EDITOR_QR_TEXT' | translate" [caption]="'WORD_EDITOR_QR_TEXT' | translate" testId="qr-text" [rows]="3" [maxLength]="1000" [value]="text()" (valueChange)="text.set($event)" />
+    @if (picture().src) {
+      <img class="wce-qr-preview" data-testid="qr-preview" [src]="picture().src" [alt]="'WORD_EDITOR_QR_PREVIEW' | translate" />
+    }
+    @if (picture().error) {
+      <p class="wce-note" role="alert" data-testid="qr-error">{{ 'WORD_EDITOR_QR_TOO_LONG' | translate }}</p>
+    }
+  </section>
+  <div dialog-footer class="wce-foot">
+    <dc-wce-button testId="qr-cancel" (click)="closed.emit()">{{ 'WORD_EDITOR_CANCEL' | translate }}</dc-wce-button>
+    <dc-wce-button variant="primary" testId="qr-apply" [disabled]="!picture().src" (click)="apply()">{{ 'WORD_EDITOR_INSERT' | translate }}</dc-wce-button>
+  </div>
+</dc-wce-dialog>

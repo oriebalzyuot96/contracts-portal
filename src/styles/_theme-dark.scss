@@ -2,7 +2,7 @@
 @mixin dark-base {
   color-scheme: dark;
 
-  --primary: #5b44f0;
+  --cp-primary: #5b44f0;
   --primary-strong: #6e5af5;
   --primary-text: #b3a9ff;
   --primary-soft: #221d40;
@@ -11,8 +11,8 @@
   --on-primary: #ffffff;
 
   --text: #ececf3;
-  --text-secondary: #c3c3cf;
-  --text-muted: #a3a3b3;
+  --cp-text-secondary: #c3c3cf;
+  --cp-text-muted: #a3a3b3;
 
   --overlay: rgb(0 0 0 / 60%);
   --shadow-sm: 0 1px 3px rgb(0 0 0 / 40%);
@@ -37,43 +37,43 @@
   --info-text: #8ec8f4;
   --info-bg: #10263a;
   --info-line: #1f4a6e;
-  --focus-ring: #b3a9ff;
+  --cp-focus-ring: #b3a9ff;
 }
 
 html[data-theme='dark'] {
   @include dark-base;
 
-  --surface-page: #0f1729;
-  --surface: #141d33;
-  --surface-raised: #18223b;
+  --cp-surface-page: #0f1729;
+  --cp-surface: #141d33;
+  --cp-surface-raised: #18223b;
   --surface-sunken: #111a2e;
   --surface-head: #1b2540;
-  --surface-hover: #1e2946;
-  --border: #2a3654;
+  --cp-surface-hover: #1e2946;
+  --cp-border: #2a3654;
   --border-soft: #222d48;
-  --border-strong: #3d4b70;
+  --cp-border-strong: #3d4b70;
 }
 
 html[data-theme='dark'][data-dark-surface='graphite'] {
-  --surface-page: #13131a;
-  --surface: #181820;
-  --surface-raised: #1d1d26;
+  --cp-surface-page: #13131a;
+  --cp-surface: #181820;
+  --cp-surface-raised: #1d1d26;
   --surface-sunken: #1a1a23;
   --surface-head: #20202a;
-  --surface-hover: #25252f;
-  --border: #30303c;
+  --cp-surface-hover: #25252f;
+  --cp-border: #30303c;
   --border-soft: #282833;
-  --border-strong: #464656;
+  --cp-border-strong: #464656;
 }
 
 html[data-theme='dark'][data-dark-surface='black'] {
-  --surface-page: #000000;
-  --surface: #0a0a0c;
-  --surface-raised: #111114;
+  --cp-surface-page: #000000;
+  --cp-surface: #0a0a0c;
+  --cp-surface-raised: #111114;
   --surface-sunken: #060607;
   --surface-head: #141418;
-  --surface-hover: #1a1a1f;
-  --border: #2a2a31;
+  --cp-surface-hover: #1a1a1f;
+  --cp-border: #2a2a31;
   --border-soft: #1d1d22;
-  --border-strong: #44444e;
+  --cp-border-strong: #44444e;
 }

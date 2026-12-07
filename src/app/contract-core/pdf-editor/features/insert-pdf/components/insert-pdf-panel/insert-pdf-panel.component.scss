@@ -1,0 +1,144 @@
+@use '../../../image-tools/image-tools-panel' as tools;
+@use '../../../editor-port/dialog-content' as content;
+@use '../../../editor-port/page-tool-blocks' as blocks;
+
+:host {
+  --dialog-icon: 'note_add';
+}
+
+@include tools.styles(560px);
+
+.ip-file {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  padding: 14px 16px;
+  background:
+    radial-gradient(
+      90% 140% at 50% 0%,
+      color-mix(in oklab, var(--brand) 7%, transparent),
+      transparent 60%
+    ),
+    var(--surface-page);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+
+.ip-file-tile {
+  @include blocks.file-tile(52px);
+  border-radius: 14px;
+
+  mat-icon {
+    width: 28px;
+    height: 28px;
+    font-size: var(--fs-28);
+  }
+}
+
+.ip-file-blocked .ip-file-tile {
+  color: var(--pdf-danger-text);
+  background: var(--pdf-danger-surface);
+}
+
+.ip-file-reading .ip-file-tile {
+  opacity: 0.6;
+}
+
+.ip-file-text {
+  @include blocks.row-text;
+  gap: 6px;
+}
+
+.ip-file-name {
+  @include blocks.row-name;
+  font-size: var(--fs-15);
+}
+
+.ip-file-pages {
+  @include blocks.badge;
+  justify-self: start;
+  font-weight: 600;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.ip-card {
+  @include content.section-card;
+  gap: 16px;
+}
+
+.ip-card-title {
+  @include content.section-title;
+}
+
+.ip-field {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ip-segments {
+  @include blocks.segmented;
+}
+
+.ip-segment {
+  @include blocks.segment;
+}
+
+.ip-ranges {
+  gap: 6px;
+}
+
+.ip-hint {
+  margin: 0;
+  font-size: var(--fs-12);
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.ip-problem {
+  color: var(--pdf-danger-text);
+}
+
+.ip-where {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.ip-where-tile {
+  @include blocks.file-tile(32px);
+  border-radius: 10px;
+
+  mat-icon {
+    width: 18px;
+    height: 18px;
+    font-size: var(--fs-18);
+  }
+}
+
+.ip-where-text {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  font-size: var(--fs-14);
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.ip-where-label {
+  font-size: var(--fs-12);
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.ip-status {
+  @include blocks.summary;
+}

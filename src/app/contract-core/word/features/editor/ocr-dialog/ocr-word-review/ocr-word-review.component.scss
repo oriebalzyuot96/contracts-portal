@@ -1,0 +1,31 @@
+:host { display: grid; gap: 8px; }
+
+.wce-ocr-review {
+  position: relative;
+  max-block-size: 40vh;
+  overflow: auto;
+  border: 1px solid var(--wce-line);
+  border-radius: 12px;
+  background: var(--wce-chip);
+}
+.wce-ocr-review-picture { display: block; inline-size: 100%; block-size: auto; }
+
+.wce-ocr-review-word {
+  position: absolute;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 2px solid var(--ocr-region-excluded);
+  border-radius: 3px;
+  background: var(--ocr-region-excluded-surface);
+  cursor: pointer;
+  transition: background-color var(--dur-fast), border-color var(--dur-fast);
+
+  &:hover { background: var(--ocr-region-surface-hover); }
+  &:focus-visible { outline: 2px solid var(--wce-focus-ring); outline-offset: 2px; }
+  &.wce-is-done { border-color: var(--ocr-region-outline); background: var(--ocr-region-surface); }
+  &.wce-is-picked { border-width: 3px; border-color: var(--ocr-region-picked); background: var(--ocr-region-picked-surface); }
+}
+
+.wce-ocr-review-count { margin: 0; color: var(--wce-muted); font-size: var(--fs-12); }
+.wce-ocr-review-edit { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 8px; }

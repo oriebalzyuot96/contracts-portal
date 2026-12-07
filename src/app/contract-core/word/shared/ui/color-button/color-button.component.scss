@@ -1,0 +1,6 @@
+:host { display: inline-flex; flex: none; }
+.wce-color { cursor: pointer; }
+.wce-color[aria-expanded='true'] { background: var(--wce-chip); }
+.wce-swatch { position: absolute; inset-block-end: 6px; inset-inline: 9px; height: 3px; border-radius: 2px; box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--wce-ink) 15%, transparent); }
+.wce-swatch.wce-none { background: var(--wce-line-strong); }
+.wce-color:focus-visible { outline: 2px solid var(--wce-accent); outline-offset: 2px; }

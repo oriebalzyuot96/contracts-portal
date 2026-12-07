@@ -1,0 +1,55 @@
+<div class="pf-layer" dir="ltr" data-testid="pdf-page-frames">
+  @for (frame of placed(); track frame.id) {
+    <button
+      type="button"
+      class="pf-frame"
+      [class.is-selected]="frame.id === selected()"
+      [attr.aria-pressed]="frame.id === selected()"
+      [attr.aria-label]="frame.label"
+      [attr.title]="frame.label"
+      [attr.data-testid]="'pdf-frame-' + frame.id"
+      [style.inset-inline-start.px]="frame.left"
+      [style.inset-block-start.px]="frame.top"
+      [style.inline-size.px]="frame.width"
+      [style.block-size.px]="frame.height"
+      (wheel)="forwardWheel($event)"
+      (click)="picked.emit(frame.id)"
+    ></button>
+  }
+  @if (withinBox(); as within) {
+    <div
+      class="pf-within"
+      aria-hidden="true"
+      [style.inset-inline-start.px]="within.left"
+      [style.inset-block-start.px]="within.top"
+      [style.inline-size.px]="within.width"
+      [style.block-size.px]="within.height"
+    ></div>
+  }
+  @if (activeBox(); as box) {
+    <div
+      class="pf-active"
+      role="group"
+      tabindex="0"
+      data-testid="pdf-frame-active"
+      [class.is-crop]="box.crop"
+      [attr.aria-label]="(box.crop ? 'PDF_EDITOR_FRAME_CROP' : 'PDF_EDITOR_FRAME_MOVE') | translate"
+      [style.inset-inline-start.px]="box.left"
+      [style.inset-block-start.px]="box.top"
+      [style.inline-size.px]="box.width"
+      [style.block-size.px]="box.height"
+      (wheel)="forwardWheel($event)"
+      (keydown)="onKeydown($event)"
+      (pointerdown)="startDrag($event, Handle.Move)"
+    >
+      @for (handle of handles; track handle) {
+        <div
+          class="pf-handle"
+          aria-hidden="true"
+          [attr.data-handle]="handle"
+          (pointerdown)="startDrag($event, handle)"
+        ></div>
+      }
+    </div>
+  }
+</div>

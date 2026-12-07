@@ -1,0 +1,68 @@
+<div
+  #dialog
+  class="wce-book"
+  role="dialog"
+  aria-modal="true"
+  tabindex="-1"
+  data-testid="book-reader"
+  [attr.aria-label]="'WORD_EDITOR_BOOK_TITLE' | translate"
+  [style.--wce-book-size.px]="reading.reader().size"
+  [style.--wce-book-spacing]="reading.reader().spacing"
+>
+  <header class="wce-book-bar">
+    <h2>{{ 'WORD_EDITOR_BOOK_TITLE' | translate }}</h2>
+    <dc-wce-icon-button
+      icon="x"
+      testId="book-close"
+      [iconSize]="18"
+      [label]="'WORD_EDITOR_BOOK_CLOSE' | translate"
+      [tooltip]="'WORD_EDITOR_BOOK_CLOSE' | translate"
+      (click)="book.close()"
+    />
+  </header>
+
+  <div class="wce-book-stage">
+    <button
+      type="button"
+      class="wce-book-turn wce-book-back"
+      data-testid="book-previous"
+      [disabled]="book.at() === 0"
+      [attr.aria-label]="'WORD_EDITOR_BOOK_PREVIOUS' | translate"
+      (click)="book.previous()"
+    >
+      <dc-wce-icon name="chevron" [size]="22" />
+    </button>
+
+    <article class="wce-book-page" [class.wce-book-cover]="!book.page()" [attr.data-width]="reading.reader().width">
+      @if (book.page(); as page) {
+        @for (block of page.blocks; track $index) {
+          <p [attr.dir]="block.rtl ? 'rtl' : 'ltr'" [class.wce-book-continued]="block.continued">{{ block.text }}</p>
+        }
+      } @else {
+        <h1 class="wce-book-name">{{ session.fileName() || ('WORD_EDITOR_BOOK_UNTITLED' | translate) }}</h1>
+        @if (book.pages().length) {
+          <p class="wce-book-facts">{{ 'WORD_EDITOR_BOOK_PAGES' | translate: { n: book.pages().length } }}</p>
+        } @else {
+          <p class="wce-book-facts" role="status">{{ 'WORD_EDITOR_BOOK_EMPTY' | translate }}</p>
+        }
+      }
+    </article>
+
+    <button
+      type="button"
+      class="wce-book-turn wce-book-forward"
+      data-testid="book-next"
+      [disabled]="book.at() >= book.total() - 1"
+      [attr.aria-label]="'WORD_EDITOR_BOOK_NEXT' | translate"
+      (click)="book.next()"
+    >
+      <dc-wce-icon name="chevron" [size]="22" />
+    </button>
+  </div>
+
+  <footer class="wce-book-foot" aria-live="polite" data-testid="book-where">
+    @if (book.at() > 0) {
+      {{ 'WORD_EDITOR_BOOK_PAGE_OF' | translate: { page: book.at(), total: book.total() - 1 } }}
+    }
+  </footer>
+</div>

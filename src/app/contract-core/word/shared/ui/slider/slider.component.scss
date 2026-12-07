@@ -1,0 +1,5 @@
+:host { display: block; }
+.wce-slider { display: grid; gap: 6px; }
+.wce-lbl { display: flex; justify-content: space-between; font-size: var(--fs-12); font-weight: 600; color: var(--wce-muted); }
+output { color: var(--wce-ink); font-variant-numeric: tabular-nums; }
+input { width: 100%; accent-color: var(--wce-accent); }

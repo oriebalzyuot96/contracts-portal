@@ -1,0 +1,158 @@
+@if (fillable.isOpen()) {
+  <div class="fx-scrim" data-testid="pdf-fillable-scrim" (click)="close()"></div>
+  <section
+    class="fx"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="fx-title"
+    data-testid="pdf-fillable-dialog"
+    [class.is-rtl]="rtl()"
+    [attr.dir]="rtl() ? 'rtl' : 'ltr'"
+    [attr.aria-busy]="working()"
+    (keydown)="onKeydown($event)"
+  >
+    <header class="fx-head">
+      <h2 id="fx-title" class="fx-title" tabindex="-1">
+        {{ 'PDF_EDITOR_FILLABLE_TITLE' | translate }}
+      </h2>
+      <button
+        type="button"
+        class="fx-icon"
+        data-testid="pdf-fillable-close"
+        [attr.aria-label]="'PDF_EDITOR_FILLABLE_CLOSE' | translate"
+        (click)="close()"
+      >
+        <mat-icon aria-hidden="true">close</mat-icon>
+      </button>
+    </header>
+    <p class="fx-text">{{ 'PDF_EDITOR_FILLABLE_INTRO' | translate }}</p>
+
+    @let plan = fillable.plan();
+    @if (!plan.items.length) {
+      <div class="fx-empty" role="status" data-testid="pdf-fillable-empty">
+        <mat-icon aria-hidden="true">edit_off</mat-icon>
+        <p class="fx-empty-text">{{ 'PDF_EDITOR_FILLABLE_EMPTY' | translate }}</p>
+      </div>
+    } @else {
+      <section class="fx-card" aria-labelledby="fx-summary-title">
+        <h3 id="fx-summary-title" class="fx-subtitle">
+          {{ 'PDF_EDITOR_FILLABLE_SUMMARY' | translate }}
+        </h3>
+        <div class="fx-hero">
+          <span class="fx-hero-icon" aria-hidden="true">
+            <mat-icon>dynamic_form</mat-icon>
+          </span>
+          <p class="fx-count" data-testid="pdf-fillable-written">
+            {{ 'PDF_EDITOR_FILLABLE_WRITTEN' | translate: { n: plan.written } }}
+          </p>
+        </div>
+        @if (plan.byKind.length) {
+          <ul class="fx-kinds dc-plain-list" data-testid="pdf-fillable-kinds">
+            @for (entry of plan.byKind; track entry.kind) {
+              <li class="fx-kind" [attr.data-kind]="entry.kind">
+                <mat-icon class="fx-kind-icon" aria-hidden="true">{{
+                  kindIcons[entry.kind]
+                }}</mat-icon>
+                <strong class="fx-kind-count" dir="ltr">{{ entry.count }}</strong>
+                <span class="fx-kind-label">{{ kindKeys[entry.kind] | translate }}</span>
+              </li>
+            }
+          </ul>
+          <ul class="fx-facts dc-plain-list" data-testid="pdf-fillable-facts">
+            <li>
+              <mat-icon aria-hidden="true">priority_high</mat-icon>
+              <span>{{ 'PDF_EDITOR_FILLABLE_REQUIRED' | translate: { n: plan.required } }}</span>
+            </li>
+            <li>
+              <mat-icon aria-hidden="true">lock</mat-icon>
+              <span>{{ 'PDF_EDITOR_FILLABLE_READ_ONLY' | translate: { n: plan.readOnly } }}</span>
+            </li>
+            <li>
+              <mat-icon aria-hidden="true">record_voice_over</mat-icon>
+              <span>{{ 'PDF_EDITOR_FILLABLE_TOOLTIPS' | translate }}</span>
+            </li>
+          </ul>
+        }
+        @if (plan.leftOut) {
+          <p class="fx-warning" role="status" data-testid="pdf-fillable-left-out">
+            {{ 'PDF_EDITOR_FILLABLE_LEFT_OUT' | translate: { n: plan.leftOut } }}
+          </p>
+        }
+      </section>
+
+      @if (plan.flagged.length) {
+        <section class="fx-card" aria-labelledby="fx-flagged-title">
+          <h3 id="fx-flagged-title" class="fx-subtitle">
+            {{ 'PDF_EDITOR_FILLABLE_NOTES' | translate }}
+          </h3>
+          <ul class="fx-flagged dc-plain-list" data-testid="pdf-fillable-flagged">
+            @for (item of plan.flagged; track item.id) {
+              <li
+                class="fx-flag"
+                [class.fx-flag-out]="item.kind === null"
+                [attr.data-field]="item.id"
+              >
+                <span class="fx-flag-icon" aria-hidden="true">
+                  <mat-icon>{{ item.kind === null ? 'block' : 'info' }}</mat-icon>
+                </span>
+                <span class="fx-flag-body">
+                  <span class="fx-flag-head">
+                    <bdi class="fx-flag-label">{{ item.label }}</bdi>
+                    <span class="fx-flag-page">
+                      {{ 'PDF_EDITOR_COMPARE_PAGE' | translate: { n: item.pageIndex + 1 } }}
+                    </span>
+                  </span>
+                  @for (warning of item.warnings; track warning) {
+                    <span class="fx-flag-text" [attr.data-warning]="warning">
+                      {{ warningKeys[warning] | translate }}
+                    </span>
+                  }
+                </span>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    }
+
+    @if (working()) {
+      <p class="fx-status" role="status" data-testid="pdf-fillable-working">
+        {{ 'PDF_EDITOR_FILLABLE_WORKING' | translate }}
+      </p>
+    }
+    @if (failureKey(); as key) {
+      <p class="fx-error" role="alert" data-testid="pdf-fillable-error">
+        {{ key | translate: { field: fillable.failedField()?.label ?? '' } }}
+      </p>
+    }
+    @if (fillable.result(); as result) {
+      <p class="fx-done" role="status" data-testid="pdf-fillable-done">
+        {{ 'PDF_EDITOR_FILLABLE_DONE' | translate: { n: result.written } }}
+        @if (result.drawnByReader) {
+          {{ 'PDF_EDITOR_FILLABLE_DRAWN_BY_READER' | translate: { n: result.drawnByReader } }}
+        }
+      </p>
+      @if (result.fontMissing) {
+        <p class="fx-warning" role="status" data-testid="pdf-fillable-font-missing">
+          {{ 'PDF_EDITOR_FILLABLE_FONT_MISSING' | translate }}
+        </p>
+      }
+    }
+
+    <footer class="fx-footer">
+      <button type="button" class="fx-button" data-testid="pdf-fillable-cancel" (click)="close()">
+        {{ 'PDF_EDITOR_FILLABLE_CLOSE' | translate }}
+      </button>
+      <button
+        type="button"
+        class="fx-button fx-primary"
+        data-testid="pdf-fillable-download"
+        [disabled]="!plan.written || working()"
+        (click)="fillable.export()"
+      >
+        <mat-icon aria-hidden="true">file_download</mat-icon>
+        {{ 'PDF_EDITOR_FILLABLE_DOWNLOAD' | translate }}
+      </button>
+    </footer>
+  </section>
+}

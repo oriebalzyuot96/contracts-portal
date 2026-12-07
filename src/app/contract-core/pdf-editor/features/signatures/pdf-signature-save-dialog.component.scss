@@ -1,0 +1,86 @@
+@use '../editor-port/feature-panel' as panel;
+
+:host {
+  display: contents;
+}
+
+.sv-scrim {
+  @include panel.scrim;
+}
+
+.sv {
+  @include panel.dialog(500px);
+  --dialog-icon: 'gpp_maybe';
+}
+
+.sv-head {
+  @include panel.head;
+  align-items: flex-start;
+
+  &::before {
+    color: var(--pdf-danger-text);
+    background: var(--pdf-danger-surface);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--pdf-danger-text) 22%, transparent);
+  }
+}
+
+.sv-titles {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  padding-block-start: 2px;
+}
+
+.sv-title {
+  @include panel.title;
+}
+
+.sv-text {
+  @include panel.body-text;
+}
+
+.sv-note {
+  @include panel.notice;
+  @include panel.tone-info;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+
+  mat-icon {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    font-size: var(--fs-18);
+  }
+}
+
+.sv-foot {
+  @include panel.footer;
+}
+
+.sv-btn {
+  @include panel.button;
+}
+
+.sv-primary {
+  @include panel.button-primary;
+}
+
+.sv-danger {
+  color: var(--pdf-danger-text);
+  border-color: color-mix(in oklab, var(--pdf-danger-text) 45%, var(--border));
+
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      color: var(--on-fill);
+      background: var(--pdf-danger-fill);
+      border-color: transparent;
+    }
+  }
+}
+
+@media (max-width: 520px) {
+  .sv-foot .sv-btn {
+    flex: 1;
+  }
+}

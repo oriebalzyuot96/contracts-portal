@@ -1,0 +1,432 @@
+/* Formatting marks are drawn after the line box, so they never change where text breaks. */
+.dx-show-marks .dx-line[data-mark]::after {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 100%;
+  padding-inline-start: 1px;
+  color: var(--wce-doc-accent);
+  font: inherit;
+  font-family: var(--wce-font-ui);
+  pointer-events: none;
+  user-select: none;
+}
+.dx-show-marks .dx-line[data-mark='para']::after {
+  content: '¶';
+}
+.dx-show-marks .dx-line:is([data-mark='page'], [data-mark='column'], [data-mark='section'])::after {
+  content: attr(data-mark-label);
+  inset-block-start: 50%;
+  translate: 0 -50%;
+  margin-inline-start: 6px;
+  padding: 0 6px;
+  border-block: 1px dotted currentColor;
+  font-size: var(--fs-10);
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.dx-show-marks .dx-tab {
+  position: relative;
+}
+.dx-show-marks .dx-tab::before {
+  content: '→';
+  position: absolute;
+  inset-inline-start: 0;
+  color: var(--wce-doc-accent);
+  font-family: var(--wce-font-ui);
+  pointer-events: none;
+}
+.dx-show-marks [dir='rtl'] .dx-tab::before,
+.dx-show-marks .dx-line[dir='rtl'] .dx-tab::before {
+  content: '←';
+}
+/* Index entry fields are hidden text in Word: they show, over the line, only with formatting marks. */
+.dx-xe {
+  display: none;
+}
+.dx-show-marks .dx-xe {
+  display: inline-block;
+  position: relative;
+  width: 0;
+}
+.dx-show-marks .dx-xe::after {
+  content: attr(data-xe);
+  position: absolute;
+  inset-block-end: 100%;
+  inset-inline-start: 0;
+  padding: 0 2px;
+  border-block-end: 1px dotted currentColor;
+  color: var(--wce-doc-accent);
+  font-family: var(--wce-font-ui);
+  font-size: var(--fs-10);
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+/* Non-breaking spaces and hyphens, direction marks and joiners show as small labels with formatting marks. */
+.dx-show-marks .dx-fm {
+  position: relative;
+  background: var(--wce-accent-soft);
+}
+.dx-show-marks .dx-fm::after {
+  content: attr(data-fm);
+  position: absolute;
+  inset-block-end: 100%;
+  inset-inline-start: 0;
+  color: var(--wce-doc-accent);
+  font-family: var(--wce-font-ui);
+  font-size: var(--fs-9);
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+/* Hidden text takes no room in the layout: with formatting marks it shows over the line where it sits. */
+.dx-hid {
+  display: none;
+}
+.dx-show-marks .dx-hid {
+  display: inline-block;
+  position: relative;
+  width: 0;
+}
+.dx-show-marks .dx-hid::after {
+  content: attr(data-hid);
+  position: absolute;
+  inset-block-end: 100%;
+  inset-inline-start: 0;
+  padding: 0 2px;
+  border-block-end: 1px dotted currentColor;
+  color: var(--wce-doc-accent);
+  font-size: var(--fs-11);
+  white-space: pre;
+  pointer-events: none;
+  user-select: none;
+}
+.dx-ph {
+  background: var(--wce-doc-placeholder);
+  outline: 1px dashed var(--wce-doc-placeholder-line);
+  outline-offset: -1px;
+  border-radius: 2px;
+}
+.dx-content {
+  z-index: 0;
+}
+.dx-cm {
+  background: var(--wce-doc-comment);
+}
+.dx-hl {
+  position: absolute;
+  background: color-mix(in oklab, var(--wce-doc-highlight) 38%, transparent);
+  box-shadow: inset 0 -2px 0 var(--wce-doc-highlight);
+}
+.dx-block {
+  position: absolute;
+  background: color-mix(in oklab, var(--wce-doc-accent) 24%, transparent);
+  outline: 1px solid var(--wce-doc-accent);
+}
+.dx-perm {
+  position: absolute;
+  background: color-mix(in oklab, var(--wce-doc-editable) 70%, transparent);
+  box-shadow: inset 0 -1px 0 var(--wce-doc-editable-line);
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+/* A block someone else is editing: a tint and a bar at its start edge, in that person's colour. */
+.dx-lock {
+  position: absolute;
+  background: color-mix(in oklab, var(--dx-lock) 12%, transparent);
+  box-shadow: inset 3px 0 0 var(--dx-lock);
+  pointer-events: none;
+}
+[dir='rtl'] .dx-lock,
+.dx-lock:dir(rtl) {
+  box-shadow: inset -3px 0 0 var(--dx-lock);
+}
+.dx-lock-1 {
+  --dx-lock: var(--wce-collab-1);
+}
+.dx-lock-2 {
+  --dx-lock: var(--wce-collab-2);
+}
+.dx-lock-3 {
+  --dx-lock: var(--wce-collab-3);
+}
+.dx-lock-4 {
+  --dx-lock: var(--wce-collab-4);
+}
+.dx-lock-5 {
+  --dx-lock: var(--wce-collab-5);
+}
+.dx-lock-6 {
+  --dx-lock: var(--wce-collab-6);
+}
+/* Someone else's caret, name flag and selection, in that person's colour. */
+.dx-peer-1 {
+  --dx-peer: var(--wce-collab-1);
+}
+.dx-peer-2 {
+  --dx-peer: var(--wce-collab-2);
+}
+.dx-peer-3 {
+  --dx-peer: var(--wce-collab-3);
+}
+.dx-peer-4 {
+  --dx-peer: var(--wce-collab-4);
+}
+.dx-peer-5 {
+  --dx-peer: var(--wce-collab-5);
+}
+.dx-peer-6 {
+  --dx-peer: var(--wce-collab-6);
+}
+.dx-peer-sel {
+  position: absolute;
+  background: color-mix(in oklab, var(--dx-peer) 20%, transparent);
+  pointer-events: none;
+}
+.dx-peer-caret {
+  position: absolute;
+  width: 2px;
+  margin-inline-start: -1px;
+  background: var(--dx-peer);
+  pointer-events: none;
+}
+.dx-peer-flag {
+  position: absolute;
+  bottom: 100%;
+  inset-inline-start: 0;
+  padding: 0 calc(4px / var(--zoom, 1));
+  border-radius: calc(3px / var(--zoom, 1)) calc(3px / var(--zoom, 1)) calc(3px / var(--zoom, 1)) 0;
+  background: var(--dx-peer);
+  color: var(--wce-on-accent);
+  font-family: var(--wce-font-ui);
+  font-size: calc(var(--fs-11) / var(--zoom, 1));
+  line-height: 1.5;
+  white-space: nowrap;
+  animation: dx-peer-flag-fade 400ms ease forwards;
+}
+@keyframes dx-peer-flag-fade {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+.dx-locked {
+  position: absolute;
+  background: color-mix(in oklab, var(--wce-doc-locked) 75%, transparent);
+  box-shadow: inset 2px 0 0 var(--wce-doc-locked-line);
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+.dx-locked-badge {
+  position: absolute;
+  pointer-events: none;
+}
+/* The lock icon is a mask; its colour is the token. */
+.dx-locked-badge::after {
+  content: '';
+  position: absolute;
+  inset-block-start: -13px;
+  inset-inline-start: 0;
+  width: 12px;
+  height: 12px;
+  background: var(--wce-doc-locked-line);
+  -webkit-mask: url('/assets/images/icons/word-contract-editor/lock.svg') center / contain no-repeat;
+  mask: url('/assets/images/icons/word-contract-editor/lock.svg') center / contain no-repeat;
+}
+.dx-hl-hover {
+  position: absolute;
+  background: color-mix(in oklab, var(--wce-doc-highlight) 22%, transparent);
+  box-shadow: inset 0 -1px 0 var(--wce-doc-highlight);
+  pointer-events: none;
+}
+.dx-read {
+  position: absolute;
+  background: color-mix(in oklab, var(--wce-doc-reading) 26%, transparent);
+  box-shadow: inset 0 -2px 0 var(--wce-doc-reading);
+  pointer-events: none;
+}
+.dx-read-word {
+  position: absolute;
+  background: color-mix(in oklab, var(--wce-doc-reading) 60%, transparent);
+  border-radius: 2px;
+  pointer-events: none;
+}
+/* The squiggle shape is a mask; its colour is the token. */
+.dx-spell {
+  position: absolute;
+  height: 4px;
+  background: var(--wce-doc-spell);
+  -webkit-mask: url('/assets/word-contract-editor/spell-squiggle.svg') repeat-x;
+  mask: url('/assets/word-contract-editor/spell-squiggle.svg') repeat-x;
+}
+.dx-ins {
+  text-decoration-line: underline;
+}
+.dx-del {
+  text-decoration-line: line-through;
+}
+.dx-anchor {
+  position: absolute;
+}
+.dx-shape {
+  cursor: pointer;
+}
+.dx-wordart {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  opacity: 0.5;
+  font-family: var(--wce-font-doc-art);
+  pointer-events: none;
+}
+.dx-atom {
+  cursor: pointer;
+}
+/* Handles keep their screen size at every zoom, as Word's do; the page they sit on is scaled by --zoom. */
+.dx-frame {
+  --dx-handle: calc(13px / var(--zoom, 1));
+  --dx-handle-line: calc(1.5px / var(--zoom, 1));
+  position: absolute;
+  box-sizing: border-box;
+  border: var(--dx-handle-line) solid var(--wce-doc-accent);
+  pointer-events: auto;
+  cursor: move;
+  touch-action: none;
+}
+.dx-corner {
+  position: absolute;
+  box-sizing: border-box;
+  width: var(--dx-handle);
+  height: var(--dx-handle);
+  border: var(--dx-handle-line) solid var(--wce-doc-accent);
+  border-radius: 50%;
+  background: var(--wce-paper);
+  touch-action: none;
+}
+.dx-nw,
+.dx-sw,
+.dx-w {
+  left: calc(var(--dx-handle) / -2);
+}
+.dx-ne,
+.dx-se,
+.dx-e {
+  right: calc(var(--dx-handle) / -2);
+}
+.dx-nw,
+.dx-ne,
+.dx-n {
+  top: calc(var(--dx-handle) / -2);
+}
+.dx-sw,
+.dx-se,
+.dx-s {
+  bottom: calc(var(--dx-handle) / -2);
+}
+.dx-n,
+.dx-s {
+  left: calc(50% - var(--dx-handle) / 2);
+  cursor: ns-resize;
+}
+.dx-e,
+.dx-w {
+  top: calc(50% - var(--dx-handle) / 2);
+  cursor: ew-resize;
+}
+.dx-nw,
+.dx-se {
+  cursor: nwse-resize;
+}
+.dx-ne,
+.dx-sw {
+  cursor: nesw-resize;
+}
+
+/* Outline folding: an arrow in the margin beside a heading, shown on hover and always while folded. */
+.dx-line[data-outline]::before {
+  position: absolute;
+  inset-inline-start: -22px;
+  inset-block-start: 0;
+  width: 20px;
+  color: var(--wce-doc-accent);
+  font-family: var(--wce-font-ui);
+  text-align: center;
+  cursor: pointer;
+  opacity: 0;
+  user-select: none;
+}
+.dx-line[data-outline][data-fold='open']::before {
+  content: '▾';
+}
+.dx-line[data-outline][data-fold='closed']::before {
+  content: '▸';
+  opacity: 1;
+}
+.dx-line[data-outline][data-fold='closed'][dir='rtl']::before {
+  content: '◂';
+}
+.dx-line[data-outline]:hover::before {
+  opacity: 1;
+}
+
+/* Field shading: the results of fields in grey. */
+.dx-show-fields .dx-fld {
+  background: color-mix(in oklab, var(--wce-muted) 22%, transparent);
+}
+
+/* Text boundaries: a dotted frame round the text area of each page. */
+.dx-show-bounds .dx-page::after {
+  content: '';
+  position: absolute;
+  top: var(--dx-text-top, 96px);
+  bottom: var(--dx-text-bottom, 96px);
+  left: var(--dx-text-left, 96px);
+  right: var(--dx-text-right, 96px);
+  border: 1px dotted var(--wce-line-strong);
+  pointer-events: none;
+}
+
+/* Word's header and footer edges while one is edited: a dashed line where each meets the body, with its name. */
+.dx-part-edge {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px dashed var(--wce-doc-part-edge);
+}
+.dx-part-head {
+  top: var(--dx-text-top, 96px);
+}
+.dx-part-foot {
+  bottom: var(--dx-text-bottom, 96px);
+}
+.dx-part-edge::after {
+  content: attr(data-label);
+  position: absolute;
+  left: var(--dx-text-left, 96px);
+  padding: 1px 6px;
+  border: 1px solid var(--wce-doc-part-edge);
+  border-radius: 2px;
+  background: var(--wce-doc-part-tag-bg);
+  color: var(--wce-doc-part-edge);
+  font-family: var(--wce-font-doc-ui);
+  font-size: var(--wce-doc-part-tag-size);
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.dx-part-edge:dir(rtl)::after {
+  left: auto;
+  right: var(--dx-text-right, 96px);
+}
+.dx-part-head::after {
+  top: 0;
+}
+.dx-part-foot::after {
+  bottom: 1px;
+}
+/* Word's Washout: a light, low-contrast picture behind the text. */
+.dx-washout {
+  filter: brightness(1.55) contrast(0.3);
+}

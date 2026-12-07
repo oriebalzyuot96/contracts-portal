@@ -1,0 +1,43 @@
+.wce-compare { display: grid; gap: 14px; }
+.wce-compare-intro, .wce-compare-note { margin: 0; color: var(--wce-muted); font-size: var(--fs-12-5); line-height: 1.5; }
+.wce-compare-sides { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 10px; }
+.wce-compare-slot {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  min-height: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--wce-line);
+  border-radius: 14px;
+  background: color-mix(in oklab, var(--wce-chip) 45%, var(--wce-panel));
+}
+.wce-compare-slot[data-side='revised'] { border-inline-start: 4px solid var(--wce-accent); }
+.wce-compare-slot h3 { margin: 0; font-size: var(--fs-12); font-weight: 700; color: var(--wce-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.wce-compare-file { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; color: var(--wce-ink); }
+.wce-compare-name { min-width: 0; flex: 1 1 120px; overflow-wrap: anywhere; font-weight: 700; font-size: var(--fs-13); }
+.wce-compare-tag {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--wce-accent-soft);
+  color: var(--wce-accent);
+  font-size: var(--fs-11);
+  font-weight: 700;
+}
+.wce-compare-empty { margin: 0; color: var(--wce-muted); font-size: var(--fs-12); }
+.wce-compare-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.wce-compare-progress { display: flex; align-items: center; gap: 12px; color: var(--wce-ink); font-size: var(--fs-13); font-weight: 600; }
+.wce-compare-error {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in oklab, var(--wce-danger) 40%, var(--wce-line));
+  border-inline-start-width: 4px;
+  border-radius: 12px;
+  background: color-mix(in oklab, var(--wce-danger) 10%, var(--wce-panel));
+  color: var(--wce-danger);
+  font-size: var(--fs-12-5);
+  line-height: 1.5;
+}
+@media (max-width: 560px) {
+  .wce-compare-sides { grid-template-columns: minmax(0, 1fr); }
+  .wce-compare-swap { justify-self: center; transform: rotate(90deg); }
+}

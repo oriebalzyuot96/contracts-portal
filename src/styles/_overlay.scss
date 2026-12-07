@@ -10,9 +10,9 @@
   max-block-size: min(rem(360px), 60vh);
   overflow-y: auto;
   padding: rem(6px);
-  border: 1px solid var(--border);
+  border: 1px solid var(--cp-border);
   border-radius: var(--radius-md);
-  background: var(--surface-raised);
+  background: var(--cp-surface-raised);
   color: var(--text);
   box-shadow: var(--shadow);
 
@@ -35,12 +35,12 @@
   text-align: start;
 
   &:is(:hover, :focus-visible, [data-active='true']) {
-    background: var(--surface-hover);
+    background: var(--cp-surface-hover);
     outline: none;
   }
 
   &:focus-visible {
-    box-shadow: inset 0 0 0 var(--focus-ring-width) var(--focus-ring);
+    box-shadow: inset 0 0 0 var(--cp-focus-ring-width) var(--cp-focus-ring);
   }
 
   &[aria-selected='true'] {
@@ -65,7 +65,7 @@
   &__hint {
     margin-inline-start: auto;
     font-size: fs(12);
-    color: var(--text-muted);
+    color: var(--cp-text-muted);
   }
 }
 

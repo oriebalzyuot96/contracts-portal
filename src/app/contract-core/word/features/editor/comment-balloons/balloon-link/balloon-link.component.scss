@@ -1,0 +1,5 @@
+/* Scene maths: the line is drawn in the pages' physical scroll coordinates. */
+.wce-balloon-link { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; }
+path { fill: none; stroke-dasharray: 4 3; }
+.wce-rest { stroke: color-mix(in oklab, var(--wce-muted) 70%, transparent); stroke-width: 1; }
+.wce-focus { stroke: var(--wce-accent); stroke-width: 1.5; }

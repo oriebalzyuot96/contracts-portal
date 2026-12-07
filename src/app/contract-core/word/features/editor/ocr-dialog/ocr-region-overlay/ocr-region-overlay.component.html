@@ -1,0 +1,11 @@
+<div class="wce-ocr-overlay" dir="ltr" role="group" data-testid="ocr-overlay" [attr.aria-label]="'WORD_EDITOR_OCR_OVERLAY_LABEL' | translate">
+  <canvas #canvas class="wce-ocr-overlay-picture" aria-hidden="true"></canvas>
+  @for (mark of marks(); track mark.index) {
+    <button type="button" class="wce-ocr-overlay-part" [class.wce-is-picked]="mark.picked" [class.wce-is-excluded]="mark.excluded"
+      [style.left.%]="mark.frame.left" [style.top.%]="mark.frame.top" [style.width.%]="mark.frame.width" [style.height.%]="mark.frame.height"
+      [attr.aria-pressed]="mark.picked" [attr.aria-label]="mark.label" [attr.title]="mark.label" [attr.data-testid]="'ocr-overlay-part-' + mark.index"
+      (click)="pick.emit(mark.index)">
+      <span class="wce-ocr-overlay-number" aria-hidden="true">{{ mark.index + 1 }}</span>
+    </button>
+  }
+</div>

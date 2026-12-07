@@ -1,0 +1,102 @@
+<aside
+  class="wce-side"
+  data-testid="clause-library-panel"
+  [attr.aria-label]="'WORD_EDITOR_CLAUSE_LIBRARY' | translate"
+>
+  <header class="wce-side-head">
+    <h2>
+      <dc-wce-icon name="bookmark" [size]="16" />{{ 'WORD_EDITOR_CLAUSE_LIBRARY' | translate }}
+    </h2>
+    <dc-wce-icon-button
+      size="sm"
+      icon="x"
+      [iconSize]="16"
+      [label]="'WORD_EDITOR_CLOSE' | translate"
+      (click)="session.toggleSide(Panel.ClauseLibrary)"
+    />
+  </header>
+  <div class="wce-side-body">
+    <dc-wce-segmented
+      [label]="'WORD_EDITOR_CLAUSE_LIBRARY' | translate"
+      [options]="tabs"
+      [value]="tab()"
+      (changed)="tab.set($event)"
+    />
+    @if (tab() === Tab.Document) {
+      <dc-wce-text-field
+        type="search"
+        icon="search"
+        [compact]="true"
+        [label]="'WORD_EDITOR_CLAUSE_LIBRARY_SEARCH' | translate"
+        [placeholder]="'WORD_EDITOR_CLAUSE_LIBRARY_SEARCH' | translate"
+        testId="library-search"
+        [value]="query()"
+        (valueChange)="query.set($event)"
+      />
+      <ul class="wce-library-list">
+        @for (c of clauses(); track c.pid) {
+          <li class="wce-card wce-library-clause" data-testid="library-clause">
+            <button
+              type="button"
+              class="wce-library-title"
+              [attr.data-testid]="'library-open-' + c.pid"
+              (click)="library.open(c.pid)"
+            >
+              @if (c.locked) {
+                <dc-wce-icon
+                  name="lock"
+                  [size]="13"
+                  [attr.aria-label]="'WORD_EDITOR_CLAUSE_LOCKED_TITLE' | translate"
+                />
+              }
+              <span dir="auto">{{ c.title }}</span>
+            </button>
+            @if (c.preview) {
+              <p class="wce-library-preview" dir="auto">{{ c.preview }}</p>
+            }
+            <div class="wce-library-actions">
+              <span class="wce-library-count">{{
+                'WORD_EDITOR_CONTRACT_WORDS_N' | translate: { n: c.words }
+              }}</span>
+              @if (library.isAvailable) {
+                <dc-wce-button
+                  size="sm"
+                  variant="plain"
+                  icon="upload"
+                  [iconSize]="14"
+                  testId="library-share"
+                  (click)="share(c)"
+                  >{{ 'WORD_EDITOR_CLAUSE_LIBRARY_SHARE' | translate }}</dc-wce-button
+                >
+              }
+            </div>
+          </li>
+        } @empty {
+          <li>
+            <dc-wce-empty-state
+              icon="bookmark"
+              testId="library-empty"
+              [heading]="'WORD_EDITOR_CLAUSE_LIBRARY_EMPTY' | translate"
+              [hint]="'WORD_EDITOR_CLAUSE_LIBRARY_EMPTY_HINT' | translate"
+            />
+          </li>
+        }
+      </ul>
+    } @else {
+      <dc-wce-empty-state
+        icon="building"
+        testId="library-company"
+        [heading]="'WORD_EDITOR_CLAUSE_LIBRARY_COMPANY' | translate"
+        [hint]="'WORD_EDITOR_MSG_NEEDS_SERVER' | translate"
+      />
+      <dc-wce-button
+        size="sm"
+        icon="reopen"
+        [iconSize]="14"
+        testId="library-company-load"
+        (click)="library.loadCompany()"
+        >{{ 'WORD_EDITOR_CLAUSE_LIBRARY_LOAD' | translate }}</dc-wce-button
+      >
+    }
+  </div>
+</aside>

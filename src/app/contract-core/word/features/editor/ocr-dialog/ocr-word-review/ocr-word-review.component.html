@@ -1,0 +1,17 @@
+<div class="wce-ocr-review" dir="ltr" role="group" data-testid="ocr-review" [attr.aria-label]="'WORD_EDITOR_OCR_REVIEW_LABEL' | translate">
+  <canvas #canvas class="wce-ocr-review-picture" aria-hidden="true"></canvas>
+  @for (mark of marks(); track mark.index) {
+    <button type="button" class="wce-ocr-review-word" [class.wce-is-picked]="selected() === mark.index" [class.wce-is-done]="mark.word.fixed"
+      [style.left.%]="mark.frame.left" [style.top.%]="mark.frame.top" [style.width.%]="mark.frame.width" [style.height.%]="mark.frame.height"
+      [attr.aria-pressed]="selected() === mark.index" [attr.aria-label]="mark.word.text" [attr.title]="mark.word.text"
+      [attr.data-testid]="'ocr-review-word-' + mark.index" (click)="open(mark.index)"></button>
+  }
+</div>
+<p class="wce-ocr-review-count" aria-live="polite" data-testid="ocr-review-count">{{ 'WORD_EDITOR_OCR_REVIEW_LEFT' | translate: { count: left() } }}</p>
+@if (current()) {
+  <div class="wce-ocr-review-edit">
+    <dc-wce-text-field [label]="'WORD_EDITOR_OCR_REVIEW_FIX' | translate" [value]="draft()" [compact]="true" [autofocus]="true" testId="ocr-review-input"
+      (valueChange)="draft.set($event)" (entered)="apply()" (escaped)="selected.set(null)" />
+    <dc-wce-button variant="primary" testId="ocr-review-apply" [disabled]="!draft().trim()" (click)="apply()">{{ 'WORD_EDITOR_OCR_REVIEW_APPLY' | translate }}</dc-wce-button>
+  </div>
+}

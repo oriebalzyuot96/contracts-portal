@@ -1,0 +1,65 @@
+@use '../../../page-cleanup/page-cleanup-panel' as pc;
+
+:host {
+  --dialog-icon: 'document_scanner';
+}
+
+@include pc.shell(640px);
+
+.oc-progress {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  background: var(--surface-page);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+
+.oc-progress-label {
+  font-size: var(--fs-13);
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.oc-bar {
+  overflow: hidden;
+  block-size: 8px;
+  background: var(--surface-hover);
+  border-radius: 999px;
+}
+
+.oc-bar-fill {
+  display: block;
+  block-size: 100%;
+  background: var(--brand);
+  border-radius: inherit;
+  transition: inline-size var(--dur-fast);
+}
+
+.oc-list {
+  display: grid;
+  gap: 8px;
+  max-block-size: 40vh;
+  margin: 0;
+  padding: 2px;
+  overflow: auto;
+  list-style: none;
+}
+
+.oc-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+}
+
+.oc-page,
+.oc-confidence {
+  font-size: var(--fs-12);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.oc-word {
+  min-inline-size: 0;
+}

@@ -1,0 +1,105 @@
+<dc-wce-dialog
+  [heading]="'WORD_EDITOR_PROPS_TITLE_DIALOG' | translate"
+  [closeLabel]="'WORD_EDITOR_CLOSE' | translate"
+  testId="properties-dialog"
+  [width]="520"
+  (closed)="closed.emit()"
+>
+  <dc-wce-segmented
+    [label]="'WORD_EDITOR_PROPS_TITLE_DIALOG' | translate"
+    [options]="tabOptions"
+    [value]="tab()"
+    (changed)="tab.set($event)"
+  />
+
+  @switch (tab()) {
+    @case (Tab.General) {
+      <div class="wce-group">
+        @for (row of rows; track row.field) {
+          <dc-wce-text-field
+            [caption]="row.label"
+            [label]="row.label"
+            [testId]="'props-' + row.field"
+            [value]="values()[row.field]"
+            (committed)="setField(row.field, $event)"
+          />
+        }
+      </div>
+    }
+    @case (Tab.Custom) {
+      <div class="wce-group">
+        <p class="wce-hint">{{ 'WORD_EDITOR_PROPS_CUSTOM_HINT' | translate }}</p>
+        @for (c of custom(); track $index) {
+          <div class="wce-row">
+            <dc-wce-text-field
+              [label]="'WORD_EDITOR_PROPS_NAME' | translate"
+              [caption]="'WORD_EDITOR_PROPS_NAME' | translate"
+              [testId]="'props-custom-name-' + $index"
+              [value]="c.name"
+              (committed)="setCustom($index, 'name', $event)"
+            />
+            <dc-wce-text-field
+              [label]="'WORD_EDITOR_PROPS_VALUE' | translate"
+              [caption]="'WORD_EDITOR_PROPS_VALUE' | translate"
+              [testId]="'props-custom-value-' + $index"
+              [value]="c.value"
+              (committed)="setCustom($index, 'value', $event)"
+            />
+            <dc-wce-icon-button
+              [icon]="Icon.Trash"
+              [label]="'WORD_EDITOR_PROPS_REMOVE' | translate"
+              [testId]="'props-custom-remove-' + $index"
+              (click)="removeCustom($index)"
+            />
+          </div>
+        }
+        <dc-wce-button testId="props-custom-add" (click)="addCustom()">{{
+          'WORD_EDITOR_PROPS_ADD' | translate
+        }}</dc-wce-button>
+      </div>
+    }
+    @case (Tab.Statistics) {
+      <div class="wce-group">
+        <table class="wce-stats-table">
+          <tbody>
+            <tr>
+              <th scope="row">{{ 'WORD_EDITOR_PAGES' | translate }}</th>
+              <td data-testid="props-pages">{{ pages }}</td>
+            </tr>
+            <tr>
+              <th scope="row">{{ 'WORD_EDITOR_WORDS' | translate }}</th>
+              <td data-testid="props-words">{{ stats.words }}</td>
+            </tr>
+            <tr>
+              <th scope="row">{{ 'WORD_EDITOR_CHARS_WITH_SPACES' | translate }}</th>
+              <td data-testid="props-chars">{{ stats.chars }}</td>
+            </tr>
+            <tr>
+              <th scope="row">{{ 'WORD_EDITOR_CHARS_NO_SPACES' | translate }}</th>
+              <td>{{ stats.charsNoSpaces }}</td>
+            </tr>
+            <tr>
+              <th scope="row">{{ 'WORD_EDITOR_PARAGRAPHS' | translate }}</th>
+              <td data-testid="props-paragraphs">{{ stats.paragraphs }}</td>
+            </tr>
+            @if (modified) {
+              <tr>
+                <th scope="row">{{ 'WORD_EDITOR_PROPS_MODIFIED' | translate }}</th>
+                <td data-testid="props-modified">{{ modified }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+
+  <div dialog-footer class="wce-foot">
+    <dc-wce-button testId="props-cancel" (click)="closed.emit()">{{
+      'WORD_EDITOR_CANCEL' | translate
+    }}</dc-wce-button>
+    <dc-wce-button variant="primary" testId="props-apply" [disabled]="!changed()" (click)="apply()">{{
+      'WORD_EDITOR_APPLY' | translate
+    }}</dc-wce-button>
+  </div>
+</dc-wce-dialog>

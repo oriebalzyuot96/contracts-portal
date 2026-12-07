@@ -1,0 +1,264 @@
+@use '../../../editor-port/feature-panel' as panel;
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.cv {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: var(--text-primary);
+}
+
+.cv-hint {
+  @include panel.body-text;
+  font-size: var(--fs-13);
+}
+
+.cv-pick {
+  @include panel.button;
+  position: relative;
+  justify-content: flex-start;
+  min-height: 44px;
+  min-width: 0;
+  border-style: dashed;
+
+  &:focus-within {
+    outline: var(--focus-ring-width, 2px) solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  span {
+    flex: 1;
+    min-width: 0;
+    text-align: start;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.cv-file {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  opacity: 0;
+}
+
+.cv-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.cv-legend {
+  @include panel.label;
+  padding: 0;
+}
+
+.cv-check {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: var(--fs-13);
+  line-height: 1.4;
+  color: var(--text-secondary);
+  cursor: pointer;
+
+  input {
+    flex-shrink: 0;
+    margin-block-start: 2px;
+    accent-color: var(--brand);
+    @include panel.focus-ring;
+  }
+}
+
+.cv-status,
+.cv-note,
+.cv-error,
+.cv-same {
+  @include panel.notice;
+}
+
+.cv-status {
+  @include panel.tone-info;
+}
+
+.cv-note {
+  @include panel.tone-warning;
+}
+
+.cv-error {
+  @include panel.tone-danger;
+}
+
+.cv-same {
+  @include panel.tone-success;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.cv-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    padding-block: 2px;
+    padding-inline: 8px;
+    font-size: var(--fs-12);
+    color: var(--text-secondary);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+  }
+
+  [data-stat='wordsAdded'] {
+    color: var(--pdf-diff-add-text);
+    border-color: var(--pdf-diff-add-text);
+  }
+
+  [data-stat='wordsRemoved'] {
+    color: var(--pdf-danger-text);
+    border-color: var(--pdf-danger-text);
+  }
+}
+
+.cv-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.cv-step {
+  @include panel.icon-button;
+  border: 1px solid var(--border);
+}
+
+.cv-position {
+  flex: 1;
+  min-width: 96px;
+  font-size: var(--fs-13);
+  font-weight: 600;
+  text-align: center;
+}
+
+.cv-view,
+.cv-clear {
+  @include panel.button;
+  min-height: 36px;
+}
+
+.cv-clear {
+  align-self: flex-start;
+}
+
+.cv-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cv-change {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  padding-block: 8px;
+  padding-inline: 10px;
+  font: inherit;
+  text-align: start;
+  color: var(--text-primary);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-inline-start: 4px solid var(--border-strong);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background var(--dur-fast);
+  @include panel.focus-ring;
+
+  @media (hover: hover) {
+    &:hover {
+      background: var(--surface-hover);
+    }
+  }
+
+  &[data-kind='added'] {
+    border-inline-start-color: var(--pdf-diff-add-text);
+  }
+
+  &[data-kind='removed'] {
+    border-inline-start-color: var(--pdf-danger-text);
+  }
+
+  &[data-kind='changed'] {
+    border-inline-start-color: var(--border-amber-83);
+  }
+
+  &[aria-current='true'] {
+    border-color: var(--brand);
+    box-shadow: 0 0 0 1px var(--brand);
+  }
+}
+
+.cv-change-head {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: var(--fs-12);
+  color: var(--text-secondary);
+
+  mat-icon {
+    width: 16px;
+    height: 16px;
+    font-size: var(--fs-16);
+  }
+}
+
+.cv-kind {
+  font-weight: 700;
+}
+
+.cv-page {
+  margin-inline-start: auto;
+}
+
+.cv-text {
+  padding-block: 2px;
+  padding-inline: 6px;
+  font-size: var(--fs-13);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  border-radius: 4px;
+}
+
+.cv-text-removed {
+  color: var(--pdf-danger-text);
+  text-decoration: line-through;
+  background: var(--pdf-danger-surface);
+}
+
+.cv-text-added {
+  color: var(--pdf-diff-add-text);
+  background: var(--pdf-diff-add-surface);
+}
+
+.cv-sr {
+  @include panel.visually-hidden;
+}

@@ -1,0 +1,41 @@
+<dc-wce-dialog [heading]="'WORD_EDITOR_SOURCES_TITLE' | translate" [closeLabel]="'WORD_EDITOR_CLOSE' | translate" testId="sources-dialog" [width]="720" [full]="true" (closed)="closed.emit()">
+  <div class="wce-sources">
+    <section class="wce-group wce-sources-list">
+      <ul class="wce-formats" role="listbox" [attr.aria-label]="'WORD_EDITOR_SOURCES' | translate" data-testid="sources-list">
+        @for (s of list(); track $index) {
+          <li role="presentation" class="wce-source-row">
+            <button type="button" class="wce-format" role="option" dir="auto" [attr.aria-selected]="$index === current()" [attr.data-testid]="'source-' + $index" (click)="current.set($index)">
+              <strong>{{ s.title || ('WORD_EDITOR_SOURCE_UNTITLED' | translate) }}</strong>
+              <span class="wce-hint">{{ kindLabel(s.kind) }}@if (s.author) { · {{ s.author }} }</span>
+            </button>
+            <dc-wce-icon-button size="sm" icon="trash" [testId]="'source-remove-' + $index" [disabled]="isCited(s)" [label]="(isCited(s) ? 'WORD_EDITOR_SOURCE_CITED' : 'WORD_EDITOR_REMOVE') | translate" (click)="remove($index)" />
+          </li>
+        } @empty {
+          <li class="wce-hint" data-testid="sources-empty">{{ 'WORD_EDITOR_SOURCES_EMPTY' | translate }}</li>
+        }
+      </ul>
+      <dc-wce-button icon="plus" testId="source-add" (click)="add()">{{ 'WORD_EDITOR_SOURCE_ADD' | translate }}</dc-wce-button>
+      <dc-wce-segmented [label]="'WORD_EDITOR_CITATION_STYLE' | translate" [options]="styleOptions" [value]="style()" (changed)="style.set($event)" />
+    </section>
+
+    @if (source(); as s) {
+      <section class="wce-group" data-testid="source-form">
+        <div class="wce-grid2">
+          <dc-wce-dropdown [label]="'WORD_EDITOR_SOURCE_KIND' | translate" testId="source-kind" [options]="kindOptions" [value]="s.kind" (changed)="edit('kind', $event)" />
+          <dc-wce-segmented [label]="'WORD_EDITOR_SOURCE_LANGUAGE' | translate" [options]="langOptions" [value]="s.lang" (changed)="edit('lang', $event)" />
+        </div>
+        @for (f of fields(); track f.key) {
+          <dc-wce-text-field [caption]="f.label | translate" [label]="f.label | translate" [testId]="'source-' + f.key" [dir]="f.ltr ? 'ltr' : 'auto'" [maxLength]="255"
+            [value]="value(f.key)" (valueChange)="edit(f.key, $event)" />
+        }
+        @if (s.kind !== 'law') { <p class="wce-hint">{{ 'WORD_EDITOR_SOURCE_AUTHOR_HINT' | translate }}</p> }
+        <p class="wce-cap-sample" dir="auto" data-testid="source-preview">{{ preview() }}</p>
+      </section>
+    }
+  </div>
+
+  <div dialog-footer class="wce-foot">
+    <dc-wce-button testId="sources-cancel" (click)="closed.emit()">{{ 'WORD_EDITOR_CANCEL' | translate }}</dc-wce-button>
+    <dc-wce-button variant="primary" testId="sources-save" (click)="save()">{{ 'WORD_EDITOR_SAVE' | translate }}</dc-wce-button>
+  </div>
+</dc-wce-dialog>

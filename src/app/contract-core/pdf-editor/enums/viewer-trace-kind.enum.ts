@@ -1,0 +1,16 @@
+export enum PdfTraceKind {
+  Action = 'action',
+  Reveal = 'reveal',
+  Settled = 'settled',
+  RenderStarted = 'render-started',
+  RenderFinished = 'render-finished',
+  RenderFailed = 'render-failed',
+  Released = 'released',
+  Preview = 'preview',
+  DrawAhead = 'draw-ahead',
+  Watchdog = 'watchdog',
+  Document = 'document',
+  Zoom = 'zoom',
+  WindowError = 'window-error',
+  Rejection = 'unhandled-rejection',
+}

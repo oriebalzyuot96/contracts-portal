@@ -1,0 +1,421 @@
+// Public company-registration pages. Applied through the `ob-theme` host class (and the
+// `ob-dialog` panel class for their dialogs) so the global form, card and button styles
+// elsewhere in the app stay unchanged. Tokens (--ob-*) live in variables.scss.
+
+// Same guard as the global .dc-input hover/focus rules in base/_forms.scss; repeating it
+// is what lets these overrides outrank them.
+$input-enabled: ':not(.disabled):not(:disabled):not(.mat-select-disabled):not(.no-border)';
+
+.ob-theme {
+  display: block;
+  background: var(--ob-canvas);
+  color: var(--ob-ink);
+  font-size: var(--fs-15);
+  line-height: 1.65;
+}
+
+.ob-theme,
+.ob-dialog {
+  --m-input-height: 42px;
+  --m-input-bg: var(--ob-paper);
+  --placeholder-color: var(--ob-placeholder);
+
+  a {
+    color: var(--ob-brand-ink);
+  }
+
+  &.cdk-overlay-pane .mat-mdc-dialog-surface {
+    border-radius: 18px;
+  }
+
+  .theme-card.mat-mdc-card {
+    background: var(--ob-paper) !important;
+    border: 1px solid var(--ob-line) !important;
+    border-radius: var(--ob-r) !important;
+    box-shadow: none !important;
+
+    .mat-mdc-card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      padding: 15px 20px;
+    }
+
+    .mat-mdc-card-title {
+      font-size: var(--fs-16);
+      font-weight: 600;
+      line-height: 1.4;
+      color: var(--ob-ink);
+    }
+
+    .mat-mdc-card-content {
+      padding: 20px;
+    }
+
+    .b-t-1 {
+      border-top-color: var(--ob-line) !important;
+    }
+  }
+
+  // Secondary text at the end of a card header, e.g. "2 of 5 attachments".
+  .ob-card-hint {
+    margin-inline-start: auto;
+    font-size: var(--fs-12-5);
+    color: var(--ob-muted);
+  }
+
+  .dc-label {
+    font-size: var(--fs-13-5);
+    font-weight: 500;
+    color: var(--ob-ink-2);
+    margin-bottom: 6px;
+
+    &.required::after {
+      padding: 0;
+      margin-inline-start: 2px;
+      color: var(--ob-alert);
+    }
+
+    .optional-tag {
+      margin-inline-start: 4px;
+      font-size: var(--fs-12);
+      font-weight: 400;
+      color: var(--ob-muted);
+    }
+  }
+
+  .dc-input {
+    border: 1px solid var(--ob-line);
+    border-radius: var(--ob-r-sm);
+    padding: 0 12px;
+    font-size: var(--fs-14-5);
+    color: var(--ob-ink);
+    transition:
+      border-color 0.15s,
+      box-shadow 0.15s;
+
+    &::placeholder {
+      font-size: var(--fs-14-5);
+    }
+
+    &#{$input-enabled}:hover {
+      border-color: var(--ob-line);
+    }
+
+    &#{$input-enabled}:focus {
+      border-color: var(--ob-brand);
+      box-shadow: 0 0 0 3px var(--shadow-neutral-95);
+    }
+
+    &.ng-invalid.ng-touched,
+    &.ng-invalid.ng-touched#{$input-enabled}:hover {
+      border-color: var(--border-orange-54);
+      background: var(--ob-alert-soft);
+    }
+
+    &:disabled,
+    &.disabled {
+      background-color: var(--ob-canvas);
+      border-color: var(--ob-line);
+      color: var(--ob-muted);
+    }
+  }
+
+  textarea.dc-input {
+    padding: 10px 12px;
+  }
+
+  .ng-select {
+    --ng-select-main-font-size: 14.5px;
+
+    .ng-select-container {
+      min-height: var(--m-input-height);
+      height: var(--m-input-height);
+      border: 1px solid var(--ob-line);
+      border-radius: var(--ob-r-sm) !important;
+      background: var(--ob-paper);
+      color: var(--ob-ink) !important;
+      transition:
+        border-color 0.15s,
+        box-shadow 0.15s;
+    }
+
+    .ng-select-container .ng-value-container .ng-placeholder {
+      color: var(--ob-placeholder) !important;
+    }
+
+    &.ng-select-focused > .ng-select-container,
+    &.ng-select-opened > .ng-select-container {
+      border-color: var(--ob-brand);
+      box-shadow: 0 0 0 3px var(--shadow-neutral-95) !important;
+    }
+
+    &.ng-invalid.ng-touched > .ng-select-container {
+      border-color: var(--border-orange-54);
+      background: var(--ob-alert-soft);
+    }
+  }
+
+  // On the fix page every field is locked except the ones the reviewer sent back.
+  .fix-row__body {
+    .dc-input:not(:disabled):not(:focus),
+    ng-select:not(.ng-select-disabled):not(.ng-select-focused):not(.ng-select-opened)
+      > .ng-select-container {
+      border-color: var(--ob-fix-field-line);
+      background: var(--ob-fix-field);
+    }
+  }
+
+  // Input with an attached action button, e.g. "Fetch details" or "Send code".
+  .ob-ingroup {
+    display: flex;
+    align-items: stretch;
+
+    > .dc-input {
+      flex: 1 1 auto;
+      min-width: 0;
+      border-start-end-radius: 0;
+      border-end-end-radius: 0;
+    }
+
+    > dc-button {
+      flex: 0 0 auto;
+
+      .btn {
+        white-space: nowrap;
+        border-start-start-radius: 0;
+        border-end-start-radius: 0;
+      }
+    }
+
+    @media (max-width: 767px) {
+      flex-direction: column;
+      gap: 8px;
+
+      > .dc-input,
+      > dc-button .btn {
+        border-radius: var(--ob-r-sm);
+      }
+    }
+  }
+
+  .dc-button {
+    height: 42px;
+
+    .btn {
+      border-radius: var(--ob-r-sm);
+      padding: 0 20px;
+      font-size: var(--fs-14-5);
+      font-weight: 600;
+    }
+
+    .primary {
+      background: var(--ob-brand);
+
+      &:hover:not(:disabled) {
+        background: var(--ob-brand-d);
+      }
+
+      &:disabled {
+        background: var(--ob-brand-disabled);
+        opacity: 1;
+      }
+    }
+
+    // Secondary actions, e.g. Save & close, Copy, Download all.
+    .outline-previous {
+      background: var(--ob-paper);
+      color: var(--ob-brand-ink);
+      border: 1px solid var(--ob-brand-line);
+
+      &:hover:not(:disabled) {
+        background: var(--ob-brand-soft);
+      }
+    }
+
+    // Low-emphasis actions, e.g. Back, Skip for now.
+    .clear {
+      background: transparent;
+      color: var(--ob-ink-2);
+      border: 0;
+
+      &:hover:not(:disabled) {
+        background: var(--ob-canvas);
+      }
+    }
+
+    &.ob-btn-sm {
+      height: 34px;
+
+      .btn {
+        padding: 0 13px;
+        font-size: var(--fs-13);
+      }
+
+      .mat-icon {
+        font-size: var(--fs-16);
+        width: 16px;
+        height: 16px;
+      }
+    }
+  }
+
+  // Bordered row used for choices and documents: fees, attachments, "same person".
+  .ob-option-row {
+    padding: 14px 16px;
+    border: 1px solid var(--ob-line);
+    border-radius: var(--ob-r-sm);
+    background: var(--ob-paper);
+
+    &--muted {
+      background: var(--ob-canvas);
+    }
+
+    &--ok {
+      border-color: var(--border-green-58);
+      background: var(--ob-ok-soft);
+    }
+
+    &--error {
+      border-color: var(--border-orange-54);
+      background: var(--ob-alert-soft);
+    }
+
+    &--fix {
+      border-color: var(--ob-fix);
+      background: var(--ob-fix-soft);
+    }
+
+    &__title {
+      display: block;
+      font-size: var(--fs-14-5);
+      font-weight: 600;
+      color: var(--ob-ink);
+    }
+
+    &__hint {
+      display: block;
+      font-size: var(--fs-12-5);
+      line-height: 1.55;
+      color: var(--ob-muted);
+    }
+  }
+
+  // Plain bordered card for content that is not a mat-card, e.g. side panels.
+  .ob-card {
+    border: 1px solid var(--ob-line);
+    border-radius: var(--ob-r);
+    background: var(--ob-paper);
+
+    // Centered standalone card, e.g. the success and continue-registration pages.
+    &--panel {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      border-radius: 20px;
+      text-align: center;
+    }
+  }
+
+  // Label / value rows in side panels: request summary, fees, invoice.
+  .ob-rail-title {
+    margin-block-end: 10px;
+    font-size: var(--fs-13-5);
+    font-weight: 500;
+    color: var(--ob-muted);
+  }
+
+  .ob-rail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    padding: 5px 0;
+    font-size: var(--fs-13-5);
+
+    > :first-child {
+      color: var(--ob-muted);
+      font-weight: 400;
+    }
+
+    > :last-child {
+      margin: 0;
+      font-weight: 600;
+      text-align: end;
+      word-break: break-word;
+    }
+  }
+}
+
+// Prototype .modal: 28px padding, 19px title, 14.5px body text, centered actions.
+.ob-dialog.approve-submit-request {
+  .mat-mdc-dialog-surface {
+    max-width: 430px;
+    margin: 0 auto;
+  }
+
+  .dialog-container {
+    padding: 28px;
+  }
+
+  .dialog-message {
+    font-size: var(--fs-19);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.35;
+    color: var(--ob-ink);
+  }
+
+  .dialog-sub-message {
+    font-size: var(--fs-14-5);
+    font-weight: 400;
+    letter-spacing: 0;
+    line-height: 1.65;
+    color: var(--ob-ink-2);
+  }
+
+  .dialog-actions {
+    gap: 10px;
+    margin-top: 20px;
+  }
+}
+
+// MatDialog writes the configured width inline on the pane, so the override needs !important.
+@media (min-width: 641px) {
+  .ob-dialog.getting-started-dialog.cdk-overlay-pane {
+    width: 560px !important;
+    max-width: 560px !important;
+  }
+}
+
+// Prototype .chk: box top-aligned with the title, 11px gap, no 40px touch halo.
+.ob-theme .ob-option-row .mat-mdc-checkbox {
+  --mdc-checkbox-state-layer-size: 18px;
+  display: block;
+
+  .mdc-form-field {
+    align-items: flex-start;
+    width: 100%;
+  }
+
+  .mdc-checkbox {
+    flex: none;
+    margin: 3px 0 0;
+  }
+
+  .mdc-form-field > label {
+    padding-inline-start: 11px;
+    padding-inline-end: 0;
+    line-height: 1.55;
+  }
+}
+
+.ob-theme .mat-mdc-checkbox,
+.ob-dialog .mat-mdc-checkbox {
+  --mat-checkbox-unselected-icon-color: var(--ob-checkbox-line);
+  --mat-checkbox-unselected-hover-icon-color: var(--ob-checkbox-line);
+  --mat-checkbox-unselected-focus-icon-color: var(--ob-checkbox-line);
+  --mat-checkbox-unselected-pressed-icon-color: var(--ob-checkbox-line);
+}

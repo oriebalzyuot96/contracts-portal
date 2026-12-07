@@ -1,0 +1,5 @@
+:host { display: grid; gap: 6px; min-width: 0; }
+.wce-cap { font-size: var(--fs-12); font-weight: 600; color: var(--wce-muted); }
+textarea { font-size: var(--fs-13); resize: vertical; }
+/* Grows with the text; the maximum keeps long comments scrolling inside the card. */
+:host(.wce-autosize) textarea { field-sizing: content; min-height: 3lh; max-height: 12lh; }

@@ -1,0 +1,254 @@
+<div class="it-scrim" (click)="close()"></div>
+<section
+  class="it-dialog"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="pdf-formimport-title"
+  aria-describedby="pdf-formimport-intro"
+  data-testid="pdf-formimport-panel"
+  [attr.aria-busy]="service.busy()"
+  (keydown)="onKeydown($event)"
+>
+  <header class="it-head">
+    <h2 id="pdf-formimport-title" class="it-title" tabindex="-1" data-dialog-title>
+      {{ (foundFields() ? 'PDF_EDITOR_FORM_IMPORT_TITLE' : 'PDF_EDITOR_FORM_IMPORT_TITLE_NONE') | translate }}
+    </h2>
+    <button
+      type="button"
+      class="it-close"
+      data-testid="pdf-formimport-close"
+      [attr.aria-label]="'PDF_EDITOR_FEATURE_CLOSE' | translate"
+      (click)="close()"
+    >
+      <mat-icon aria-hidden="true">close</mat-icon>
+    </button>
+  </header>
+
+  @if (service.stage() === Stage.Pick) {
+    <p id="pdf-formimport-intro" class="it-hint" data-testid="pdf-formimport-pick-hint">
+      {{ 'PDF_EDITOR_FORM_IMPORT_FILE_HINT' | translate }}
+    </p>
+  } @else if (service.stage() === Stage.Unreadable) {
+    <p
+      id="pdf-formimport-intro"
+      class="it-notice it-notice-danger"
+      role="alert"
+      data-testid="pdf-formimport-file-error"
+    >
+      <mat-icon aria-hidden="true">error</mat-icon>
+      <span>{{ fileErrorKey[service.fileError() ?? 'invalid'] | translate }}</span>
+    </p>
+  } @else if (service.stage() === Stage.Empty) {
+    <p id="pdf-formimport-intro" class="it-notice it-notice-info" data-testid="pdf-formimport-empty">
+      <mat-icon aria-hidden="true">info</mat-icon>
+      <span>{{ 'PDF_EDITOR_FORM_IMPORT_NONE' | translate }}</span>
+    </p>
+  } @else if (service.stage() === Stage.Reading) {
+    <p id="pdf-formimport-intro" class="it-hint" data-testid="pdf-formimport-reading">
+      {{ 'PDF_EDITOR_FORM_IMPORT_READING' | translate }}
+    </p>
+  } @else {
+    <div class="fi-hero">
+      <span class="fi-hero-count" aria-hidden="true">
+        <mat-icon>dynamic_form</mat-icon>
+        <strong dir="ltr">{{ service.count() }}</strong>
+      </span>
+      <p id="pdf-formimport-intro" class="fi-hero-text" data-testid="pdf-formimport-intro">
+        @if (fromOtherFile()) {
+          <bdi dir="auto">
+            @if (service.count() === 1) {
+              {{ 'PDF_EDITOR_FORM_IMPORT_FOUND_IN_FILE_ONE' | translate: { name: service.fileName() } }}
+            } @else {
+              {{
+                'PDF_EDITOR_FORM_IMPORT_FOUND_IN_FILE'
+                  | translate: { name: service.fileName(), n: service.count() }
+              }}
+            }
+          </bdi>
+        } @else if (service.count() === 1) {
+          {{ 'PDF_EDITOR_FORM_IMPORT_FOUND_ONE' | translate }}
+        } @else {
+          {{ 'PDF_EDITOR_FORM_IMPORT_FOUND' | translate: { n: service.count() } }}
+        }
+      </p>
+    </div>
+  }
+
+  @if (offersPicker()) {
+    <label class="fi-pick" for="pdf-formimport-file">
+      <mat-icon aria-hidden="true">upload_file</mat-icon>
+      <span>{{ 'PDF_EDITOR_FORM_IMPORT_FILE_PICK' | translate }}</span>
+      <input
+        #file
+        id="pdf-formimport-file"
+        class="it-hidden"
+        type="file"
+        accept="application/pdf,.pdf"
+        data-testid="pdf-formimport-file"
+        (change)="onFile(file)"
+      />
+    </label>
+  }
+
+  @if (service.stage() === Stage.Offered) {
+    @if (fromOtherFile()) {
+      <p class="it-hint" data-testid="pdf-formimport-from-file">
+        <bdi dir="auto">{{ 'PDF_EDITOR_FORM_IMPORT_FROM_FILE' | translate: { name: service.fileName() } }}</bdi>
+      </p>
+    } @else {
+      <p class="it-hint">{{ 'PDF_EDITOR_FORM_IMPORT_HINT' | translate }}</p>
+    }
+    @if (!fromOtherFile()) {
+      @if (service.signed()) {
+        <p class="it-notice it-notice-info" data-testid="pdf-formimport-signed">
+          <mat-icon aria-hidden="true">verified</mat-icon>
+          <span>{{ 'PDF_EDITOR_FORM_IMPORT_SIGNED' | translate }}</span>
+        </p>
+      } @else {
+        <label class="fi-option" for="pdf-formimport-remove">
+          <input
+            #remove
+            id="pdf-formimport-remove"
+            class="it-check"
+            type="checkbox"
+            data-testid="pdf-formimport-remove"
+            [checked]="service.removeOriginals()"
+            (change)="onRemoveOriginals(remove)"
+          />
+          <span>{{ 'PDF_EDITOR_FORM_IMPORT_REMOVE' | translate }}</span>
+        </label>
+      }
+    }
+
+    <div class="fi-list-head">
+      <label class="fi-all" for="pdf-formimport-all">
+        <input
+          #all
+          id="pdf-formimport-all"
+          class="it-check"
+          type="checkbox"
+          data-testid="pdf-formimport-all"
+          [checked]="allTicked()"
+          [indeterminate]="someTicked()"
+          [disabled]="!service.addable().length"
+          (change)="onTickAll(all)"
+        />
+        <span data-testid="pdf-formimport-all-label">
+          {{ (allTicked() ? 'PDF_EDITOR_FORM_IMPORT_CLEAR_ALL' : 'PDF_EDITOR_FORM_IMPORT_SELECT_ALL') | translate }}
+        </span>
+      </label>
+      <span class="fi-chosen" role="status" aria-live="polite" data-testid="pdf-formimport-chosen">
+        {{
+          'PDF_EDITOR_FORM_IMPORT_CHOSEN'
+            | translate: { n: service.chosen().length, total: service.addable().length }
+        }}
+      </span>
+    </div>
+    <ul
+      class="fi-list"
+      data-testid="pdf-formimport-list"
+      [attr.aria-label]="'PDF_EDITOR_FORM_IMPORT_LIST' | translate"
+    >
+      @for (row of service.rows(); track row.id) {
+        <li class="fi-row" data-testid="pdf-formimport-row" [class.fi-row-off]="!!row.skip">
+          <label class="fi-row-label" [for]="'pdf-formimport-row-' + row.id">
+            <input
+              #box
+              class="it-check"
+              type="checkbox"
+              data-testid="pdf-formimport-row-check"
+              [id]="'pdf-formimport-row-' + row.id"
+              [checked]="!row.skip && !service.unticked().has(row.id)"
+              [disabled]="!!row.skip"
+              [attr.aria-describedby]="row.skip ? 'pdf-formimport-skip-' + row.id : null"
+              (change)="onTick(row.id, box)"
+            />
+            <bdi class="fi-row-name" dir="ltr">{{ row.name }}</bdi>
+            <span class="fi-row-meta">
+              @if (row.type) {
+                <span class="fi-row-type">{{ typeLabel[row.type] | translate }}</span>
+              }
+              <span class="fi-row-page">{{ 'PDF_EDITOR_FORM_IMPORT_ROW_PAGE' | translate: { n: row.page + 1 } }}</span>
+            </span>
+          </label>
+          @if (row.skip) {
+            <p class="fi-row-reason" data-testid="pdf-formimport-row-skip" [id]="'pdf-formimport-skip-' + row.id">
+              <mat-icon aria-hidden="true">block</mat-icon>
+              <span>{{ skipKey[row.skip] | translate: { n: row.page + 1 } }}</span>
+            </p>
+          }
+        </li>
+      }
+    </ul>
+  }
+
+  <p
+    class="it-status"
+    role="status"
+    aria-live="polite"
+    data-testid="pdf-formimport-status"
+    [class.it-status-done]="service.stage() === Stage.Done"
+    [class.it-status-failed]="service.stage() === Stage.Failed"
+  >
+    @switch (service.stage()) {
+      @case (Stage.Adding) {
+        @if (service.progress(); as progress) {
+          {{
+            'PDF_EDITOR_FORM_IMPORT_ADDING'
+              | translate: { done: progress.done, total: progress.total }
+          }}
+        }
+      }
+      @case (Stage.Failed) {
+        {{ 'PDF_EDITOR_FORM_IMPORT_FAILED' | translate }}
+      }
+      @case (Stage.Done) {
+        @if (service.outcome(); as outcome) {
+          {{ 'PDF_EDITOR_FORM_IMPORT_DONE' | translate: { n: outcome.added } }}
+          @if (outcome.refused) {
+            {{ 'PDF_EDITOR_FORM_IMPORT_REFUSED' | translate: { n: outcome.refused } }}
+            @if (refusedNames(); as names) {
+              <bdi>{{ 'PDF_EDITOR_FORM_IMPORT_REFUSED_NAMES' | translate: { names } }}</bdi>
+            }
+          }
+          @if (outcome.removed) {
+            {{ 'PDF_EDITOR_FORM_IMPORT_REMOVED' | translate }}
+          }
+        }
+      }
+    }
+  </p>
+
+  <footer class="it-footer">
+    @if (service.stage() === Stage.Offered || service.stage() === Stage.Adding) {
+      <button
+        type="button"
+        class="it-btn"
+        data-testid="pdf-formimport-not-now"
+        [attr.aria-disabled]="service.busy()"
+        (click)="close()"
+      >
+        {{ 'PDF_EDITOR_FORM_IMPORT_NOT_NOW' | translate }}
+      </button>
+      <button
+        type="button"
+        class="it-btn it-btn-primary"
+        data-testid="pdf-formimport-add"
+        [attr.aria-disabled]="cannotAdd()"
+        (click)="add()"
+      >
+        <mat-icon aria-hidden="true">dynamic_form</mat-icon>
+        {{ 'PDF_EDITOR_FORM_IMPORT_ADD_COUNT' | translate: { n: service.chosen().length } }}
+      </button>
+    } @else {
+      <button
+        type="button"
+        class="it-btn it-btn-primary"
+        data-testid="pdf-formimport-done"
+        (click)="close()"
+      >
+        {{ 'PDF_EDITOR_FEATURE_CLOSE' | translate }}
+      </button>
+    }
+  </footer>
+</section>

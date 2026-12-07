@@ -1,0 +1,401 @@
+<mat-menu class="dc-stm" xPosition="before">
+  <div class="dc-stm__head" (click)="$event.stopPropagation()">
+    <span class="dc-stm__tile" aria-hidden="true">
+      @if (reading.enabled && tab() === 'reading') {
+        <mat-icon>menu_book</mat-icon>
+      } @else {
+        <dc-inline-svg
+          [svgPath]="'/assets/images/icons/sheet-theme.svg'"
+          [svgOptions]="{ width: '20', height: '20' }"
+          [fillColor]="'currentColor'"
+        ></dc-inline-svg>
+      }
+    </span>
+    <span class="dc-stm__titles">
+      <span class="dc-stm__title">{{
+        (reading.enabled && tab() === 'reading' ? 'SHEET_READING_TITLE' : 'SHEET_THEME_TITLE')
+          | translate
+      }}</span>
+      <span class="dc-stm__hint">{{
+        (reading.enabled && tab() === 'reading' ? 'SHEET_READING_HINT' : 'SHEET_THEME_HINT')
+          | translate
+      }}</span>
+    </span>
+  </div>
+  @if (reading.enabled) {
+    <div class="dc-stm__tabs" role="group" [attr.aria-label]="'SHEET_THEME_TITLE' | translate">
+      <button
+        type="button"
+        mat-menu-item
+        role="menuitemradio"
+        id="dc-stm-tab-look"
+        class="dc-stm__tab"
+        data-testid="sheet-menu-tab-look"
+        [class.is-on]="tab() === 'look'"
+        [attr.aria-checked]="tab() === 'look'"
+        (click)="showTab('look', $event)"
+        (keydown)="moveTab($event)"
+      >
+        {{ 'SHEET_MENU_TAB_LOOK' | translate }}
+      </button>
+      <button
+        type="button"
+        mat-menu-item
+        role="menuitemradio"
+        id="dc-stm-tab-reading"
+        class="dc-stm__tab"
+        data-testid="sheet-menu-tab-reading"
+        [class.is-on]="tab() === 'reading'"
+        [attr.aria-checked]="tab() === 'reading'"
+        (click)="showTab('reading', $event)"
+        (keydown)="moveTab($event)"
+      >
+        {{ 'SHEET_MENU_TAB_READING' | translate }}
+      </button>
+    </div>
+  }
+
+  <div
+    id="dc-stm-panel"
+    class="dc-stm__panel"
+    [attr.role]="reading.enabled ? 'group' : null"
+    [attr.aria-labelledby]="reading.enabled ? 'dc-stm-tab-' + tab() : null"
+  >
+    @if (tab() === 'look' || !reading.enabled) {
+      <button
+        type="button"
+        mat-menu-item
+        role="menuitemradio"
+        class="dc-stm__auto"
+        data-testid="sheet-theme-auto"
+        [class.is-on]="sheet.auto()"
+        [attr.aria-checked]="sheet.auto()"
+        (click)="sheet.set(null); keepOpen($event)"
+      >
+        <span
+          class="sheet-swatch dc-stm__swatch"
+          [attr.data-look]="sheet.autoTheme()"
+          aria-hidden="true"
+        >
+          {{ 'SHEET_THEME_SAMPLE' | translate }}
+          <span class="dc-stm__lines"></span>
+        </span>
+        <span class="dc-stm__switch-text">
+          <span class="dc-stm__switch-label">{{ 'MRA_SHEET_LOOK_AUTO' | translate }}</span>
+          <span class="dc-stm__hint">{{ 'MRA_SHEET_LOOK_AUTO_HINT' | translate }}</span>
+        </span>
+      </button>
+      @for (section of sections; track section.group) {
+        <div class="dc-stm__group" role="group" [attr.aria-label]="section.label | translate">
+          <span class="dc-stm__group-label" aria-hidden="true">{{
+            section.label | translate
+          }}</span>
+          <div class="dc-stm__grid">
+            @for (option of section.options; track option.value) {
+              <button
+                type="button"
+                mat-menu-item
+                role="menuitemradio"
+                class="dc-stm__option"
+                [class.is-on]="sheet.choice() === option.value"
+                [attr.aria-checked]="sheet.choice() === option.value"
+                [attr.data-testid]="'sheet-theme-' + option.value"
+                (click)="sheet.set(option.value); keepOpen($event)"
+              >
+                <span
+                  class="sheet-swatch dc-stm__swatch"
+                  [attr.data-look]="option.value"
+                  aria-hidden="true"
+                >
+                  {{ 'SHEET_THEME_SAMPLE' | translate }}
+                  <span class="dc-stm__lines"></span>
+                </span>
+                <span class="dc-stm__label">{{ option.label | translate }}</span>
+              </button>
+            }
+          </div>
+        </div>
+      }
+      @if (!sheet.auto()) {
+        <button
+          type="button"
+          mat-menu-item
+          class="dc-stm__reset"
+          data-testid="sheet-theme-reset"
+          (click)="sheet.set(null); keepOpen($event)"
+        >
+          {{ 'MRA_SHEET_LOOK_RESET_AUTO' | translate }}
+        </button>
+      }
+    } @else {
+      @if (readAloudOffered() || readerViewOffered() || textSettingsOffered()) {
+        <div
+          class="dc-stm__group"
+          role="group"
+          [attr.aria-label]="'SHEET_READING_TOOLS' | translate"
+        >
+          <span class="dc-stm__group-label" aria-hidden="true">{{
+            'SHEET_READING_TOOLS' | translate
+          }}</span>
+          <div class="dc-stm__tools">
+            @if (readAloudOffered()) {
+              <button
+                type="button"
+                mat-menu-item
+                class="dc-stm__tool"
+                data-testid="reading-tool-read-aloud"
+                [class.is-on]="readAloudActive()"
+                (click)="readAloudRequested.emit()"
+              >
+                <span class="dc-stm__tool-icon" aria-hidden="true"
+                  ><mat-icon>record_voice_over</mat-icon></span
+                >
+                <span>{{
+                  (readAloudActive() ? 'SHEET_READING_STOP_READING' : 'PDF_READ_ALOUD_TITLE')
+                    | translate
+                }}</span>
+              </button>
+            }
+            @if (readerViewOffered()) {
+              <button
+                type="button"
+                mat-menu-item
+                class="dc-stm__tool"
+                data-testid="reading-tool-reader-view"
+                (click)="readerViewRequested.emit()"
+              >
+                <span class="dc-stm__tool-icon" aria-hidden="true"
+                  ><mat-icon>chrome_reader_mode</mat-icon></span
+                >
+                <span>{{ 'PDF_READER_VIEW_TITLE' | translate }}</span>
+              </button>
+            }
+            @if (textSettingsOffered()) {
+              <button
+                type="button"
+                mat-menu-item
+                class="dc-stm__tool"
+                data-testid="reading-tool-text-settings"
+                (click)="textSettingsRequested.emit()"
+              >
+                <span class="dc-stm__tool-icon" aria-hidden="true"
+                  ><mat-icon>text_fields</mat-icon></span
+                >
+                <span>{{ 'SHEET_READING_TEXT_SETTINGS' | translate }}</span>
+              </button>
+            }
+          </div>
+        </div>
+      }
+
+      <div class="dc-stm__group" role="group" [attr.aria-label]="'SHEET_READING_RULER' | translate">
+        <span class="dc-stm__group-label" aria-hidden="true">{{
+          'SHEET_READING_RULER' | translate
+        }}</span>
+        <div class="dc-stm__grid dc-stm__grid--3">
+          @for (ruler of rulers; track ruler) {
+            <button
+              type="button"
+              mat-menu-item
+              role="menuitemradio"
+              class="dc-stm__option dc-stm__option--text"
+              [class.is-on]="reading.ruler() === ruler"
+              [attr.aria-checked]="reading.ruler() === ruler"
+              [attr.data-testid]="'reading-ruler-' + ruler"
+              (click)="reading.setRuler(ruler); keepOpen($event)"
+            >
+              <span class="dc-stm__label">{{
+                'SHEET_READING_RULER_' + ruler.toUpperCase() | translate
+              }}</span>
+            </button>
+          }
+        </div>
+      </div>
+
+      <button
+        type="button"
+        mat-menu-item
+        role="menuitemcheckbox"
+        class="dc-stm__switch"
+        data-testid="reading-underline-links"
+        [class.is-on]="reading.underlineLinks()"
+        [attr.aria-checked]="reading.underlineLinks()"
+        (click)="reading.setUnderlineLinks(!reading.underlineLinks()); keepOpen($event)"
+      >
+        <span class="dc-stm__switch-text">
+          <span class="dc-stm__switch-label">{{ 'SHEET_READING_LINKS' | translate }}</span>
+          <span class="dc-stm__hint">{{ 'SHEET_READING_LINKS_HINT' | translate }}</span>
+        </span>
+        <span class="dc-stm__toggle" aria-hidden="true"></span>
+      </button>
+
+      @if (readerText()) {
+        <div class="dc-stm__subhead">
+          <span class="dc-stm__group-label">{{ 'SHEET_READING_TEXT' | translate }}</span>
+          <span class="dc-stm__hint">{{
+            (pageZoomOffered() ? 'SHEET_READING_TEXT_HINT_PAGE' : 'SHEET_READING_TEXT_HINT')
+              | translate
+          }}</span>
+        </div>
+
+        <div
+          class="dc-stm__group"
+          role="group"
+          [attr.aria-label]="'PDF_READER_VIEW_SIZE' | translate"
+        >
+          <span class="dc-stm__group-label" aria-hidden="true">{{
+            'PDF_READER_VIEW_SIZE' | translate
+          }}</span>
+          <div class="dc-stm__grid">
+            <button
+              type="button"
+              mat-menu-item
+              class="dc-stm__option dc-stm__option--text"
+              data-testid="reading-text-smaller"
+              [disabled]="!pageZoomOffered() && reading.reader().size === sizes[0]"
+              (click)="bigger(-1); keepOpen($event)"
+            >
+              <mat-icon aria-hidden="true">text_decrease</mat-icon>
+              <span class="dc-stm__label">{{ 'PDF_READER_VIEW_SMALLER' | translate }}</span>
+            </button>
+            <button
+              type="button"
+              mat-menu-item
+              class="dc-stm__option dc-stm__option--text"
+              data-testid="reading-text-bigger"
+              [disabled]="!pageZoomOffered() && reading.reader().size === sizes[sizes.length - 1]"
+              (click)="bigger(1); keepOpen($event)"
+            >
+              <mat-icon aria-hidden="true">text_increase</mat-icon>
+              <span class="dc-stm__label">{{ 'PDF_READER_VIEW_BIGGER' | translate }}</span>
+            </button>
+          </div>
+        </div>
+
+        <div
+          class="dc-stm__group"
+          role="group"
+          [attr.aria-label]="'PDF_READER_VIEW_SPACING' | translate"
+        >
+          <span class="dc-stm__group-label" aria-hidden="true">{{
+            'PDF_READER_VIEW_SPACING' | translate
+          }}</span>
+          <div class="dc-stm__grid dc-stm__grid--3">
+            @for (spacing of spacings; track spacing; let i = $index) {
+              <button
+                type="button"
+                mat-menu-item
+                role="menuitemradio"
+                class="dc-stm__option dc-stm__option--text"
+                [class.is-on]="reading.reader().spacing === spacing"
+                [attr.aria-checked]="reading.reader().spacing === spacing"
+                [attr.data-testid]="'reading-spacing-' + i"
+                (click)="chooseText({ spacing }, $event)"
+              >
+                <span class="dc-stm__label">{{ 'PDF_READER_VIEW_SPACING_' + i | translate }}</span>
+              </button>
+            }
+          </div>
+        </div>
+
+        <div
+          class="dc-stm__group"
+          role="group"
+          [attr.aria-label]="'PDF_READER_VIEW_FONT' | translate"
+        >
+          <span class="dc-stm__group-label" aria-hidden="true">{{
+            'PDF_READER_VIEW_FONT' | translate
+          }}</span>
+          <div class="dc-stm__grid dc-stm__grid--3">
+            @for (font of fonts; track font) {
+              <button
+                type="button"
+                mat-menu-item
+                role="menuitemradio"
+                class="dc-stm__option dc-stm__option--text"
+                [attr.data-font]="font"
+                [class.is-on]="reading.reader().font === font"
+                [attr.aria-checked]="reading.reader().font === font"
+                [attr.data-testid]="'reading-font-' + font"
+                (click)="chooseText({ font }, $event)"
+              >
+                <span class="dc-stm__label">{{
+                  'PDF_READER_VIEW_FONT_' + font.toUpperCase() | translate
+                }}</span>
+              </button>
+            }
+          </div>
+        </div>
+
+        <div
+          class="dc-stm__group"
+          role="group"
+          [attr.aria-label]="'PDF_READER_VIEW_WIDTH' | translate"
+        >
+          <span class="dc-stm__group-label" aria-hidden="true">{{
+            'PDF_READER_VIEW_WIDTH' | translate
+          }}</span>
+          <div class="dc-stm__grid dc-stm__grid--3">
+            @for (width of widths; track width) {
+              <button
+                type="button"
+                mat-menu-item
+                role="menuitemradio"
+                class="dc-stm__option dc-stm__option--text"
+                [class.is-on]="reading.reader().width === width"
+                [attr.aria-checked]="reading.reader().width === width"
+                [attr.data-testid]="'reading-width-' + width"
+                (click)="chooseText({ width }, $event)"
+              >
+                <span class="dc-stm__label">{{
+                  'PDF_READER_VIEW_WIDTH_' + width.toUpperCase() | translate
+                }}</span>
+              </button>
+            }
+          </div>
+        </div>
+
+        <button
+          type="button"
+          mat-menu-item
+          role="menuitemcheckbox"
+          class="dc-stm__switch"
+          data-testid="reading-relaxed"
+          [class.is-on]="reading.reader().relaxed"
+          [attr.aria-checked]="reading.reader().relaxed"
+          (click)="chooseText({ relaxed: !reading.reader().relaxed }, $event)"
+        >
+          <span class="dc-stm__switch-text">
+            <span class="dc-stm__switch-label">{{ 'PDF_READER_VIEW_RELAXED' | translate }}</span>
+            <span class="dc-stm__hint">{{ 'PDF_READER_VIEW_RELAXED_HINT' | translate }}</span>
+          </span>
+          <span class="dc-stm__toggle" aria-hidden="true"></span>
+        </button>
+
+        @if (!reading.readerFollowsPanel()) {
+          <button
+            type="button"
+            mat-menu-item
+            class="dc-stm__reset"
+            data-testid="reading-follow-panel"
+            (click)="reading.followPanel(); keepOpen($event)"
+          >
+            {{ 'PDF_READER_VIEW_MATCH_PANEL' | translate }}
+          </button>
+        }
+      }
+    }
+  </div>
+</mat-menu>
+@if (reading.enabled && reading.rulerShown()) {
+  <button
+    type="button"
+    class="dc-reading-ruler-close"
+    data-testid="reading-ruler-close"
+    [title]="'SHEET_READING_RULER_CLOSE_HINT' | translate"
+    (click)="reading.setRuler(rulerOff)"
+  >
+    <mat-icon aria-hidden="true">close</mat-icon>
+    <span class="dc-reading-ruler-close__label">{{ 'SHEET_READING_RULER_CLOSE' | translate }}</span>
+  </button>
+}

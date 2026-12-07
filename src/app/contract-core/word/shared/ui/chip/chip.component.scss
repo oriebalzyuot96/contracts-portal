@@ -1,0 +1,22 @@
+:host { display: inline-flex; min-width: 0; max-width: 100%; }
+.wce-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 5px 9px;
+  border: 1px solid var(--wce-line);
+  border-radius: 999px;
+  background: var(--wce-surface);
+  color: var(--wce-ink);
+  font: 600 var(--fs-12) var(--wce-font-ui);
+  cursor: pointer;
+  transition: opacity var(--wce-dur-fast) var(--wce-ease), border-color var(--wce-dur-fast) var(--wce-ease), background-color var(--wce-dur-fast) var(--wce-ease);
+}
+.wce-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wce-dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--signer, var(--wce-accent)); }
+.wce-chip:hover, .wce-chip:focus-visible { border-color: var(--signer, var(--wce-accent)); background: color-mix(in oklab, var(--signer, var(--wce-accent)) 10%, var(--wce-surface)); }
+.wce-chip[aria-current='true'] { border-color: var(--signer, var(--wce-accent)); background: color-mix(in oklab, var(--signer, var(--wce-accent)) 14%, var(--wce-surface)); }
+.wce-chip[aria-pressed='false'] { opacity: 0.6; text-decoration: line-through; }
+.wce-chip[aria-pressed='false'] .wce-dot { background: none; box-shadow: inset 0 0 0 2px var(--signer, var(--wce-accent)); }

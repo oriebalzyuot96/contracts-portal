@@ -1,0 +1,84 @@
+.wce-hint,
+.wce-empty {
+  margin: 0 0 10px;
+  color: var(--wce-muted);
+  font-size: var(--fs-12);
+}
+.wce-foot {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.wce-objects {
+  display: grid;
+  gap: 2px;
+  max-height: 320px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.wce-object {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--wce-ink);
+  font-size: var(--fs-13);
+  text-align: start;
+  cursor: pointer;
+  transition: background var(--wce-dur-fast);
+
+  &:hover,
+  &:focus-visible {
+    background: var(--wce-hover);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--wce-focus);
+    outline-offset: 1px;
+  }
+  &.wce-on {
+    border-color: var(--wce-accent);
+    background: var(--wce-accent-soft);
+  }
+}
+
+.wce-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wce-kind {
+  color: var(--wce-muted);
+  font-size: var(--fs-12);
+}
+
+.wce-all {
+  display: flex;
+  gap: 8px;
+  margin-block-end: 8px;
+}
+.wce-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.wce-row .wce-object,
+.wce-rename {
+  flex: 1;
+  min-width: 0;
+}
+.wce-row.wce-hidden .wce-name {
+  color: var(--wce-muted);
+  font-style: italic;
+}

@@ -1,0 +1,84 @@
+/* Panel chrome lives in the global panels sheet. */
+:host {
+  display: contents;
+}
+
+.wce-keys-group {
+  margin-block-start: 14px;
+}
+.wce-keys-group h3 {
+  margin: 0 0 4px;
+  color: var(--wce-muted);
+  font-size: var(--fs-12);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.wce-keys-list {
+  display: grid;
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wce-keys-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--wce-ink);
+  font: inherit;
+  font-size: var(--fs-13);
+  text-align: start;
+  cursor: pointer;
+  transition: background var(--dur-fast);
+
+  &:hover:not(:disabled),
+  &:focus-visible:not(:disabled) {
+    background: var(--wce-chip);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--wce-accent);
+    outline-offset: -2px;
+  }
+  &:disabled {
+    cursor: default;
+  }
+}
+
+.wce-keys-label {
+  flex: 1;
+  min-width: 0;
+}
+
+.wce-keycaps {
+  display: inline-flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px 6px;
+  max-width: 62%;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+.wce-or {
+  color: var(--wce-muted);
+  font-size: var(--fs-12);
+}
+kbd {
+  padding: 1px 6px;
+  border: 1px solid var(--wce-line-strong);
+  border-radius: 6px;
+  background: var(--wce-chip);
+  color: var(--wce-ink);
+  font: 600 var(--fs-12) var(--wce-font-mono);
+  white-space: nowrap;
+  text-decoration: none;
+  unicode-bidi: isolate;
+}

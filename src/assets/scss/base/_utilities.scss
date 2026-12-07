@@ -1,0 +1,163 @@
+ul:not(.wce-root ul, .multiselect-dropdown ul, .dc-plain-list) {
+  list-style: none;
+  color: var(--dark-grey);
+  font-weight: 500;
+}
+
+ul:not(.wce-root ul, .multiselect-dropdown ul, .dc-plain-list) li::before {
+  background-color: var(--surface-neutral-30);
+  margin-left: -1em;
+  width: 8px;
+  height: 8px;
+  display: inline-block;
+  border-radius: 50%;
+  content: '';
+  margin-right: 7px;
+}
+
+hr {
+  -webkit-box-shadow: 0 2px 5px 0 var(--shadow-neutral-0-a15);
+  box-shadow: 0 2px 5px 0 var(--shadow-neutral-0-a15);
+}
+
+.bg-green {
+  background: var(--green);
+}
+
+.bg-light-green {
+  background: var(--light-green);
+}
+
+.bg-blue {
+  background: var(--blue);
+}
+
+.bg-light-purple {
+  background: var(--light-purple);
+}
+
+.bg-red {
+  background: var(--red);
+}
+
+.bg-yellow {
+  background: var(--yellow);
+}
+
+.bg-grey {
+  background: var(--surface-neutral-30);
+}
+
+.bg-mid-transparent {
+  background: var(--surface-neutral-100-a70);
+}
+
+.font-size-xs {
+  font-size: var(--fs-13);
+}
+
+.font-size-sm {
+  font-size: var(--fs-15);
+}
+
+.font-size-md {
+  font-size: var(--fs-17);
+}
+
+.font-size-lg {
+  font-size: var(--fs-19);
+}
+
+.font-size-xl {
+  font-size: var(--fs-21);
+}
+
+.font-weight-500 {
+  font-weight: 500;
+}
+
+.fs-8 {
+  font-size: var(--fs-8);
+}
+
+.fs-10 {
+  font-size: var(--fs-10);
+}
+
+.fs-13 {
+  font-size: var(--fs-13);
+}
+
+.fs-15 {
+  font-size: var(--fs-15);
+}
+
+.fs-17 {
+  font-size: var(--fs-17);
+}
+
+.fs-19 {
+  font-size: var(--fs-19);
+}
+
+.fs-21 {
+  font-size: var(--fs-21);
+}
+
+.fs-36 {
+  font-size: var(--fs-36);
+}
+
+.fs-64 {
+  font-size: var(--fs-64);
+}
+
+.p-10 {
+  padding: 10px;
+}
+
+.p-20 {
+  padding: 20px;
+}
+
+.mt-10 {
+  margin-top: 10px;
+}
+
+.min-width-150 {
+  min-width: 150px;
+}
+
+.fw-400 {
+  font-weight: 400;
+}
+
+.fw-500 {
+  font-weight: 500;
+}
+
+.fw-600 {
+  font-weight: 600;
+}
+
+.fw-700 {
+  font-weight: 700;
+}
+
+.color-primary {
+  color: var(--brand-text);
+}
+
+.color-secondary {
+  color: var(--secondary);
+}
+
+.color-danger {
+  color: var(--text-orange-63);
+}
+
+.error-text {
+  font-size: var(--fs-15);
+  color: var(--error-red);
+  font-weight: 500;
+}

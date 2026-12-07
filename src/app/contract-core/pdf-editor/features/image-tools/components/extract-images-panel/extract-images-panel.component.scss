@@ -1,0 +1,9 @@
+@use '../../image-tools-panel' as tools;
+@use '../../image-tools-content' as rich;
+
+:host {
+  --dialog-icon: 'image_search';
+}
+
+@include tools.styles(760px);
+@include rich.styles;

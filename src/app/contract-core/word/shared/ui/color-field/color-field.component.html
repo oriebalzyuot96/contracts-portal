@@ -1,0 +1,8 @@
+<button #trigger type="button" class="wce-well" aria-haspopup="dialog" [attr.aria-expanded]="open()" [attr.aria-label]="label()" [attr.data-testid]="testId()" [title]="label()" (click)="toggle()">
+  <span class="wce-swatch" aria-hidden="true" [class.wce-none]="!hasColor()" [style.background]="hasColor() ? value() : null"></span>
+  <span class="wce-name">{{ label() }}</span>
+  <dc-wce-icon class="wce-chevron" name="chevron" [size]="10" />
+</button>
+@if (open()) {
+  <dc-wce-color-popover [anchor]="trigger" [label]="label()" [value]="value()" [empty]="empty()" [alpha]="alpha()" (picked)="pick($event)" (closed)="close()" />
+}

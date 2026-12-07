@@ -1,0 +1,80 @@
+<ng-template #body>
+  <header class="wce-dp-head">
+    <h2><dc-wce-icon name="accessibility" [size]="18" />{{ 'WORD_EDITOR_DISPLAY_TITLE' | translate }}</h2>
+    <dc-wce-icon-button icon="x" testId="display-close" [label]="'WORD_EDITOR_CLOSE' | translate" (click)="closed.emit()" />
+  </header>
+
+  <div class="wce-dp-groups">
+    @if (features.theme()) {
+    <section aria-labelledby="dp-theme">
+      <h3 id="dp-theme">{{ 'WORD_EDITOR_THEME' | translate }}</h3>
+      <dc-wce-segmented [label]="'WORD_EDITOR_THEME' | translate" [options]="themes" [value]="theme.preference()" (changed)="setTheme($event)" />
+    </section>
+    }
+
+    @if (features.violetPalette()) {
+    <section aria-labelledby="dp-ui-theme">
+      <h3 id="dp-ui-theme">{{ 'WORD_EDITOR_UI_THEME' | translate }}</h3>
+      <dc-wce-segmented [label]="'WORD_EDITOR_UI_THEME' | translate" [options]="uiThemes" [value]="display.uiTheme()" (changed)="setUiTheme($event)" />
+    </section>
+    }
+
+    @if (features.accentColours()) {
+    <section aria-labelledby="dp-accent">
+      <h3 id="dp-accent">{{ 'WORD_EDITOR_ACCENT_COLOUR' | translate }}</h3>
+      <dc-wce-swatch-group [label]="'WORD_EDITOR_ACCENT_COLOUR' | translate" [options]="accents()" [value]="display.accent()" (changed)="setAccent($event)" />
+      <dc-wce-color-field testId="accent-custom-input" [label]="'WORD_EDITOR_ACCENT_CUSTOM_PICK' | translate" [value]="display.customAccent()" (changed)="setCustom($event)" />
+    </section>
+    }
+
+    <section aria-labelledby="dp-text">
+      <h3 id="dp-text">{{ 'WORD_EDITOR_TEXT_SIZE' | translate }}</h3>
+      <p class="wce-dp-hint">{{ 'WORD_EDITOR_TEXT_SIZE_HINT' | translate }}</p>
+      <dc-wce-segmented [label]="'WORD_EDITOR_TEXT_SIZE' | translate" [options]="sizes" [value]="display.settings().textSize" (changed)="setTextSize($event)" />
+      <div class="wce-dp-switches">
+        <dc-wce-switch testId="wide-line-spacing" [checked]="display.settings().lineSpacing" (checkedChange)="set('lineSpacing', $event)">{{ 'WORD_EDITOR_LINE_SPACING_WIDE' | translate }}</dc-wce-switch>
+        <dc-wce-switch testId="wide-letter-spacing" [checked]="display.settings().letterSpacing" (checkedChange)="set('letterSpacing', $event)">{{ 'WORD_EDITOR_LETTER_SPACING_WIDE' | translate }}</dc-wce-switch>
+        <dc-wce-switch testId="readable-font" [checked]="display.settings().readableFont" [hint]="'WORD_EDITOR_READABLE_FONT_HINT' | translate"
+          (checkedChange)="set('readableFont', $event)">{{ 'WORD_EDITOR_READABLE_FONT' | translate }}</dc-wce-switch>
+      </div>
+    </section>
+
+    <section aria-labelledby="dp-contrast">
+      <h3 id="dp-contrast"><dc-wce-icon name="contrast" [size]="15" />{{ 'WORD_EDITOR_CONTRAST' | translate }}</h3>
+      <dc-wce-segmented [label]="'WORD_EDITOR_CONTRAST' | translate" [columns]="2" [options]="contrasts" [value]="display.settings().contrast" (changed)="setContrast($event)" />
+      <div class="wce-dp-switches">
+        <dc-wce-switch testId="underline-links" [checked]="display.settings().underlineLinks" (checkedChange)="set('underlineLinks', $event)">{{ 'WORD_EDITOR_UNDERLINE_LINKS' | translate }}</dc-wce-switch>
+      </div>
+      <p class="wce-dp-hint">{{ 'WORD_EDITOR_FOCUS_RINGS_NOTE' | translate }}</p>
+    </section>
+
+    <section aria-labelledby="dp-motion">
+      <h3 id="dp-motion">{{ 'WORD_EDITOR_MOTION' | translate }}</h3>
+      <dc-wce-segmented [label]="'WORD_EDITOR_MOTION' | translate" [options]="motions" [value]="display.settings().motion" (changed)="setMotion($event)" />
+    </section>
+
+    @if (features.sounds()) {
+    <section aria-labelledby="dp-sound">
+      <h3 id="dp-sound"><dc-wce-icon [name]="sound.enabled() ? 'volume' : 'volumeOff'" [size]="15" />{{ 'WORD_EDITOR_SOUND' | translate }}</h3>
+      <dc-wce-switch testId="sound-switch" [checked]="sound.enabled()" (checkedChange)="sound.setEnabled($event)">{{ 'WORD_EDITOR_SOUND_ON' | translate }}</dc-wce-switch>
+      <dc-wce-segmented [label]="'WORD_EDITOR_VOLUME' | translate" [options]="volumes()" [value]="sound.volume()" (changed)="setVolume($event)" />
+    </section>
+    }
+
+  </div>
+
+  <footer class="wce-dp-foot">
+    <dc-wce-button icon="undo" testId="reset-accessibility" [disabled]="!display.changed()" (click)="resetAccessibility()">{{ 'WORD_EDITOR_RESET_ACCESSIBILITY' | translate }}</dc-wce-button>
+    <dc-wce-button variant="danger" icon="undo" testId="reset-all" (click)="resetAll()">{{ 'WORD_EDITOR_RESET_ALL_SETTINGS' | translate }}</dc-wce-button>
+  </footer>
+</ng-template>
+
+@if (phone()) {
+  <dc-wce-bottom-sheet testId="display-sheet" [label]="'WORD_EDITOR_DISPLAY_TITLE' | translate" [full]="true" (closed)="closed.emit()">
+    <div class="wce-dp wce-dp-in-sheet"><ng-container [ngTemplateOutlet]="body" /></div>
+  </dc-wce-bottom-sheet>
+} @else {
+  <dc-wce-side-drawer testId="display-panel" [label]="'WORD_EDITOR_DISPLAY_TITLE' | translate" (closed)="closed.emit()">
+    <div class="wce-dp"><ng-container [ngTemplateOutlet]="body" /></div>
+  </dc-wce-side-drawer>
+}

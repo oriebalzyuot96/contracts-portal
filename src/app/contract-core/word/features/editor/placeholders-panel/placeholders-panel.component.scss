@@ -1,0 +1,56 @@
+/* Panel chrome (.side, .card, .pair, ...) is shared by every side panel and lives in the global panels sheet. */
+:host {
+  display: contents;
+}
+
+.wce-ph {
+  margin-bottom: 10px;
+}
+.wce-row-card {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0;
+  padding: 8px;
+  border-radius: 10px;
+  background: var(--wce-chip);
+}
+.wce-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.wce-biz {
+  --wce-btn-justify: center;
+  --wce-btn-min-height: 34px;
+  --wce-btn-padding: 2px 6px;
+  --wce-btn-border: 1px solid var(--wce-line);
+  --wce-btn-hover-border: var(--wce-accent);
+  --wce-btn-radius: 10px;
+  --wce-btn-bg: var(--wce-surface);
+  --wce-btn-color: var(--wce-ink);
+  --wce-btn-font: 500 var(--fs-12-5) var(--wce-font-ui);
+}
+.wce-biz:hover,
+.wce-biz:focus-visible {
+  --wce-btn-color: var(--wce-accent);
+}
+.wce-key {
+  display: flex;
+  --wce-btn-justify: space-between;
+  --wce-btn-padding: 2px 0 4px;
+  --wce-btn-color: var(--wce-accent);
+  --wce-btn-font: 600 var(--fs-13) var(--wce-font-ui);
+}
+.wce-key:hover,
+.wce-key:focus-visible {
+  text-decoration: underline;
+}
+.wce-remove {
+  --wce-btn-color: var(--wce-danger);
+}
+.wce-fill {
+  margin-top: 8px;
+}
+dc-wce-button.wce-key + dc-wce-text-field {
+  margin-top: 2px;
+}

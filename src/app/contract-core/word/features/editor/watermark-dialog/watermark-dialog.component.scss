@@ -1,0 +1,67 @@
+:host { display: contents; }
+.wce-wm-layout { display: grid; gap: 14px; margin-block-start: 12px; }
+.wce-wm-presets,
+.wce-wm-colors { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.wce-wm-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.wce-wm-field { display: grid; gap: 4px; }
+.wce-wm-swatch {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--wce-line);
+  border-radius: 6px;
+  cursor: pointer;
+
+  &[aria-pressed='true'] {
+    outline: 2px solid var(--wce-accent);
+    outline-offset: 1px;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--wce-accent);
+  }
+}
+/* A page-shaped sample: the watermark sits across a sheet with faint text lines. */
+.wce-wm-preview {
+  position: relative;
+  display: grid;
+  place-items: center;
+  justify-self: center;
+  width: min(100%, 220px);
+  aspect-ratio: 210 / 297;
+  overflow: hidden;
+  background:
+    repeating-linear-gradient(
+      180deg,
+      transparent 0 14px,
+      color-mix(in oklab, var(--wce-paper-ink) 7%, transparent) 14px 18px
+    )
+    content-box,
+    var(--wce-paper);
+  padding: 22px 20px;
+
+  span {
+    transform: rotate(-45deg);
+    font-size: var(--fs-24);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  span.wce-wm-level { transform: none; }
+  img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+  .wce-wm-empty {
+    transform: none;
+    font-size: var(--fs-13);
+    font-weight: 400;
+    color: var(--wce-muted);
+    white-space: normal;
+    text-align: center;
+  }
+}
+.dx-washout { filter: brightness(1.55) contrast(0.3); }
+@media (min-width: 640px) {
+  .wce-wm-layout { grid-template-columns: minmax(0, 1fr) 190px; align-items: start; }
+  .wce-wm-preview { width: 100%; }
+}

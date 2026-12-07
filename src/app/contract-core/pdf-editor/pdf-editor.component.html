@@ -1,0 +1,546 @@
+<div
+  class="parent"
+  [class.approval-thumbnail-guard]="isApprovalMode()"
+  [class.is-presentation]="isFullscreen()"
+  [class.is-presentation-stage]="isFullscreen() && features.presentationStage"
+  [class.is-presentation-idle]="isFullscreen() && presentationIdle()"
+  [style.--pdf-field-radius.px]="features.fieldRadius ? context.fieldRadius() : 3"
+  id="pdf-edtior-viewer"
+  #root
+>
+  @if (!isFullscreen()) {
+    <dc-pdf-editor-toolbar
+      (crampedChange)="toolbarCramped.set($event)"
+      [class.toolbar-editor--fields-disabled]="toolbarPointerLocked()"
+      [toolbarPointerLocked]="toolbarPointerLocked()"
+      [isThumbnailDataReady]="isThumbnailDataReady()"
+      [documentsColumnWidthPx]="
+        isThumbnailDataReady() && !isSmallScreen() ? documentsRailWidthPx() : 0
+      "
+      [pdfDocs]="pdfDocs()"
+      [isSmallScreen]="isSmallScreen()"
+      [mediumScreen]="mediumScreen()"
+      [numOfPages]="engine.pagesCount()"
+      [currentPageDuplicate]="pageInputValue()"
+      [pagesLength]="engine.pagesCount()"
+      [pageLabel]="shownPageLabel()"
+      [zoomInputValue]="zoomInputValue()"
+      [zoomFit]="zoomFit()"
+      [isPrevNextVisible]="isPrevNextVisible()"
+      [isPrevNextEnabled]="isPrevNextEnabled()"
+      [isApprovalMode]="isApprovalMode()"
+      [existingFieldsLength]="existingFields().length"
+      [fieldsOnDocument]="store.fields().length"
+      [activeDocument]="activeDocument()"
+      [hideNavigationButtons]="hideNavigationButtons()"
+      [pageOutOfRange]="pageOutOfRange()"
+      [hideFieldNavigation]="hideFieldNavigation()"
+      [isLargeWidthScreen]="isLargeWidthScreen()"
+      [shouldReverseToolbar]="shouldReverseToolbar()"
+      [showHistory]="historyVisible()"
+      [showEditTools]="showHistory()"
+      [canUndo]="canUndoNow()"
+      [canRedo]="canRedoNow()"
+      [gridOn]="context.grid()"
+      [rulersOn]="rulersOn()"
+      [canDetect]="!!onDetectedFieldsAccept() && features.detectFields"
+      [canDraw]="
+        features.drawField &&
+        features.contextMenu &&
+        features.addFromMenu &&
+        isSmallScreen()
+      "
+      [drawOn]="context.drawMode()"
+      (toggleDraw)="toggleDrawMode()"
+      [showGridToggle]="features.grid"
+      [showRulersToggle]="features.rulers"
+      [showFieldsListToggle]="features.fieldsList"
+      [fieldsListOn]="context.fieldsListOpen()"
+      (toggleFieldsList)="context.fieldsListOpen.set(!context.fieldsListOpen())"
+      [highlightOffered]="fieldReviewOffered()"
+      [highlightAllOn]="context.highlightAll()"
+      [highlightEmptyOn]="context.highlightEmpty()"
+      (highlightAll)="highlightMyFields()"
+      (highlightEmpty)="highlightEmptyFields()"
+      [showPageTools]="pageToolsVisible()"
+      [pageExtras]="{
+        duplicate: features.duplicatePage,
+        watermark: features.watermark,
+        pageNumbers: features.pageNumbers,
+        headerFooter: features.headerFooter,
+        flatten: features.flattenPage,
+        extract: features.extractPages,
+        optimize: features.optimizePdf,
+        compare: features.compareDocuments,
+        versions: features.versionHistory,
+        bookmarks: features.bookmarks,
+        comments: features.annotations,
+        fillable: fillable.available,
+        properties: features.documentProperties,
+        bates: features.batesNumbering,
+        ocr: features.ocr,
+        measure: features.measureTool,
+        imagesToPdf: features.imagesToPdf,
+        pdfToImages: features.pdfToImages,
+        extractImages: features.extractImages,
+        splitRanges: features.splitByRanges,
+        removeBlank: features.removeBlankPages,
+        crop: features.cropPages,
+        resize: features.resizePages,
+        mergePdfs: features.mergePdfs,
+        pageGrid: features.pageGrid,
+      }"
+      [pageToolsBusy]="pageEditing()"
+      [canMovePageUp]="engine.currentPage() > 0"
+      [canMovePageDown]="engine.currentPage() < engine.pagesCount() - 1"
+      [canDeletePage]="engine.pagesCount() >= 1"
+      (pageTool)="pageTool($event)"
+      [showTextTools]="textToolsVisible()"
+      [textEditing]="textEditing()"
+      [showTextCheck]="features.textCheck"
+      [showShortcuts]="features.shortcuts"
+      [detecting]="detecting()"
+      (detect)="detectFields()"
+      (toggleGrid)="context.grid.set(!context.grid())"
+      (toggleRulers)="rulersOn.set(!rulersOn())"
+      [snapToGrid]="context.snapToGrid()"
+      [gridStepMm]="context.gridStepMm()"
+      [gridSteps]="gridSteps"
+      [hasGuides]="hasGuides()"
+      (toggleSnap)="context.snapToGrid.set(!context.snapToGrid())"
+      [showResizeHandles]="features.resizeHandles"
+      [canvasBackgrounds]="features.canvasBackground ? canvasBackgrounds : []"
+      [fieldRadii]="features.fieldRadius ? fieldRadii : []"
+      [fieldRadius]="context.fieldRadius()"
+      (fieldRadiusChange)="context.fieldRadius.set($event)"
+      [canvasBackground]="context.canvasBackground()"
+      (canvasBackgroundChange)="context.canvasBackground.set($event)"
+      [circleHandles]="context.resizeHandles() === 'circles'"
+      (toggleHandles)="
+        context.resizeHandles.set(context.resizeHandles() === 'circles' ? 'corner' : 'circles')
+      "
+      (gridStep)="pickGridStep($event)"
+      (clearGuides)="clearGuides()"
+      (shortcuts)="context.shortcutsOpen.set(true)"
+      [searchOpen]="searchOpen()"
+      [readAloudOffered]="features.readAloud"
+      [viewTools]="features"
+      [readerViewOffered]="features.readerView"
+      (readerViewRequested)="readerViewOpen.set(true)"
+      [thumbnailsOpen]="showThumbnail()"
+      (undo)="undo()"
+      (redo)="redo()"
+      (toggleSearch)="toggleSearch()"
+      [contextMenu]="toolbarMenu()"
+      (contextAction)="runToolbarMenu($event)"
+      [featureItems]="featureMenu()"
+      (featurePanel)="openFeaturePanel($event)"
+      (toggleThumbnail)="toggleThumbnail()"
+      (fullView)="fullView()"
+      (fullWidth)="fullWidth()"
+      (gotoPreviousPage)="goToPage(currentPage() - 1)"
+      (gotoNextPage)="goToPage(currentPage() + 1)"
+      (goToFirstPage)="goToPage(0)"
+      (goToLastPage)="goToPage(engine.pagesCount() - 1)"
+      (onPageInputPaste)="onPageInputPaste($event)"
+      (onPageInputKeyDown)="onPageInputKeyDown($event)"
+      (onPageInputChange)="onPageInputChange($event)"
+      (onPageInputBlur)="onPageInputBlur()"
+      (zoomIn)="zoomIn()"
+      (zoomOut)="zoomOut()"
+      (zoomTo)="zoomToPercent($event)"
+      (goToPreviousField)="goToPreviousField()"
+      (goToNextField)="goToNextField()"
+      (externalDownload)="externalDownload()"
+      (downloadWord)="externalDownloadWord()"
+      (externalPrint)="externalPrint()"
+      [presentationOffered]="features.presentationMode"
+      (presentationMode)="presentationMode()"
+      (rotateLeft)="rotateCurrentPage(-90)"
+      (rotateRight)="rotateCurrentPage(90)"
+      (rotateMore)="context.rotatePanel.set(true)"
+    />
+  }
+  <div
+    class="container-without-toolbar"
+    [class.container-without-toolbar--touch]="isSmallScreen() && !isFullscreen()"
+  >
+    @if (isSmallScreen() && isThumbnailDataReady() && showThumbnail()) {
+      <div
+        class="pdf-sheet-scrim"
+        data-testid="pdf-pages-scrim"
+        aria-hidden="true"
+        [class.is-closing]="thumbsClosing()"
+        (click)="closeThumbnails()"
+      ></div>
+    }
+    @if (isSmallScreen() && isThumbnailDataReady()) {
+      <dc-pdf-editor-thumbnails
+        layout="small"
+        data-tour="pdf-page-rail"
+        [class.is-closing]="thumbsClosing()"
+        [class.drawer-from-right]="drawerFromRight()"
+        dcPassiveTouch
+        (passiveTouchStart)="onDrawerTouchStart($event)"
+        (passiveTouchEnd)="onDrawerTouchEnd($event)"
+        (closeRequest)="closeThumbnails()"
+        [class.pdf-thumbnails-disabled]="toolbarPointerLocked()"
+        [toolbarPointerLocked]="toolbarPointerLocked()"
+        [isSmallScreen]="isSmallScreen()"
+        [showThumbnail]="showThumbnail()"
+        [isFullscreen]="isFullscreen()"
+        [isApprovalMode]="isApprovalMode()"
+        [isReadOnlyApproval]="isReadOnlyApproval()"
+        [pdfDocs]="pdfDocs()"
+        [mainUploadedPageCount]="mainUploadedPageCount()"
+        [activeDocument]="activeDocument()"
+        [activeDocumentUpload]="activeDocumentUpload()"
+        [attachmentSectionsExpanded]="attachmentSectionsExpanded()"
+        [currentPage]="currentPage()"
+        [pageStatus]="pageFieldStatus()"
+        [useVirtualRail]="virtualThumbnailsActive()"
+        (thumbnailClick)="onThumbnailPanelClick($event)"
+        (thumbnailMenu)="onThumbnailMenu($event)"
+        (toggleDocumentRequest)="toggleDocument($event)"
+        (panelExpanded)="onThumbnailPanelExpanded($event)"
+        (railRangeChange)="onThumbnailRailRange($event)"
+      />
+    }
+    <div
+      [class.pdf-large-view]="!isSmallScreen()"
+      [class.toolbar-editor-reverse]="shouldReverseToolbar()"
+      id="pdf-view-content"
+    >
+      @if (!isSmallScreen() && !isFullscreen() && isThumbnailDataReady()) {
+        <dc-pdf-editor-thumbnails
+          layout="large"
+          data-tour="pdf-page-rail"
+          [style.width.px]="showThumbnail() ? documentsRailWidthPx() : 0"
+          [class.pdf-thumbnails-disabled]="toolbarPointerLocked()"
+          [toolbarPointerLocked]="toolbarPointerLocked()"
+          [isSmallScreen]="isSmallScreen()"
+          [showThumbnail]="showThumbnail()"
+          [isFullscreen]="isFullscreen()"
+          [isApprovalMode]="isApprovalMode()"
+          [isReadOnlyApproval]="isReadOnlyApproval()"
+          [pdfDocs]="pdfDocs()"
+          [mainUploadedPageCount]="mainUploadedPageCount()"
+          [activeDocument]="activeDocument()"
+          [activeDocumentUpload]="activeDocumentUpload()"
+          [attachmentSectionsExpanded]="attachmentSectionsExpanded()"
+          [currentPage]="currentPage()"
+          [pageStatus]="pageFieldStatus()"
+          [documentsRailWidthPx]="documentsRailWidthPx()"
+          [useVirtualRail]="virtualThumbnailsActive()"
+          (thumbnailClick)="onThumbnailPanelClick($event)"
+          (thumbnailMenu)="onThumbnailMenu($event)"
+          (toggleDocumentRequest)="toggleDocument($event)"
+          (panelExpanded)="onThumbnailPanelExpanded($event)"
+          (railRangeChange)="onThumbnailRailRange($event)"
+        />
+      }
+      <div
+        class="pdf-viewer-column"
+        [class.pdf-viewer-column--signing]="
+          isApprovalMode() && !isReadOnlyApproval() && store.fields().length
+        "
+      >
+        @if (isApprovalMode() && !isReadOnlyApproval() && store.fields().length) {
+          <dc-pdf-signer-progress
+            data-tour="pdf-signer-progress"
+            [done]="progress().done"
+            [total]="progress().total"
+            [highlighting]="context.highlightAll()"
+            [highlightingEmpty]="context.highlightEmpty()"
+            (highlight)="highlightMyFields()"
+            (highlightEmpty)="highlightEmptyFields()"
+          />
+        }
+        <div
+          class="canvas-slot viewer-renderer"
+          [attr.data-bg]="canvasBg()"
+          [class.rulers-on]="rulersOn() && context.editing() && features.rulers"
+          [class.is-painting]="context.painter() !== null"
+          [style.--pdf-text-bar.px]="textEditing() ? textBarHeight() : 0"
+        >
+        @if (context.toolsPanel() && (context.editing() || isApprovalMode())) {
+          <dc-pdf-tools-panel
+            data-tour="pdf-tools-panel"
+            [topOffset]="textEditing() ? textBarHeight() : 0"
+          />
+        }
+        <dc-pdf-document-safety />
+        @if (context.notice() || text.flattening()) {
+          <div class="pdf-notice" role="status" data-testid="pdf-notice">
+            {{ (text.flattening() ? 'PDF_EDITOR_FLATTENING' : context.notice()!) | translate }}
+          </div>
+        }
+        @if (context.fieldsListOpen() && context.editing() && features.fieldsList) {
+          <dc-pdf-fields-list data-tour="pdf-fields-list" />
+        }
+        @if (context.properties() !== null && context.editing()) {
+          <dc-pdf-properties />
+        }
+        @if (textEditing()) {
+          <dc-pdf-text-toolbar
+            data-tour="pdf-edit-ribbon"
+            (heightChange)="textBarHeight.set($event)"
+            (sheetHeightChange)="textSheetHeight.set($event)"
+          />
+          <dc-pdf-format-bar
+            data-tour="pdf-format-bar"
+            [docked]="true"
+            [topInset]="textBarHeight()"
+            [bottomInset]="textSheetHeight()"
+          />
+        }
+        @if (text.checkOpen() && textToolsVisible() && features.textCheck) {
+          <dc-pdf-text-check-panel />
+        }
+        @if (context.editing() && !textEditing()) {
+          <dc-pdf-selection-bar
+            (align)="align($event)"
+            (distribute)="distribute($event)"
+            [detectedCount]="detectedCount()"
+            (acceptSuggestions)="acceptAllSuggestions()"
+            (dismissSuggestions)="dismissSuggestions()"
+            (lock)="toggleLock()"
+            (painter)="pickFormat()"
+          />
+        }
+        @if (rulersOn() && context.editing() && features.rulers) {
+          <dc-pdf-rulers [container]="container" />
+        }
+        @if (searchOpen()) {
+          <dc-pdf-search-bar [replaceOffered]="features.findReplace" (closed)="closeSearch()" />
+          <dc-pdf-search-highlights />
+        }
+        @if (reader.open()) {
+          <dc-pdf-read-aloud-bar />
+        }
+        @if (readerViewOpen() && features.readerView) {
+          <!-- Read as text is opened by few, so its code loads when it opens, not with the editor. -->
+          @defer (on immediate) {
+            <dc-pdf-reader-view (closed)="readerViewOpen.set(false)" />
+          }
+        }
+        <div
+          #container
+          [id]="canvasContainerId"
+          class="canvas-container-1 viewer-renderer"
+          data-tour="pdf-pages"
+          tabindex="0"
+          [ngStyle]="{ direction: dir, 'margin-bottom': isFullscreen() ? '0' : '10px' }"
+          [style.padding-top.px]="
+            textEditing() && textBarHeight()
+              ? textBarHeight() + (rulersOn() && features.rulers ? 28 : 8)
+              : null
+          "
+          [style.padding-bottom.px]="textEditing() && textSheetHeight() ? textSheetHeight() : null"
+          (keydown)="onKeyDown($event)"
+          [class.is-drawing]="context.drawMode()"
+          (pointerdown)="onContainerPointerDown($event)"
+          (dblclick)="onPagesDoubleClick($event)"
+          (contextmenu)="onContextMenu($event)"
+        >
+          @if (isFullscreen()) {
+            @if (features.presentationStage) {
+              <dc-pdf-presentation-controls
+                [page]="currentPage()"
+                [pages]="engine.pagesCount()"
+                [fit]="presentationFit()"
+                (goTo)="presentPage($event)"
+                (fitChange)="setPresentationFit($event)"
+                (refit)="layOutPresentation()"
+                (idleChange)="presentationIdle.set($event)"
+                (exit)="exitFullscreen()"
+              />
+            } @else {
+              <div class="exit-presentation">
+                <button type="button" class="exit-presentation-btn" (click)="exitFullscreen()">
+                  {{ 'EXIT_PRESENTATION_MODE' | translate }}
+                </button>
+              </div>
+            }
+          }
+          @if (showSkeleton()) {
+            <div
+              class="pdf-page-skeleton"
+              [style.--pdf-skeleton-width.px]="skeletonWidth()"
+              role="status"
+              aria-live="polite"
+              data-testid="pdf-page-skeleton"
+            >
+              <span class="pdf-visually-hidden">{{ 'PDF_EDITOR_PAGES_UPDATING' | translate }}</span>
+              @for (sheet of [0, 1]; track sheet) {
+                <div class="pdf-skeleton-sheet" aria-hidden="true">
+                  <i class="pdf-skeleton-line pdf-skeleton-title"></i>
+                  <i class="pdf-skeleton-line"></i><i class="pdf-skeleton-line"></i
+                  ><i class="pdf-skeleton-line pdf-skeleton-short"></i>
+                  <i class="pdf-skeleton-block"></i>
+                  <i class="pdf-skeleton-line"></i
+                  ><i class="pdf-skeleton-line pdf-skeleton-short"></i>
+                </div>
+              }
+            </div>
+          }
+          @if (isLoading() && !pageEditing()) {
+            <div class="pdf-page-load-overlay">
+              @if (pageLoadProgress(); as progress) {
+                <div class="pdf-page-load-progress">
+                  <span class="pdf-page-load-progress-label">
+                    {{ progress.loaded }} / {{ progress.total }}
+                  </span>
+                  <div class="pdf-page-load-progress-track">
+                    <div
+                      class="pdf-page-load-progress-fill"
+                      [style.width.%]="progress.percentage"
+                    ></div>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+          <div
+            [ngClass]="{
+              'canvas-container-6-zoom-1': engine.zoomPercent() === null,
+              'canvas-container-6': engine.zoomPercent() !== null,
+            }"
+          >
+            <div #viewer [id]="pdfPageContainerId"></div>
+          </div>
+          <ng-content select="[pdfAfterPages]" />
+        </div>
+      </div>
+      </div>
+    </div>
+  </div>
+  <dc-pdf-context-menu />
+  @if (draftPrompt(); as draft) {
+    <dc-pdf-recovery-prompt
+      message="PDF_EDITOR_DRAFT_FOUND"
+      [params]="{ time: draftTime(draft) }"
+      acceptLabel="PDF_EDITOR_DRAFT_RESTORE"
+      declineLabel="PDF_EDITOR_DRAFT_DISCARD"
+      (accepted)="restoreDraft()"
+      (declined)="discardDraft()"
+    />
+  }
+  <dc-pdf-size-panel />
+  <dc-pdf-repeat-panel />
+  <dc-pdf-anchor-fields-dialog [recipients]="menuRecipients()" (place)="addAnchored($event)" />
+  <dc-pdf-page-panel />
+  @if (pageToolsVisible() && features.pageGrid) {
+    <dc-pdf-page-grid (closed)="focusPages()" />
+  }
+  <dc-pdf-rotate-panel
+    [page]="engine.currentPage()"
+    [pageCount]="engine.pagesCount()"
+    (closed)="focusPages()"
+  />
+  <dc-pdf-feature-panels />
+  @if (downloadChoice()) {
+    <dc-pdf-download-choice
+      [allowWord]="features.downloadWord"
+      (chosen)="chooseDownload($event)"
+      (options)="openDownloadOptions()"
+      (cancelled)="closeDownloadChoice()"
+    />
+  }
+  <dc-pdf-fillable-export />
+  <dc-pdf-compare-side-by-side />
+  @if (context.editing() && features.shortcuts) {
+    <dc-pdf-shortcuts-panel (closed)="focusPages()" />
+  }
+  @if (drawBox(); as box) {
+    <div
+      class="pdf-draw-box"
+      aria-hidden="true"
+      [style.left.px]="box.left"
+      [style.top.px]="box.top"
+      [style.width.px]="box.width"
+      [style.height.px]="box.height"
+    ></div>
+  }
+  @if (context.tapType()) {
+    <div class="pdf-draw-hint pdf-tap-hint" role="status">
+      <dc-inline-svg aria-hidden="true" [svgPath]="'/assets/images/icons/mra-pen.svg'"></dc-inline-svg>
+      <span class="pdf-draw-hint__text">{{ 'PDF_EDITOR_TAP_TO_PLACE_HINT' | translate }}</span>
+      <button type="button" class="pdf-tap-hint__middle" (click)="placeTapInView()">
+        {{ 'PDF_EDITOR_TAP_TO_PLACE_MIDDLE' | translate }}
+      </button>
+      <button type="button" class="pdf-draw-hint__done" (click)="cancelTap()">
+        {{ 'CANCEL' | translate }}
+      </button>
+    </div>
+  }
+  @if (context.drawMode()) {
+    <div class="pdf-draw-hint" role="status">
+      <dc-inline-svg aria-hidden="true" [svgPath]="'/assets/images/icons/mra-pen.svg'"></dc-inline-svg>
+      <span class="pdf-draw-hint__text">{{
+        (context.drawType() ? 'PDF_EDITOR_DRAW_FIELD_HINT_PICKED' : 'PDF_EDITOR_DRAW_FIELD_HINT') | translate
+      }}</span>
+      @if (onDetectedFieldsAccept()) {
+        <div
+          class="pdf-draw-scope"
+          role="radiogroup"
+          [attr.aria-label]="'PDF_EDITOR_DRAW_SCOPE_LABEL' | translate"
+        >
+          @for (mode of drawScopes; track mode.value) {
+            <button
+              type="button"
+              role="radio"
+              class="pdf-draw-scope__option"
+              [class.is-on]="context.drawScope().mode === mode.value"
+              [attr.aria-checked]="context.drawScope().mode === mode.value"
+              (click)="setDrawScope(mode.value)"
+            >
+              {{ mode.key | translate }}
+            </button>
+          }
+        </div>
+        @if (context.drawScope().mode === 'range') {
+          <input
+            type="text"
+            class="pdf-draw-scope__range"
+            dir="ltr"
+            inputmode="numeric"
+            autocomplete="off"
+            [class.is-invalid]="!!context.drawScope().range && !drawRangeValid()"
+            [attr.aria-invalid]="!!context.drawScope().range && !drawRangeValid()"
+            [attr.aria-label]="'PDF_EDITOR_DRAW_SCOPE_RANGE' | translate"
+            [placeholder]="'PDF_EDITOR_DRAW_SCOPE_RANGE_PLACEHOLDER' | translate"
+            [value]="context.drawScope().range"
+            (input)="setDrawRange($any($event.target).value)"
+          />
+        }
+      }
+      <button type="button" class="pdf-draw-hint__done" (click)="toggleDrawMode()">
+        {{ 'PDF_EDITOR_DRAW_FIELD_DONE' | translate }}
+      </button>
+    </div>
+  }
+  @if (marquee(); as box) {
+    <div
+      class="pdf-marquee"
+      aria-hidden="true"
+      [style.left.px]="box.left"
+      [style.top.px]="box.top"
+      [style.width.px]="box.width"
+      [style.height.px]="box.height"
+    ></div>
+  }
+  @if (fieldBatchUpdateLoading()) {
+    <div class="pdf-editor-field-batch-overlay" role="status" aria-live="polite" aria-busy="true">
+      <mat-spinner [diameter]="isSmallScreen() ? 42 : 56" />
+    </div>
+  }
+  @if (tourOpen()) {
+    <dc-wce-tour
+      class="pdf-editor-tour"
+      [steps]="tourSteps"
+      [root]="tourRoot"
+      (closed)="endTour()"
+    />
+  }
+</div>

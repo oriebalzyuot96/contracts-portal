@@ -1,0 +1,10 @@
+:host { display: block; }
+.wce-list { display: grid; gap: 6px; }
+.wce-opt { position: relative; display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 12px; border: 1px solid var(--wce-line); border-radius: 10px; background: var(--wce-surface); font-size: var(--fs-13-5); cursor: pointer; }
+.wce-opt.wce-on { border-color: var(--wce-accent); background: color-mix(in oklab, var(--wce-accent) 7%, var(--wce-surface)); }
+input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.wce-mark { width: 16px; height: 16px; flex: none; border: 1.5px solid var(--wce-line-strong); border-radius: 50%; }
+.wce-mark.wce-square { border-radius: 4px; }
+.wce-opt.wce-on .wce-mark { border-color: var(--wce-accent); background: radial-gradient(var(--wce-accent) 45%, transparent 50%); }
+.wce-opt.wce-on .wce-mark.wce-square { background: var(--wce-accent); }
+.wce-opt:focus-within { box-shadow: 0 0 0 3px var(--wce-focus); }

@@ -1,0 +1,146 @@
+@use '../../../editor-port/feature-panel' as panel;
+@use '../../../editor-port/dialog-content' as content;
+@use '../../../editor-port/page-tool-blocks' as blocks;
+
+:host {
+  --dialog-icon: 'call_split';
+}
+
+.sb-scrim {
+  @include panel.scrim;
+}
+
+.sb-dialog {
+  @include panel.dialog(720px);
+}
+
+.sb-head {
+  @include panel.head;
+}
+
+.sb-title {
+  @include panel.title;
+}
+
+.sb-close {
+  @include panel.icon-button;
+}
+
+.sb-card {
+  @include content.section-card;
+}
+
+.sb-card.sb-pair {
+  @include blocks.pair(560px);
+}
+
+.sb-subtitle {
+  @include content.section-title;
+}
+
+.sb-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.sb-label {
+  @include panel.label;
+  margin: 0;
+}
+
+.sb-input {
+  @include panel.input;
+}
+
+.sb-list {
+  @include content.item-list;
+  max-height: 34vh;
+  overflow: auto;
+}
+
+.sb-part,
+.sb-skip {
+  flex-wrap: wrap;
+}
+
+.sb-tile {
+  @include blocks.file-tile(36px);
+
+  mat-icon {
+    width: 20px;
+    height: 20px;
+    font-size: var(--fs-20);
+  }
+}
+
+.sb-tile-muted {
+  color: var(--text-amber-46);
+  background: var(--surface-amber-95);
+}
+
+.sb-part-text {
+  @include blocks.row-text;
+  flex-basis: 180px;
+}
+
+.sb-file {
+  @include blocks.row-name;
+}
+
+.sb-meta {
+  @include blocks.row-meta;
+}
+
+.sb-hint {
+  @include panel.body-text;
+  font-size: var(--fs-13);
+}
+
+.sb-status {
+  @include blocks.summary;
+}
+
+.sb-notice {
+  @include panel.notice;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+
+  mat-icon {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    font-size: var(--fs-18);
+  }
+}
+
+.sb-notice-warning {
+  @include panel.tone-warning;
+}
+
+.sb-notice-info {
+  @include panel.tone-info;
+}
+
+.sb-progress {
+  @include blocks.progress;
+}
+
+.sb-footer {
+  @include panel.footer;
+}
+
+.sb-btn {
+  @include panel.button;
+}
+
+.sb-btn-small {
+  min-height: 34px;
+  padding-inline: 12px;
+  font-size: var(--fs-13);
+}
+
+.sb-btn-primary {
+  @include panel.button-primary;
+}

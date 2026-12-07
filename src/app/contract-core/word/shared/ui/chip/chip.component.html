@@ -1,0 +1,6 @@
+<button type="button" class="wce-chip" [style.--signer]="color()" [attr.aria-pressed]="pressed()" [attr.aria-current]="current() || null" [attr.data-testid]="testId()"
+  [attr.aria-label]="label()" [attr.title]="title()" [attr.role]="role()" [attr.tabindex]="tabIndex()">
+  @if (color()) { <span class="wce-dot" aria-hidden="true"></span> }
+  <span class="wce-text"><ng-content /></span>
+  @if (icon(); as name) { <dc-wce-icon [name]="name" [size]="15" /> }
+</button>

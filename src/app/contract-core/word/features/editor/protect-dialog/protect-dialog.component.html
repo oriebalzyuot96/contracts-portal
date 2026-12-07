@@ -1,0 +1,51 @@
+<dc-wce-dialog [heading]="'WORD_EDITOR_RESTRICT_EDITING' | translate" [closeLabel]="'WORD_EDITOR_CLOSE' | translate" testId="protect-dialog" [width]="500" (closed)="closed.emit()">
+  @if (protection.enforced()) {
+    <p class="wce-state" data-testid="protect-state">{{ 'WORD_EDITOR_PROTECTION_STATE' | translate: { kind: (kindLabel() | translate) } }}</p>
+    <dc-wce-checkbox testId="protect-highlight" [checked]="protection.highlight()" (checkedChange)="protection.highlight.set($event)">{{ 'WORD_EDITOR_HIGHLIGHT_MY_RANGES' | translate }}</dc-wce-checkbox>
+    @if (protection.hasPassword()) {
+      <dc-wce-text-field type="password" autocomplete="off" [label]="'WORD_EDITOR_PASSWORD' | translate" [caption]="'WORD_EDITOR_PASSWORD' | translate" testId="protect-stop-password"
+        [invalid]="wrong()" [describedBy]="wrong() ? 'protect-wrong' : null" (valueChange)="password.set($event); wrong.set(false)" (entered)="stop()" />
+      @if (wrong()) { <p id="protect-wrong" class="wce-error" role="alert" data-testid="protect-wrong">{{ 'WORD_EDITOR_PASSWORD_WRONG' | translate }}</p> }
+    }
+  } @else {
+    <section class="wce-group" aria-labelledby="pr-kind">
+      <h3 id="pr-kind">{{ 'WORD_EDITOR_RESTRICTION' | translate }}</h3>
+      <dc-wce-dropdown [label]="'WORD_EDITOR_RESTRICTION' | translate" testId="protect-kind" [options]="kinds" [value]="kind()" (changed)="kind.set($event)" />
+    </section>
+    @if (withRanges()) {
+      <section class="wce-group" aria-labelledby="pr-exc">
+        <h3 id="pr-exc">{{ 'WORD_EDITOR_EXCEPTIONS' | translate }}</h3>
+        <p class="wce-hint">{{ 'WORD_EDITOR_EXCEPTIONS_HINT' | translate }}</p>
+        <div class="wce-people">
+          <dc-wce-checkbox testId="exc-everyone" [checked]="chosen().has(everyone)" (checkedChange)="toggle(everyone, $event)">{{ 'WORD_EDITOR_EVERYONE' | translate }}</dc-wce-checkbox>
+          @for (u of session.users(); track u; let i = $index) {
+            <dc-wce-checkbox [testId]="'exc-user-' + i" [checked]="chosen().has(u)" (checkedChange)="toggle(u, $event)">{{ u }}</dc-wce-checkbox>
+          }
+        </div>
+        <div class="wce-row">
+          <dc-wce-button icon="plus" testId="protect-add-exception" [disabled]="!chosen().size" (click)="addException()">{{ 'WORD_EDITOR_ADD_EXCEPTION' | translate }}</dc-wce-button>
+          <dc-wce-button icon="trash" testId="protect-remove-exception" [disabled]="!ranges()" (click)="removeExceptions()">{{ 'WORD_EDITOR_REMOVE_EXCEPTIONS' | translate }}</dc-wce-button>
+        </div>
+        <p class="wce-hint" data-testid="exception-count">{{ 'WORD_EDITOR_EXCEPTION_COUNT' | translate: { n: ranges() } }}</p>
+      </section>
+    }
+    <section class="wce-group" aria-labelledby="pr-pass">
+      <h3 id="pr-pass">{{ 'WORD_EDITOR_PROTECTION_PASSWORD' | translate }}</h3>
+      <div class="wce-grid2">
+        <dc-wce-text-field type="password" autocomplete="new-password" [label]="'WORD_EDITOR_PASSWORD_OPTIONAL' | translate" [caption]="'WORD_EDITOR_PASSWORD_OPTIONAL' | translate" testId="protect-password"
+          (valueChange)="password.set($event); mismatch.set(false)" />
+        <dc-wce-text-field type="password" autocomplete="new-password" [label]="'WORD_EDITOR_PASSWORD_CONFIRM' | translate" [caption]="'WORD_EDITOR_PASSWORD_CONFIRM' | translate" testId="protect-confirm"
+          [invalid]="mismatch()" [describedBy]="mismatch() ? 'protect-mismatch' : null" (valueChange)="confirm.set($event); mismatch.set(false)" />
+      </div>
+      @if (mismatch()) { <p id="protect-mismatch" class="wce-error" role="alert" data-testid="protect-mismatch">{{ 'WORD_EDITOR_PASSWORD_MISMATCH' | translate }}</p> }
+    </section>
+  }
+  <div dialog-footer class="wce-foot">
+    @if (protection.enforced()) {
+      <dc-wce-button variant="primary" icon="lock" testId="protect-stop" [busy]="busy()" [disabled]="busy()" (click)="stop()">{{ 'WORD_EDITOR_STOP_PROTECTION' | translate }}</dc-wce-button>
+    } @else {
+      <dc-wce-button variant="primary" icon="lock" testId="protect-start" [busy]="busy()" [disabled]="busy()" (click)="start()">{{ 'WORD_EDITOR_START_PROTECTION' | translate }}</dc-wce-button>
+    }
+    <dc-wce-button (click)="closed.emit()">{{ 'WORD_EDITOR_CLOSE' | translate }}</dc-wce-button>
+  </div>
+</dc-wce-dialog>

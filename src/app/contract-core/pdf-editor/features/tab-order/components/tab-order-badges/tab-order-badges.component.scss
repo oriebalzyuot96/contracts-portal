@@ -1,0 +1,26 @@
+:host {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.tob {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding-inline: 5px;
+  font-size: var(--fs-12);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--on-fill);
+  background: var(--brand);
+  border: 1px solid var(--surface);
+  border-radius: 10px;
+  transform: translate(-50%, -50%);
+}
+.tob-selected {
+  background: var(--link);
+  outline: 2px solid var(--focus-ring);
+}

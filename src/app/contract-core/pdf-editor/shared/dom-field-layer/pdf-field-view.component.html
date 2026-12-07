@@ -1,0 +1,399 @@
+@let v = view();
+@let look = this.look();
+<div class="field-frame" [style.transform]="frameTransform()">
+  <div
+    class="field-scene"
+    [style.width.px]="v.bounds.width"
+    [style.height.px]="v.bounds.height"
+    [style.transform]="sceneTransform()"
+    [style.opacity]="appearance().opacity ?? null"
+  >
+    @if (v.groupFill) {
+      <div class="group-fill" [style.background]="v.groupFill"></div>
+    }
+
+    @if (imageBoxed()) {
+      <div
+        class="field-box field-box--image"
+        aria-hidden="true"
+        [style.font-size.px]="boxText().fontSize"
+        [style.border-radius.px]="boxText().radius"
+        [class.is-filled]="!!boxValue()"
+      >
+        @if (!boxValue()) {
+          @if (boxIcon(); as icon) {
+            <dc-inline-svg
+              class="field-box__icon"
+              aria-hidden="true"
+              [svgPath]="icon"
+              [svgOptions]="boxIconSize"
+            ></dc-inline-svg>
+          }
+          <span class="field-box__name">{{ boxName() }}</span>
+          @if (signerState() === 'required') {
+            <span class="field-box__required" aria-hidden="true">*</span>
+          }
+        }
+      </div>
+    }
+
+    @if (!v.imagesAboveBoxes) {
+      @for (image of v.images; track $index) {
+        <img
+          class="field-image"
+          alt=""
+          [src]="imageSrc(image.src, image.isSvg)"
+          [style.left.px]="image.x - v.bounds.x"
+          [style.top.px]="image.y - v.bounds.y"
+          [style.width.px]="image.width"
+          [style.height.px]="image.height"
+          [style.clip-path]="
+            image.clipCircle
+              ? 'circle(' +
+                image.clipCircle.r +
+                'px at ' +
+                (image.clipCircle.cx - image.x) +
+                'px ' +
+                (image.clipCircle.cy - image.y) +
+                'px)'
+              : null
+          "
+        />
+      }
+    }
+
+    @if (!boxed() && !imageBoxed()) {
+      <svg
+        class="field-shapes"
+        [attr.width]="v.bounds.width"
+        [attr.height]="v.bounds.height"
+        overflow="visible"
+      >
+        @for (box of v.boxes; track $index) {
+          <rect
+            [class.round]="box.round"
+            [attr.transform]="boxTransform(box)"
+            [attr.width]="box.width"
+            [attr.height]="box.height"
+            [attr.rx]="box.radius"
+            [attr.ry]="box.radius"
+            [attr.fill]="box.fill"
+            [attr.stroke]="box.stroke ?? 'none'"
+            [attr.stroke-width]="box.stroke ? 1 : 0"
+            [attr.stroke-dasharray]="dashOf(box)"
+            [attr.fill-opacity]="box.fillOpacity ?? null"
+          />
+        }
+        @for (tick of v.ticks; track $index) {
+          <polyline class="field-tick" [attr.points]="tickPoints(tick.points)" />
+        }
+        @for (triangle of v.triangles; track $index) {
+          <polygon class="field-triangle" [attr.points]="trianglePoints(triangle)" />
+        }
+      </svg>
+    }
+
+    @if (v.imagesAboveBoxes) {
+      @for (image of v.images; track $index) {
+        <img
+          class="field-image"
+          alt=""
+          [src]="imageSrc(image.src, image.isSvg)"
+          [style.left.px]="image.x - v.bounds.x"
+          [style.top.px]="image.y - v.bounds.y"
+          [style.width.px]="image.width"
+          [style.height.px]="image.height"
+        />
+      }
+    }
+
+    @if (boxed()) {
+      @let boxSize = boxText();
+      <div
+        class="field-box"
+        [style.font-size.px]="boxSize.fontSize"
+        [style.border-radius.px]="boxSize.radius"
+        [class.is-filled]="!!boxValue() && !inlineError()"
+        [class.is-invalid]="!!inlineError()"
+        [class.is-readonly]="!typing()"
+      >
+        @if (boxIcon(); as icon) {
+          <dc-inline-svg
+            class="field-box__icon"
+            aria-hidden="true"
+            [svgPath]="icon"
+            [svgOptions]="boxIconSize"
+          ></dc-inline-svg>
+        }
+        <span class="field-box__name">{{ boxName() }}</span>
+        @if (signerState() === 'required') {
+          <span class="field-box__required" aria-hidden="true">*</span>
+        }
+        @if (typing()) {
+          <input
+            type="text"
+            class="field-input"
+            data-testid="pdf-field-input"
+            [value]="field().defaultValue ?? ''"
+            [attr.maxlength]="field().characterLimit || null"
+            [attr.placeholder]="placeholder() | translate"
+            [attr.aria-label]="accessibleName()"
+            [attr.aria-invalid]="inlineError() ? 'true' : null"
+            dir="auto"
+            (pointerdown)="$event.stopPropagation()"
+            (input)="inlineError.set(null)"
+            (blur)="commitInline($any($event.target))"
+            (keydown.enter)="$any($event.target).blur()"
+          />
+        } @else {
+          <span class="field-box__value" dir="auto">{{ boxValue() }}</span>
+        }
+      </div>
+    }
+
+    @for (text of boxed() || imageBoxed() ? [] : v.texts; track $index) {
+      <span
+        class="field-text"
+        [class.rtl]="text.rtl"
+        [style.left.px]="text.x - v.bounds.x"
+        [style.top.px]="text.y - v.bounds.y"
+        [style.width.px]="text.width ?? null"
+        [style.font-size.px]="text.fontSize"
+        [style.font-family]="text.fontFamily ? '\'' + text.fontFamily + '\'' : null"
+        [style.font-weight]="text.bold ? 'bold' : null"
+        [style.font-style]="text.italic ? 'italic' : null"
+        [style.text-decoration]="text.underline ? 'underline' : null"
+        [style.color]="text.color"
+        [style.text-align]="text.align"
+        >{{ text.text }}</span
+      >
+    }
+
+    @if (editRequired()) {
+      <span class="field-required-mark" aria-hidden="true" data-testid="pdf-field-required-mark"
+        >*</span
+      >
+    }
+
+    @if (stateTagKey(); as stateKey) {
+      <span
+        class="field-state-tag"
+        aria-hidden="true"
+        data-testid="pdf-field-state-tag"
+        [attr.data-state]="signerState()"
+        [style.font-size.px]="boxText().fontSize"
+        >{{ stateKey | translate }}</span
+      >
+    }
+
+    @if (focusChip(); as chip) {
+      <span
+        class="field-focus-chip"
+        aria-hidden="true"
+        data-testid="pdf-field-focus-chip"
+        [style.font-size.px]="boxText().fontSize"
+        dir="auto"
+        ><span class="field-focus-chip__name">{{ chip.name }}</span
+        >@if (chip.index !== null) {<span class="field-focus-chip__dot">·</span
+          ><span class="field-focus-chip__count">{{
+            'PDF_EDITOR_SEARCH_COUNT' | translate: { current: chip.index, total: chip.total }
+          }}</span>
+        }</span
+      >
+    }
+
+    @if (ownInline() && signerState() === 'done') {
+      <span
+        class="field-done-badge"
+        aria-hidden="true"
+        data-testid="pdf-field-done"
+        [style.font-size.px]="boxText().fontSize"
+      >
+        <dc-inline-svg [svgPath]="doneIcon" [svgOptions]="boxIconSize"></dc-inline-svg>
+      </span>
+    }
+
+    @if (tag(); as t) {
+      <img
+        class="sign-here"
+        alt=""
+        [src]="t.src"
+        [style.left.px]="t.x - v.bounds.x"
+        [style.top.px]="t.y - v.bounds.y"
+        [style.width.px]="t.width"
+        [style.height.px]="t.height"
+      />
+      @if (tagLabel(); as label) {
+        <span
+          class="sign-tag sign-tag--{{ signHereSide() }}"
+          aria-hidden="true"
+          [style.font-size.px]="tagFontSize()"
+        >
+          <span class="sign-tag__text">{{ label | translate }}</span>
+          <span class="sign-tag__locked">{{ 'MRA_TASK_TERMS' | translate }}</span>
+          <span class="sign-tag__grace">{{ 'APPROVAL_GRACE_TAG' | translate }}</span>
+        </span>
+      }
+    }
+
+    @if (gear(); as g) {
+      <button
+        type="button"
+        class="gear"
+        [style.left.px]="g.x - v.bounds.x"
+        [style.top.px]="g.y - v.bounds.y"
+        [style.width.px]="g.size"
+        [style.height.px]="g.size"
+        [style.background]="g.fill"
+        data-testid="pdf-field-edit"
+        [attr.aria-label]="'EDIT' | translate"
+        [attr.title]="'EDIT' | translate"
+        (pointerdown)="onControlDown('gear', $event)"
+      >
+        <dc-inline-svg
+          aria-hidden="true"
+          [svgPath]="editIcon"
+          [fillColor]="'currentColor'"
+        ></dc-inline-svg>
+      </button>
+    }
+  </div>
+  @if ((look.mode === 'edit' && look.selected) || signerHandles()) {
+    @if (look.controls.rotate) {
+      <span class="rotate-stem" aria-hidden="true" [attr.data-side]="handleSide()"></span>
+      <button
+        type="button"
+        class="control control-rotate"
+        [attr.data-side]="handleSide()"
+        data-testid="pdf-handle-rotate"
+        [attr.aria-label]="'PDF_EDITOR_FIELD_ROTATE' | translate"
+        [attr.title]="'PDF_EDITOR_FIELD_ROTATE_HINT' | translate"
+        (pointerdown)="onControlDown('rotate', $event)"
+        (dblclick)="resetRotation.emit()"
+      >
+        <dc-inline-svg
+          [svgPath]="rotateIcon"
+          [svgOptions]="{ width: '14', height: '14' }"
+          [fillColor]="accent() || 'var(--text-strong)'"
+        ></dc-inline-svg>
+      </button>
+    }
+    @if (look.controls.resize && (look.handles === 'circles' || signerHandles())) {
+      @for (dir of dirs(); track dir) {
+        <span
+          class="control handle"
+          [class]="'control handle handle-' + dir"
+          [attr.data-testid]="'pdf-handle-' + dir"
+          (pointerdown)="onControlDown(resizeControl(dir), $event)"
+        ></span>
+      }
+    } @else if (look.controls.resize) {
+      <span class="control control-resize" (pointerdown)="onControlDown('resize', $event)">
+        <svg width="20" height="20" viewBox="-10 -10 20 20" overflow="visible">
+          <path
+            d="M8 1 L1 8 M-8 8 L8 -8"
+            [attr.stroke]="field().formatting?.borderColor || 'black'"
+            stroke-width="2"
+            fill="none"
+          />
+        </svg>
+      </span>
+    }
+  }
+  @if (moveGrip()) {
+    <span
+      class="control move-grip"
+      data-testid="pdf-move-grip"
+      aria-hidden="true"
+      [attr.title]="'MRA_FIELD_MOVE_GRIP' | translate"
+      (pointerdown)="onControlDown('move', $event)"
+    >
+      <dc-inline-svg [svgPath]="moveIcon" [svgOptions]="barIconSize"></dc-inline-svg>
+    </span>
+  }
+</div>
+
+@if (arrangeHintKey(); as hintKey) {
+  <span class="visually-hidden" [id]="arrangeHintId()">{{ hintKey | translate }}</span>
+}
+
+@if (arrangeBar()) {
+  <div
+    class="arrange-bar"
+    [class.arrange-bar--end]="arrangeBarAtEnd()"
+    role="toolbar"
+    data-testid="pdf-arrange-bar"
+    [attr.aria-label]="accessibleName()"
+    (pointerdown)="$event.stopPropagation()"
+  >
+    <button
+      type="button"
+      class="arrange-bar__btn"
+      data-testid="pdf-arrange-edit"
+      (click)="onArrangeAction('edit', $event)"
+    >
+      <dc-inline-svg
+        aria-hidden="true"
+        [svgPath]="editIcon"
+        [svgOptions]="barIconSize"
+      ></dc-inline-svg>
+      <span>{{ 'EDIT' | translate }}</span>
+    </button>
+    @if (look.arranged) {
+      <button
+        type="button"
+        class="arrange-bar__btn"
+        data-testid="pdf-arrange-reset"
+        (click)="onArrangeAction('reset', $event)"
+      >
+        <dc-inline-svg
+          aria-hidden="true"
+          [svgPath]="resetIcon"
+          [svgOptions]="barIconSize"
+        ></dc-inline-svg>
+        <span>{{ 'MRA_FIELD_RESET_POSITION' | translate }}</span>
+      </button>
+    }
+  </div>
+}
+
+@if (inlineError(); as error) {
+  <span class="field-input-error" role="alert">{{ error.key | translate: error.params }}</span>
+}
+
+@if (look.mode === 'edit' && (look.owner || look.selected)) {
+  <div
+    class="chrome-row"
+    data-testid="pdf-field-chrome"
+    [attr.data-tour]="look.selected ? 'pdf-field-tools' : null"
+  >
+    @if (look.selected && look.controls.settings) {
+      <button
+        type="button"
+        class="control control-square control-settings"
+        [style.background]="field().formatting?.borderColor || 'blue'"
+        [attr.aria-label]="'PDF_EDITOR_FIELD_SETTINGS' | translate"
+        (pointerdown)="onControlDown('settings', $event)"
+      >
+        <img alt="" [src]="settingsIcon" />
+      </button>
+    }
+    @if (look.selected && look.controls.delete) {
+      <button
+        type="button"
+        class="control control-square control-delete"
+        [style.background]="field().formatting?.borderColor || 'blue'"
+        [attr.aria-label]="'PDF_EDITOR_FIELD_DELETE' | translate"
+        (pointerdown)="onControlDown('delete', $event)"
+      >
+        <img alt="" [src]="deleteIcon" />
+      </button>
+    }
+    @if (look.owner; as owner) {
+      <span class="owner-chip" [class.owner-chip-on]="look.selected" aria-hidden="true">
+        <i class="owner-dot" [style.background]="owner.color"></i>
+        <span class="owner-name">{{ owner.name }}</span>
+      </span>
+    }
+  </div>
+}

@@ -1,0 +1,282 @@
+.toolbar-editor {
+  display: flex;
+  align-items: center;
+  height: 48px;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  width: 100%;
+  overflow: hidden;
+  color: var(--darrk-black-level-7);
+
+  &.toolbar-editor-reverse {
+    flex-direction: row-reverse;
+  }
+
+  .thumbnails-view {
+    width: 190px;
+    height: 100%;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    font-family: 'Almarai', sans-serif;
+    font-weight: 700;
+    font-size: var(--fs-14);
+    line-height: 16px;
+    letter-spacing: -0.02em;
+    color: var(--text-strong);
+    margin: 0;
+    padding: 0 16px 0 20px;
+    gap: 8px;
+  }
+
+  .button-thumbnails {
+    cursor: pointer;
+    transition: opacity ease-in-out var(--dur-fast);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    padding: 0;
+
+    dc-inline-svg,
+    ::ng-deep svg {
+      display: block;
+      width: 16px;
+      height: 16px;
+    }
+  }
+
+  .thumbnails-dvider {
+    height: 100%;
+    width: 1px;
+    background: var(--surface-neutral-93-3);
+  }
+
+  .actions-bar-editor {
+    width: calc(100% - 190px);
+    display: flex;
+    align-items: center;
+  }
+
+  .action-btn {
+    display: flex;
+    align-items: center;
+    gap: 1px;
+    cursor: pointer;
+  }
+
+  .action-btn:hover,
+  .action-btn:focus-visible {
+    svg {
+      fill: var(--brand-text);
+    }
+  }
+
+  .actions-bar-editor {
+    display: flex;
+    align-items: center;
+    padding: 0 16px 0;
+    justify-content: space-between;
+
+    .actions-view-pdf {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+  }
+
+  .editor-page-action {
+    width: 57px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 24px;
+    border-radius: 4px;
+    border: 1px solid var(--border-indigo-71);
+    font-weight: 400;
+    font-size: var(--fs-10);
+    color: var(--darrk-black-level-7);
+    gap: 5px;
+    transition: all ease-in-out var(--dur-fast);
+  }
+
+  .field-actions {
+    gap: 6px;
+  }
+
+  .navigate-page-action:hover,
+  .navigate-page-action:focus-visible {
+    background-color: var(--brand);
+    color: var(--on-fill);
+  }
+
+  .navigate-page-action {
+    padding: 0 6px;
+    white-space: nowrap;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 24px;
+    border-radius: 4px;
+    border: 1px solid var(--dark-secondary);
+    font-weight: 400;
+    font-size: var(--fs-10);
+    color: var(--darrk-black-level-7);
+    gap: 5px;
+    transition: all ease-in-out var(--dur-fast);
+
+    .icon-field {
+      padding-bottom: 3px;
+    }
+  }
+
+  .child-editor-1 {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .editor-page-action-small {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 4px;
+    border: 1px solid var(--border-indigo-71);
+    transition: all ease-in-out var(--dur-fast);
+    cursor: pointer;
+  }
+
+  .editor-page-action:hover,
+  .editor-page-action:focus-visible,
+  .editor-page-action-small:hover,
+  .editor-page-action-small:focus-visible,
+  .page-input:focus {
+    border: 1px solid var(--dark-secondary);
+  }
+
+  .page-input-div {
+    min-width: 56px;
+  }
+
+  .icon-container-editor {
+    font-weight: 400;
+    font-size: var(--fs-14);
+    color: var(--darrk-black-level-7);
+  }
+
+  .actions-dvider {
+    height: 12px;
+    width: 1px;
+    background: var(--surface-indigo-71);
+    margin: 0 6px;
+  }
+
+  .child-editor-2 {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+
+  // The page and zoom controls are buttons; they keep the look they had as plain boxes.
+  button.editor-page-action-small,
+  button.editor-page-action,
+  button.zoom-action {
+    appearance: none;
+    background: transparent;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+
+    &:focus-visible {
+      outline: var(--focus-ring-width, 2px) solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+  }
+
+  button.zoom-action {
+    border: 0;
+  }
+
+  .zoom-action {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: background-color ease-in-out var(--dur-fast);
+
+    &:hover,
+    &:focus-visible {
+      background-color: var(--gray-level-11);
+    }
+  }
+
+  .space-btn {
+    padding: 0 6px;
+  }
+
+  .page-input {
+    font-weight: 400;
+    font-size: var(--fs-14);
+    color: var(--darrk-black-level-7);
+    font-family: 'Almarai', sans-serif;
+    box-sizing: content-box;
+    width: 4ch;
+    min-width: 24px;
+    padding: 0 4px;
+    text-align: center;
+    box-shadow: none;
+    height: 24px;
+    border-radius: 4px;
+    border: 1px solid var(--border-indigo-71);
+    background-color: var(--m-input-bg);
+  }
+
+  // !important: the high-contrast theme forces its own outline on every control; this field draws
+  // one ring on its own border (no offset) instead of a second line outside it.
+  .page-input:focus-visible {
+    border: 1px solid var(--focus-ring);
+    outline: var(--focus-ring-width, 2px) solid var(--focus-ring) !important;
+    outline-offset: 0 !important;
+  }
+}
+
+// High contrast and yellow: the page buttons and the page-number field draw their edge in the
+// strong border colour, so the edge is readable against the toolbar.
+html[data-contrast='high'],
+html[data-contrast='yellow'] {
+  .toolbar-editor {
+    .editor-page-action,
+    .editor-page-action-small,
+    .navigate-page-action,
+    .page-input {
+      border-color: var(--border-strong);
+    }
+  }
+}
+
+.exit-mode {
+  display: none;
+  justify-content: center;
+  margin-bottom: 10px;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--surface);
+  padding: 8px 16px;
+}
+
+.exit-presentation-btn:hover,
+.exit-presentation-btn:focus-visible {
+  border: 2px solid var(--border-blue-82);
+  background-color: var(--surface-blue-82);
+}

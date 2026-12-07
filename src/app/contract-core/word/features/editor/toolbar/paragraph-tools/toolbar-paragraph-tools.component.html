@@ -1,0 +1,72 @@
+<dc-wce-dropdown
+  [label]="'WORD_EDITOR_ALIGNMENT' | translate"
+  icon="alignStart"
+  testId="align"
+  shortcut="Ctrl+L / E / R / J"
+  [options]="host.alignOptions()"
+  [value]="host.caret.align()"
+  (changed)="host.commands.setAlign($event)"
+/>
+<dc-wce-dropdown
+  [label]="'WORD_EDITOR_LINE_SPACING' | translate"
+  icon="lineSpacing"
+  testId="line-spacing"
+  [options]="host.lineOptions"
+  [value]="host.caret.line()"
+  (changed)="host.commands.setLine($event)"
+/>
+<dc-wce-button
+  class="wce-dir"
+  variant="plain"
+  testId="direction"
+  [label]="'WORD_EDITOR_DIRECTION' | translate"
+  [title]="
+    (host.caret.rtl() ? 'WORD_EDITOR_DIRECTION_RTL_TITLE' : 'WORD_EDITOR_DIRECTION_LTR_TITLE')
+      | translate
+  "
+  [pressed]="host.caret.rtl()"
+  (click)="host.commands.direction()"
+  ><span class="wce-dir-tag" dir="ltr">{{
+    host.caret.rtl() ? 'RTL' : 'LTR'
+  }}</span></dc-wce-button
+>
+<dc-wce-icon-button
+  icon="listBullet"
+  [label]="'WORD_EDITOR_BULLETS' | translate"
+  testId="bullets"
+  [pressed]="host.caret.bullet()"
+  (click)="host.commands.list(host.ListKind.Bullet)"
+/>
+<dc-wce-dropdown
+  class="wce-split"
+  [caretOnly]="true"
+  [label]="'WORD_EDITOR_BULLETS_MENU' | translate"
+  testId="bullets-menu"
+  [options]="host.bulletOptions()"
+  value=""
+  (changed)="host.lists.pick(host.Gallery.Bullet, $event)"
+/>
+<dc-wce-icon-button
+  icon="listNumber"
+  [label]="'WORD_EDITOR_NUMBERS' | translate"
+  testId="numbers"
+  [pressed]="host.caret.number()"
+  (click)="host.commands.list(host.ListKind.Number)"
+/>
+<dc-wce-dropdown
+  class="wce-split"
+  [caretOnly]="true"
+  [label]="'WORD_EDITOR_NUMBERS_MENU' | translate"
+  testId="numbers-menu"
+  [options]="host.numberOptions()"
+  value=""
+  (changed)="host.lists.pick(host.Gallery.Number, $event)"
+/>
+<dc-wce-dropdown
+  icon="listMulti"
+  [label]="'WORD_EDITOR_LIST_MULTI' | translate"
+  testId="multilevel"
+  [options]="host.multiOptions()"
+  value=""
+  (changed)="host.lists.pick(host.Gallery.Multi, $event)"
+/>

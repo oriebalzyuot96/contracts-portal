@@ -44,7 +44,7 @@
   &__meta {
     @include cluster(8px);
     font-size: fs(14);
-    color: var(--text-muted);
+    color: var(--cp-text-muted);
   }
 
   &__ref {
@@ -57,7 +57,7 @@
     background: var(--surface-head);
     font-family: ui-monospace, 'SFMono-Regular', Consolas, monospace;
     font-size: fs(13);
-    color: var(--text-secondary);
+    color: var(--cp-text-secondary);
 
     &:is(:hover, :focus-visible) {
       color: var(--primary-text);
@@ -99,8 +99,8 @@
 }
 
 .step {
-  --step-color: var(--border-strong);
-  --step-text: var(--text-muted);
+  --step-color: var(--cp-border-strong);
+  --step-text: var(--cp-text-muted);
 
   position: relative;
   display: flex;
@@ -124,7 +124,7 @@
   }
 
   &[data-state='current'] {
-    --step-color: var(--primary);
+    --step-color: var(--cp-primary);
     --step-text: var(--primary-text);
   }
 
@@ -142,7 +142,7 @@
     block-size: rem(32px);
     border: 2px solid var(--step-color);
     border-radius: var(--radius-pill);
-    background: var(--surface);
+    background: var(--cp-surface);
     color: var(--step-text);
     font-size: fs(13);
     font-weight: 700;
@@ -152,7 +152,7 @@
   &[data-state='current'] &__dot,
   &[data-state='rejected'] &__dot {
     background: var(--step-color);
-    color: var(--surface);
+    color: var(--cp-surface);
   }
 
   &[data-state='current'] &__dot {
@@ -172,7 +172,7 @@
 
   &__role {
     font-size: fs(12);
-    color: var(--text-muted);
+    color: var(--cp-text-muted);
   }
 
   &__state {

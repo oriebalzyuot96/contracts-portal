@@ -1,0 +1,10 @@
+.wce-sources { display: grid; grid-template-columns: minmax(200px, 1fr) minmax(240px, 1.3fr); gap: 16px; align-items: start; }
+.wce-sources-list .wce-formats { max-height: 320px; }
+.wce-sources-list > dc-wce-button { justify-self: start; }
+.wce-source-row { display: flex; align-items: center; gap: 4px; }
+.wce-source-row .wce-format { display: grid; gap: 2px; min-width: 0; }
+.wce-format[aria-selected='true'] .wce-hint { color: inherit; opacity: 0.85; }
+
+@media (max-width: 640px) {
+  .wce-sources { grid-template-columns: 1fr; }
+}

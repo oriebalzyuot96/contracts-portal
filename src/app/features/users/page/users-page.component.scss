@@ -16,9 +16,9 @@
     align-items: center;
     gap: rem(8px);
     padding: rem(8px) rem(14px);
-    border: 1.5px solid var(--border);
+    border: 1.5px solid var(--cp-border);
     border-radius: var(--radius-pill);
-    background: var(--surface);
+    background: var(--cp-surface);
     font-size: fs(14);
     transition: border-color var(--duration) var(--ease), background-color var(--duration) var(--ease);
 
@@ -52,6 +52,6 @@
   }
 
   &__label {
-    color: var(--text-secondary);
+    color: var(--cp-text-secondary);
   }
 }

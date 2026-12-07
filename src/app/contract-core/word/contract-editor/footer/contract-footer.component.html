@@ -1,0 +1,178 @@
+<footer class="wce-contract-footer" [attr.aria-label]="'WORD_EDITOR_STATUS_LABEL' | translate">
+  <div class="wce-contract-footer-group">
+    <dc-wce-icon-button
+      size="sm"
+      icon="sidebar"
+      [iconSize]="16"
+      testId="thumbnails"
+      [label]="'WORD_EDITOR_THUMBNAILS' | translate"
+      [tooltip]="(thumbsOpen() ? 'WORD_EDITOR_PAGES_HIDE' : 'WORD_EDITOR_PAGES_SHOW') | translate"
+      [pressed]="thumbsOpen()"
+      (click)="thumbs.emit()"
+    />
+    @if (session.ready()) {
+      <span class="wce-contract-page-of" data-testid="page-count">{{
+        'WORD_EDITOR_CONTRACT_PAGE_OF'
+          | translate: { i: session.currentPage(), n: session.pageCount() }
+      }}</span>
+    }
+  </div>
+  <div class="wce-contract-footer-group">
+    <dc-wce-icon-button
+      class="wce-contract-hide-sm"
+      size="sm"
+      icon="grid"
+      [iconSize]="16"
+      testId="toggle-grid"
+      [label]="'WORD_EDITOR_GRID' | translate"
+      [tooltip]="
+        (showGrid() ? 'WORD_EDITOR_GRID_TIP_HIDE' : 'WORD_EDITOR_GRID_TIP_SHOW') | translate
+      "
+      [pressed]="showGrid()"
+      [disabled]="!session.ready()"
+      (click)="grid.emit()"
+    />
+    <dc-wce-icon-button
+      class="wce-contract-hide-sm"
+      size="sm"
+      icon="ruler"
+      [iconSize]="16"
+      testId="toggle-rulers"
+      [label]="'WORD_EDITOR_RULERS' | translate"
+      [tooltip]="
+        (showRulers() ? 'WORD_EDITOR_RULERS_TIP_HIDE' : 'WORD_EDITOR_RULERS_TIP_SHOW') | translate
+      "
+      [pressed]="showRulers()"
+      [disabled]="!session.ready()"
+      (click)="rulers.emit()"
+    />
+    <dc-wce-icon-button
+      class="wce-contract-hide-sm"
+      size="sm"
+      icon="pilcrow"
+      [iconSize]="16"
+      testId="toggle-marks"
+      [label]="'WORD_EDITOR_FORMATTING_MARKS' | translate"
+      [pressed]="showMarks()"
+      [disabled]="!session.ready()"
+      (click)="marks.emit()"
+    />
+    <dc-wce-icon-button
+      class="wce-contract-hide-sm"
+      size="sm"
+      icon="bordersAll"
+      [iconSize]="16"
+      testId="toggle-table-resize"
+      [label]="'WORD_EDITOR_TABLE_RESIZE' | translate"
+      [tooltip]="
+        (tableResize() ? 'WORD_EDITOR_TABLE_RESIZE_TIP_OFF' : 'WORD_EDITOR_TABLE_RESIZE_TIP_ON') | translate
+      "
+      [pressed]="tableResize()"
+      [disabled]="!session.ready()"
+      (click)="session.viewing.toggleDecor(PageDecor.TableResize)"
+    />
+    <dc-wce-icon-button
+      class="wce-contract-hide-sm"
+      size="sm"
+      icon="magnet"
+      [iconSize]="16"
+      testId="toggle-snap"
+      [label]="'WORD_EDITOR_SNAP_TITLE' | translate"
+      [pressed]="snapOn()"
+      [disabled]="!session.ready()"
+      (click)="snap.emit()"
+    />
+    <span class="wce-contract-footer-sep wce-contract-hide-sm" aria-hidden="true"></span>
+    <dc-wce-icon-button
+      size="sm"
+      icon="minus"
+      [iconSize]="16"
+      testId="zoom-out"
+      [label]="'WORD_EDITOR_ZOOM_OUT' | translate"
+      [disabled]="!session.ready()"
+      (click)="session.zoomStep(-0.1)"
+    />
+    <input
+      class="wce-contract-zoom-slider wce-contract-hide-sm"
+      type="range"
+      dir="ltr"
+      data-testid="zoom-slider"
+      [min]="zoomMin"
+      [max]="zoomMax"
+      step="5"
+      [value]="session.zoomPercent()"
+      [disabled]="!session.ready()"
+      [attr.aria-label]="'WORD_EDITOR_ZOOM' | translate"
+      [attr.aria-valuetext]="session.zoomPercent() + '%'"
+      (input)="zoomTo($event)"
+    />
+    <span class="wce-contract-zoom" dir="ltr" data-testid="zoom-percent"
+      >{{ session.zoomPercent() }}%</span
+    >
+    <dc-wce-icon-button
+      size="sm"
+      icon="plus"
+      [iconSize]="16"
+      testId="zoom-in"
+      [label]="'WORD_EDITOR_ZOOM_IN' | translate"
+      [disabled]="!session.ready()"
+      (click)="session.zoomStep(0.1)"
+    />
+    <dc-wce-dropdown
+      class="wce-contract-zoom-menu wce-contract-hide-sm"
+      testId="zoom"
+      [label]="'WORD_EDITOR_ZOOM' | translate"
+      [options]="zoomOptions"
+      [value]="session.zoom()"
+      [placeholder]="session.zoomPercent() + '%'"
+      [disabled]="!session.ready()"
+      (changed)="session.setZoom($event)"
+    />
+    <dc-wce-icon-button
+      size="sm"
+      icon="fitWidth"
+      [iconSize]="16"
+      testId="fit-width"
+      [label]="'WORD_EDITOR_ZOOM_FIT_WIDTH' | translate"
+      [tooltip]="
+        (session.zoom() === 'fit' ? 'WORD_EDITOR_ZOOM_FIT_TIP_OFF' : 'WORD_EDITOR_ZOOM_FIT_TIP_ON')
+          | translate
+      "
+      [pressed]="session.zoom() === 'fit'"
+      [disabled]="!session.ready()"
+      (click)="fitWidth.emit()"
+    />
+    <dc-wce-icon-button
+      class="wce-contract-hide-sm"
+      size="sm"
+      icon="fit"
+      [iconSize]="16"
+      testId="fit-page"
+      [label]="'WORD_EDITOR_FIT_PAGE' | translate"
+      [disabled]="!session.ready()"
+      (click)="session.fitPage()"
+    />
+    <dc-wce-icon-button
+      class="wce-contract-hide-sm"
+      size="sm"
+      icon="expand"
+      [iconSize]="16"
+      testId="fullscreen"
+      [label]="'WORD_EDITOR_FULLSCREEN' | translate"
+      (click)="fullscreen.emit()"
+    />
+    <span class="wce-contract-footer-sep wce-contract-hide-phone" aria-hidden="true"></span>
+    <dc-wce-icon-button
+      class="wce-contract-hide-phone"
+      size="sm"
+      icon="keyboard"
+      [iconSize]="16"
+      testId="shortcuts"
+      [label]="'WORD_EDITOR_SHORTCUTS_TITLE' | translate"
+      [tooltip]="registry.tip(CommandId.Shortcuts, ('WORD_EDITOR_SHORTCUTS_TITLE' | translate))"
+      [pressed]="session.side() === Panel.Shortcuts"
+      [disabled]="!session.ready()"
+      (click)="session.toggleSide(Panel.Shortcuts)"
+    />
+  </div>
+</footer>

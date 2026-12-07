@@ -1,0 +1,16 @@
+@switch (kind()) {
+  @case ('panel') {
+    <i class="wce-sk wce-sk-head"></i>
+    @for (i of items(); track i) { <i class="wce-sk wce-sk-line"></i><i class="wce-sk wce-sk-line wce-sk-short"></i> }
+  }
+  @case ('thumbs') {
+    @for (i of items(); track i) { <i class="wce-sk wce-sk-paper"></i> }
+  }
+  @case ('preview') { <i class="wce-sk wce-sk-preview"></i> }
+  @case ('chips') {
+    @for (i of items(); track i) { <span class="wce-sk-chip"><i class="wce-sk wce-sk-dot"></i><i class="wce-sk wce-sk-pill"></i></span> }
+  }
+  @default {
+    @for (i of items(); track i) { <i class="wce-sk wce-sk-line" [class.wce-sk-short]="i % 3 === 2"></i> }
+  }
+}

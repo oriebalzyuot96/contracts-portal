@@ -1,0 +1,125 @@
+@media (min-width: 640px) {
+  .wce-borders-layout {
+    grid-template-columns: minmax(0, 1fr) 220px;
+  }
+}
+.wce-borders-styles {
+  display: grid;
+  max-height: 180px;
+  overflow-y: auto;
+  padding: 4px;
+  border: 1px solid var(--wce-line);
+  border-radius: 8px;
+  background: var(--wce-paper);
+}
+.wce-borders-style {
+  display: flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 4px 10px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--wce-hover);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--wce-accent);
+    outline-offset: -2px;
+  }
+  &[aria-selected='true'] {
+    border-color: var(--wce-accent);
+    background: color-mix(in oklab, var(--wce-accent) 12%, transparent);
+  }
+}
+.wce-borders-sample {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+.wce-borders-band {
+  display: block;
+  width: 100%;
+}
+.wce-borders-field {
+  display: grid;
+  gap: 4px;
+}
+.wce-borders-caption {
+  font-size: var(--fs-12);
+  color: var(--wce-muted);
+}
+.wce-borders-margins {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-block-start: 8px;
+}
+.wce-borders-side {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+.wce-borders-page {
+  position: relative;
+  overflow: hidden;
+}
+.wce-borders-text {
+  position: absolute;
+  inset: 16%;
+  display: grid;
+  gap: 7%;
+  align-content: start;
+}
+.wce-borders-text-line {
+  height: 3px;
+  border-radius: 2px;
+  background: var(--wce-line-strong);
+
+  &:nth-child(3n) {
+    width: 70%;
+  }
+}
+.wce-borders-box {
+  position: absolute;
+  pointer-events: none;
+}
+.wce-borders-edge {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background: color-mix(in oklab, var(--wce-accent) 22%, transparent);
+    outline: none;
+  }
+}
+.wce-borders-edge-top,
+.wce-borders-edge-bottom {
+  inset-inline-start: 12%;
+  inset-inline-end: 12%;
+  height: 12%;
+}
+.wce-borders-edge-top {
+  top: 0;
+}
+.wce-borders-edge-bottom {
+  bottom: 0;
+}
+.wce-borders-edge-left,
+.wce-borders-edge-right {
+  top: 12%;
+  bottom: 12%;
+  width: 12%;
+}
+.wce-borders-edge-left {
+  inset-inline-start: 0;
+}
+.wce-borders-edge-right {
+  inset-inline-end: 0;
+}

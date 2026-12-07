@@ -1,0 +1,76 @@
+.wce-add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px;
+}
+.wce-add .wce-grow {
+  min-width: 180px;
+}
+.wce-bad {
+  color: var(--wce-danger);
+}
+.wce-list {
+  display: grid;
+  gap: 2px;
+  max-height: min(40vh, 300px);
+  margin: 0;
+  padding: 4px;
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid var(--wce-line);
+  border-radius: 12px;
+  background: var(--wce-surface);
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+}
+
+.wce-item {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+  padding-block: 6px;
+  padding-inline: calc(10px + var(--wce-level, 0) * 14px) 10px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--wce-ink);
+  font: inherit;
+  font-size: var(--fs-13);
+  text-align: start;
+  cursor: pointer;
+  transition: background var(--dur-fast);
+
+  span {
+    overflow: hidden;
+    color: var(--wce-muted);
+    font-size: var(--fs-12);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  &:hover,
+  &:focus-visible {
+    background: var(--wce-chip);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--wce-accent);
+    outline-offset: -2px;
+  }
+}
+
+.wce-pick .wce-item span {
+  color: var(--wce-ink);
+  font-size: var(--fs-13);
+}
+.wce-pick .wce-item.wce-picked {
+  background: var(--wce-accent-soft);
+  color: var(--wce-accent);
+}
+.wce-pick .wce-item.wce-picked span {
+  color: var(--wce-accent);
+}

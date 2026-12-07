@@ -1,0 +1,61 @@
+@use 'sass:math';
+@use 'sass:map';
+@use 'sass:meta';
+@use 'variables' as v;
+
+@function strip-unit($value) {
+  @if meta.type-of($value) == number and not math.is-unitless($value) {
+    @return math.div($value, $value * 0 + 1);
+  }
+  @return $value;
+}
+
+@function rem($px) {
+  @return math.div($px, 16px) * 1rem;
+}
+
+@function em($px, $base: 16px) {
+  @return math.div($px, $base) * 1em;
+}
+
+@function bp($name) {
+  $value: map.get(v.$breakpoints, $name);
+  @if $value == null {
+    @error 'Unknown breakpoint `#{$name}`. Known: #{map.keys(v.$breakpoints)}.';
+  }
+  @return $value;
+}
+
+@function z($name) {
+  $value: map.get(v.$z-layers, $name);
+  @if $value == null {
+    @error 'Unknown z-layer `#{$name}`. Known: #{map.keys(v.$z-layers)}.';
+  }
+  @return $value;
+}
+
+@function fs($n) {
+  @return var(--fs-#{$n});
+}
+
+@function fluid($min, $max, $from: 360px, $to: 1366px) {
+  $min-n: strip-unit($min);
+  $max-n: strip-unit($max);
+  $from-n: strip-unit($from);
+  $to-n: strip-unit($to);
+  $slope: math.div($max-n - $min-n, $to-n - $from-n);
+  $y: $min-n - $slope * $from-n;
+  @return clamp(#{$min-n}px, #{$y}px + #{$slope * 100}vw, #{$max-n}px);
+}
+
+@function tint($token, $amount, $base: transparent) {
+  @return color-mix(in oklab, #{$token} #{$amount}, #{$base});
+}
+
+@function safe-bottom($extra: 0px) {
+  @return calc(env(safe-area-inset-bottom, 0px) + #{$extra});
+}
+
+@function safe-top($extra: 0px) {
+  @return calc(env(safe-area-inset-top, 0px) + #{$extra});
+}

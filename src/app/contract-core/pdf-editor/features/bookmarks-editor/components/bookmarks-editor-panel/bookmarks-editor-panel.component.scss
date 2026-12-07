@@ -1,0 +1,222 @@
+@use '../../../editor-port/feature-panel' as panel;
+@use '../../../editor-port/dialog-content' as content;
+
+:host {
+  --dialog-icon: 'bookmarks';
+}
+
+.bm-scrim {
+  @include panel.scrim;
+}
+
+.bm-dialog {
+  @include panel.dialog(640px);
+}
+
+.bm-head {
+  @include panel.head;
+}
+
+.bm-title {
+  @include panel.title;
+}
+
+.bm-close {
+  @include panel.icon-button;
+}
+
+.bm-text,
+.bm-status {
+  @include panel.body-text;
+  font-size: var(--fs-13);
+}
+
+.bm-status {
+  min-height: 1.5em;
+}
+
+.bm-card {
+  @include content.section-card;
+}
+
+.bm-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.bm-subtitle {
+  @include content.section-title;
+}
+
+.bm-count {
+  min-inline-size: 22px;
+  padding-block: 1px;
+  padding-inline: 7px;
+  font-size: var(--fs-12);
+  font-weight: 700;
+  text-align: center;
+  color: var(--brand-text);
+  background: var(--icon-tile-surface);
+  border-radius: 999px;
+}
+
+.bm-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+  padding: 4px;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.bm-divider {
+  inline-size: 1px;
+  block-size: 22px;
+  margin-inline: 4px;
+  background: var(--border);
+}
+
+.bm-button {
+  @include panel.button;
+}
+
+.bm-bar .bm-button {
+  min-height: 34px;
+  border-color: transparent;
+}
+
+.bm-primary {
+  @include panel.button-primary;
+}
+
+.bm-icon {
+  @include panel.icon-button;
+  width: 34px;
+  height: 34px;
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.35;
+  }
+}
+
+.bm-list {
+  @include content.item-list;
+  max-height: 45vh;
+  overflow: auto;
+}
+
+.bm-list > .bm-item {
+  --bm-level: 0;
+  gap: 8px;
+  padding-block: 6px;
+  padding-inline: calc(8px + var(--bm-level) * 22px) 8px;
+  border-block: 2px solid transparent;
+  transition:
+    background var(--dur-fast),
+    opacity var(--dur-fast);
+  @include panel.focus-ring;
+
+  + .bm-item {
+    border-block-start: 1px solid var(--border);
+  }
+
+  &.is-selected {
+    background: var(--icon-tile-surface);
+
+    .bm-grip {
+      color: var(--brand-text);
+    }
+  }
+
+  &.is-dragged {
+    opacity: 0.5;
+  }
+
+  &.drop-before {
+    border-block-start: 2px solid var(--brand);
+  }
+
+  &.drop-after {
+    border-block-end-color: var(--brand);
+  }
+}
+
+.bm-grip {
+  flex-shrink: 0;
+  color: var(--text-muted);
+  cursor: grab;
+}
+
+.bm-input {
+  @include panel.input;
+}
+
+.bm-name {
+  flex: 1;
+  min-width: 0;
+  min-height: 36px;
+  background: transparent;
+  border-color: transparent;
+
+  &:focus,
+  &:focus-visible {
+    background: var(--surface);
+  }
+
+  &[aria-invalid='true'] {
+    background: var(--pdf-danger-surface);
+  }
+}
+
+.bm-page-wrap {
+  position: relative;
+  display: flex;
+  flex: 0 0 92px;
+  align-items: center;
+}
+
+.bm-page-icon {
+  position: absolute;
+  inset-inline-start: 8px;
+  width: 16px;
+  height: 16px;
+  font-size: var(--fs-16);
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.bm-page {
+  min-height: 36px;
+  padding-inline-start: 28px;
+}
+
+.bm-empty {
+  @include content.empty-state;
+}
+
+.bm-empty-text {
+  max-inline-size: 42ch;
+  margin: 0;
+}
+
+.bm-notice {
+  @include panel.notice;
+}
+
+.bm-error {
+  @include panel.tone-danger;
+}
+
+.bm-warning {
+  @include panel.tone-warning;
+}
+
+.bm-footer {
+  @include panel.footer;
+}

@@ -1,0 +1,858 @@
+// The upload step as two cards: the documents (drop area beside the files), then the settings. Shared by Create Contract and Create Template; include inside the element
+// whose direct child is the step's .row.
+@mixin upload-step-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+
+  // One column: the documents on top (the drop area beside the files), the settings under them
+  // across the full width, so both are in view without two narrow columns.
+  > .row {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    row-gap: 14px;
+
+    @media (min-width: 768px) {
+      > .settings-split__main,
+      > .settings-split__aside {
+        position: relative;
+      }
+
+      &.is-main-collapsed > .settings-split__main > :not(dc-settings-split-toggle),
+      &.is-aside-collapsed > .settings-split__aside > :not(dc-settings-split-toggle) {
+        display: none !important;
+      }
+    }
+  }
+
+  // Each part is its own card; nothing to collapse, so the column toggles are left out.
+  @media (min-width: 768px) {
+    > .row {
+      position: relative;
+      margin-inline: 0;
+      row-gap: 16px;
+
+      > .settings-split__main,
+      > .settings-split__aside {
+        // The same frame as the recipients card: its border colour and its small corner radius.
+        padding: 18px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--surface);
+        box-shadow: none;
+      }
+    }
+
+    dc-settings-split-toggle {
+      display: none;
+    }
+
+    .settings-split__main .dc-file-uploader-contract .box-card.box-card,
+    .settings-split__aside .box-card {
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: none;
+    }
+
+    // The settings card opens with a filled band, as the recipients card under it does. The band
+    // reaches the card's own edges, past the padding around the fields.
+    .settings-split__aside .box-card-header {
+      min-height: 0;
+      margin: -18px -18px 16px;
+      padding: 15px 20px;
+      background: var(--surface-neutral-93);
+      border-bottom: 1px solid var(--border);
+      border-radius: 7px 7px 0 0;
+    }
+
+    .settings-split__aside .box-card-title,
+    .settings-split__main .box-card-title {
+      color: var(--dark-grey);
+    }
+
+    // The documents card opens with the same band, across both of its columns, so the two cards of
+    // the step read alike.
+    .settings-split__main dc-file-uploader-contract .dc-file-uploader-contract .box-card .box-card-header,
+    .settings-split__main .dc-file-uploader-contract .box-card .box-card-header.box-card-header {
+      display: flex;
+      grid-column: 1 / -1;
+      min-height: 0;
+      margin: -18px -18px 4px;
+      padding: 15px 20px;
+      background: var(--surface-neutral-93);
+      border-bottom: 1px solid var(--border);
+      border-radius: 7px 7px 0 0;
+    }
+  }
+
+  .settings-split__main,
+  .settings-split__aside {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .settings-split__main {
+    dc-file-uploader-contract,
+    .dc-file-uploader-contract {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+
+      .box-card {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        padding: 14px 16px 16px;
+        border: 1px solid var(--border-neutral-93-a60);
+        border-radius: 8px;
+      }
+
+      .dc-file-uploader-files-container {
+        height: auto;
+        min-height: 140px;
+      }
+
+      // A slim band of one height: the drop area on one side, the files beside it. The files
+      // panel never grows with the number of files: the main contract takes one line, the first
+      // attachments sit under it as small chips, and the rest open in the large list.
+      @media (min-width: 0) {
+        // Side by side once the card is wide enough for two columns; stacked under that.
+        .box-card {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr);
+          align-items: stretch;
+          gap: 12px 16px;
+
+          @media (min-width: 1200px) {
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+          }
+
+          &:has(> .dc-file-uploader-files-container[hidden]) {
+            grid-template-columns: minmax(0, 1fr);
+          }
+        }
+
+        // The band names itself ("Add Contract Document"), so the title line is dropped here.
+        .box-card-header {
+          display: none;
+        }
+
+        .file-uploader-upload-container {
+          display: flex;
+        }
+
+        .file-uploader-upload-container .upload-container {
+          flex: 1 1 auto;
+        }
+
+        .dc-file-uploader-files-container {
+          margin-top: 0;
+          min-height: 0;
+        }
+
+        .dc-file-uploader-files-container:not(.is-grid) .uploaded-files-list {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr);
+          align-content: start;
+          gap: 8px 10px;
+        }
+
+        .dc-file-uploader-files-container:not(.is-expanded) {
+          display: flex;
+          flex-direction: column;
+          padding: 12px 14px;
+          border: 1px solid var(--border-strong);
+          border-radius: 8px;
+          background: var(--light-secondary-5);
+
+          // The count and the open-large button live in the "more" chip here.
+          .file-library-bar {
+            display: none;
+          }
+
+          // The main contract's line, then the chips, centred in the panel's height.
+          .uploaded-files-list {
+            display: flex;
+            flex: 1 1 auto;
+            flex-direction: row;
+            flex-wrap: wrap;
+            align-items: center;
+            align-content: center;
+            gap: 10px 8px;
+            max-block-size: none;
+            overflow: visible;
+          }
+
+          // Each file keeps its own container inside the panel.
+          .uploaded-file-item:not(.dc-file-uploader-attachment) {
+            border: 1px solid color-mix(in srgb, var(--dark-secondary) 35%, transparent);
+            border-radius: 12px;
+            background: var(--surface);
+            box-shadow: 0 1px 2px var(--shadow-indigo-21-a6-2);
+
+            .main-container.main-container {
+              padding: 8px 12px;
+            }
+          }
+
+          // Every button in a row sits on one line: the replace button's wrapper adds no offset.
+          .actions-file {
+            align-items: center;
+
+            .dc-button,
+            dc-button {
+              display: inline-flex;
+              align-items: center;
+              margin: 0 !important;
+            }
+
+            .dc-button {
+              align-self: center;
+              line-height: 0;
+            }
+
+            .replace-icon {
+              display: inline-flex;
+              flex: none;
+            }
+
+            .replace-icon svg {
+              flex: none;
+              inline-size: 14px;
+              block-size: 14px;
+            }
+
+            .dc-button button,
+            .dc-file-uploader-replace-btn.dc-file-uploader-replace-btn {
+              margin: 0 !important;
+            }
+          }
+
+          .uploaded-file-item.dc-file-uploader-attachment {
+            background: var(--surface);
+          }
+
+          .file-library-more {
+            margin-inline-start: auto;
+            background: var(--surface);
+          }
+
+          // Phones: the main contract's name on its own line, its kind and the buttons under it.
+          @media (max-width: 767.98px) {
+            .uploaded-file-item:not(.dc-file-uploader-attachment) {
+              .main-container.main-container {
+                display: flex !important;
+                flex-direction: row;
+                flex-wrap: wrap;
+                align-items: center;
+                gap: 6px 10px;
+                padding: 10px 12px;
+              }
+
+              .main-container .info {
+                flex: 1 1 100%;
+                align-items: center;
+                gap: 10px;
+                min-width: 0;
+              }
+
+              .file-name {
+                display: block;
+                overflow: hidden;
+                white-space: nowrap;
+                text-overflow: ellipsis;
+              }
+
+              .dc-file-uploader-pill {
+                flex: none;
+                white-space: nowrap;
+              }
+
+              .main-container .actions-file.actions-file {
+                flex: 1 1 100%;
+                flex-wrap: nowrap;
+                justify-content: flex-end;
+                gap: 8px;
+                margin: 0;
+                padding: 0;
+                border: 0;
+
+                &::before {
+                  display: none;
+                }
+              }
+
+              .dc-button:has(.dc-file-uploader-replace-btn) {
+                flex: 0 0 auto !important;
+                inline-size: auto !important;
+              }
+
+              .dc-button:has(.dc-file-uploader-replace-btn) button,
+              .dc-file-uploader-replace-btn {
+                inline-size: 40px !important;
+                min-inline-size: 0 !important;
+                min-width: 0 !important;
+                block-size: 40px !important;
+                min-block-size: 40px !important;
+                padding: 0 !important;
+              }
+
+              .replace-label {
+                position: absolute;
+                inline-size: 1px;
+                block-size: 1px;
+                overflow: hidden;
+                clip-path: inset(50%);
+                white-space: nowrap;
+              }
+
+              .actions-file > .tag-details {
+                inline-size: 40px;
+                block-size: 40px;
+                min-width: 40px;
+                margin: 0;
+              }
+            }
+
+            .uploaded-file-item.dc-file-uploader-attachment {
+              max-inline-size: 46%;
+            }
+          }
+
+          .uploaded-file-item .drag {
+            display: none;
+          }
+
+          // The main contract: one full line.
+          .uploaded-file-item.dc-file-uploader-main,
+          .uploaded-file-item:not(.dc-file-uploader-attachment) {
+            flex: 1 1 100%;
+            min-width: 0;
+          }
+
+          // The main contract's kind and size share the line under its name.
+          .uploaded-file-item:not(.dc-file-uploader-attachment) .file-info {
+            flex-direction: row;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 2px 8px;
+          }
+
+          .uploaded-file-item:not(.dc-file-uploader-attachment) .dc-file-uploader-file-name-row {
+            display: contents;
+          }
+
+          .uploaded-file-item:not(.dc-file-uploader-attachment) .file-name {
+            flex: 1 1 100%;
+          }
+
+          // An attachment: a chip with its icon, its name (opens the file) and delete.
+          .uploaded-file-item.dc-file-uploader-attachment {
+            flex: 0 1 auto;
+            min-width: 0;
+            max-inline-size: max(132px, 30%);
+            border-radius: 999px;
+
+            // Phones stack the chips one per line: each takes the line, and its name may use two lines.
+            @media (max-width: 767.98px) {
+              flex: 1 1 100%;
+              max-inline-size: none;
+              border-radius: 16px;
+
+              .dc-file-uploader-file-name-row .file-name.file-name {
+                display: -webkit-box;
+                -webkit-box-orient: vertical;
+                -webkit-line-clamp: 2;
+                white-space: normal;
+                overflow-wrap: anywhere;
+              }
+            }
+
+            .main-container.main-container {
+              display: flex !important;
+              flex-wrap: nowrap;
+              align-items: center;
+              gap: 6px;
+              padding-block: 4px;
+              padding-inline: 10px 6px;
+            }
+
+            .main-container .info {
+              flex: 0 1 auto !important;
+              gap: 6px;
+              inline-size: auto !important;
+              min-width: 0;
+            }
+
+            .img-table-cell {
+              width: 20px;
+              height: 20px;
+            }
+
+            .dc-file-uploader-pill,
+            .file-size,
+            .file-view-btn,
+            .upload-success-container,
+            .upload-progress-section {
+              display: none;
+            }
+
+            .dc-file-uploader-file-name-row .file-name {
+              display: block;
+              overflow: hidden;
+              font-size: var(--fs-12);
+              white-space: nowrap;
+              text-overflow: ellipsis;
+            }
+
+            .main-container .actions-file {
+              flex: none !important;
+              inline-size: auto !important;
+              gap: 0;
+
+              > .tag-details {
+                inline-size: 24px;
+                block-size: 24px;
+                min-width: 24px;
+                border: 0;
+                border-radius: 50%;
+                background: none;
+              }
+
+              // The message of an infected attachment shows on its own line under the chips.
+              > .virus-error-container {
+                flex: none;
+                gap: 0;
+              }
+
+              .virus-error-text {
+                display: none;
+              }
+            }
+
+            // Still uploading or being scanned: a soft pulse stands in for the progress line.
+            &.file-uploading,
+            &.file-scanning {
+              animation: upload-chip-busy calc(1.2s * var(--motion-scale, 1)) ease-in-out infinite;
+            }
+          }
+
+          .upload-success-text {
+            position: absolute;
+            inline-size: 1px;
+            block-size: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+          }
+
+          .uploaded-file-item.file-success:not(.dc-file-uploader-attachment) {
+            .main-container {
+              display: flex !important;
+            }
+
+            .main-container .info,
+            .main-container .actions-file {
+              inline-size: auto;
+            }
+
+            .main-container .actions-file {
+              justify-content: flex-end;
+            }
+          }
+
+          .file-library-more {
+            flex: 0 0 auto;
+            min-block-size: 0;
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-size: var(--fs-12);
+          }
+        }
+
+        // One row: icon, name with its kind, size; the replace and delete icon buttons at the end.
+        // Upload or scan progress takes its own line under the row. (List view only.)
+        .dc-file-uploader-files-container:not(.is-grid) .uploaded-file-item {
+          .main-container {
+            flex-direction: row;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px 10px;
+            padding: 10px 12px;
+          }
+
+          .main-container .info {
+            flex: 1 1 0;
+            min-width: 0;
+            align-items: center;
+            gap: 10px;
+          }
+
+          .img-table-cell {
+            width: 34px;
+            height: 34px;
+          }
+
+          .file-info {
+            gap: 2px;
+          }
+
+          .dc-file-uploader-file-name-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 2px 8px;
+            min-width: 0;
+
+            .file-name {
+              flex: 0 1 auto;
+              min-width: 0;
+              display: -webkit-box;
+              max-inline-size: 100%;
+              overflow: hidden;
+              white-space: normal;
+              overflow-wrap: anywhere;
+              -webkit-line-clamp: 2;
+              -webkit-box-orient: vertical;
+            }
+
+            .dc-file-uploader-pill {
+              flex: none;
+            }
+          }
+
+          .main-container .actions-file {
+            flex: 0 0 auto;
+            flex-wrap: nowrap;
+            margin-inline-start: 0;
+            justify-content: flex-end;
+            gap: 6px;
+
+            .dc-button:has(.dc-file-uploader-replace-btn) {
+              flex: 0 0 auto !important;
+              inline-size: auto !important;
+            }
+
+            .dc-button:has(.dc-file-uploader-replace-btn) button,
+            .dc-file-uploader-replace-btn {
+              display: inline-flex !important;
+              align-items: center;
+              justify-content: center;
+              inline-size: 32px !important;
+              min-inline-size: 0 !important;
+              min-width: 0 !important;
+              block-size: 32px !important;
+              min-block-size: 32px !important;
+              margin: 0 !important;
+              padding: 0 !important;
+              border-radius: 8px !important;
+              color: var(--brand-text);
+            }
+
+            .replace-label {
+              position: absolute;
+              inline-size: 1px;
+              block-size: 1px;
+              overflow: hidden;
+              clip-path: inset(50%);
+              white-space: nowrap;
+            }
+
+            > .tag-details {
+              inline-size: 32px;
+              block-size: 32px;
+              min-width: 32px;
+              margin: 0;
+              border-radius: 8px;
+            }
+          }
+        }
+
+        // While a file uploads, scans or reports its result, the name row stays whole and the
+        // status takes the full width under it.
+        .dc-file-uploader-files-container:not(.is-grid) {
+          .uploaded-file-item.file-uploading,
+          .uploaded-file-item.file-scanning,
+          .uploaded-file-item.file-success,
+          .uploaded-file-item.file-virus-detected {
+            .main-container {
+              display: grid !important;
+              grid-template-columns: minmax(0, 1fr);
+              row-gap: 8px;
+            }
+
+            .main-container .info {
+              inline-size: 100%;
+            }
+
+            .main-container .actions-file {
+              inline-size: 100%;
+              flex-wrap: nowrap;
+              justify-content: space-between;
+            }
+
+            .upload-progress-section {
+              flex: 1 1 auto;
+              min-width: 0;
+            }
+          }
+        }
+
+        // Grid view: tiles in two columns, the icon and kind on top, the name and size under
+        // them, the icon buttons at the bottom.
+        .dc-file-uploader-files-container.is-grid {
+          .uploaded-files-list {
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+          }
+
+          .img-table-cell {
+            width: 30px;
+            height: 30px;
+          }
+
+          .uploaded-file-item .main-container {
+            position: relative;
+            gap: 8px;
+            padding: 12px;
+          }
+
+          // The drag handle and the file icon side by side at the tile's start.
+          .img-info {
+            justify-content: flex-start;
+            gap: 8px;
+            inline-size: 100%;
+          }
+
+          .file-left,
+          .file-info {
+            inline-size: 100%;
+            min-width: 0;
+          }
+
+          .dc-file-uploader-file-name-row .file-name {
+            display: block;
+            max-inline-size: 100%;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+          }
+
+          .main-container .actions-file {
+            justify-content: flex-start;
+            gap: 6px;
+
+            .dc-button:has(.dc-file-uploader-replace-btn) {
+              flex: 0 0 auto !important;
+              inline-size: auto !important;
+            }
+
+            .dc-button:has(.dc-file-uploader-replace-btn) button,
+            .dc-file-uploader-replace-btn {
+              inline-size: 32px !important;
+              min-inline-size: 0 !important;
+              min-width: 0 !important;
+              block-size: 32px !important;
+              min-block-size: 32px !important;
+              margin: 0 !important;
+              padding: 0 !important;
+              border-radius: 8px !important;
+            }
+
+            .replace-label {
+              position: absolute;
+              inline-size: 1px;
+              block-size: 1px;
+              overflow: hidden;
+              clip-path: inset(50%);
+              white-space: nowrap;
+            }
+
+            > .tag-details {
+              inline-size: 32px;
+              block-size: 32px;
+              min-width: 32px;
+              margin: 0;
+              border-radius: 8px;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  .settings-split__aside {
+    dc-upload-attachment-list,
+    dc-template-details-basic {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .box-card {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    // The columns follow the card's own width, not the screen's: with the sidebar open a laptop
+    // leaves the card narrow, and the fields need room before they split.
+    .box-card-body {
+      container-type: inline-size;
+    }
+
+    // The fields run in columns across the full width, so the whole form is in view; the
+    // expiry card keeps a row to itself for its own fields.
+    @container (min-width: 700px) {
+      .gap-main-container {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px 24px;
+        align-items: start;
+
+        // Two columns: the number and the grace period each take a column of their own, so
+        // neither is squeezed into half of one.
+        > .field-pair {
+          display: contents;
+
+          > .flex-1 {
+            display: block;
+            grid-row: auto;
+          }
+        }
+
+        // Name and number, grace and security code; then the description, the provider section
+        // and the expiry panels, each across the full width.
+        > .provider-field {
+          order: 2;
+          grid-column: 1 / -1;
+        }
+
+        > .expiry-card {
+          order: 3;
+          grid-column: 1 / -1;
+        }
+
+        > :last-child {
+          order: 1;
+          grid-column: 1 / -1;
+        }
+      }
+    }
+
+    // Three columns: the name, then the number and the grace period across two; the security
+    // code and the description; the provider cards with the sign-in type under them; the expiry.
+    @container (min-width: 960px) {
+      .gap-main-container {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+
+        > .field-pair {
+          display: grid;
+          grid-column: span 2;
+
+          > .flex-1 {
+            display: grid;
+            grid-row: span 2;
+          }
+        }
+
+        > .provider-field {
+          order: 2;
+          grid-column: 1 / -1;
+        }
+
+        > .expiry-card {
+          order: 3;
+          grid-column: 1 / -1;
+        }
+
+        // Row 2 ends with the description; the provider cards, then the expiry card, each take a
+        // full row under the short fields, so no column is left with a hole.
+        > :last-child {
+          order: 1;
+          grid-column: span 2;
+
+          textarea {
+            min-height: 0;
+            height: 68px;
+          }
+        }
+      }
+    }
+  }
+}
+
+// The step's cards: a plain title line and a clear border.
+@mixin upload-step-cards {
+  .box-card {
+    border-radius: 8px;
+    border: 1px solid var(--border-neutral-93-a60);
+    box-shadow: none;
+    padding: 14px 16px 16px;
+    background: var(--surface);
+  }
+
+  // A plain title line, not a filled band: the height goes to the content.
+  .box-card-header {
+    display: flex;
+    align-items: center;
+    min-height: 32px;
+    padding: 0;
+    padding-inline: 4px;
+    background: none;
+    border-radius: 0;
+    margin-bottom: 10px;
+  }
+
+  .box-card-title {
+    font-size: var(--fs-14);
+    color: var(--darrk-black-level-2);
+    font-weight: 700;
+  }
+
+  .box-card-body {
+    padding: 4px;
+  }
+}
+
+// Phones: the same look, stacked.
+@mixin upload-step-phone {
+  .box-card.box-card {
+    padding: 14px;
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+  }
+
+  .box-card-header.box-card-header {
+    min-height: 0;
+    margin-bottom: 10px;
+    padding: 0 2px;
+    background: none;
+  }
+
+  // The settings card keeps its filled band on a phone, out to the card's edges.
+  .settings-split__aside .box-card-header.box-card-header {
+    margin: -14px -14px 12px;
+    padding: 12px 14px;
+    background: var(--surface-neutral-93);
+    border-bottom: 1px solid var(--border);
+    border-start-start-radius: 9px;
+    border-start-end-radius: 9px;
+  }
+
+  .box-card-title {
+    font-size: var(--fs-15);
+    font-weight: 700;
+  }
+
+  .dc-file-uploader-contract .file-uploader-upload-container .upload-container {
+    border: 2px dashed color-mix(in srgb, var(--dark-secondary) 45%, transparent);
+    background: linear-gradient(180deg, var(--light-secondary-5), var(--surface));
+  }
+}
+
+@keyframes upload-chip-busy {
+  50% {
+    opacity: 0.55;
+  }
+}

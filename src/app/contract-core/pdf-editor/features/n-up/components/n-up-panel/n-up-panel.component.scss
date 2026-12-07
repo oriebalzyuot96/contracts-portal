@@ -1,0 +1,169 @@
+@use '../../../editor-port/feature-panel' as panel;
+@use '../../../editor-port/dialog-content' as content;
+@use '../../../editor-port/page-tool-blocks' as blocks;
+
+:host {
+  --dialog-icon: 'view_module';
+}
+
+.nu-scrim {
+  @include panel.scrim;
+}
+
+.nu-dialog {
+  @include panel.dialog(860px);
+}
+
+.nu-head {
+  @include panel.head;
+}
+
+.nu-title {
+  @include panel.title;
+}
+
+.nu-close {
+  @include panel.icon-button;
+}
+
+.nu-body {
+  @include blocks.split-body;
+}
+
+.nu-form {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.nu-card {
+  @include content.section-card;
+}
+
+.nu-group {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.nu-group > legend {
+  @include blocks.legend-title;
+}
+
+.nu-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.nu-label {
+  @include panel.label;
+  margin: 0;
+  padding: 0;
+}
+
+.nu-input {
+  @include panel.input;
+}
+
+.nu-counts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+
+  @media (max-width: 420px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.nu-counts label:has(> input[type='radio']) {
+  justify-content: center;
+  min-height: 48px;
+}
+
+.nu-count-value {
+  font-size: var(--fs-18);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.nu-pair {
+  @include blocks.pair;
+}
+
+.nu-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--fs-14);
+  font-weight: 500;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.nu-preview {
+  @include blocks.preview-column;
+  gap: 12px;
+  padding: 20px;
+}
+
+.nu-sheet {
+  @include panel.paper;
+  width: 100%;
+  max-height: 52vh;
+  margin-inline: auto;
+  box-shadow: 0 12px 28px var(--shadow-neutral-0-a10);
+}
+
+.nu-cell {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  font-size: var(--fs-14);
+  font-weight: 700;
+  color: var(--pdf-paper-ink);
+  background: var(--pdf-text-hover);
+  border-radius: 2px;
+}
+
+.nu-cell-bordered {
+  outline: 1px solid var(--pdf-paper-ink-soft);
+}
+
+.nu-cell-empty {
+  background: transparent;
+}
+
+.nu-caption {
+  @include blocks.badge;
+  margin: 0;
+}
+
+.nu-hint {
+  @include panel.body-text;
+  font-size: var(--fs-12);
+  color: var(--text-muted);
+}
+
+.nu-note {
+  @include panel.notice;
+  @include panel.tone-info;
+}
+
+.nu-status {
+  @include blocks.summary;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.nu-footer {
+  @include panel.footer;
+}
+
+.nu-btn {
+  @include panel.button;
+}
+
+.nu-btn-primary {
+  @include panel.button-primary;
+}

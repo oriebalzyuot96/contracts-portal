@@ -1,0 +1,95 @@
+mat-form-field.small {
+  --mat-form-field-container-height: 40px;
+  --mat-form-field-container-vertical-padding: 8px;
+}
+
+// !important: the global menu theme sizes menu item icons with !important (overrides/material.scss).
+.mat-icon {
+  height: 25px !important;
+}
+
+.icon-container {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  vertical-align: middle;
+}
+
+.icon-container:hover .tooltip,
+.icon-container:focus-within .tooltip {
+  opacity: 1;
+  visibility: visible;
+}
+
+.icon {
+  transition: fill var(--dur-base) ease;
+  fill: var(--darrk-black-level-7);
+}
+
+.icon:hover,
+.icon:focus-visible {
+  fill: var(--brand-text);
+}
+
+.text {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: var(--fs-10);
+  color: var(--darrk-black-level-7);
+  font-family: 'Almarai', sans-serif;
+  cursor: pointer;
+}
+
+.tooltip {
+  position: fixed;
+  background-color: var(--brand);
+  color: var(--on-fill);
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: var(--fs-12);
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--dur-base) ease;
+  z-index: 10000;
+}
+
+.tooltip::after {
+  content: '';
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-inline: 8px solid transparent;
+  border-bottom: 8px solidvar(--dark-secondary);
+}
+
+.parent {
+  height: 100vh;
+  position: relative;
+  margin: 0;
+  color: var(--text-neutral-0-a87);
+  font-weight: 400;
+  font-size: 1rem;
+  line-height: 1.5;
+  letter-spacing: 0.00938em;
+  background-color: var(--surface);
+}
+
+.mat-mdc-form-field .mdc-text-field {
+  height: 30px;
+}
+
+.container-without-toolbar {
+  display: flex;
+  position: relative;
+  flex-direction: row;
+  height: calc(100% - 53px);
+}
+
+.canvas-container-2 {
+  height: 100%;
+}

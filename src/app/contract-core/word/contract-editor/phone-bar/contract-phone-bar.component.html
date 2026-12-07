@@ -1,0 +1,134 @@
+<div
+  class="wce-phone-bar"
+  role="toolbar"
+  data-testid="phone-toolbar"
+  [attr.aria-label]="'WORD_EDITOR_TOOLBAR_LABEL' | translate"
+  [class.wce-off]="!session.ready()"
+  (mousedown)="keepFocus($event)"
+>
+  @if (!session.locked()) {
+  <dc-wce-icon-button
+    icon="undo"
+    testId="phone-undo"
+    [label]="'WORD_EDITOR_UNDO' | translate"
+    [disabled]="!session.canUndo() || !session.canEdit()"
+    (click)="commands.undo()"
+  />
+  <dc-wce-icon-button
+    icon="redo"
+    testId="phone-redo"
+    [label]="'WORD_EDITOR_REDO' | translate"
+    [disabled]="!session.canRedo() || !session.canEdit()"
+    (click)="commands.redo()"
+  />
+  <span class="wce-phone-sep" aria-hidden="true"></span>
+  <dc-wce-icon-button
+    icon="bold"
+    testId="phone-bold"
+    [label]="'WORD_EDITOR_BOLD' | translate"
+    [pressed]="bold()"
+    [disabled]="!session.canEdit()"
+    (click)="commands.bold()"
+  />
+  <dc-wce-icon-button
+    icon="italic"
+    testId="phone-italic"
+    [label]="'WORD_EDITOR_ITALIC' | translate"
+    [pressed]="italic()"
+    [disabled]="!session.canEdit()"
+    (click)="commands.italic()"
+  />
+  <dc-wce-icon-button
+    icon="underline"
+    testId="phone-underline"
+    [label]="'WORD_EDITOR_UNDERLINE' | translate"
+    [pressed]="underline()"
+    [disabled]="!session.canEdit()"
+    (click)="commands.underline()"
+  />
+  <dc-wce-icon-button
+    icon="listBullet"
+    testId="phone-bullets"
+    [label]="'WORD_EDITOR_BULLETS' | translate"
+    [pressed]="bullet()"
+    [disabled]="!session.canEdit()"
+    (click)="commands.list(ListKind.Bullet)"
+  />
+  <span class="wce-phone-sep" aria-hidden="true"></span>
+  <dc-wce-button
+    class="wce-phone-aa"
+    variant="plain"
+    testId="phone-format"
+    [label]="'WORD_EDITOR_PHONE_TEXT_FORMAT' | translate"
+    [title]="'WORD_EDITOR_PHONE_TEXT_FORMAT' | translate"
+    [pressed]="sheet() === Sheet.Format"
+    (click)="toggle(Sheet.Format)"
+    ><span class="wce-phone-aa-glyph" aria-hidden="true">Aa</span></dc-wce-button
+  >
+  <dc-wce-icon-button
+    icon="plus"
+    testId="phone-insert"
+    [label]="'WORD_EDITOR_INSERT' | translate"
+    [pressed]="sheet() === Sheet.Insert"
+    [disabled]="!session.canEdit()"
+    (click)="toggle(Sheet.Insert)"
+  />
+  }
+  <dc-wce-icon-button
+    icon="more"
+    testId="phone-more"
+    [label]="'WORD_EDITOR_PHONE_MORE' | translate"
+    [pressed]="sheet() === Sheet.More"
+    (click)="toggle(Sheet.More)"
+  />
+</div>
+
+@if (sheetLabel(); as label) {
+  <dc-wce-bottom-sheet
+    [label]="label | translate"
+    [closeLabel]="'WORD_EDITOR_CLOSE' | translate"
+    [heading]="true"
+    [lockScroll]="true"
+    [testId]="'phone-sheet-' + sheet()"
+    sheetClass="wce-phone-sheet"
+    (closed)="close()"
+  >
+    <div class="wce-phone-sheet-body" (click)="onSheetClick($event)">
+      @if (sheet() === Sheet.More) {
+        <section class="wce-phone-section">
+          <h3 class="wce-phone-section-title">{{ 'WORD_EDITOR_PANELS' | translate }}</h3>
+          <ul class="wce-phone-panels wce-plain-list">
+            @for (t of host.toolTabs(); track t.panel) {
+              <li>
+                <dc-wce-button
+                  class="wce-phone-panel"
+                  variant="plain"
+                  [icon]="t.icon"
+                  [iconSize]="20"
+                  [testId]="'phone-' + t.testId"
+                  [pressed]="session.side() === t.panel"
+                  (click)="openPanel(t.panel)"
+                  ><span>{{ t.label | translate }}</span></dc-wce-button
+                >
+              </li>
+            }
+          </ul>
+        </section>
+        <h3 class="wce-phone-section-title">{{ 'WORD_EDITOR_PHONE_TOOLS' | translate }}</h3>
+      }
+      <dc-wce-toolbar [phoneSection]="sheet()" (commentRequested)="comment()" />
+      @if (sheet() === Sheet.More) {
+        <dc-wce-button
+          class="wce-phone-all"
+          variant="plain"
+          icon="search"
+          [iconSize]="18"
+          [block]="true"
+          testId="phone-all-commands"
+          (click)="openPalette()"
+          >{{ 'WORD_EDITOR_PHONE_ALL_COMMANDS' | translate }}</dc-wce-button
+        >
+      }
+    </div>
+  </dc-wce-bottom-sheet>
+}

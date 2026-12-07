@@ -1,0 +1,202 @@
+.container-card {
+  .row-card {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+
+    // The cards are half-width columns from tablet up; with the gap two halves overflowed the row
+    // and wrapped to one a row, so each gives up half the gap.
+    @media (min-width: 768px) {
+      > [class*='col-md-6'] {
+        flex: 0 0 calc(50% - 8px);
+        max-width: calc(50% - 8px);
+      }
+    }
+  }
+  .card {
+    position: relative;
+    border-radius: 10px !important;
+    background-color: var(--surface-neutral-99-6) !important;
+    box-shadow: 4px 4px 10px 0px var(--shadow-neutral-0-a10);
+    border: 1px solid var(--primary);
+
+    .icon-tag {
+      width: 40px;
+      height: 40px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface-indigo-71-a10-2);
+    }
+    .main-view {
+      width: calc(100% - 40px);
+    }
+    .main-card-row {
+      border-bottom: 1px solid var(--border-indigo-71-a50-2);
+      padding: 12px 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+
+      .dc-label-field {
+        font-size: var(--fs-16);
+        font-weight: 400;
+        color: var(--gray-level-14);
+      }
+
+      .dc-label-bold {
+        font-size: var(--fs-16);
+        font-weight: 700;
+        color: var(--dark-grey);
+        margin-bottom: 10px;
+      }
+    }
+    .icon-ref-number {
+      display: block;
+      width: 22px;
+      min-height: 22px;
+      background-image: url('/assets/images/icons/Pending-icon.svg');
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+    }
+    .icon-status {
+      display: block;
+      width: 22px;
+      min-height: 22px;
+      background-image: url('/assets/images/icons/receipt.svg');
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+    }
+    .icon-company-table {
+      display: block;
+      width: 22px;
+      min-height: 22px;
+      background-image: url('/assets/images/icons/apartment.svg');
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+    }
+    .icon-date-table {
+      display: block;
+      width: 22px;
+      min-height: 22px;
+      background-image: url('/assets/images/icons/calendar_month.svg');
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+    }
+    .card-body {
+      position: relative;
+      padding: 30px 16px 10px;
+    }
+
+    .drop-action {
+      position: absolute;
+      width: 35px;
+      right: 19px;
+      top: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      .button-table {
+        border-radius: 4px;
+        cursor: pointer;
+        min-width: 40px;
+        background: var(--surface-neutral-83);
+        min-height: 30px;
+        height: 40px;
+      }
+
+      .dots-table {
+        width: 19px;
+        display: block;
+        min-height: 19px;
+        background-image: url('/assets/images/icons/dots-white.svg');
+      }
+    }
+    .card:not(.no-card-hover) {
+      &:hover {
+        transition: all 0.3s ease-in-out;
+        box-shadow: 1px 1px 10px 0px var(--shadow-neutral-0-a10);
+        transform: translateY(-1px);
+        z-index: 100;
+      }
+    }
+  }
+
+  .no-border {
+    border-bottom: 0 !important;
+  }
+
+  .border-primary {
+    border-color: var(--light-secondary);
+  }
+}
+
+.outline-secondary-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--dark-secondary);
+  color: var(--brand-text);
+  background-color: var(--surface);
+  font-size: var(--fs-18);
+  font-style: normal;
+  font-weight: 700;
+  line-height: normal;
+  padding: 6px 24px;
+
+  cursor: pointer;
+
+  .icon-btn {
+    color: var(--brand-text) !important;
+    width: 30px;
+    height: 30px;
+    font-size: var(--fs-30);
+  }
+
+  &:hover,
+  &.active,
+  &:focus {
+    color: var(--brand-text);
+    background: var(--surface);
+  }
+}
+
+.primary-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  background-color: var(--brand);
+  color: var(--white);
+  box-shadow: 1px 1px 10px 0px var(--shadow-neutral-0-a10);
+  font-size: var(--fs-18);
+  font-style: normal;
+  font-weight: 700;
+  line-height: normal;
+  padding: 6px 24px;
+
+  .icon-btn {
+    color: var(--white) !important;
+    width: 30px;
+    height: 30px;
+    font-size: var(--fs-30);
+  }
+
+  &:hover,
+  &.active,
+  &:focus {
+    background: var(--brand);
+    color: var(var(--on-fill));
+  }
+}
+
+.btn-list-secondary {
+  border-top-left-radius: 8px;
+  border-bottom-left-radius: 8px;
+}

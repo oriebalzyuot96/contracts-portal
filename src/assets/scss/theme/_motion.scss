@@ -1,0 +1,137 @@
+// Reduced motion: the panel's choice on <html> wins; System follows the operating system.
+@mixin reduce {
+  --motion-scale: 0;
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+html[data-motion='reduce'] {
+  @include reduce;
+}
+
+// Gentle keeps animations but stretches the ones written against --motion-scale, so loops
+// breathe slower; page transitions below cap the scale at 1 so they never drag.
+html[data-motion='gentle'] {
+  --motion-scale: 1.6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion='full']):not([data-motion='scenes']) {
+    @include reduce;
+  }
+}
+
+// Whole-page changes (view-transition.util.ts). Switching light/dark reveals the new theme in a
+// circle that grows from the button pressed (--vt-x/--vt-y), dimming the old page towards dark
+// and brightening it towards light; accessibility changes cross-fade with a slight blur.
+// Reduced motion skips the transition entirely.
+$vt-ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: calc(0.35s * min(var(--motion-scale), 1));
+}
+
+@property --vt-r {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+html[data-vt='reveal']::view-transition-old(root) {
+  animation: dc-vt-recede calc(0.9s * min(var(--motion-scale), 1)) $vt-ease both;
+  transform-origin: var(--vt-x, 50%) var(--vt-y, 0%);
+}
+
+html[data-vt='reveal'][data-vt-to='dark']::view-transition-old(root) {
+  animation-name: dc-vt-dusk;
+}
+
+html[data-vt='reveal'][data-vt-to='light']::view-transition-old(root) {
+  animation-name: dc-vt-dawn;
+}
+
+// The mask's black and transparent are alpha stops, not colours.
+html[data-vt='reveal']::view-transition-new(root) {
+  animation:
+    dc-vt-reveal calc(0.9s * min(var(--motion-scale), 1)) cubic-bezier(0.65, 0, 0.2, 1) both,
+    dc-vt-settle calc(0.9s * min(var(--motion-scale), 1)) $vt-ease both;
+  transform-origin: var(--vt-x, 50%) var(--vt-y, 0%);
+  mix-blend-mode: normal;
+  -webkit-mask-image: radial-gradient(
+    circle at var(--vt-x, 50%) var(--vt-y, 0%),
+    #000 calc(var(--vt-r) - 90px),
+    transparent var(--vt-r)
+  );
+  mask-image: radial-gradient(
+    circle at var(--vt-x, 50%) var(--vt-y, 0%),
+    #000 calc(var(--vt-r) - 90px),
+    transparent var(--vt-r)
+  );
+}
+
+html[data-vt='fade']::view-transition-old(root) {
+  animation: dc-vt-fade-out calc(0.36s * min(var(--motion-scale), 1)) ease-out both;
+}
+
+html[data-vt='fade']::view-transition-new(root) {
+  animation: dc-vt-fade-in calc(0.36s * min(var(--motion-scale), 1)) ease-out both;
+}
+
+@keyframes dc-vt-reveal {
+  from {
+    --vt-r: 0px;
+  }
+
+  to {
+    --vt-r: 170vmax;
+  }
+}
+
+@keyframes dc-vt-settle {
+  from {
+    scale: 1.015;
+  }
+}
+
+@keyframes dc-vt-recede {
+  to {
+    scale: 0.985;
+    filter: brightness(0.92);
+  }
+}
+
+@keyframes dc-vt-dusk {
+  to {
+    scale: 0.975;
+    filter: brightness(0.62) saturate(0.85);
+  }
+}
+
+@keyframes dc-vt-dawn {
+  to {
+    scale: 1.02;
+    filter: brightness(1.25) saturate(1.1) blur(1px);
+  }
+}
+
+@keyframes dc-vt-fade-out {
+  to {
+    opacity: 0;
+    filter: blur(4px);
+  }
+}
+
+@keyframes dc-vt-fade-in {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+  }
+}

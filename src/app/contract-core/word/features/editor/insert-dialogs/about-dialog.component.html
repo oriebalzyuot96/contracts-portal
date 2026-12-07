@@ -1,0 +1,13 @@
+<dc-wce-dialog [heading]="'WORD_EDITOR_ABOUT_TITLE' | translate" [closeLabel]="'WORD_EDITOR_CLOSE' | translate" testId="about-dialog" [width]="460" (closed)="closed.emit()">
+  <section class="wce-group">
+    <p>{{ 'WORD_EDITOR_ABOUT_TEXT' | translate }}</p>
+    <ul class="wce-about-tips" data-testid="about-tips">
+      @for (tip of tips; track tip) { <li>{{ tip | translate }}</li> }
+    </ul>
+  </section>
+  <div dialog-footer class="wce-foot">
+    <dc-wce-button testId="about-palette" (click)="openPalette()">{{ 'WORD_EDITOR_ABOUT_PALETTE' | translate }}</dc-wce-button>
+    <dc-wce-button testId="about-shortcuts" (click)="openShortcuts()">{{ 'WORD_EDITOR_SHORTCUTS_TITLE' | translate }}</dc-wce-button>
+    <dc-wce-button variant="primary" testId="about-close" (click)="closed.emit()">{{ 'WORD_EDITOR_CLOSE' | translate }}</dc-wce-button>
+  </div>
+</dc-wce-dialog>

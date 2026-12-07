@@ -1,0 +1,189 @@
+<aside
+  class="ck"
+  data-testid="pdf-text-check-panel"
+  [attr.aria-label]="'PDF_EDITOR_CHECK' | translate"
+>
+  <header class="ck-head">
+    <span class="ck-badge" aria-hidden="true"><mat-icon>spellcheck</mat-icon></span>
+    <div class="ck-titles">
+      <h2>{{ 'PDF_EDITOR_CHECK' | translate }}</h2>
+      @if (text.checking(); as progress) {
+        <p>
+          {{
+            'PDF_EDITOR_CHECK_READING'
+              | translate: { done: progress.done + 1, total: progress.total }
+          }}
+        </p>
+      } @else {
+        <p data-testid="pdf-text-check-summary">
+          {{ 'PDF_EDITOR_CHECK_SUMMARY' | translate: { n: text.openIssues().length } }}
+        </p>
+      }
+    </div>
+    <button
+      type="button"
+      class="ck-icon"
+      [attr.aria-label]="'PDF_EDITOR_CHECK_AGAIN' | translate"
+      [title]="'PDF_EDITOR_CHECK_AGAIN' | translate"
+      [disabled]="!!text.checking()"
+      (click)="text.runCheck()"
+    >
+      <mat-icon>refresh</mat-icon>
+    </button>
+    <button
+      type="button"
+      class="ck-icon"
+      data-testid="pdf-text-check-close"
+      [attr.aria-label]="'PDF_EDITOR_PROPS_CLOSE' | translate"
+      (click)="text.checkOpen.set(false)"
+    >
+      <mat-icon>close</mat-icon>
+    </button>
+  </header>
+  <div class="ck-tabs" role="tablist">
+    @for (item of [View.Issues, View.Reading]; track item) {
+      <button
+        type="button"
+        role="tab"
+        class="ck-tab"
+        [attr.aria-selected]="view() === item"
+        [attr.data-testid]="'pdf-text-check-tab-' + item"
+        (click)="show(item)"
+      >
+        {{
+          (item === View.Issues ? 'PDF_EDITOR_CHECK_TAB_ISSUES' : 'PDF_EDITOR_CHECK_TAB_READING')
+            | translate
+        }}
+      </button>
+    }
+  </div>
+  @if (view() === View.Reading) {
+    <div class="ck-body" data-testid="pdf-text-reading">
+      <p class="ck-reading-note">
+        {{ 'PDF_EDITOR_READING_NOTE' | translate: { page: page() + 1, risky: risky() } }}
+      </p>
+      @if (!reading().length) {
+        <p class="ck-clean-hint">{{ 'PDF_EDITOR_READING_EMPTY' | translate }}</p>
+      }
+      <ol class="ck-lines dc-plain-list">
+        @for (item of reading(); track item.index) {
+          <li
+            class="ck-line"
+            data-testid="pdf-text-reading-line"
+            [class.ck-line-risk]="item.risks.length"
+          >
+            <div class="ck-line-head">
+              <span class="ck-line-no">{{ item.index + 1 }}</span>
+              <span class="ck-dir" [attr.data-dir]="item.direction">{{
+                directionKeys[item.direction] | translate
+              }}</span>
+            </div>
+            <div class="ck-line-text" [attr.dir]="item.base">{{ item.text }}</div>
+            @for (risk of item.risks; track risk) {
+              <p class="ck-risk">
+                <mat-icon aria-hidden="true">warning</mat-icon>{{ riskKeys[risk] | translate }}
+              </p>
+            }
+          </li>
+        }
+      </ol>
+    </div>
+  } @else {
+    @if (text.checking(); as progress) {
+      <div
+        class="ck-progress"
+        role="progressbar"
+        [attr.aria-valuenow]="progress.done"
+        [attr.aria-valuemax]="progress.total"
+      >
+        <i [style.width.%]="(progress.done / progress.total) * 100"></i>
+      </div>
+    }
+    <div class="ck-body">
+      @if (!text.checking() && !text.openIssues().length) {
+        <div class="ck-clean" data-testid="pdf-text-check-clean">
+          <span class="ck-clean-art" aria-hidden="true"><mat-icon>task_alt</mat-icon></span>
+          <p class="ck-clean-title">{{ 'PDF_EDITOR_CHECK_CLEAN' | translate }}</p>
+          <p class="ck-clean-hint">{{ 'PDF_EDITOR_CHECK_CLEAN_HINT' | translate }}</p>
+        </div>
+      }
+      @for (group of groups(); track group.kind) {
+        <section class="ck-group" [attr.data-testid]="'pdf-text-check-' + group.kind">
+          <button
+            type="button"
+            class="ck-group-head"
+            [attr.aria-expanded]="!closed().has(group.kind)"
+            (click)="toggle(group.kind)"
+          >
+            <span class="ck-kind-icon" aria-hidden="true"
+              ><mat-icon>{{ icon(group.kind) }}</mat-icon></span
+            >
+            <span class="ck-group-text">
+              <span class="ck-group-name">{{ label(group.kind).title | translate }}</span>
+              <span class="ck-group-hint">{{ label(group.kind).hint | translate }}</span>
+            </span>
+            <b class="ck-count">{{ group.issues.length }}</b>
+          </button>
+          @if (!closed().has(group.kind)) {
+            @if (fixable(group.issues) > 1) {
+              <button
+                type="button"
+                class="ck-fix-all"
+                [attr.data-testid]="'pdf-text-fix-all-' + group.kind"
+                (click)="text.fixAll(group.issues)"
+              >
+                <mat-icon>auto_fix_high</mat-icon>
+                {{ 'PDF_EDITOR_CHECK_FIX_ALL' | translate: { n: fixable(group.issues) } }}
+              </button>
+            }
+            <ul class="ck-list dc-plain-list">
+              @for (issue of group.issues; track issue.id) {
+                <li class="ck-item" data-testid="pdf-text-issue">
+                  <div class="ck-snippet" [attr.dir]="issue.line.dir">
+                    <span>{{ before(issue) }}</span
+                    ><mark>{{ marked(issue) }}</mark
+                    ><span>{{ after(issue) }}</span>
+                  </div>
+                  @if (issue.fixed !== null) {
+                    <div class="ck-suggest" [attr.dir]="issue.line.dir">
+                      <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+                      <span>{{ suggestion(issue) }}</span>
+                    </div>
+                  }
+                  <div class="ck-row">
+                    <span class="ck-page">{{
+                      'PDF_EDITOR_FIELDS_PAGE_SHORT' | translate: { n: issue.page + 1 }
+                    }}</span>
+                    <span class="ck-spacer"></span>
+                    <button type="button" class="ck-link" (click)="text.ignore(issue)">
+                      {{ 'PDF_EDITOR_CHECK_IGNORE' | translate }}
+                    </button>
+                    <button
+                      type="button"
+                      class="ck-link"
+                      data-testid="pdf-text-issue-edit"
+                      (click)="text.edit(issue)"
+                    >
+                      {{ 'PDF_EDITOR_CHECK_EDIT' | translate }}
+                    </button>
+                    @if (issue.fixed !== null) {
+                      <button
+                        type="button"
+                        class="ck-fix"
+                        data-testid="pdf-text-issue-fix"
+                        (click)="text.fix(issue)"
+                      >
+                        <mat-icon>auto_fix_high</mat-icon>
+                        {{ 'PDF_EDITOR_CHECK_FIX' | translate }}
+                      </button>
+                    }
+                  </div>
+                </li>
+              }
+            </ul>
+          }
+        </section>
+      }
+    </div>
+  }
+</aside>

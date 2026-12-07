@@ -1,0 +1,71 @@
+@let l = level();
+@let v = shown();
+<dc-wce-dialog [heading]="heading()" [closeLabel]="'WORD_EDITOR_CLOSE' | translate" testId="list-dialog" [width]="560" [full]="true" (closed)="closed.emit()">
+  @if (multi()) {
+    <section class="wce-group" aria-labelledby="ld-level">
+      <h3 id="ld-level">{{ 'WORD_EDITOR_LIST_LEVEL' | translate }}</h3>
+      <dc-wce-segmented [label]="'WORD_EDITOR_LIST_LEVEL' | translate" [options]="levelOptions" [value]="index()" (changed)="index.set($event)" />
+    </section>
+  }
+
+  <section class="wce-group" aria-labelledby="ld-format">
+    <h3 id="ld-format">{{ (l.format === 'bullet' ? 'WORD_EDITOR_LIST_SYMBOL' : 'WORD_EDITOR_LIST_FORMAT') | translate }}</h3>
+    @if (request().gallery === Gallery.Bullet) {
+      <div class="wce-glyphs" role="group" [attr.aria-label]="'WORD_EDITOR_LIST_SYMBOL' | translate">
+        @for (g of glyphs; track g; let i = $index) {
+          <dc-wce-button class="wce-glyph" variant="plain" [label]="g" [pressed]="l.text === g" [testId]="'list-glyph-' + i" (click)="update({ text: g })">{{ g }}</dc-wce-button>
+        }
+      </div>
+      <dc-wce-text-field [caption]="'WORD_EDITOR_LIST_SYMBOL' | translate" [label]="'WORD_EDITOR_LIST_SYMBOL' | translate" testId="list-symbol" [maxLength]="2" [value]="l.text" (valueChange)="$event && update({ text: $event })" />
+    } @else {
+      <div class="wce-grid2">
+        <dc-wce-dropdown [label]="'WORD_EDITOR_LIST_FORMAT' | translate" testId="list-format" [options]="formatOptions" [value]="l.format" (changed)="setFormat($event)" />
+        <dc-wce-text-field type="number" dir="ltr" inputMode="numeric" [caption]="'WORD_EDITOR_LIST_START' | translate" [label]="'WORD_EDITOR_LIST_START' | translate" testId="list-start" [value]="l.start" (committed)="setNumber(Field.Start, $event)" />
+      </div>
+      <dc-wce-text-field [caption]="'WORD_EDITOR_LIST_TEXT' | translate" [label]="'WORD_EDITOR_LIST_TEXT' | translate" testId="list-text" [value]="l.text" (valueChange)="update({ text: $event })" />
+      @if (multi() && index() > 0) {
+        <div class="wce-grid2">
+          <dc-wce-dropdown [label]="'WORD_EDITOR_LIST_INCLUDE' | translate" [placeholder]="'WORD_EDITOR_LIST_INCLUDE' | translate" testId="list-include" [options]="includeOptions()" [value]="0" (changed)="include($event)" />
+          <dc-wce-dropdown [label]="'WORD_EDITOR_LIST_RESTART_AFTER' | translate" testId="list-restart-after" [options]="restartOptions()" [value]="l.restart ?? -1" (changed)="update({ restart: $event < 0 ? null : $event })" />
+        </div>
+      }
+      @if (multi()) {
+        <div class="wce-row">
+          <dc-wce-checkbox testId="list-legal" [checked]="l.legal" (checkedChange)="update({ legal: $event })">{{ 'WORD_EDITOR_LIST_LEGAL' | translate }}</dc-wce-checkbox>
+          <dc-wce-dropdown class="wce-grow" [label]="'WORD_EDITOR_LIST_LINK_STYLE' | translate" testId="list-link-style" [options]="styleOptions()" [value]="l.style ?? ''" (changed)="update({ style: $event || null })" />
+        </div>
+      }
+    }
+  </section>
+
+  <section class="wce-group" aria-labelledby="ld-look">
+    <h3 id="ld-look">{{ 'WORD_EDITOR_FONT' | translate }}</h3>
+    <div class="wce-row">
+      <dc-wce-dropdown class="wce-grow" [label]="'WORD_EDITOR_FONT' | translate" testId="list-font" [options]="fontOptions()" [value]="l.font ?? ''" (changed)="update({ font: $event || null })" />
+      <dc-wce-icon-button icon="bold" [label]="'WORD_EDITOR_BOLD' | translate" testId="list-bold" [pressed]="l.bold" (click)="update({ bold: !l.bold })" />
+      <dc-wce-checkbox testId="list-color-on" [checked]="!!l.color" (checkedChange)="setColor($event)">{{ 'WORD_EDITOR_FONT_COLOR' | translate }}</dc-wce-checkbox>
+      @if (l.color) { <dc-wce-color-field [label]="'WORD_EDITOR_FONT_COLOR' | translate" testId="list-color" [value]="'#' + l.color" (changed)="update({ color: color($event) })" /> }
+    </div>
+  </section>
+
+  <section class="wce-group" aria-labelledby="ld-pos">
+    <h3 id="ld-pos">{{ 'WORD_EDITOR_LIST_POSITION' | translate }}</h3>
+    <dc-wce-segmented [label]="'WORD_EDITOR_ALIGNMENT' | translate" [options]="alignOptions" [value]="l.align" (changed)="update({ align: $event })" />
+    <div class="wce-grid3">
+      <dc-wce-text-field type="number" dir="ltr" inputMode="decimal" [step]="0.01" [caption]="'WORD_EDITOR_LIST_ALIGNED_AT' | translate" [label]="'WORD_EDITOR_LIST_ALIGNED_AT' | translate" testId="list-aligned-at" [value]="v.at" (committed)="setNumber(Field.At, $event)" />
+      <dc-wce-text-field type="number" dir="ltr" inputMode="decimal" [step]="0.01" [caption]="'WORD_EDITOR_LIST_INDENT_AT' | translate" [label]="'WORD_EDITOR_LIST_INDENT_AT' | translate" testId="list-indent-at" [value]="v.indent" (committed)="setNumber(Field.Indent, $event)" />
+      <dc-wce-dropdown [label]="'WORD_EDITOR_LIST_SUFFIX' | translate" testId="list-suffix" [options]="suffixOptions" [value]="l.suffix" (changed)="update({ suffix: $event })" />
+    </div>
+  </section>
+
+  <ol class="wce-preview" data-testid="list-preview" [attr.aria-label]="'WORD_EDITOR_PREVIEW' | translate">
+    @for (p of preview(); track $index) {
+      <li [style.padding-inline-start.px]="p.indent"><span class="wce-num" [style.color]="p.color" [style.font-family]="p.font" [style.font-weight]="p.bold ? 700 : 400">{{ p.label }}</span><span class="wce-bar"></span></li>
+    }
+  </ol>
+
+  <div dialog-footer class="wce-foot">
+    <dc-wce-button testId="list-cancel" (click)="closed.emit()">{{ 'WORD_EDITOR_CANCEL' | translate }}</dc-wce-button>
+    <dc-wce-button variant="primary" testId="list-save" (click)="save()">{{ 'WORD_EDITOR_APPLY' | translate }}</dc-wce-button>
+  </div>
+</dc-wce-dialog>

@@ -1,0 +1,312 @@
+@use 'sass:meta';
+
+/*
+ * The document surface and its fields, drawn by the engine. Like the main sheet, every rule sits under
+ * :where(.wce-root) so component styles keep winning, and colours come from the --wce-* tokens.
+ */
+:where(.wce-root) {
+  /* ---- document ---- */
+  /*
+   * The document surface, drawn by the engine. Pages, lines, carets, fields and handles are placed at
+   * physical page coordinates the engine computes (scene maths), so left/right/top stay physical here.
+   * Paper colours come from the --wce-paper and --doc-* tokens and stay the same in dark mode.
+   */
+  .dx-pages {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    width: max-content;
+    min-width: 100%;
+  }
+  /* Balloons are laid out in physical page coordinates on the left of the pages. */
+  .wce-surface.wce-with-balloons .dx-pages {
+    padding-left: 268px;
+  }
+  /* Focus mode hides the balloons, so their column goes too. */
+  &.wce-focus .wce-surface.wce-with-balloons .dx-pages {
+    padding-left: 0;
+  }
+  .dx-holder {
+    position: relative;
+    flex: none;
+    // Pages away from the viewport skip style, layout and paint (holders have explicit sizes).
+    content-visibility: auto;
+    contain-intrinsic-size: auto 794px 1123px;
+  }
+  /* A page the engine has laid out ahead keeps its layout, so scrolling it into view costs none. */
+  .dx-holder[data-warm] {
+    content-visibility: visible;
+  }
+  .dx-page {
+    position: absolute;
+    inset-block-start: 0;
+    left: 0;
+    transform-origin: top left;
+    background: var(--wce-paper);
+    color: var(--wce-paper-ink);
+    border-radius: 2px;
+    box-shadow: var(--wce-shadow-page);
+    overflow: hidden;
+    cursor: text;
+    direction: ltr;
+  }
+  .dx-content,
+  .dx-overlay {
+    position: absolute;
+    inset: 0;
+  }
+  .dx-overlay {
+    pointer-events: none;
+    z-index: 3;
+  }
+  .dx-line {
+    position: absolute;
+    white-space: pre;
+    text-align: start;
+  }
+  .dx-dim {
+    opacity: 0.55;
+  }
+  /* Kashidas and line-end hyphens are drawn, not stored: the text and its offsets stay the model's. */
+  .dx-kash::after {
+    content: attr(data-k);
+  }
+  .dx-hy::after {
+    content: '-';
+  }
+  .dx-lnnum {
+    position: absolute;
+    white-space: pre;
+    text-align: end;
+    user-select: none;
+  }
+  .dx-rect {
+    position: absolute;
+    box-sizing: border-box;
+  }
+  .dx-tab {
+    vertical-align: baseline;
+  }
+  /* Content controls: a light box like Word's, and a pointer where a click fills them. */
+  .dx-ctl {
+    background: color-mix(in oklab, var(--wce-doc-accent) 10%, transparent);
+    border-radius: 2px;
+    cursor: pointer;
+  }
+  .dx-ctl:hover,
+  .dx-ctl:focus-visible {
+    background: color-mix(in oklab, var(--wce-doc-accent) 18%, transparent);
+  }
+  /* A PDF export draws the page as printed: no editing highlights (the export root carries the class itself). */
+  &.dx-exporting :is(.dx-ctl, .dx-ph, .dx-cm) {
+    background: none;
+    outline: none;
+  }
+  @include meta.load-css('word-contract-editor.document-text');
+  @include meta.load-css('word-contract-editor.document-tables');
+  @include meta.load-css('word-contract-editor.document-objects');
+  @include meta.load-css('word-contract-editor.document-rulers');
+  @include meta.load-css('word-contract-editor.document-fields');
+
+  @include meta.load-css('word-contract-editor.document-handles');
+  /* ---- view modes ---- */
+  /*
+   * Web layout, draft view and read mode lay the body out as slices of one surface (the engine's
+   * flowing layout): the slices meet with no gap or shadow, so they read as one continuous sheet.
+   * Signature fields are placed on printed pages and are shown in print layout only.
+   */
+  .dx-pages:is([data-view='web'], [data-view='draft']),
+  .dx-reading[data-reading='scroll'] .dx-pages {
+    gap: 0;
+    padding-block: 12px;
+  }
+  .dx-pages:is([data-view='web'], [data-view='draft']) .dx-page,
+  .dx-reading[data-reading='scroll'] .dx-page {
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .dx-pages:is([data-view='web'], [data-view='draft']) .dx-field,
+  .dx-reading .dx-field {
+    display: none;
+  }
+  /* Draft view: pictures become outlined placeholders, floating objects are left out, and page and section breaks show as dotted rules. */
+  .dx-pages[data-view='draft'] .dx-atom {
+    outline: 1px dashed var(--wce-line-strong);
+    outline-offset: -1px;
+  }
+  .dx-pages[data-view='draft'] .dx-atom > * {
+    visibility: hidden;
+  }
+  .dx-pages[data-view='draft'] .dx-anchor {
+    display: none;
+  }
+  .dx-pages[data-view='draft'] .dx-holder[data-break] {
+    border-block-start: 2px dotted var(--wce-line-strong);
+  }
+  .dx-pages[data-view='draft'] .dx-line:is([data-mark='page'], [data-mark='section'])::after {
+    content: attr(data-mark-label);
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 100%;
+    translate: 0 -50%;
+    margin-inline-start: 6px;
+    padding: 0 6px;
+    border-block: 1px dotted currentColor;
+    color: var(--wce-doc-accent);
+    font: var(--fs-10)/1.4 var(--wce-font-ui);
+    white-space: nowrap;
+    pointer-events: none;
+    user-select: none;
+  }
+  /* Multiple Pages: pages wrap side by side, as many as fit across. */
+  .dx-pages.dx-multi {
+    flex-flow: row wrap;
+    justify-content: center;
+    align-content: flex-start;
+    width: auto;
+  }
+  /* Book view: two columns, with page 1 alone in the second one (the first in right-to-left text). */
+  .dx-pages.dx-multi.dx-book {
+    justify-content: flex-start;
+    width: var(--dx-book-w);
+    min-width: 0;
+    margin-inline: auto;
+  }
+  .dx-pages.dx-book > .dx-holder:first-child {
+    margin-inline-start: var(--dx-book-page);
+  }
+  /* Side to Side: the pages stand in one row and the area scrolls sideways, a page snapping into place. */
+  .dx-pages.dx-side {
+    flex-flow: row nowrap;
+    justify-content: safe center;
+    align-items: flex-start;
+    padding-inline: 16px;
+  }
+  /* Hide white space: the pages touch, separated by a hairline instead of a gap. */
+  .dx-pages.dx-tight {
+    gap: 0;
+  }
+  .dx-pages.dx-tight .dx-page {
+    border-radius: 0;
+    box-shadow: none;
+    outline: 1px solid var(--wce-line);
+  }
+  /* Read mode: the page area covers the editor; screens snap into place when they turn. */
+  .wce-surface.dx-reading,
+  .dx-reading {
+    position: fixed;
+    inset: 0;
+    z-index: var(--wce-z-reading);
+    padding: 56px 16px 16px;
+    overflow: auto;
+    background: var(--wce-canvas);
+    touch-action: pan-y;
+  }
+  .dx-reading > :is(.dx-ruler, dc-wce-comment-balloons) {
+    display: none;
+  }
+  .wce-surface.dx-reading .dx-pages {
+    padding-left: 0;
+  }
+  .dx-reading[data-reading='paged'] {
+    scroll-snap-type: y mandatory;
+    scrollbar-width: none;
+  }
+  .dx-reading[data-reading='paged'] .dx-holder {
+    scroll-snap-align: center;
+  }
+  .dx-reading .dx-page {
+    cursor: default;
+  }
+  /* Read mode's page colour tints the screen only; the document keeps its own colours. */
+  .dx-reading[data-read-color='sepia'] {
+    background: var(--wce-read-sepia-desk);
+  }
+  .dx-reading[data-read-color='sepia'] .dx-pages {
+    filter: sepia(0.55);
+  }
+  .dx-reading[data-read-color='inverse'] {
+    background: var(--wce-read-inverse-desk);
+  }
+  .dx-reading[data-read-color='inverse'] .dx-pages {
+    filter: invert(1) hue-rotate(180deg);
+  }
+  /* Line focus: everything but the lines being read sits under a shade. */
+  .dx-read-shade {
+    position: fixed;
+    z-index: 2;
+    background: var(--wce-read-shade);
+    pointer-events: none;
+    transition:
+      top var(--dur-fast),
+      height var(--dur-fast);
+  }
+  .dx-syl-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .dx-syl {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    margin: -1.5px;
+    border-radius: 50%;
+    background: var(--wce-read-syllable);
+    opacity: 0.75;
+  }
+  /* Split window: the page area and a second pane share the stage, top and bottom, around a divider. */
+  .dx-split {
+    flex-direction: column;
+  }
+  .dx-split > .wce-surface:not(.dx-split-pane) {
+    flex: none;
+    height: var(--dx-split-top, 50%);
+    min-height: 0;
+  }
+  .dx-split > .dx-split-pane {
+    flex: 1;
+    min-height: 0;
+  }
+  .dx-split-bar {
+    position: relative;
+    flex: none;
+    height: 8px;
+    border-block: 1px solid var(--wce-line);
+    background: var(--wce-panel);
+    cursor: row-resize;
+    touch-action: none;
+  }
+  .dx-split-bar:focus-visible {
+    outline: 2px solid var(--wce-accent);
+    outline-offset: -2px;
+  }
+  .dx-split-close {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-end: 12px;
+    width: 22px;
+    height: 22px;
+    translate: 0 -50%;
+    padding: 0;
+    border: 1px solid var(--wce-line);
+    border-radius: 50%;
+    background: var(--wce-surface);
+    color: var(--wce-ink);
+    cursor: pointer;
+  }
+  .dx-split-close::before {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    background: currentColor;
+    -webkit-mask: url('/assets/images/icons/word-contract-editor/x.svg') center / contain no-repeat;
+    mask: url('/assets/images/icons/word-contract-editor/x.svg') center / contain no-repeat;
+  }
+  .dx-split-close:hover,
+  .dx-split-close:focus-visible {
+    border-color: var(--wce-line-strong);
+    background: var(--wce-chip);
+  }
+}

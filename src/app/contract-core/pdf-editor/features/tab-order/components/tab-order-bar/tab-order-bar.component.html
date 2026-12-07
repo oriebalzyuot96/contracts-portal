@@ -1,0 +1,59 @@
+@if (tabOrder.offered()) {
+  <div class="to-bar" data-testid="pdf-tab-order-bar">
+    <button
+      type="button"
+      class="to-chip"
+      data-testid="pdf-tab-order-toggle"
+      [class.to-chip-on]="context.tabOrderOn()"
+      [attr.aria-pressed]="context.tabOrderOn()"
+      (click)="tabOrder.toggle()"
+    >
+      <mat-icon aria-hidden="true">pin</mat-icon>
+      {{ 'PDF_EDITOR_TAB_ORDER' | translate }}
+    </button>
+    @if (context.tabOrderOn()) {
+      <div class="to-actions">
+        <button
+          type="button"
+          class="to-btn"
+          data-testid="pdf-tab-order-reading"
+          (click)="tabOrder.orderByReading()"
+        >
+          {{ 'PDF_EDITOR_TAB_ORDER_BY_READING' | translate }}
+        </button>
+        <button
+          type="button"
+          class="to-btn"
+          data-testid="pdf-tab-order-up"
+          [disabled]="!tabOrder.canMoveUp()"
+          [attr.aria-label]="'PDF_EDITOR_TAB_ORDER_UP' | translate"
+          [title]="'PDF_EDITOR_TAB_ORDER_UP' | translate"
+          (click)="tabOrder.moveSelected(-1)"
+        >
+          <mat-icon aria-hidden="true">arrow_upward</mat-icon>
+        </button>
+        <button
+          type="button"
+          class="to-btn"
+          data-testid="pdf-tab-order-down"
+          [disabled]="!tabOrder.canMoveDown()"
+          [attr.aria-label]="'PDF_EDITOR_TAB_ORDER_DOWN' | translate"
+          [title]="'PDF_EDITOR_TAB_ORDER_DOWN' | translate"
+          (click)="tabOrder.moveSelected(1)"
+        >
+          <mat-icon aria-hidden="true">arrow_downward</mat-icon>
+        </button>
+        <button
+          type="button"
+          class="to-btn"
+          data-testid="pdf-tab-order-reset"
+          [disabled]="!tabOrder.hasExplicit()"
+          (click)="tabOrder.reset()"
+        >
+          {{ 'PDF_EDITOR_TAB_ORDER_RESET' | translate }}
+        </button>
+      </div>
+      <p class="to-hint">{{ 'PDF_EDITOR_TAB_ORDER_HINT' | translate }}</p>
+    }
+  </div>
+}

@@ -1,0 +1,25 @@
+{
+  "product": "Digital Contracts OCR",
+  "bundleId": "dc-ocr-baseline-v1",
+  "order": ["detector", "arabic", "latin"],
+  "slots": {
+    "detector": {
+      "file": "dc-ocr-detector.bin",
+      "alphabet": null,
+      "role": "contract-page-text-regions",
+      "summary_ar": "تحديد مناطق النص في صفحات العقد والمرفقات"
+    },
+    "arabic": {
+      "file": "dc-ocr-recognizer-ar.bin",
+      "alphabet": "dc-ocr-alphabet-ar.json",
+      "role": "contract-arabic-clauses",
+      "summary_ar": "قراءة البنود والجداول والنص العربي في العقود"
+    },
+    "latin": {
+      "file": "dc-ocr-recognizer-en.bin",
+      "alphabet": "dc-ocr-alphabet-en.json",
+      "role": "contract-latin-english-clauses",
+      "summary_ar": "قراءة النص اللاتيني والإنجليزي في العقود"
+    }
+  }
+}

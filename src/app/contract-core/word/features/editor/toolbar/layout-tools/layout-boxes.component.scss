@@ -1,0 +1,20 @@
+.wce-boxes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 6px 12px;
+  padding: 6px 14px;
+  border-block-end: 1px solid var(--wce-line);
+  background: var(--wce-accent-soft);
+  font-size: var(--fs-13);
+}
+.wce-boxes-title {
+  align-self: center;
+  font-weight: 600;
+}
+.wce-box {
+  width: 92px;
+}
+.wce-boxes-gap {
+  flex: 1;
+}

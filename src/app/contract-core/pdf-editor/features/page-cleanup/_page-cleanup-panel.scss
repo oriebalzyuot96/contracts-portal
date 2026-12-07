@@ -1,0 +1,166 @@
+@use '../editor-port/feature-panel' as panel;
+@use '../editor-port/dialog-content' as content;
+@use '../editor-port/page-tool-blocks' as blocks;
+
+// The look shared by the page cleanup dialogs (blank pages, crop, resize).
+@mixin shell($width: 560px) {
+  .pc-scrim {
+    @include panel.scrim;
+  }
+
+  .pc-dialog {
+    @include panel.dialog($width);
+  }
+
+  .pc-head {
+    @include panel.head;
+  }
+
+  .pc-title {
+    @include panel.title;
+  }
+
+  .pc-close {
+    @include panel.icon-button;
+  }
+
+  .pc-text,
+  .pc-hint {
+    @include panel.body-text;
+  }
+
+  .pc-hint {
+    font-size: var(--fs-12);
+    color: var(--text-muted);
+  }
+
+  .pc-body {
+    @include blocks.split-body;
+  }
+
+  .pc-form {
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .pc-card {
+    @include content.section-card;
+  }
+
+  .pc-card-head {
+    @include blocks.card-head;
+  }
+
+  .pc-card-title {
+    @include content.section-title;
+  }
+
+  .pc-field {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .pc-group {
+    display: grid;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .pc-group > legend {
+    @include blocks.legend-title;
+  }
+
+  .pc-label {
+    @include panel.label;
+    margin: 0;
+    padding: 0;
+  }
+
+  .pc-input {
+    @include panel.input;
+  }
+
+  .pc-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    > label {
+      flex: 1 1 auto;
+      font-size: var(--fs-13);
+    }
+  }
+
+  .pc-pair {
+    @include blocks.pair;
+  }
+
+  // A check box with its label and an explanation underneath, as one row.
+  .pc-check {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 12px;
+    row-gap: 2px;
+    align-items: start;
+
+    .pc-hint {
+      grid-column: 2;
+    }
+  }
+
+  .pc-choice {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: var(--fs-14);
+    font-weight: 600;
+    color: var(--text-strong);
+    cursor: pointer;
+  }
+
+  .pc-check > .pc-choice {
+    display: contents;
+  }
+
+  .pc-error {
+    @include panel.notice;
+    @include panel.tone-danger;
+  }
+
+  .pc-warning {
+    @include panel.notice;
+    @include panel.tone-warning;
+  }
+
+  .pc-info {
+    @include panel.notice;
+    @include panel.tone-info;
+  }
+
+  .pc-footer {
+    @include panel.footer;
+  }
+
+  .pc-btn {
+    @include panel.button;
+  }
+
+  .pc-btn-primary {
+    @include panel.button-primary;
+  }
+
+  .pc-preview {
+    @include blocks.preview-column;
+  }
+
+  .pc-caption {
+    @include blocks.badge;
+    block-size: auto;
+    min-block-size: 24px;
+    padding-block: 2px;
+    padding-inline: 10px;
+    font-weight: 600;
+  }
+}

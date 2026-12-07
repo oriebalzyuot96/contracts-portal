@@ -1,0 +1,487 @@
+@let menus =
+  {
+    symbols: symbolMenu,
+    stamp: stampMenu,
+    table: tableMenu,
+    link: linkMenu,
+    note: noteMenu,
+    ink: penMenu,
+    shape: shapeMenu,
+    wordCount: countMenu,
+    clause: clauseMenu,
+    dictateLang: langMenu,
+  };
+
+<section
+  class="tt"
+  data-testid="pdf-text-toolbar"
+  [attr.aria-label]="'PDF_EDITOR_RIBBON' | translate"
+  [attr.aria-busy]="text.applying()"
+>
+  <div class="tt-bar">
+    <div class="tt-mode" data-testid="pdf-ribbon-mode">
+      <mat-icon aria-hidden="true">edit_note</mat-icon>
+      <span class="tt-mode-name">{{ 'PDF_EDITOR_RIBBON_MODE' | translate }}</span>
+      @if (text.pending()) {
+        <b
+          class="tt-pending"
+          data-testid="pdf-ribbon-pending"
+          role="status"
+          [attr.aria-label]="'PDF_EDITOR_RIBBON_PENDING' | translate: { n: text.pending() }"
+          [matTooltip]="'PDF_EDITOR_RIBBON_PENDING' | translate: { n: text.pending() }"
+          >{{ text.pending() }}</b
+        >
+      }
+    </div>
+
+    @if (!askDiscard()) {
+      <div
+        class="tt-tabs"
+        role="tablist"
+        [attr.aria-label]="'PDF_EDITOR_RIBBON_TABS' | translate"
+        (keydown)="onTabKey($event)"
+      >
+        @for (t of tabs(); track t.key) {
+          <button
+            type="button"
+            role="tab"
+            class="tt-tab"
+            [id]="'tt-tab-' + t.key"
+            [attr.data-tab]="t.key"
+            [attr.data-testid]="'pdf-ribbon-tab-' + t.key"
+            [attr.aria-selected]="tab() === t.key"
+            aria-controls="tt-panel"
+            [attr.aria-keyshortcuts]="'Alt+' + ($index + 1)"
+            [tabIndex]="tab() === t.key ? 0 : -1"
+            [matTooltip]="(t.label | translate) + ' (Alt+' + ($index + 1) + ')'"
+            (click)="selectTab(t.key)"
+          >
+            {{ t.label | translate }}
+          </button>
+        }
+      </div>
+    }
+
+    <div class="tt-end">
+      @if (askDiscard()) {
+        <span class="tt-ask" role="alert">{{
+          'PDF_EDITOR_TEXT_DISCARD_ASK' | translate: { n: text.pending() + text.addedPages().length }
+        }}</span>
+        <button type="button" class="tt-plain" (click)="askDiscard.set(false)">
+          {{ 'PDF_EDITOR_SIZE_CANCEL' | translate }}
+        </button>
+        <button
+          type="button"
+          class="tt-plain tt-plain-danger"
+          data-testid="pdf-text-discard-yes"
+          (click)="discard()"
+        >
+          {{ 'PDF_EDITOR_TEXT_DISCARD' | translate }}
+        </button>
+      } @else {
+        <button
+          type="button"
+          class="tt-plain tt-ghost"
+          data-testid="pdf-text-close"
+          [matTooltip]="
+            (text.pending() ? 'PDF_EDITOR_RIBBON_IGNORE_HINT' : 'PDF_EDITOR_RIBBON_CLOSE_HINT')
+              | translate
+          "
+          (click)="tryClose()"
+        >
+          {{ (text.pending() ? 'PDF_EDITOR_RIBBON_IGNORE' : 'PDF_EDITOR_TEXT_DONE') | translate }}
+        </button>
+        <button
+          type="button"
+          class="tt-apply"
+          data-testid="pdf-text-apply"
+          [disabled]="!text.pending() || text.applying()"
+          (click)="text.apply()"
+        >
+          <mat-icon aria-hidden="true">{{ text.applying() ? 'hourglass_top' : 'check' }}</mat-icon>
+          <span>{{ 'PDF_EDITOR_TEXT_APPLY' | translate: { n: text.pending() } }}</span>
+        </button>
+        @if (text.applyProgress() !== null) {
+          <progress
+            class="tt-apply-progress"
+            data-testid="pdf-text-apply-progress"
+            max="1"
+            [value]="text.applyProgress() ?? 0"
+            [attr.aria-label]="'PDF_EDITOR_TEXT_APPLY' | translate"
+          ></progress>
+        }
+      }
+    </div>
+  </div>
+
+  <div
+    #row
+    id="tt-panel"
+    class="tt-row"
+    role="tabpanel"
+    data-testid="pdf-ribbon-row"
+    [attr.aria-labelledby]="'tt-tab-' + tab()"
+  >
+    <div
+      class="tt-tools"
+      role="toolbar"
+      [attr.aria-label]="'PDF_EDITOR_RIBBON_TOOLS' | translate"
+      (keydown)="onToolsKey($event)"
+    >
+      @for (group of groups(); track group.id) {
+        <div
+          class="tt-group"
+          role="group"
+          [attr.data-group]="group.id"
+          [class.tt-group-empty]="group.tools[0].index >= fit().visible"
+          [attr.aria-label]="group.label | translate"
+        >
+          <div class="tt-group-tools">
+            @for (item of group.tools; track item.tool.id) {
+              @let tool = item.tool;
+              @let hidden = item.index >= fit().visible;
+              <div
+                class="tt-tool"
+                [attr.data-tool]="tool.id"
+                [class.tt-tool-hidden]="hidden"
+                [class.tt-labelled]="fit().labels && !tool.iconOnly"
+                [attr.aria-hidden]="hidden || null"
+              >
+                <button
+                  type="button"
+                  class="tt-btn tt-tool-btn"
+                  [attr.data-testid]="hidden ? null : tool.testId"
+                  [class.tt-on]="tool.pressed && !tool.live"
+                  [class.tt-live-btn]="tool.live"
+                  [attr.aria-pressed]="tool.pressed ?? null"
+                  [attr.aria-label]="tool.label | translate"
+                  [disabled]="tool.disabled"
+                  [tabIndex]="hidden ? -1 : 0"
+                  [matMenuTriggerFor]="tool.menu ? menus[tool.menu] : null"
+                  [matTooltip]="(tool.hint | translate) + (tool.keys ?? '')"
+                  (mousedown)="toolDown(tool, $event)"
+                  (menuOpened)="menuOpened(tool)"
+                  (menuClosed)="menuClosed()"
+                  (click)="run(tool)"
+                >
+                  <mat-icon aria-hidden="true">{{ tool.icon }}</mat-icon>
+                  @if (!tool.iconOnly) {
+                    <span class="tt-tool-label">{{ tool.label | translate }}</span>
+                  }
+                  @if (tool.badge) {
+                    <b class="tt-badge">{{ tool.badge }}</b>
+                  }
+                </button>
+              </div>
+            }
+          </div>
+          <span class="tt-group-name" aria-hidden="true">{{ group.label | translate }}</span>
+        </div>
+      }
+    </div>
+    @if (overflow().length) {
+      <button
+        type="button"
+        class="tt-btn tt-more"
+        data-testid="pdf-ribbon-more"
+        [matMenuTriggerFor]="moreMenu"
+        [attr.aria-label]="'PDF_EDITOR_RIBBON_MORE' | translate"
+        [matTooltip]="'PDF_EDITOR_RIBBON_MORE' | translate"
+      >
+        <mat-icon aria-hidden="true">more_horiz</mat-icon>
+      </button>
+    }
+  </div>
+
+  @if (tab() === 'text') {
+    <dc-pdf-ribbon-format class="tt-format" />
+  }
+
+  @if (text.listening()) {
+    <div class="tt-live" role="status" aria-live="polite">
+      <span class="tt-live-dot" aria-hidden="true"></span>
+      <span>{{ text.heard() || ('PDF_EDITOR_DICTATE_LISTENING' | translate) }}</span>
+    </div>
+  }
+  @if (text.dictationError(); as error) {
+    <div class="tt-live tt-live-error" role="alert">
+      <mat-icon aria-hidden="true">mic_off</mat-icon>
+      <span>{{ error | translate }}</span>
+    </div>
+  }
+
+  @if (emojiOpen()) {
+    <dc-wce-emoji-picker
+      [open]="emojiOpen()"
+      [anchor]="emojiAnchor()"
+      (picked)="insertEmoji($event)"
+      (closed)="closeEmoji()"
+    />
+  }
+</section>
+
+<input
+  #file
+  class="tt-file"
+  type="file"
+  tabindex="-1"
+  aria-hidden="true"
+  data-testid="pdf-insert-image-file"
+  accept="image/png,image/jpeg,image/gif,image/webp"
+  (change)="pickImage($event)"
+/>
+
+<mat-menu #moreMenu="matMenu" xPosition="before">
+  @for (tool of overflow(); track tool.id) {
+    <button
+      mat-menu-item
+      [attr.data-testid]="'pdf-ribbon-more-' + tool.id"
+      [disabled]="tool.disabled"
+      [matMenuTriggerFor]="tool.menu ? menus[tool.menu] : null"
+      (menuOpened)="menuOpened(tool)"
+      (mousedown)="toolDown(tool, $event)"
+      (click)="run(tool)"
+    >
+      <mat-icon aria-hidden="true">{{ tool.icon }}</mat-icon>
+      <span>{{ tool.label | translate }}</span>
+      @if (tool.badge) {
+        <b class="tt-badge tt-badge-menu">{{ tool.badge }}</b>
+      }
+    </button>
+  }
+</mat-menu>
+
+<mat-menu #clauseMenu="matMenu">
+  @for (item of fmt.clauseStyles; track item.key) {
+    <button
+      mat-menu-item
+      [attr.data-testid]="'pdf-clause-' + item.key"
+      (click)="fmt.clause(item.key)"
+    >
+      <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
+      <span>{{ item.label | translate }}</span>
+    </button>
+  }
+</mat-menu>
+
+<mat-menu #symbolMenu="matMenu">
+  <div
+    class="tt-symbols"
+    role="group"
+    [attr.aria-label]="'PDF_EDITOR_SYMBOLS' | translate"
+    (click)="$event.stopPropagation()"
+  >
+    @for (symbol of symbols; track symbol) {
+      <button
+        type="button"
+        class="tt-symbol"
+        [attr.data-testid]="'pdf-text-symbol-' + $index"
+        [attr.aria-label]="symbol"
+        (click)="insertSymbol(symbol)"
+      >
+        {{ symbol }}
+      </button>
+    }
+  </div>
+</mat-menu>
+
+<mat-menu #stampMenu="matMenu">
+  @for (kind of stampKinds; track kind) {
+    <button mat-menu-item [attr.data-testid]="'pdf-stamp-' + kind" (click)="addStamp(kind)">
+      <span class="tt-stamp-dot" [style.--tt-dot]="stampColors[kind]" aria-hidden="true"></span>
+      <span>{{ 'PDF_EDITOR_STAMP_' + kind | translate }}</span>
+    </button>
+  }
+</mat-menu>
+
+<mat-menu #tableMenu="matMenu">
+  <div
+    class="tt-grid"
+    (click)="$event.stopPropagation()"
+    (mouseleave)="gridHover.set({ r: 0, c: 0 })"
+  >
+    <p class="tt-menu-label tt-grid-label">
+      {{
+        gridHover().r && gridHover().c
+          ? gridHover().r + ' × ' + gridHover().c
+          : ('PDF_EDITOR_INSERT_TABLE' | translate)
+      }}
+    </p>
+    @for (r of gridRange; track r) {
+      <div class="tt-grid-row">
+        @for (c of gridRange; track c) {
+          <button
+            type="button"
+            class="tt-grid-cell"
+            [attr.data-testid]="'pdf-table-' + r + 'x' + c"
+            [class.tt-grid-on]="r <= gridHover().r && c <= gridHover().c"
+            [attr.aria-label]="r + ' × ' + c"
+            (mouseenter)="gridHover.set({ r, c })"
+            (focus)="gridHover.set({ r, c })"
+            (click)="insertTable(r, c)"
+          ></button>
+        }
+      </div>
+    }
+  </div>
+</mat-menu>
+
+<mat-menu #linkMenu="matMenu">
+  <form
+    class="tt-link-form"
+    (click)="$event.stopPropagation()"
+    (submit)="$event.preventDefault(); addLink(linkInput.value)"
+  >
+    <label class="tt-menu-label" for="tt-link-input">{{
+      'PDF_EDITOR_LINK_ADDRESS' | translate
+    }}</label>
+    <input
+      #linkInput
+      id="tt-link-input"
+      class="tt-link-input"
+      type="text"
+      dir="ltr"
+      inputmode="url"
+      data-testid="pdf-link-input"
+      placeholder="https://"
+      (keydown)="$event.stopPropagation()"
+    />
+    @if (linkError()) {
+      <span class="tt-link-error" role="alert">{{ 'PDF_EDITOR_LINK_INVALID' | translate }}</span>
+    }
+    <button type="submit" class="tt-apply" data-testid="pdf-link-add">
+      <mat-icon aria-hidden="true">add_link</mat-icon
+      ><span>{{ 'PDF_EDITOR_LINK_ADD' | translate }}</span>
+    </button>
+  </form>
+  <form
+    class="tt-link-form tt-link-page"
+    (click)="$event.stopPropagation()"
+    (submit)="$event.preventDefault(); addPageLink(linkPage.valueAsNumber)"
+  >
+    <label class="tt-menu-label" for="tt-link-page">{{ 'PDF_EDITOR_LINK_PAGE' | translate }}</label>
+    <input
+      #linkPage
+      id="tt-link-page"
+      class="tt-link-input"
+      type="number"
+      dir="ltr"
+      inputmode="numeric"
+      min="1"
+      data-testid="pdf-link-page"
+      [max]="pagesCount()"
+      [value]="currentPage() + 1"
+      (keydown)="$event.stopPropagation()"
+    />
+    <button type="submit" class="tt-apply" data-testid="pdf-link-page-add">
+      <mat-icon aria-hidden="true">link</mat-icon
+      ><span>{{ 'PDF_EDITOR_LINK_PAGE_ADD' | translate }}</span>
+    </button>
+  </form>
+</mat-menu>
+
+<mat-menu #noteMenu="matMenu">
+  <div class="tt-pen" (click)="$event.stopPropagation()">
+    <p class="tt-menu-label">{{ 'PDF_EDITOR_NOTE_PICK_COLOR' | translate }}</p>
+    <div class="tt-dots">
+      @for (color of noteColors; track color) {
+        <button
+          type="button"
+          class="tt-dot tt-dot-square"
+          [style.--tt-dot]="color"
+          [attr.aria-label]="color"
+          [attr.data-testid]="'pdf-note-' + $index"
+          [class.tt-dot-on]="text.noteColor() === color"
+          (click)="text.armNote(color)"
+        ></button>
+      }
+    </div>
+  </div>
+</mat-menu>
+
+<mat-menu #penMenu="matMenu">
+  <div class="tt-pen" (click)="$event.stopPropagation()">
+    <p class="tt-menu-label">{{ 'PDF_EDITOR_INK_PEN' | translate }}</p>
+    <div class="tt-dots">
+      @for (color of penColors; track color) {
+        <button
+          type="button"
+          class="tt-dot"
+          [style.--tt-dot]="color"
+          [attr.aria-label]="color"
+          [attr.data-testid]="'pdf-pen-' + $index"
+          [class.tt-dot-on]="text.inkTool()?.color === color && !text.inkTool()?.highlighter"
+          [attr.aria-pressed]="text.inkTool()?.color === color && !text.inkTool()?.highlighter"
+          (click)="text.setInkTool({ highlighter: false, color, width: 1.6 })"
+        ></button>
+      }
+    </div>
+    <p class="tt-menu-label">{{ 'PDF_EDITOR_INK_HIGHLIGHTER' | translate }}</p>
+    <div class="tt-dots">
+      @for (color of highlightColors; track color) {
+        <button
+          type="button"
+          class="tt-dot"
+          [style.--tt-dot]="color"
+          [attr.aria-label]="color"
+          [attr.data-testid]="'pdf-highlighter-' + $index"
+          [class.tt-dot-on]="text.inkTool()?.color === color && text.inkTool()?.highlighter"
+          [attr.aria-pressed]="text.inkTool()?.color === color && !!text.inkTool()?.highlighter"
+          (click)="text.setInkTool({ highlighter: true, color, width: 12 })"
+        ></button>
+      }
+    </div>
+    @if (text.inkTool()) {
+      <button
+        type="button"
+        class="tt-plain"
+        data-testid="pdf-ink-stop"
+        (click)="text.setInkTool(null)"
+      >
+        {{ 'PDF_EDITOR_INK_STOP' | translate }}
+      </button>
+    }
+  </div>
+</mat-menu>
+
+<mat-menu #shapeMenu="matMenu" class="pdf-shape-menu">
+  <ng-template matMenuContent>
+    <dc-pdf-shape-gallery (picked)="text.addShape($event); shapeMenu.closed.emit()" />
+  </ng-template>
+</mat-menu>
+
+<mat-menu #countMenu="matMenu">
+  <div
+    class="tt-count"
+    role="status"
+    aria-live="polite"
+    data-testid="pdf-text-word-count-panel"
+    (click)="$event.stopPropagation()"
+  >
+    <b class="tt-count-title">{{ 'PDF_EDITOR_WORD_COUNT' | translate }}</b>
+    @if (stats(); as st) {
+      <dl>
+        <dt>{{ 'PDF_EDITOR_WC_PAGES' | translate }}</dt>
+        <dd>{{ st.pages }}</dd>
+        <dt>{{ 'PDF_EDITOR_WC_WORDS' | translate }}</dt>
+        <dd data-testid="pdf-wc-words">{{ st.words }}</dd>
+        <dt>{{ 'PDF_EDITOR_WC_CHARS' | translate }}</dt>
+        <dd>{{ st.characters }}</dd>
+        <dt>{{ 'PDF_EDITOR_WC_CHARS_NO_SPACES' | translate }}</dt>
+        <dd>{{ st.charactersNoSpaces }}</dd>
+        <dt>{{ 'PDF_EDITOR_WC_LINES' | translate }}</dt>
+        <dd>{{ st.lines }}</dd>
+      </dl>
+    } @else {
+      <span class="tt-count-wait">{{ 'PDF_EDITOR_WC_COUNTING' | translate }}</span>
+    }
+  </div>
+</mat-menu>
+
+<mat-menu #langMenu="matMenu">
+  <button mat-menu-item data-testid="pdf-text-dictate-auto" (click)="text.startDictation()">
+    {{ 'PDF_EDITOR_DICTATE_LANG_AUTO' | translate }}
+  </button>
+  <button mat-menu-item lang="ar" (click)="text.startDictation('ar-SA')">العربية</button>
+  <button mat-menu-item lang="en" (click)="text.startDictation('en-US')">English</button>
+</mat-menu>

@@ -1,0 +1,185 @@
+<dc-wce-dialog [heading]="'WORD_EDITOR_INSERT_GALLERY_TITLE' | translate" [closeLabel]="'WORD_EDITOR_CLOSE' | translate" testId="insert-gallery-dialog" icon="quickParts" [width]="820" [full]="true" (closed)="closed.emit()">
+  <div class="wce-ig" [style]="themeStyle()">
+    <dc-wce-segmented class="wce-ig-sections" [label]="'WORD_EDITOR_INSERT_GALLERY_SECTIONS' | translate" [options]="sections" [columns]="3" [value]="svc.section()" (changed)="svc.section.set($event)" />
+    @if (showLang() || showTheme()) {
+      <div class="wce-ig-choices">
+        @if (showLang()) {
+          <dc-wce-segmented [label]="'WORD_EDITOR_GALLERY_LANG' | translate" [options]="langs" [value]="gallery.langChoice()" (changed)="gallery.langChoice.set($event)" />
+        }
+        @if (showTheme()) {
+          <dc-wce-segmented [label]="'WORD_EDITOR_GALLERY_THEME' | translate" [options]="themeOptions" [value]="gallery.themeId()" (changed)="gallery.themeId.set($event)" />
+        }
+      </div>
+    }
+
+    @switch (svc.section()) {
+      @case (Section.Cover) {
+        <p class="wce-hint">{{ 'WORD_EDITOR_INSERT_COVER_HINT' | translate }}</p>
+        <ul class="wce-ig-grid" data-testid="insert-covers">
+          @for (c of svc.covers; track c.id) {
+            <li>
+              <button type="button" class="wce-ig-card" data-testid="insert-cover" [attr.data-id]="c.id" [title]="c.description[uiLang]" (click)="insertCover(c.id)">
+                <span class="wce-ig-paper wce-ig-cover" [attr.dir]="previewDir()" [attr.lang]="gallery.lang()" aria-hidden="true">
+                  <ng-container [ngTemplateOutlet]="thumbLines" [ngTemplateOutletContext]="{ $implicit: coverThumb(c) }" />
+                </span>
+                <span class="wce-ig-name">{{ c.name[uiLang] }}</span>
+              </button>
+            </li>
+          }
+        </ul>
+      }
+      @case (Section.Header) {
+        <ng-container [ngTemplateOutlet]="parts" [ngTemplateOutletContext]="{ $implicit: 'header' }" />
+      }
+      @case (Section.Footer) {
+        <ng-container [ngTemplateOutlet]="parts" [ngTemplateOutletContext]="{ $implicit: 'footer' }" />
+      }
+      @case (Section.PageNumber) {
+        <div class="wce-ig-choices">
+          <dc-wce-segmented [label]="'WORD_EDITOR_INSERT_NUMBER_WHERE' | translate" [options]="numberKinds" [value]="numberKind()" (changed)="numberKind.set($event)" />
+          <dc-wce-segmented [label]="'WORD_EDITOR_INSERT_NUMBER_FORMAT' | translate" [options]="numberFormats" [value]="numberFormat()" (changed)="numberFormat.set($event)" />
+        </div>
+        <ul class="wce-ig-grid" data-testid="insert-numbers">
+          @for (place of numberPlaces; track place.id) {
+            <li>
+              <button type="button" class="wce-ig-card" data-testid="insert-number" [attr.data-id]="place.id" (click)="insertNumber(place.id)">
+                <span class="wce-ig-paper wce-ig-page" [attr.dir]="previewDir()" [attr.data-part]="numberKind()" aria-hidden="true">
+                  <span class="wce-ig-strip" data-design="number" [attr.data-place]="place.id"><b>{{ numberSample() }}</b></span>
+                  <i class="wce-ig-lines"></i>
+                </span>
+                <span class="wce-ig-name">{{ place.label | translate }}</span>
+              </button>
+            </li>
+          }
+        </ul>
+      }
+      @case (Section.TextBox) {
+        <ul class="wce-ig-grid" data-testid="insert-text-boxes">
+          @for (b of textBoxes; track b.id) {
+            <li>
+              <button type="button" class="wce-ig-card" data-testid="insert-text-box" [attr.data-id]="b.id" [title]="b.description[uiLang]" (click)="insertTextBox(b.id)">
+                <span class="wce-ig-paper wce-ig-page" [attr.dir]="previewDir()" aria-hidden="true">
+                  <i class="wce-ig-lines"></i>
+                  <span class="wce-ig-box" [attr.data-design]="b.id"><b></b><b></b></span>
+                  <i class="wce-ig-lines"></i>
+                </span>
+                <span class="wce-ig-name">{{ b.name[uiLang] }}</span>
+              </button>
+            </li>
+          }
+        </ul>
+      }
+      @case (Section.Icons) {
+        <p class="wce-hint">{{ 'WORD_EDITOR_INSERT_ICONS_HINT' | translate }}</p>
+        <ul class="wce-ig-icons" data-testid="insert-icons">
+          @for (icon of svc.icons; track icon.file) {
+            <li>
+              <button type="button" class="wce-ig-icon" data-testid="insert-icon" [attr.data-id]="icon.file" [attr.aria-label]="icon.name[uiLang]" [title]="icon.name[uiLang]"
+                [attr.aria-busy]="busyIcon() === icon.file" (click)="insertIcon(icon.file)">
+                <img [src]="iconsFolder + icon.file + '.svg'" alt="" width="28" height="28" loading="lazy" />
+              </button>
+            </li>
+          }
+        </ul>
+      }
+      @case (Section.Diagram) {
+        <p class="wce-hint">{{ 'WORD_EDITOR_INSERT_DIAGRAM_HINT' | translate }}</p>
+        <ul class="wce-ig-grid" data-testid="insert-diagrams">
+          @for (d of diagrams; track d.id) {
+            <li>
+              <button type="button" class="wce-ig-card" data-testid="insert-diagram" [attr.data-id]="d.id" [title]="d.description[uiLang]" (click)="insertDiagram(d.id)">
+                <span class="wce-ig-paper wce-ig-diagram" [attr.dir]="previewDir()" [attr.data-kind]="d.id" aria-hidden="true">
+                  @for (n of cells(d.id === Diagram.List ? 3 : 4); track n) { <b></b> }
+                </span>
+                <span class="wce-ig-name">{{ d.name[uiLang] }}</span>
+              </button>
+            </li>
+          }
+        </ul>
+      }
+      @case (Section.Signature) {
+        <p class="wce-hint">{{ 'WORD_EDITOR_INSERT_SIGNATURE_HINT' | translate }}</p>
+        <ul class="wce-ig-fields" data-testid="insert-fields">
+          @for (type of svc.fieldTypes; track type) {
+            <li>
+              <button type="button" class="wce-ig-field" data-testid="insert-field-type" [attr.data-id]="type" (click)="insertField(type)">
+                <dc-wce-icon [name]="fieldIcons[type] ?? 'signature'" [size]="20" />
+                <span>{{ fieldMeta[type].label | translate }}</span>
+              </button>
+            </li>
+          }
+        </ul>
+      }
+      @case (Section.QuickParts) {
+        <p class="wce-hint">{{ 'WORD_EDITOR_INSERT_QUICK_PARTS_HINT' | translate }}</p>
+        <div class="wce-ig-row">
+          <dc-wce-button size="sm" icon="save" [iconSize]="15" testId="insert-quick-save" (click)="saveSelection()">{{ 'WORD_EDITOR_GALLERY_SAVE_SELECTION' | translate }}</dc-wce-button>
+          <dc-wce-button size="sm" icon="quickParts" [iconSize]="15" testId="insert-quick-organise" (click)="openLibrary()">{{ 'WORD_EDITOR_INSERT_QUICK_PARTS_ORGANISE' | translate }}</dc-wce-button>
+        </div>
+        <ul class="wce-ig-parts" data-testid="insert-quick-parts">
+          @for (part of gallery.mine(); track part.id) {
+            <li>
+              <button type="button" class="wce-ig-part" data-testid="insert-quick-part" [attr.data-id]="part.id" (click)="insertSaved(part.id)">
+                <strong dir="auto">{{ part.name }}</strong>
+                <span dir="auto">{{ part.text }}</span>
+              </button>
+            </li>
+          } @empty {
+            <li><dc-wce-empty-state icon="quickParts" testId="insert-quick-empty" [heading]="'WORD_EDITOR_GALLERY_MINE_EMPTY' | translate" [hint]="'WORD_EDITOR_GALLERY_MINE_EMPTY_HINT' | translate" /></li>
+          }
+        </ul>
+      }
+    }
+  </div>
+
+  <div dialog-footer class="wce-foot">
+    @switch (svc.section()) {
+      @case (Section.Cover) {
+        <dc-wce-button testId="insert-remove-cover" icon="trash" [disabled]="!svc.hasCover()" (click)="removeCover()">{{ 'WORD_EDITOR_INSERT_REMOVE_COVER' | translate }}</dc-wce-button>
+      }
+      @case (Section.Header) {
+        <dc-wce-button testId="insert-remove-part" icon="trash" (click)="removePart('header')">{{ 'WORD_EDITOR_INSERT_REMOVE_HEADER' | translate }}</dc-wce-button>
+      }
+      @case (Section.Footer) {
+        <dc-wce-button testId="insert-remove-part" icon="trash" (click)="removePart('footer')">{{ 'WORD_EDITOR_INSERT_REMOVE_FOOTER' | translate }}</dc-wce-button>
+      }
+      @case (Section.PageNumber) {
+        <dc-wce-button testId="insert-remove-numbers" icon="trash" [disabled]="!svc.hasNumbers()" (click)="removeNumbers()">{{ 'WORD_EDITOR_INSERT_REMOVE_PAGE_NUMBERS' | translate }}</dc-wce-button>
+      }
+    }
+    <dc-wce-button testId="insert-gallery-close" (click)="closed.emit()">{{ 'WORD_EDITOR_CLOSE' | translate }}</dc-wce-button>
+  </div>
+</dc-wce-dialog>
+
+<ng-template #parts let-kind>
+  <p class="wce-hint">{{ 'WORD_EDITOR_INSERT_PART_HINT' | translate }}</p>
+  <ul class="wce-ig-grid" data-testid="insert-parts">
+    @for (d of partDesigns; track d.id) {
+      <li>
+        <button type="button" class="wce-ig-card" data-testid="insert-part" [attr.data-id]="d.id" [title]="d.description[uiLang]" (click)="applyPart(kind, d.id)">
+          <span class="wce-ig-paper wce-ig-page" [attr.dir]="previewDir()" [attr.data-part]="kind" aria-hidden="true">
+            <span class="wce-ig-strip" [attr.data-design]="d.id"><b></b><b></b><b></b></span>
+            <i class="wce-ig-lines"></i>
+          </span>
+          <span class="wce-ig-name">{{ d.name[uiLang] }}</span>
+        </button>
+      </li>
+    }
+  </ul>
+</ng-template>
+
+<ng-template #thumbLines let-lines>
+  @for (line of lines; track $index) {
+    @switch (line.kind) {
+      @case ('frame') { <span class="wce-ig-frame"><ng-container [ngTemplateOutlet]="thumbLines" [ngTemplateOutletContext]="{ $implicit: line.inner }" /></span> }
+      @case ('table') {
+        <i class="wce-ig-table" [style.--wce-design-cols]="line.cols">
+          @for (c of cells(line.cols * line.rows); track c) { <b [class.wce-ig-head]="c < line.cols"></b> }
+        </i>
+      }
+      @case ('gap') { <i class="wce-ig-gap"></i> }
+      @case ('rule') { <i class="wce-ig-rule"></i> }
+      @default { <span [attr.data-kind]="line.kind">{{ line.text }}</span> }
+    }
+  }
+</ng-template>

@@ -1,0 +1,144 @@
+:host {
+  display: contents;
+}
+
+.wce-book {
+  position: fixed;
+  inset: 0;
+  z-index: var(--wce-z-reading);
+  display: flex;
+  flex-direction: column;
+  background: var(--wce-canvas);
+  color: var(--wce-ink);
+  outline: none;
+}
+
+.wce-book-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 16px;
+  border-block-end: 1px solid var(--wce-line);
+  background: var(--wce-panel);
+
+  h2 {
+    margin: 0;
+    font-size: var(--fs-16);
+  }
+}
+
+.wce-book-stage {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 0;
+  padding: 16px;
+}
+
+.wce-book-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
+  width: min(100%, 38em);
+  max-height: 100%;
+  padding: 2em 2.2em;
+  overflow-y: auto;
+  border-radius: 6px;
+  background: var(--wce-paper);
+  color: var(--wce-paper-ink);
+  box-shadow: var(--wce-shadow-page);
+  font-family: var(--wce-font-readable);
+  font-size: var(--wce-book-size);
+  line-height: var(--wce-book-spacing);
+
+  &[data-width='narrow'] {
+    width: min(100%, 28em);
+  }
+  &[data-width='wide'] {
+    width: min(100%, 50em);
+  }
+
+  p {
+    margin: 0;
+    text-align: start;
+    unicode-bidi: plaintext;
+  }
+}
+
+.wce-book-cover {
+  align-items: center;
+  justify-content: center;
+  min-height: min(26em, 100%);
+  text-align: center;
+}
+
+.wce-book-name {
+  margin: 0;
+  font-size: 1.6em;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.wce-book-facts {
+  color: var(--wce-muted);
+  font-size: 0.85em;
+}
+
+.wce-book-turn {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--wce-line);
+  border-radius: 50%;
+  background: var(--wce-panel);
+  color: var(--wce-ink);
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+}
+
+.wce-book-forward dc-wce-icon {
+  transform: rotate(-90deg);
+}
+
+.wce-book-back dc-wce-icon {
+  transform: rotate(90deg);
+}
+
+:host-context([dir='rtl']) .wce-book-forward dc-wce-icon {
+  transform: rotate(90deg);
+}
+
+:host-context([dir='rtl']) .wce-book-back dc-wce-icon {
+  transform: rotate(-90deg);
+}
+
+.wce-book-foot {
+  padding: 8px 16px 12px;
+  color: var(--wce-muted);
+  font-size: var(--fs-12);
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  .wce-book-stage {
+    padding: 8px;
+    gap: 6px;
+  }
+  .wce-book-page {
+    padding: 1.2em 1em;
+  }
+  .wce-book-turn {
+    width: 36px;
+    height: 36px;
+  }
+}

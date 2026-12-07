@@ -1,0 +1,894 @@
+@if (box(); as b) {
+  @if (shown()) {
+    <div
+      #bar
+      class="fb"
+      role="toolbar"
+      data-testid="pdf-format-bar"
+      [attr.data-kind]="kind()"
+      [class.fb-open]="expanded()"
+      [attr.aria-label]="'PDF_EDITOR_FORMAT_BAR' | translate"
+    >
+      <div class="fb-row">
+        @if (caption(); as c) {
+          <span class="fb-caption" data-testid="pdf-format-bar-caption">
+            <mat-icon aria-hidden="true">{{ c.icon }}</mat-icon>
+            <span class="fb-caption-name">{{ c.label | translate }}</span>
+          </span>
+          <span class="fb-sep" aria-hidden="true"></span>
+        }
+        @switch (kind()) {
+          @case ('text') {
+            <ng-container [ngTemplateOutlet]="fontSize" />
+            <span class="fb-sep" aria-hidden="true"></span>
+            <ng-container [ngTemplateOutlet]="flags" [ngTemplateOutletContext]="{ count: 3 }" />
+            <ng-container [ngTemplateOutlet]="colours" />
+            <span class="fb-sep" aria-hidden="true"></span>
+            <button
+              type="button"
+              class="tt-btn"
+              data-testid="pdf-text-align"
+              [matMenuTriggerFor]="alignMenu"
+              [attr.aria-label]="'PDF_EDITOR_TEXT_ALIGN' | translate"
+              [matTooltip]="'PDF_EDITOR_TEXT_ALIGN' | translate"
+              (mousedown)="text.rememberCaret()"
+            >
+              <mat-icon>{{ alignIcon() }}</mat-icon>
+            </button>
+            <mat-menu #alignMenu="matMenu">
+              <div role="radiogroup" [attr.aria-label]="'PDF_EDITOR_TEXT_ALIGN' | translate">
+                @for (align of aligns(); track align.key) {
+                  <button
+                    mat-menu-item
+                    role="menuitemradio"
+                    [attr.data-testid]="'pdf-text-align-' + align.key"
+                    [attr.aria-checked]="style().align === align.key"
+                    (click)="set({ align: align.key })"
+                  >
+                    <mat-icon>{{ align.icon }}</mat-icon
+                    ><span>{{ align.label | translate }}</span>
+                    @if (style().align === align.key) {
+                      <mat-icon class="tt-menu-check">check</mat-icon>
+                    }
+                  </button>
+                }
+              </div>
+            </mat-menu>
+            <ng-container [ngTemplateOutlet]="moreToggle" />
+          }
+          @case ('table') {
+            <div class="fb-group" data-testid="pdf-table-tools">
+              <button
+                type="button"
+                class="tt-btn"
+                data-testid="pdf-table-row-above"
+                [attr.aria-label]="'PDF_EDITOR_TABLE_ROW_ABOVE' | translate"
+                [matTooltip]="'PDF_EDITOR_TABLE_ROW_ABOVE' | translate"
+                (click)="tableEdit('rowAbove')"
+              >
+                <mat-icon>vertical_align_top</mat-icon>
+              </button>
+              <button
+                type="button"
+                class="tt-btn"
+                data-testid="pdf-table-row-below"
+                [attr.aria-label]="'PDF_EDITOR_TABLE_ROW_BELOW' | translate"
+                [matTooltip]="'PDF_EDITOR_TABLE_ROW_BELOW' | translate"
+                (click)="tableEdit('rowBelow')"
+              >
+                <mat-icon>vertical_align_bottom</mat-icon>
+              </button>
+              <button
+                type="button"
+                class="tt-btn"
+                data-testid="pdf-table-col-before"
+                [attr.aria-label]="'PDF_EDITOR_TABLE_COL_BEFORE' | translate"
+                [matTooltip]="'PDF_EDITOR_TABLE_COL_BEFORE' | translate"
+                (click)="tableEdit('colBefore')"
+              >
+                <mat-icon>{{ rtl() ? 'east' : 'west' }}</mat-icon>
+              </button>
+              <button
+                type="button"
+                class="tt-btn"
+                data-testid="pdf-table-col-after"
+                [attr.aria-label]="'PDF_EDITOR_TABLE_COL_AFTER' | translate"
+                [matTooltip]="'PDF_EDITOR_TABLE_COL_AFTER' | translate"
+                (click)="tableEdit('colAfter')"
+              >
+                <mat-icon>{{ rtl() ? 'west' : 'east' }}</mat-icon>
+              </button>
+              <button
+                type="button"
+                class="tt-btn tt-danger"
+                data-testid="pdf-table-row-delete"
+                [attr.aria-label]="'PDF_EDITOR_TABLE_ROW_DELETE' | translate"
+                [matTooltip]="'PDF_EDITOR_TABLE_ROW_DELETE' | translate"
+                (click)="tableEdit('rowDelete')"
+              >
+                <mat-icon>playlist_remove</mat-icon>
+              </button>
+              <button
+                type="button"
+                class="tt-btn tt-danger"
+                data-testid="pdf-table-col-delete"
+                [attr.aria-label]="'PDF_EDITOR_TABLE_COL_DELETE' | translate"
+                [matTooltip]="'PDF_EDITOR_TABLE_COL_DELETE' | translate"
+                (click)="tableEdit('colDelete')"
+              >
+                <mat-icon>view_column</mat-icon>
+              </button>
+              <span class="fb-sep" aria-hidden="true"></span>
+              <button
+                type="button"
+                class="tt-btn"
+                data-testid="pdf-table-header"
+                [class.tt-on]="b.table?.header"
+                [attr.aria-pressed]="!!b.table?.header"
+                [attr.aria-label]="'PDF_EDITOR_TABLE_HEADER' | translate"
+                [matTooltip]="'PDF_EDITOR_TABLE_HEADER' | translate"
+                (click)="text.setTable(t => ({ ...t, header: !t.header }))"
+              >
+                <mat-icon>table_rows</mat-icon>
+              </button>
+              <button
+                type="button"
+                class="tt-btn"
+                data-testid="pdf-table-rtl"
+                [class.tt-on]="b.table?.rtl"
+                [attr.aria-pressed]="!!b.table?.rtl"
+                [attr.aria-label]="'PDF_EDITOR_TABLE_RTL' | translate"
+                [matTooltip]="'PDF_EDITOR_TABLE_RTL' | translate"
+                (click)="mirrorTable()"
+              >
+                <mat-icon>format_textdirection_r_to_l</mat-icon>
+              </button>
+              <label class="tt-btn tt-color" [matTooltip]="'PDF_EDITOR_TABLE_BORDER' | translate">
+                <mat-icon>border_all</mat-icon>
+                <i class="tt-swatch" [style.background]="b.table?.border"></i>
+                <input
+                  type="color"
+                  data-testid="pdf-table-border"
+                  [value]="b.table?.border ?? '#5b6475'"
+                  [attr.aria-label]="'PDF_EDITOR_TABLE_BORDER' | translate"
+                  (input)="text.setTable(t => ({ ...t, border: $any($event.target).value }))"
+                />
+              </label>
+              <label
+                class="tt-btn tt-color"
+                [matTooltip]="'PDF_EDITOR_TABLE_HEADER_FILL' | translate"
+              >
+                <mat-icon>format_color_fill</mat-icon>
+                <i class="tt-swatch" [style.background]="b.table?.headerFill"></i>
+                <input
+                  type="color"
+                  data-testid="pdf-table-header-fill"
+                  [value]="b.table?.headerFill ?? '#e8edf3'"
+                  [attr.aria-label]="'PDF_EDITOR_TABLE_HEADER_FILL' | translate"
+                  (input)="text.setTable(t => ({ ...t, headerFill: $any($event.target).value }))"
+                />
+              </label>
+            </div>
+            <ng-container [ngTemplateOutlet]="moreToggle" />
+          }
+          @case ('image') {
+            <div class="fb-group" data-testid="pdf-image-tools">
+              <label class="tt-inline" [matTooltip]="'PDF_EDITOR_IMAGE_OPACITY' | translate">
+                <mat-icon aria-hidden="true">opacity</mat-icon>
+                <input
+                  type="range"
+                  min="10"
+                  max="100"
+                  step="5"
+                  data-testid="pdf-image-opacity"
+                  [value]="(b.image?.opacity ?? 1) * 100"
+                  [attr.aria-label]="'PDF_EDITOR_IMAGE_OPACITY' | translate"
+                  (input)="text.setImageOpacity(+$any($event.target).value / 100)"
+                />
+                <span class="tt-value" dir="ltr"
+                  >{{ ((b.image?.opacity ?? 1) * 100).toFixed(0) }}%</span
+                >
+              </label>
+              @if (features().imageTools) {
+                <button
+                  type="button"
+                  class="tt-btn"
+                  data-testid="pdf-image-rotate-left"
+                  [attr.aria-label]="'PDF_EDITOR_IMAGE_ROTATE_LEFT' | translate"
+                  [matTooltip]="'PDF_EDITOR_IMAGE_ROTATE_LEFT' | translate"
+                  (click)="turnImage(-90)"
+                >
+                  <mat-icon>rotate_left</mat-icon>
+                </button>
+                <button
+                  type="button"
+                  class="tt-btn"
+                  data-testid="pdf-image-rotate-right"
+                  [attr.aria-label]="'PDF_EDITOR_IMAGE_ROTATE_RIGHT' | translate"
+                  [matTooltip]="'PDF_EDITOR_IMAGE_ROTATE_RIGHT' | translate"
+                  (click)="turnImage(90)"
+                >
+                  <mat-icon>rotate_right</mat-icon>
+                </button>
+                <button
+                  type="button"
+                  class="tt-btn"
+                  data-testid="pdf-image-flip-h"
+                  [class.tt-on]="!!b.image?.flipH"
+                  [attr.aria-pressed]="!!b.image?.flipH"
+                  [attr.aria-label]="'PDF_EDITOR_IMAGE_FLIP_H' | translate"
+                  [matTooltip]="'PDF_EDITOR_IMAGE_FLIP_H' | translate"
+                  (click)="text.adjustImage({ flipH: !b.image?.flipH })"
+                >
+                  <mat-icon>flip</mat-icon>
+                </button>
+                <button
+                  type="button"
+                  class="tt-btn"
+                  data-testid="pdf-image-flip-v"
+                  [class.tt-on]="!!b.image?.flipV"
+                  [attr.aria-pressed]="!!b.image?.flipV"
+                  [attr.aria-label]="'PDF_EDITOR_IMAGE_FLIP_V' | translate"
+                  [matTooltip]="'PDF_EDITOR_IMAGE_FLIP_V' | translate"
+                  (click)="text.adjustImage({ flipV: !b.image?.flipV })"
+                >
+                  <mat-icon class="tt-rot90">flip</mat-icon>
+                </button>
+                <button
+                  type="button"
+                  class="tt-btn"
+                  data-testid="pdf-image-crop"
+                  [matMenuTriggerFor]="cropMenu"
+                  [attr.aria-label]="'PDF_EDITOR_IMAGE_CROP' | translate"
+                  [matTooltip]="'PDF_EDITOR_IMAGE_CROP' | translate"
+                >
+                  <mat-icon>crop</mat-icon>
+                </button>
+                <mat-menu #cropMenu="matMenu">
+                  <div class="tt-crop" (click)="$event.stopPropagation()">
+                    @for (side of cropSides; track side) {
+                      <label class="tt-crop-row">
+                        <span>{{ 'PDF_EDITOR_IMAGE_CROP_' + side | translate }}</span>
+                        <input
+                          type="range"
+                          min="0"
+                          max="45"
+                          step="1"
+                          [attr.data-testid]="'pdf-crop-' + side"
+                          [value]="cropOf(side)"
+                          (input)="setCrop(side, +$any($event.target).value)"
+                        />
+                        <span class="tt-value" dir="ltr">{{ cropOf(side) }}%</span>
+                      </label>
+                    }
+                    <button
+                      type="button"
+                      class="tt-plain"
+                      (click)="text.adjustImage({ crop: undefined })"
+                    >
+                      {{ 'PDF_EDITOR_IMAGE_CROP_RESET' | translate }}
+                    </button>
+                  </div>
+                </mat-menu>
+              }
+            </div>
+            <span class="fb-sep" aria-hidden="true"></span>
+            <ng-container [ngTemplateOutlet]="remove" />
+          }
+          @case ('shape') {
+            <div class="fb-group" data-testid="pdf-shape-tools">
+              <dc-pdf-select
+                class="tt-select tt-shape"
+                testId="pdf-shape-type"
+                [label]="'PDF_EDITOR_SHAPE_TYPE' | translate"
+                [options]="shapeOptions()"
+                [value]="shapeKind()"
+                (changed)="text.setShapeKind($event)"
+              />
+              <label class="tt-btn tt-color" [matTooltip]="'PDF_EDITOR_SHAPE_FILL' | translate">
+                <mat-icon>format_color_fill</mat-icon>
+                <i
+                  class="tt-swatch"
+                  [class.tt-swatch-none]="!b.shape?.fill"
+                  [style.background]="b.shape?.fill"
+                ></i>
+                <input
+                  type="color"
+                  data-testid="pdf-shape-fill"
+                  [value]="b.shape?.fill ?? '#c8d6e5'"
+                  [attr.aria-label]="'PDF_EDITOR_SHAPE_FILL' | translate"
+                  (input)="text.setShape({ fill: $any($event.target).value })"
+                />
+              </label>
+              @if (b.shape?.fill) {
+                <button
+                  type="button"
+                  class="tt-btn tt-mini"
+                  [attr.aria-label]="'PDF_EDITOR_SHAPE_NO_FILL' | translate"
+                  [matTooltip]="'PDF_EDITOR_SHAPE_NO_FILL' | translate"
+                  (click)="text.setShape({ fill: null })"
+                >
+                  <mat-icon>format_color_reset</mat-icon>
+                </button>
+              }
+              <label class="tt-btn tt-color" [matTooltip]="'PDF_EDITOR_SHAPE_STROKE' | translate">
+                <mat-icon>border_color</mat-icon>
+                <i class="tt-swatch" [style.background]="b.shape?.stroke"></i>
+                <input
+                  type="color"
+                  data-testid="pdf-shape-stroke"
+                  [value]="b.shape?.stroke ?? '#1a1a1a'"
+                  [attr.aria-label]="'PDF_EDITOR_SHAPE_STROKE' | translate"
+                  (input)="text.setShape({ stroke: $any($event.target).value })"
+                />
+              </label>
+              <label class="tt-inline" [matTooltip]="'PDF_EDITOR_SHAPE_WIDTH' | translate">
+                <mat-icon aria-hidden="true">line_weight</mat-icon>
+                <dc-pdf-select
+                  class="tt-select tt-short"
+                  testId="pdf-shape-width"
+                  [label]="'PDF_EDITOR_SHAPE_WIDTH' | translate"
+                  [options]="strokeWidthOptions"
+                  [value]="$safeNavigationMigration(b.shape?.strokeWidth)"
+                  (changed)="text.setShape({ strokeWidth: $event })"
+                />
+              </label>
+              <button
+                type="button"
+                class="tt-btn"
+                data-testid="pdf-shape-dashed"
+                [class.tt-on]="b.shape?.dashed"
+                [attr.aria-pressed]="!!b.shape?.dashed"
+                [attr.aria-label]="'PDF_EDITOR_SHAPE_DASHED' | translate"
+                [matTooltip]="'PDF_EDITOR_SHAPE_DASHED' | translate"
+                (click)="text.setShape({ dashed: !b.shape?.dashed })"
+              >
+                <mat-icon>line_style</mat-icon>
+              </button>
+              <label class="tt-inline" [matTooltip]="'PDF_EDITOR_SHAPE_OPACITY' | translate">
+                <mat-icon aria-hidden="true">opacity</mat-icon>
+                <dc-pdf-select
+                  class="tt-select tt-short"
+                  testId="pdf-shape-opacity"
+                  [label]="'PDF_EDITOR_SHAPE_OPACITY' | translate"
+                  [options]="opacityOptions"
+                  [value]="opacityPercent()"
+                  (changed)="text.setShape({ opacity: $event / 100 })"
+                />
+              </label>
+              <button
+                type="button"
+                class="tt-btn"
+                data-testid="pdf-shape-flip-h"
+                [class.tt-on]="b.shape?.flipH"
+                [attr.aria-pressed]="!!b.shape?.flipH"
+                [attr.aria-label]="'PDF_EDITOR_SHAPE_FLIP_H' | translate"
+                [matTooltip]="'PDF_EDITOR_SHAPE_FLIP_H' | translate"
+                (click)="text.setShape({ flipH: !b.shape?.flipH })"
+              >
+                <mat-icon>flip</mat-icon>
+              </button>
+              <button
+                type="button"
+                class="tt-btn"
+                data-testid="pdf-shape-flip-v"
+                [class.tt-on]="b.shape?.flipV"
+                [attr.aria-pressed]="!!b.shape?.flipV"
+                [attr.aria-label]="'PDF_EDITOR_SHAPE_FLIP_V' | translate"
+                [matTooltip]="'PDF_EDITOR_SHAPE_FLIP_V' | translate"
+                (click)="text.setShape({ flipV: !b.shape?.flipV })"
+              >
+                <mat-icon class="tt-flip-v">flip</mat-icon>
+              </button>
+              @if (features().vectorShapes) {
+                <button
+                  type="button"
+                  class="tt-btn"
+                  data-testid="pdf-shape-rotate-left"
+                  [attr.aria-label]="'PDF_EDITOR_SHAPE_ROTATE_LEFT' | translate"
+                  [matTooltip]="'PDF_EDITOR_SHAPE_ROTATE_LEFT' | translate"
+                  (click)="turnShape(-90)"
+                >
+                  <mat-icon>rotate_left</mat-icon>
+                </button>
+                <label class="tt-inline" [matTooltip]="'PDF_EDITOR_SHAPE_ANGLE' | translate">
+                  <mat-icon aria-hidden="true">screen_rotation_alt</mat-icon>
+                  <input
+                    class="tt-number"
+                    type="number"
+                    min="0"
+                    max="359"
+                    step="1"
+                    data-testid="pdf-shape-angle"
+                    [attr.aria-label]="'PDF_EDITOR_SHAPE_ANGLE' | translate"
+                    [value]="shapeAngle()"
+                    (change)="setShapeAngle($any($event.target).value)"
+                  />
+                </label>
+                <button
+                  type="button"
+                  class="tt-btn"
+                  data-testid="pdf-shape-rotate-right"
+                  [attr.aria-label]="'PDF_EDITOR_SHAPE_ROTATE_RIGHT' | translate"
+                  [matTooltip]="'PDF_EDITOR_SHAPE_ROTATE_RIGHT' | translate"
+                  (click)="turnShape(90)"
+                >
+                  <mat-icon>rotate_right</mat-icon>
+                </button>
+              }
+            </div>
+            @if (shapeText()) {
+              <span class="fb-sep" aria-hidden="true"></span>
+              <div class="fb-group" data-testid="pdf-shape-text-tools">
+                <ng-container [ngTemplateOutlet]="fontSize" />
+                <ng-container [ngTemplateOutlet]="flags" [ngTemplateOutletContext]="{ count: 3 }" />
+                <ng-container [ngTemplateOutlet]="colours" />
+              </div>
+            }
+            <span class="fb-sep" aria-hidden="true"></span>
+            <ng-container [ngTemplateOutlet]="remove" />
+          }
+          @default {
+            <ng-container [ngTemplateOutlet]="remove" />
+          }
+        }
+      </div>
+
+      @if (kind() === 'text') {
+        <div class="fb-row fb-font" data-testid="pdf-format-font-match">
+          <dc-pdf-font-match [box]="b" />
+        </div>
+      }
+      @if (expanded() && kind() === 'table') {
+        <div class="fb-row fb-extra" data-testid="pdf-format-extra">
+          <ng-container [ngTemplateOutlet]="fontSize" />
+          <span class="fb-sep" aria-hidden="true"></span>
+          <ng-container [ngTemplateOutlet]="flags" [ngTemplateOutletContext]="{ count: 4 }" />
+          <ng-container [ngTemplateOutlet]="colours" />
+          <span class="fb-sep" aria-hidden="true"></span>
+          <ng-container [ngTemplateOutlet]="alignButtons" />
+          <span class="fb-sep" aria-hidden="true"></span>
+          <ng-container [ngTemplateOutlet]="remove" />
+        </div>
+      }
+      @if (expanded() && kind() === 'text') {
+        <div class="fb-row fb-extra" data-testid="pdf-format-extra">
+          <button
+            type="button"
+            class="tt-btn"
+            [attr.data-testid]="'pdf-text-' + toggles[3].key"
+            [class.tt-on]="chars()[toggles[3].key] === true"
+            [class.tt-mixed]="chars()[toggles[3].key] === 'mixed'"
+            [attr.aria-pressed]="
+              chars()[toggles[3].key] === 'mixed' ? 'mixed' : chars()[toggles[3].key]
+            "
+            [attr.aria-label]="toggles[3].label | translate"
+            [matTooltip]="toggles[3].label | translate"
+            (mousedown)="keepFocus($event)"
+            (click)="flip(toggles[3].key)"
+          >
+            <mat-icon>{{ toggles[3].icon }}</mat-icon>
+          </button>
+          @if (features().charFormats) {
+            <button
+              type="button"
+              class="tt-btn"
+              data-testid="pdf-text-superscript"
+              [class.tt-on]="chars().script === 'super'"
+              [attr.aria-pressed]="chars().script === 'super'"
+              [attr.aria-label]="'PDF_EDITOR_TEXT_SUPERSCRIPT' | translate"
+              [matTooltip]="('PDF_EDITOR_TEXT_SUPERSCRIPT' | translate) + ' (Ctrl+Shift+=)'"
+              (mousedown)="text.rememberCaret()"
+              (click)="text.transformSelection(CharTransform.Superscript)"
+            >
+              <mat-icon>superscript</mat-icon>
+            </button>
+            <button
+              type="button"
+              class="tt-btn"
+              data-testid="pdf-text-subscript"
+              [class.tt-on]="chars().script === 'sub'"
+              [attr.aria-pressed]="chars().script === 'sub'"
+              [attr.aria-label]="'PDF_EDITOR_TEXT_SUBSCRIPT' | translate"
+              [matTooltip]="('PDF_EDITOR_TEXT_SUBSCRIPT' | translate) + ' (Ctrl+=)'"
+              (mousedown)="text.rememberCaret()"
+              (click)="text.transformSelection(CharTransform.Subscript)"
+            >
+              <mat-icon>subscript</mat-icon>
+            </button>
+            <button
+              type="button"
+              class="tt-btn"
+              data-testid="pdf-text-small-caps"
+              [class.tt-on]="chars().smallCaps === true"
+              [attr.aria-pressed]="chars().smallCaps === true"
+              [attr.aria-label]="'PDF_EDITOR_TEXT_SMALL_CAPS' | translate"
+              [matTooltip]="'PDF_EDITOR_TEXT_SMALL_CAPS' | translate"
+              (mousedown)="text.rememberCaret()"
+              (click)="text.transformSelection(CharTransform.SmallCaps)"
+            >
+              <span class="tt-small-caps" aria-hidden="true">Aᴀ</span>
+            </button>
+          }
+          <span class="fb-sep" aria-hidden="true"></span>
+          <button
+            type="button"
+            class="tt-btn"
+            data-testid="pdf-text-bullets"
+            [class.tt-on]="list() === ListKind.Bullet"
+            [attr.aria-pressed]="list() === ListKind.Bullet"
+            [attr.aria-label]="'PDF_EDITOR_TEXT_BULLETS' | translate"
+            [matTooltip]="'PDF_EDITOR_TEXT_BULLETS' | translate"
+            (click)="text.toggleList(ListKind.Bullet)"
+          >
+            <mat-icon>format_list_bulleted</mat-icon>
+          </button>
+          <button
+            type="button"
+            class="tt-btn"
+            data-testid="pdf-text-numbers"
+            [class.tt-on]="list() === ListKind.Number"
+            [attr.aria-pressed]="list() === ListKind.Number"
+            [attr.aria-label]="'PDF_EDITOR_TEXT_NUMBERS' | translate"
+            [matTooltip]="'PDF_EDITOR_TEXT_NUMBERS' | translate"
+            (click)="text.toggleList(ListKind.Number)"
+          >
+            <mat-icon>format_list_numbered</mat-icon>
+          </button>
+          <button
+            type="button"
+            class="tt-btn"
+            [disabled]="!style().indent"
+            [attr.aria-label]="'PDF_EDITOR_TEXT_INDENT_LESS' | translate"
+            [matTooltip]="'PDF_EDITOR_TEXT_INDENT_LESS' | translate"
+            (click)="indent(-1)"
+          >
+            <mat-icon>{{ rtl() ? 'format_indent_increase' : 'format_indent_decrease' }}</mat-icon>
+          </button>
+          <button
+            type="button"
+            class="tt-btn"
+            data-testid="pdf-text-indent"
+            [attr.aria-label]="'PDF_EDITOR_TEXT_INDENT_MORE' | translate"
+            [matTooltip]="'PDF_EDITOR_TEXT_INDENT_MORE' | translate"
+            (click)="indent(1)"
+          >
+            <mat-icon>{{ rtl() ? 'format_indent_decrease' : 'format_indent_increase' }}</mat-icon>
+          </button>
+          <span class="fb-sep" aria-hidden="true"></span>
+          <label class="tt-inline" [matTooltip]="'PDF_EDITOR_TEXT_LINE_HEIGHT' | translate">
+            <mat-icon aria-hidden="true">format_line_spacing</mat-icon>
+            <dc-pdf-select
+              class="tt-select tt-short"
+              testId="pdf-text-line-height"
+              [label]="'PDF_EDITOR_TEXT_LINE_HEIGHT' | translate"
+              [options]="lineHeightOptions"
+              [value]="style().lineHeight"
+              (changed)="set({ lineHeight: $event })"
+            />
+          </label>
+          @if (features().paragraphSpacing) {
+            <button
+              type="button"
+              class="tt-btn"
+              data-testid="pdf-text-paragraph"
+              [matMenuTriggerFor]="paragraphMenu"
+              [attr.aria-label]="'PDF_EDITOR_TEXT_PARAGRAPH' | translate"
+              [matTooltip]="'PDF_EDITOR_TEXT_PARAGRAPH' | translate"
+            >
+              <mat-icon>density_medium</mat-icon>
+            </button>
+            <mat-menu #paragraphMenu="matMenu">
+              <p class="tt-menu-label">{{ 'PDF_EDITOR_TEXT_PARAGRAPH' | translate }}</p>
+              @for (gap of paragraphGaps; track gap) {
+                <button
+                  mat-menu-item
+                  [attr.data-testid]="'pdf-paragraph-' + gap"
+                  (click)="set({ paragraphSpacing: gap })"
+                >
+                  <span>{{ gap }} pt</span>
+                  @if ((style().paragraphSpacing ?? 0) === gap) {
+                    <mat-icon class="tt-menu-check">check</mat-icon>
+                  }
+                </button>
+              }
+            </mat-menu>
+          }
+          <button
+            type="button"
+            class="tt-btn tt-mini"
+            [attr.aria-label]="'PDF_EDITOR_TEXT_SPACING_LESS' | translate"
+            [matTooltip]="'PDF_EDITOR_TEXT_SPACING_LESS' | translate"
+            (click)="step('letterSpacing', -0.5)"
+          >
+            <mat-icon>compress</mat-icon>
+          </button>
+          <span
+            class="tt-value"
+            dir="ltr"
+            data-testid="pdf-text-spacing"
+            [matTooltip]="'PDF_EDITOR_TEXT_SPACING' | translate"
+            >{{ chars().letterSpacing === 'mixed' ? '' : chars().letterSpacing }}</span
+          >
+          <button
+            type="button"
+            class="tt-btn tt-mini"
+            [attr.aria-label]="'PDF_EDITOR_TEXT_SPACING_MORE' | translate"
+            [matTooltip]="'PDF_EDITOR_TEXT_SPACING_MORE' | translate"
+            (click)="step('letterSpacing', 0.5)"
+          >
+            <mat-icon>expand</mat-icon>
+          </button>
+          <button
+            type="button"
+            class="tt-btn tt-wide"
+            data-testid="pdf-text-dir"
+            [attr.aria-label]="'PDF_EDITOR_TEXT_DIR' | translate"
+            [matTooltip]="'PDF_EDITOR_TEXT_DIR' | translate"
+            (click)="cycleDir()"
+          >
+            <mat-icon>{{
+              rtl() ? 'format_textdirection_r_to_l' : 'format_textdirection_l_to_r'
+            }}</mat-icon>
+            <span>{{ dirLabel() | translate }}</span>
+          </button>
+          <span class="fb-sep" aria-hidden="true"></span>
+          <button
+            type="button"
+            class="tt-btn tt-wide"
+            data-testid="pdf-text-case"
+            [matMenuTriggerFor]="caseMenu"
+            [attr.aria-label]="'PDF_EDITOR_TEXT_CASE' | translate"
+            [matTooltip]="'PDF_EDITOR_TEXT_CASE' | translate"
+          >
+            <mat-icon>text_fields</mat-icon><span>Aa</span>
+          </button>
+          <mat-menu #caseMenu="matMenu">
+            @for (option of cases; track option.key) {
+              <button
+                mat-menu-item
+                [attr.data-testid]="'pdf-text-case-' + option.key"
+                (click)="text.changeCase(option.key)"
+              >
+                {{ option.label | translate }}
+              </button>
+            }
+          </mat-menu>
+          @if (features().textPainter) {
+            <button
+              type="button"
+              class="tt-btn"
+              data-testid="pdf-text-painter"
+              [class.tt-on]="!!text.painterStyle()"
+              [attr.aria-pressed]="!!text.painterStyle()"
+              [attr.aria-label]="'PDF_EDITOR_TEXT_PAINTER' | translate"
+              [matTooltip]="'PDF_EDITOR_TEXT_PAINTER_HINT' | translate"
+              (click)="text.togglePainter()"
+            >
+              <mat-icon>format_paint</mat-icon>
+            </button>
+          }
+          <button
+            type="button"
+            class="tt-btn"
+            data-testid="pdf-text-clear"
+            [attr.aria-label]="'PDF_EDITOR_TEXT_CLEAR' | translate"
+            [matTooltip]="'PDF_EDITOR_TEXT_CLEAR' | translate"
+            (click)="text.clearFormatting()"
+          >
+            <mat-icon>format_clear</mat-icon>
+          </button>
+          <span class="fb-sep" aria-hidden="true"></span>
+          <button
+            type="button"
+            class="tt-btn tt-wide"
+            data-testid="pdf-text-cover"
+            [class.tt-on]="!!b.cover"
+            [attr.aria-pressed]="!!b.cover"
+            [disabled]="!b.original && !b.cover"
+            [matTooltip]="'PDF_EDITOR_TEXT_COVER_HINT' | translate"
+            (click)="toggleCover()"
+          >
+            <mat-icon>layers</mat-icon><span>{{ 'PDF_EDITOR_TEXT_COVER' | translate }}</span>
+          </button>
+          @if (b.cover; as cover) {
+            <label class="tt-btn tt-color" [matTooltip]="'PDF_EDITOR_TEXT_COVER_COLOR' | translate">
+              <i class="tt-swatch tt-swatch-big" [style.background]="cover.color"></i>
+              <input
+                type="color"
+                data-testid="pdf-text-cover-color"
+                [value]="cover.color"
+                [attr.aria-label]="'PDF_EDITOR_TEXT_COVER_COLOR' | translate"
+                (input)="setCoverColor($any($event.target).value)"
+              />
+            </label>
+          }
+          <ng-container [ngTemplateOutlet]="remove" />
+        </div>
+      }
+    </div>
+  }
+}
+
+<ng-template #fontSize>
+  <dc-pdf-select
+    class="tt-select tt-font"
+    testId="pdf-text-font"
+    [label]="'PDF_EDITOR_TEXT_FONT' | translate"
+    [matTooltip]="'PDF_EDITOR_TEXT_FONT' | translate"
+    [options]="fontOptions()"
+    [value]="chars().font"
+    (pressed)="text.rememberCaret()"
+    (changed)="set({ font: $any($event) })"
+  />
+  <div class="fb-size">
+    <button
+      type="button"
+      class="tt-btn tt-mini"
+      [attr.aria-label]="'PDF_EDITOR_TEXT_SMALLER' | translate"
+      [matTooltip]="'PDF_EDITOR_TEXT_SMALLER' | translate"
+      (mousedown)="keepFocus($event)"
+      (click)="step('size', -1)"
+    >
+      <mat-icon>text_decrease</mat-icon>
+    </button>
+    <input
+      class="tt-number"
+      type="number"
+      min="4"
+      max="144"
+      step="0.5"
+      data-testid="pdf-text-size"
+      [attr.aria-label]="'PDF_EDITOR_TEXT_SIZE' | translate"
+      [value]="chars().size === 'mixed' ? '' : chars().size"
+      (mousedown)="text.rememberCaret()"
+      (change)="setSize($any($event.target).value, $any($event.target))"
+      (keydown.enter)="setSize($any($event.target).value, $any($event.target))"
+    />
+    <dc-pdf-select
+      class="tt-size-list"
+      testId="pdf-text-size-list"
+      [caretOnly]="true"
+      [label]="'PDF_EDITOR_TEXT_SIZE' | translate"
+      [options]="sizeOptions"
+      [value]="chars().size"
+      (pressed)="text.rememberCaret()"
+      (changed)="setSize('' + $event)"
+    />
+    <button
+      type="button"
+      class="tt-btn tt-mini"
+      [attr.aria-label]="'PDF_EDITOR_TEXT_BIGGER' | translate"
+      [matTooltip]="'PDF_EDITOR_TEXT_BIGGER' | translate"
+      (mousedown)="keepFocus($event)"
+      (click)="step('size', 1)"
+    >
+      <mat-icon>text_increase</mat-icon>
+    </button>
+  </div>
+</ng-template>
+
+<ng-template #flags let-count="count">
+  @for (toggle of toggles.slice(0, count); track toggle.key) {
+    <button
+      type="button"
+      class="tt-btn"
+      [attr.data-testid]="'pdf-text-' + toggle.key"
+      [class.tt-on]="chars()[toggle.key] === true"
+      [class.tt-mixed]="chars()[toggle.key] === 'mixed'"
+      [attr.aria-pressed]="chars()[toggle.key] === 'mixed' ? 'mixed' : chars()[toggle.key]"
+      [attr.aria-label]="toggle.label | translate"
+      [matTooltip]="(toggle.label | translate) + toggle.keys"
+      (mousedown)="keepFocus($event)"
+      (click)="flip(toggle.key)"
+    >
+      <mat-icon>{{ toggle.icon }}</mat-icon>
+    </button>
+  }
+</ng-template>
+
+<ng-template #colours>
+  <label
+    class="tt-btn tt-color"
+    [matTooltip]="'PDF_EDITOR_TEXT_COLOR' | translate"
+    (mousedown)="text.rememberCaret()"
+  >
+    <mat-icon>format_color_text</mat-icon>
+    <i
+      class="tt-swatch"
+      [class.tt-swatch-mixed]="chars().color === 'mixed'"
+      [style.background]="chars().color === 'mixed' ? null : chars().color"
+    ></i>
+    <input
+      type="color"
+      data-testid="pdf-text-color"
+      [value]="chars().color === 'mixed' ? style().color : chars().color"
+      [attr.aria-label]="'PDF_EDITOR_TEXT_COLOR' | translate"
+      (input)="set({ color: $any($event.target).value })"
+    />
+  </label>
+  <label
+    class="tt-btn tt-color"
+    [matTooltip]="'PDF_EDITOR_TEXT_HIGHLIGHT' | translate"
+    (mousedown)="text.rememberCaret()"
+  >
+    <mat-icon>border_color</mat-icon>
+    <i
+      class="tt-swatch"
+      [class.tt-swatch-none]="!chars().highlight"
+      [class.tt-swatch-mixed]="chars().highlight === 'mixed'"
+      [style.background]="chars().highlight === 'mixed' ? null : chars().highlight"
+    ></i>
+    <input
+      type="color"
+      data-testid="pdf-text-highlight"
+      [value]="highlightValue()"
+      [attr.aria-label]="'PDF_EDITOR_TEXT_HIGHLIGHT' | translate"
+      (input)="set({ highlight: $any($event.target).value })"
+    />
+  </label>
+  @if (chars().highlight) {
+    <button
+      type="button"
+      class="tt-btn tt-mini"
+      data-testid="pdf-text-highlight-none"
+      [attr.aria-label]="'PDF_EDITOR_TEXT_HIGHLIGHT_NONE' | translate"
+      [matTooltip]="'PDF_EDITOR_TEXT_HIGHLIGHT_NONE' | translate"
+      (mousedown)="keepFocus($event)"
+      (click)="set({ highlight: null })"
+    >
+      <mat-icon>format_color_reset</mat-icon>
+    </button>
+  }
+</ng-template>
+
+<ng-template #alignButtons>
+  <div class="fb-group" role="radiogroup" [attr.aria-label]="'PDF_EDITOR_TEXT_ALIGN' | translate">
+    @for (align of aligns(); track align.key) {
+      <button
+        type="button"
+        role="radio"
+        class="tt-btn"
+        [attr.data-testid]="'pdf-text-align-' + align.key"
+        [class.tt-on]="style().align === align.key"
+        [attr.aria-checked]="style().align === align.key"
+        [attr.aria-label]="align.label | translate"
+        [matTooltip]="align.label | translate"
+        (click)="set({ align: align.key })"
+      >
+        <mat-icon>{{ align.icon }}</mat-icon>
+      </button>
+    }
+  </div>
+</ng-template>
+
+<ng-template #moreToggle>
+  <button
+    type="button"
+    class="tt-btn fb-more"
+    data-testid="pdf-format-more"
+    [class.tt-on]="expanded()"
+    [attr.aria-expanded]="expanded()"
+    [attr.aria-label]="
+      (expanded() ? 'PDF_EDITOR_FORMAT_LESS' : 'PDF_EDITOR_FORMAT_MORE') | translate
+    "
+    [matTooltip]="(expanded() ? 'PDF_EDITOR_FORMAT_LESS' : 'PDF_EDITOR_FORMAT_MORE') | translate"
+    (mousedown)="keepFocus($event)"
+    (click)="expanded.set(!expanded())"
+  >
+    <mat-icon>{{ expanded() ? 'expand_less' : 'more_horiz' }}</mat-icon>
+  </button>
+</ng-template>
+
+<ng-template #remove>
+  <button
+    type="button"
+    class="tt-btn tt-danger"
+    data-testid="pdf-text-delete"
+    [attr.aria-label]="'PDF_EDITOR_TEXT_DELETE' | translate"
+    [matTooltip]="'PDF_EDITOR_TEXT_DELETE' | translate"
+    (click)="removeBox()"
+  >
+    <mat-icon>delete_outline</mat-icon>
+  </button>
+</ng-template>

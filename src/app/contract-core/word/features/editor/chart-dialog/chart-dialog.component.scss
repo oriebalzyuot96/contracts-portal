@@ -1,0 +1,127 @@
+:host { display: contents; }
+
+.wce-chart-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 16px;
+  align-items: start;
+}
+
+.wce-chart-settings {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.wce-chart-switches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+
+.wce-chart-grid {
+  max-block-size: 300px;
+  overflow: auto;
+  border: 1px solid var(--wce-line);
+  border-radius: 10px;
+  background: var(--wce-surface);
+
+  table {
+    border-collapse: separate;
+    border-spacing: 0;
+    min-inline-size: 100%;
+  }
+
+  th,
+  td {
+    padding: 4px;
+    min-inline-size: 110px;
+    font-size: var(--fs-12);
+    font-weight: 500;
+    text-align: start;
+    vertical-align: middle;
+    border-block-end: 1px solid var(--wce-line);
+  }
+
+  thead th {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+    background: var(--wce-chip);
+  }
+
+  tbody th {
+    position: sticky;
+    inset-inline-start: 0;
+    background: var(--wce-panel);
+  }
+
+  .wce-chart-corner {
+    inset-inline-start: 0;
+    z-index: 2;
+  }
+
+  tbody tr:last-child > * { border-block-end: 0; }
+}
+
+.wce-chart-head {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+
+  dc-wce-text-field { flex: 1; min-width: 0; }
+}
+
+.wce-chart-add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.wce-chart-preview {
+  position: sticky;
+  inset-block-start: 0;
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+
+  img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    aspect-ratio: 440 / 260;
+  }
+
+  figcaption {
+    color: var(--wce-muted);
+    font-size: var(--fs-11);
+    text-align: center;
+  }
+}
+
+@media (max-width: 720px) {
+  .wce-chart-layout { grid-template-columns: minmax(0, 1fr); }
+  .wce-chart-preview { position: static; order: -1; }
+}
+
+.wce-chart-ref {
+  display: inline-block;
+  min-inline-size: 18px;
+  color: var(--wce-muted);
+  font-size: var(--fs-10);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.wce-chart-result {
+  display: block;
+  padding-inline: 6px;
+  color: var(--wce-accent);
+  font-size: var(--fs-11);
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+  text-align: end;
+}
+
+.wce-chart-result.wce-chart-error { color: var(--wce-danger); }

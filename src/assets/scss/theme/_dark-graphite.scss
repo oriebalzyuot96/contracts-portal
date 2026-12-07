@@ -1,0 +1,26 @@
+// The grey dark theme's hand-set colours, over the generated ones: the page and panel greys, blue
+// for actions and links, and orange for the focus ring and highlights.
+html[data-theme='dark'][data-dark-surface='graphite']:not([data-contrast]) {
+  --surface-page: #212121;
+  --surface: #262626;
+  --surface-raised: #2d2d2d;
+  --surface-neutral-100: #2d2d2d;
+  --surface-hover: rgba(255, 255, 255, 0.08);
+  --border: #3d3d3d;
+  --border-strong: #5c5c5c;
+  --text-primary: #ffffff;
+  --text-secondary: #a6a6a6;
+  --text-muted: #8c8c8c;
+  --link: #6cb2ff;
+  --brand-text: #6cb2ff;
+  --focus-ring: #ff6c37;
+  --sign-brand: #097bed;
+  --sign-brand-text: color-mix(in srgb, #097bed 55%, #ffffff);
+  --sign-brand-text-strong: color-mix(in srgb, #097bed 65%, #ffffff);
+  --sign-brand-surface: color-mix(in srgb, #097bed 18%, transparent);
+  --sign-brand-border: color-mix(in srgb, #097bed 45%, transparent);
+  --sign-step-active: #ff6c37;
+  --sign-step-done: #097bed;
+  --fill-sheet-accent: #097bed;
+  --fill-sheet-accent-text: #6cb2ff;
+}

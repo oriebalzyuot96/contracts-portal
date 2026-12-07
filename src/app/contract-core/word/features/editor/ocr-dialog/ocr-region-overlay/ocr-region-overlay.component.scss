@@ -1,0 +1,57 @@
+:host {
+  display: block;
+  max-block-size: 44vh;
+  overflow: auto;
+  border: 1px solid var(--wce-line);
+  border-radius: 12px;
+  background: var(--wce-chip);
+}
+
+.wce-ocr-overlay { position: relative; }
+.wce-ocr-overlay-picture { display: block; inline-size: 100%; block-size: auto; }
+
+.wce-ocr-overlay-part {
+  position: absolute;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 2px solid var(--ocr-region-outline);
+  border-radius: 4px;
+  background: var(--ocr-region-surface);
+  cursor: pointer;
+  transition: background-color var(--dur-fast), border-color var(--dur-fast);
+
+  &:hover { background: var(--ocr-region-surface-hover); }
+  &:focus-visible { outline: 2px solid var(--wce-focus-ring); outline-offset: 2px; }
+
+  &.wce-is-excluded {
+    border-style: dashed;
+    border-color: var(--ocr-region-excluded);
+    background: var(--ocr-region-excluded-surface);
+  }
+
+  &.wce-is-picked {
+    border-width: 3px;
+    border-style: solid;
+    border-color: var(--ocr-region-picked);
+    background: var(--ocr-region-picked-surface);
+  }
+}
+
+.wce-ocr-overlay-number {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  min-inline-size: 16px;
+  padding: 0 4px;
+  border-end-end-radius: 4px;
+  background: var(--ocr-region-outline);
+  color: var(--ocr-region-number-ink);
+  font-size: var(--fs-10);
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+
+  .wce-is-excluded > & { background: var(--ocr-region-excluded); color: var(--ocr-region-state-ink); }
+  .wce-is-picked > & { background: var(--ocr-region-picked); color: var(--ocr-region-state-ink); }
+}

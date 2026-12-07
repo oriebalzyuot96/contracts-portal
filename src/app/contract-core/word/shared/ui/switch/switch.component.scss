@@ -1,0 +1,24 @@
+:host { display: flex; min-width: 0; }
+.wce-switch { position: relative; display: inline-flex; align-items: center; gap: 10px; font-size: var(--fs-13); font-weight: 500; cursor: pointer; }
+/* The real input sits over the track, so a click on the track reaches the control itself. */
+input { position: absolute; inset-block-start: 50%; inset-inline-start: 0; z-index: 1; width: 36px; height: 21px; margin: -10.5px 0 0; opacity: 0; cursor: pointer; }
+.wce-track { position: relative; width: 36px; height: 21px; flex: none; border-radius: 999px; background: var(--wce-line-strong); transition: background-color 180ms var(--wce-ease); }
+.wce-track::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 2px;
+  inset-inline-start: 2px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: var(--wce-on-solid);
+  box-shadow: var(--wce-shadow-sm);
+  transition: transform 180ms var(--wce-ease);
+}
+input:checked + .wce-track { background: var(--wce-accent); }
+input:checked + .wce-track::after { transform: translateX(calc(15px * var(--wce-flip, 1))); }
+:host-context([dir='rtl']) .wce-track { --wce-flip: -1; }
+input:focus-visible + .wce-track { box-shadow: 0 0 0 3px var(--wce-focus); }
+input:disabled + .wce-track { opacity: 0.45; }
+.wce-text { display: grid; min-width: 0; }
+small { font-size: var(--fs-11); font-weight: 400; color: var(--wce-muted); }

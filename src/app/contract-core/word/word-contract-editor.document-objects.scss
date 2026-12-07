@@ -1,0 +1,257 @@
+/* Rotation handle above the top middle, as Word draws it; a group with a selected child shows dashed. */
+.dx-rot {
+  position: absolute;
+  left: 50%;
+  top: calc(-28px / var(--zoom, 1));
+  width: calc(13px / var(--zoom, 1));
+  height: calc(13px / var(--zoom, 1));
+  margin-left: calc(-6.5px / var(--zoom, 1));
+  box-sizing: border-box;
+  border: calc(1.5px / var(--zoom, 1)) solid var(--wce-doc-accent);
+  border-radius: 50%;
+  background: var(--wce-paper);
+  cursor: grab;
+  touch-action: none;
+}
+.dx-rot::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  height: calc(14px / var(--zoom, 1));
+  border-left: calc(1.5px / var(--zoom, 1)) solid var(--wce-doc-accent);
+}
+.dx-frame-group {
+  border-style: dashed;
+}
+.dx-ghost {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1.5px dashed var(--wce-doc-accent);
+  border-radius: 2px;
+  background: color-mix(in oklab, var(--wce-doc-accent) 12%, transparent);
+  pointer-events: none;
+}
+.dx-group {
+  overflow: visible;
+}
+.dx-gchild {
+  position: absolute;
+  box-sizing: border-box;
+}
+.dx-marquee {
+  position: absolute;
+  border: 1px dashed var(--wce-doc-accent);
+  background: color-mix(in oklab, var(--wce-doc-accent) 10%, transparent);
+  pointer-events: none;
+}
+@media (pointer: coarse) {
+  .dx-frame {
+    --dx-handle: calc(20px / var(--zoom, 1));
+  }
+  .dx-rot {
+    width: calc(24px / var(--zoom, 1));
+    height: calc(24px / var(--zoom, 1));
+    margin-left: calc(-12px / var(--zoom, 1));
+    top: calc(-40px / var(--zoom, 1));
+  }
+}
+.dx-missing {
+  display: inline-block;
+  --wce-stripe-a: color-mix(in oklab, var(--wce-paper-ink) 7%, var(--wce-paper));
+  --wce-stripe-b: color-mix(in oklab, var(--wce-paper-ink) 13%, var(--wce-paper));
+  background: repeating-linear-gradient(
+    45deg,
+    var(--wce-stripe-a),
+    var(--wce-stripe-a) 6px,
+    var(--wce-stripe-b) 6px,
+    var(--wce-stripe-b) 12px
+  );
+}
+.dx-caret {
+  position: absolute;
+  width: 2px;
+  margin-inline-start: -1px;
+  background: var(--wce-paper-ink);
+}
+.dx-caret.dx-hide {
+  visibility: hidden;
+}
+.dx-caret.dx-blink {
+  animation: dx-caret-blink var(--dx-caret-blink, 1060ms) steps(1, end) infinite;
+}
+@keyframes dx-caret-blink {
+  50% { opacity: 0; }
+}
+.dx-sel,
+.dx-sel-all {
+  position: absolute;
+  background: color-mix(in oklab, var(--wce-doc-accent) 24%, transparent);
+}
+.dx-sel-end {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  margin-left: -10px;
+  border-radius: 50%;
+  background: var(--wce-doc-accent);
+  pointer-events: auto;
+  touch-action: none;
+}
+.dx-input {
+  position: absolute;
+  width: 2px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  opacity: 0;
+  resize: none;
+  overflow: hidden;
+  font-size: var(--fs-16);
+  pointer-events: none;
+}
+
+.dx-pages[data-mode='sign'] .dx-page,
+.dx-pages[data-mode='review'] .dx-page {
+  cursor: default;
+}
+.dx-pages[data-mode='view'] .dx-caret {
+  display: none;
+}
+.dx-placing .dx-page {
+  cursor: crosshair;
+}
+.wce-surface.wce-painting .dx-page {
+  cursor: copy;
+}
+.dx-show-grid .dx-content {
+  --wce-grid-line: color-mix(in oklab, var(--wce-doc-accent) 8%, transparent);
+  background-image:
+    linear-gradient(var(--wce-grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--wce-grid-line) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+.dx-show-rulers .dx-overlay {
+  --wce-tick: color-mix(in oklab, var(--wce-paper-ink) 45%, transparent);
+  --wce-ruler: color-mix(in oklab, var(--wce-paper) 80%, transparent);
+}
+.dx-show-rulers .dx-overlay::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 12px;
+  background:
+    repeating-linear-gradient(var(--wce-tick) 0 1px, transparent 1px 37.8px), var(--wce-ruler);
+}
+
+/*
+ * Word's horizontal ruler for the caret paragraph. The strip sticks to the top of the scrolling
+ * pages; the engine places the bar over the page and everything on it at physical page x.
+ */
+.dx-ruler {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 5;
+  height: 28px;
+  margin: -16px 0 4px;
+  background: var(--wce-canvas);
+  direction: ltr;
+  user-select: none;
+  touch-action: none;
+}
+.dx-ruler[hidden],
+.dx-ruler-bar[hidden] {
+  display: none;
+}
+.dx-ruler-bar {
+  position: absolute;
+  inset-block-start: 6px;
+  height: 18px;
+  border-radius: 2px;
+  background: var(--wce-chip);
+  box-shadow: 0 0 0 1px var(--wce-line);
+  color: var(--wce-muted);
+  font: 500 var(--fs-10) / 1 var(--wce-font-ui);
+  cursor: default;
+}
+.dx-ruler-text {
+  position: absolute;
+  inset-block: 0;
+  background: var(--wce-panel);
+}
+.dx-ruler-scale,
+.dx-ruler-defaults,
+.dx-ruler-tabs {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.dx-ruler-tick {
+  position: absolute;
+  inset-block-start: 8px;
+  width: 1px;
+  height: 3px;
+  background: var(--wce-muted);
+}
+.dx-ruler-half {
+  inset-block-start: 6px;
+  height: 6px;
+}
+.dx-ruler-num {
+  position: absolute;
+  inset-block-start: 4px;
+  transform: translateX(-50%);
+  line-height: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.dx-ruler-default {
+  position: absolute;
+  inset-block-end: 0;
+  width: 1px;
+  height: 3px;
+  background: var(--wce-line-strong);
+}
+
+.dx-shadow {
+  filter: drop-shadow(2px 3px 3px var(--wce-doc-shadow));
+}
+
+/* Edit Wrap Points: the wrap outline and a handle on each of its points, over the selected object. */
+.dx-wrap-points {
+  --dx-handle: calc(11px / var(--zoom, 1));
+  --dx-handle-line: calc(1.5px / var(--zoom, 1));
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+}
+.dx-wrap-outline {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.dx-wrap-outline polygon {
+  fill: none;
+  stroke: var(--wce-danger);
+  stroke-width: calc(2px / var(--zoom, 1));
+  stroke-dasharray: calc(5px / var(--zoom, 1)) calc(3px / var(--zoom, 1));
+  pointer-events: stroke;
+  cursor: copy;
+  touch-action: none;
+}
+.dx-wrap-point {
+  position: absolute;
+  box-sizing: border-box;
+  width: var(--dx-handle);
+  height: var(--dx-handle);
+  margin: calc(var(--dx-handle) / -2) 0 0 calc(var(--dx-handle) / -2);
+  border: var(--dx-handle-line) solid var(--wce-paper);
+  background: var(--wce-paper-ink);
+  pointer-events: auto;
+  cursor: move;
+  touch-action: none;
+}

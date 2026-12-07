@@ -1,0 +1,185 @@
+// Surfaces shared by the document-safety features of the PDF editor (signatures, redaction,
+// password, repair). Logical properties and theme tokens only, so they follow the reading
+// direction, the dark theme and the contrast settings.
+
+@mixin focus-ring {
+  &:focus-visible {
+    outline: var(--focus-ring-width, 2px) solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+@mixin scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 1099;
+  background: var(--scrim);
+}
+
+@mixin dialog($width: 460px) {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: grid;
+  gap: 16px;
+  width: min(#{$width}, calc(100vw - 32px));
+  height: fit-content;
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  --pdf-dialog-pad: 24px;
+  margin: auto;
+  padding: 24px;
+  overflow: auto;
+  color: var(--text-primary);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 24px 64px var(--shadow-neutral-0-a15);
+  overscroll-behavior: contain;
+
+  > header {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+    margin-block-start: calc(var(--pdf-dialog-pad) * -1);
+    padding-block: var(--pdf-dialog-pad) 8px;
+    background: var(--surface-raised);
+  }
+
+  > footer {
+    position: sticky;
+    inset-block-end: 0;
+    z-index: 2;
+    margin-block-end: calc(var(--pdf-dialog-pad) * -1);
+    padding-block: 12px var(--pdf-dialog-pad);
+    background: var(--surface-raised);
+    box-shadow: 0 -1px 0 var(--border);
+  }
+}
+
+@mixin title {
+  margin: 0;
+  font-size: var(--fs-18);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text-strong);
+}
+
+@mixin body-text {
+  margin: 0;
+  font-size: var(--fs-14);
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+@mixin button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 96px;
+  min-height: 40px;
+  padding-block: 0;
+  padding-inline: 16px;
+  font: inherit;
+  font-size: var(--fs-14);
+  font-weight: 600;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  cursor: pointer;
+  transition:
+    background var(--dur-fast),
+    border-color var(--dur-fast);
+  @include focus-ring;
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+
+  mat-icon {
+    width: 18px;
+    height: 18px;
+    font-size: var(--fs-18);
+  }
+}
+
+@mixin button-ghost {
+  color: var(--text-primary);
+  background: var(--surface);
+  border-color: var(--border);
+
+  &:hover:not(:disabled) {
+    background: var(--surface-hover);
+  }
+}
+
+@mixin button-primary {
+  color: var(--on-fill);
+  background: var(--brand);
+}
+
+@mixin button-danger {
+  color: var(--on-fill);
+  background: var(--pdf-danger-fill);
+
+  &:hover:not(:disabled) {
+    background: var(--pdf-danger-fill-hover);
+  }
+}
+
+@mixin icon-button {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  color: var(--text-secondary);
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  @include focus-ring;
+
+  &:hover {
+    background: var(--surface-hover);
+  }
+
+  mat-icon {
+    width: 20px;
+    height: 20px;
+    font-size: var(--fs-20);
+  }
+}
+
+@mixin tone-danger {
+  color: var(--pdf-danger-text);
+  background: var(--pdf-danger-surface);
+  border-color: var(--pdf-danger-text);
+}
+
+@mixin tone-warning {
+  color: var(--text-amber-46);
+  background: var(--surface-amber-95);
+  border-color: var(--border-amber-83);
+}
+
+@mixin tone-success {
+  color: var(--pdf-diff-add-text);
+  background: var(--pdf-diff-add-surface);
+  border-color: var(--pdf-diff-add-text);
+}
+
+@mixin tone-info {
+  color: var(--info-notice-text);
+  background: var(--info-notice-surface);
+  border-color: var(--info-notice-border);
+}
+
+@mixin footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+}

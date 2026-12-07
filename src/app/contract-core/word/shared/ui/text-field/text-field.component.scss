@@ -1,0 +1,8 @@
+:host { display: grid; gap: 6px; min-width: 0; }
+.wce-cap { font-size: var(--fs-12); font-weight: 600; color: var(--wce-muted); }
+.wce-box { display: flex; align-items: center; min-width: 0; }
+.wce-box.wce-with-icon { gap: 8px; padding-inline: 10px 0; border: 1px solid var(--wce-line); border-radius: 10px; background: var(--wce-surface); color: var(--wce-muted); }
+.wce-box.wce-with-icon:focus-within { border-color: var(--wce-accent); box-shadow: 0 0 0 3px var(--wce-focus); }
+.wce-box.wce-with-icon input { --wce-control-border: transparent; --wce-control-bg: transparent; --wce-control-min-height: 34px; --wce-control-padding: 7px 8px; box-shadow: none; }
+.wce-box.wce-compact input { --wce-control-min-height: 28px; --wce-control-padding: 2px 6px; --wce-control-radius: 8px; --wce-control-font: 600 var(--fs-12) var(--wce-font-ui); }
+input { flex: 1; min-width: 0; }

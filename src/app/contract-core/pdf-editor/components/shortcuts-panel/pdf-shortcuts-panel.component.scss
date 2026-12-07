@@ -1,0 +1,199 @@
+@use '../../shared/pdf-motion' as motion;
+@use '../../features/editor-port/feature-panel' as panel;
+@use '../../features/editor-port/dialog-content' as content;
+
+:host {
+  display: contents;
+}
+.sc-backdrop {
+  @include panel.scrim;
+}
+.sc-panel {
+  @include panel.dialog(1080px);
+  --dialog-icon: 'keyboard';
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+
+  @media (max-width: 520px) {
+    padding: 0;
+  }
+}
+.sc-head {
+  @include panel.head;
+  padding: 20px 22px 18px;
+}
+.sc-titles {
+  flex: 1;
+  min-width: 0;
+
+  p {
+    @include panel.body-text;
+    margin-block-start: 2px;
+    font-size: var(--fs-13);
+  }
+}
+h2 {
+  @include panel.title;
+}
+.sc-close {
+  @include panel.icon-button;
+}
+.sc-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 18px 22px 22px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  column-width: 330px;
+  column-gap: 16px;
+  background: color-mix(in oklab, var(--surface-page) 70%, var(--surface-raised));
+}
+.sc-group {
+  @include content.section-card;
+  display: block;
+  margin-block-end: 16px;
+  padding: 0;
+  overflow: hidden;
+  break-inside: avoid;
+  background: var(--surface-raised);
+  box-shadow: 0 1px 2px var(--shadow-neutral-0-a6);
+  @include motion.stagger(6, 60ms, 120ms);
+}
+h3 {
+  @include content.section-title;
+  padding: 12px 14px;
+  font-size: var(--fs-12);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--brand-text);
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--brand) 7%, transparent),
+    transparent
+  );
+  border-block-end: 1px solid var(--border);
+
+  &::before {
+    display: none;
+  }
+
+  mat-icon {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    font-size: var(--fs-16);
+    line-height: 26px;
+    text-align: center;
+    background: var(--icon-tile-surface);
+    border-radius: 8px;
+  }
+}
+/* Letter spacing and capitals break joined Arabic letters. */
+:host-context([dir='rtl']) h3,
+h3:lang(ar) {
+  letter-spacing: 0;
+  text-transform: none;
+}
+dl {
+  margin: 0;
+  padding-block: 2px;
+  padding-inline: 14px;
+}
+.sc-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  min-height: 42px;
+  padding-block: 7px;
+
+  + .sc-row {
+    border-block-start: 1px dashed var(--border);
+  }
+}
+dt {
+  flex: 1 1 130px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--fs-13);
+  line-height: 1.35;
+  color: var(--text-primary);
+}
+dd {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  max-width: 100%;
+  margin: 0;
+}
+/* Each combination and each word keeps its own direction, so Arabic words between key caps stay in order. */
+.sc-combo,
+.sc-word,
+.sc-or {
+  unicode-bidi: isolate;
+}
+.sc-combo {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+kbd {
+  box-sizing: border-box;
+  display: inline-grid;
+  white-space: nowrap;
+  place-items: center;
+  min-width: 28px;
+  height: 28px;
+  padding-inline: 8px;
+  font-family: inherit;
+  font-size: var(--fs-12);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--text-strong);
+  background: linear-gradient(180deg, var(--surface-raised), var(--surface-page));
+  border: 1px solid var(--border-strong);
+  border-block-end-width: 3px;
+  border-radius: 8px;
+  box-shadow:
+    0 1px 2px var(--shadow-neutral-0-a10),
+    inset 0 1px 0 var(--surface-raised);
+}
+.sc-word {
+  padding: 2px 8px;
+  font-size: var(--fs-12);
+  font-weight: 600;
+  color: var(--brand-text);
+  background: var(--icon-tile-surface);
+  border-radius: 999px;
+}
+.sc-plus,
+.sc-or {
+  font-size: var(--fs-11);
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.sc-or {
+  margin-inline: 4px;
+}
+@media (max-width: 560px) {
+  .sc-head {
+    padding: 16px;
+  }
+  .sc-badge {
+    display: none;
+  }
+  .sc-row {
+    flex-wrap: wrap;
+  }
+  .sc-body {
+    column-count: 1;
+    column-width: auto;
+    padding: 12px;
+  }
+}

@@ -1,0 +1,1064 @@
+<ng-template #icon let-name>
+  @if (modern) {
+    <dc-inline-svg
+      class="reader__svg"
+      aria-hidden="true"
+      [svgPath]="'/assets/images/icons/' + modernIcons[name] + '.svg'"
+    />
+  } @else {
+    <mat-icon aria-hidden="true">{{ name }}</mat-icon>
+  }
+</ng-template>
+
+<ng-template #svg let-name>
+  <dc-inline-svg
+    class="reader__svg"
+    aria-hidden="true"
+    [svgPath]="'/assets/images/icons/' + name + '.svg'"
+  />
+</ng-template>
+
+<!-- One rebuilt block, whole or the part of it a book page holds. -->
+<ng-template #blockTpl let-block let-fragment="fragment">
+  @switch (block.kind) {
+    @case ('chapter') {
+      @let chapter = chapterOf(block);
+      <header
+        class="reader__chapter"
+        data-kind="chapter"
+        data-break="page"
+        [attr.data-block]="block.id"
+      >
+        <span class="reader__chapter-number">{{
+          'MRA_READER_FILE_NUMBER' | translate: { number: block.chapter + 1 }
+        }}</span>
+        <h3 class="reader__chapter-title" dir="auto" [attr.lang]="block.language">
+          <span data-words>{{ block.text }}</span>
+        </h3>
+        <span class="reader__chapter-rule" aria-hidden="true"></span>
+        @if (chapter) {
+          <span class="reader__chapter-meta">
+            @if (chapter.kind) {
+              <span class="reader__tag" [attr.data-kind]="chapter.kind">{{
+                kindLabels[chapter.kind] | translate
+              }}</span>
+            }
+            {{ 'MRA_READER_MINUTES' | translate: { count: chapter.minutes } }}
+          </span>
+        }
+      </header>
+    }
+    @case ('heading') {
+      <h4
+        class="reader__h"
+        dir="auto"
+        data-kind="heading"
+        [attr.data-block]="block.id"
+        [attr.lang]="block.language"
+      >
+        <span data-words>{{ fragment ? fragmentText(fragment) : block.text }}</span>
+      </h4>
+    }
+    @case ('row') {
+      <div
+        class="reader__row"
+        data-kind="row"
+        [class.is-pair]="block.pair"
+        [attr.dir]="block.rtl ? 'rtl' : null"
+        [attr.data-block]="block.id"
+        [attr.lang]="block.language"
+        [style.--row-columns]="block.columns?.length ? block.columns.join('fr ') + 'fr' : null"
+      >
+        @for (cell of block.cells; track $index) {
+          <span class="reader__cell" dir="auto">
+            <span class="reader__cell-text">{{ cell }}</span>
+          </span>
+        }
+      </div>
+    }
+    @case ('figure') {
+      @let src = pictureOf(block);
+      <figure
+        class="reader__figure"
+        data-kind="figure"
+        [attr.data-side]="block.figure.side || null"
+        [attr.data-block]="block.id"
+      >
+        @if (src) {
+          <img
+            alt=""
+            decoding="async"
+            [src]="src"
+            [attr.width]="block.figure.width"
+            [attr.height]="block.figure.height"
+            [style.inline-size.px]="block.figure.width * 1.25"
+            [style.aspect-ratio]="block.figure.width + ' / ' + block.figure.height"
+          />
+        }
+      </figure>
+    }
+    @case ('scan') {
+      @let scan = pictureOf(block);
+      <figure class="reader__scan" data-kind="scan" [attr.data-block]="block.id">
+        @if (scan) {
+          <img
+            alt=""
+            decoding="async"
+            [src]="scan"
+            [style.aspect-ratio]="block.figure.width + ' / ' + block.figure.height"
+          />
+        } @else {
+          <ng-container *ngTemplateOutlet="icon; context: { $implicit: 'image_not_supported' }" />
+        }
+        <figcaption>{{ 'MRA_READER_SCANNED_PAGE' | translate }}</figcaption>
+      </figure>
+    }
+    @case ('empty') {
+      <p class="reader__empty" data-kind="empty" [attr.data-block]="block.id">
+        <ng-container *ngTemplateOutlet="icon; context: { $implicit: 'image_not_supported' }" />
+        <span data-words>{{ 'PDF_READER_VIEW_NO_TEXT' | translate }}</span>
+      </p>
+    }
+    @default {
+      <p
+        dir="auto"
+        [class.reader__item]="block.kind === 'item'"
+        [class.is-lead]="block.lead && !(fragment && fragment.start > 0)"
+        [class.is-continued]="fragment && fragment.start > 0"
+        [class.is-split]="fragment && !isWhole(fragment)"
+        [attr.data-kind]="block.kind"
+        [attr.data-block]="block.id"
+        [attr.lang]="block.language"
+      >
+        @if (block.marker && !(fragment && fragment.start > 0)) {
+          <span class="reader__marker">{{ block.marker }}</span>
+        }
+        <span data-words>{{ fragment ? fragmentText(fragment) : block.text }}</span>
+      </p>
+    }
+  }
+</ng-template>
+
+<ng-template #running let-sheet>
+  <header class="book__running">
+    <span class="book__running-verso">
+      <img class="book__running-logo" alt="" [src]="logo" />
+      <span class="book__running-name" dir="auto">{{
+        docName() || ('PDF_READER_VIEW_TITLE' | translate)
+      }}</span>
+    </span>
+    @if (sheet?.section) {
+      <span class="book__running-recto" dir="auto">{{ sheet.section }}</span>
+    }
+  </header>
+</ng-template>
+
+<!-- The list of the contract's files: the chooser on opening, and the switcher in the book. -->
+<ng-template #filesTpl>
+  @let chosen = selection() ?? preselected;
+  <ul class="reader__files dc-plain-list">
+    @for (file of files; track file.id) {
+      <li>
+        <button
+          type="button"
+          class="reader__file"
+          [attr.data-testid]="'reader-view-file-' + $index"
+          [class.is-on]="chosen === file.id"
+          [attr.aria-current]="chosen === file.id ? 'true' : null"
+          [attr.cdkFocusInitial]="chosen === file.id ? '' : null"
+          (click)="choose(file.id)"
+        >
+          <span class="reader__file-icon" aria-hidden="true">
+            <ng-container *ngTemplateOutlet="svg; context: { $implicit: 'mra-document' }" />
+          </span>
+          <span class="reader__file-name" dir="auto">{{ file.name }}</span>
+          <span class="reader__tag" [attr.data-kind]="file.kind">{{
+            kindLabels[file.kind] | translate
+          }}</span>
+        </button>
+      </li>
+    }
+    <li>
+      <button
+        type="button"
+        class="reader__file reader__file--all"
+        data-testid="reader-view-file-all"
+        [class.is-on]="chosen === allFiles"
+        [attr.aria-current]="chosen === allFiles ? 'true' : null"
+        [attr.cdkFocusInitial]="chosen === allFiles ? '' : null"
+        (click)="choose(allFiles)"
+      >
+        <span class="reader__file-icon" aria-hidden="true">
+          <ng-container *ngTemplateOutlet="svg; context: { $implicit: 'mra-layers' }" />
+        </span>
+        <span class="reader__file-name">
+          {{ 'MRA_READER_ALL_FILES' | translate }}
+          <span class="reader__file-hint">{{
+            'MRA_READER_ALL_FILES_HINT' | translate: { count: files.length }
+          }}</span>
+        </span>
+      </button>
+    </li>
+  </ul>
+</ng-template>
+
+<!-- A book page: the cover, a page of text, a blank page, or the back cover. -->
+<ng-template #sheetTpl let-index let-hidden="hidden">
+  @let sheet = sheets()[index];
+  @if (sheet) {
+    <article
+      class="book__sheet"
+      [class.book__sheet--cover]="sheet.kind === 'cover'"
+      [class.book__sheet--end]="sheet.kind === 'end'"
+      [class.book__sheet--blank]="sheet.kind === 'blank'"
+      [attr.aria-hidden]="hidden ? 'true' : null"
+    >
+      @switch (sheet.kind) {
+        @case ('cover') {
+          <div class="book__cover">
+            <span class="book__cover-band" aria-hidden="true"></span>
+            <img class="book__cover-logo" alt="" [src]="logo" />
+            <span class="book__cover-kind">{{ 'PDF_READER_VIEW_TITLE' | translate }}</span>
+            <h3 class="book__cover-title" dir="auto">
+              {{
+                selection() === allFiles
+                  ? ('MRA_READER_ALL_FILES' | translate)
+                  : docName() || ('PDF_READER_VIEW_TITLE' | translate)
+              }}
+            </h3>
+            @if (reference) {
+              <p class="book__cover-ref" dir="auto">
+                {{ 'MRA_READER_REFERENCE' | translate: { ref: reference } }}
+              </p>
+            }
+            <p class="book__cover-meta">
+              {{ 'MRA_READER_COVER_META' | translate: { count: total() } }}
+              <span class="book__cover-time">{{
+                'MRA_READER_MINUTES' | translate: { count: minutes() }
+              }}</span>
+            </p>
+          </div>
+        }
+        @case ('end') {
+          <div class="book__end">
+            @if (mode() === 'contract') {
+              <span class="book__closing-kicker">{{ 'MRA_READER_SIGNATURES' | translate }}</span>
+              <span class="book__closing-lines" aria-hidden="true">
+                <span></span>
+                <span></span>
+              </span>
+              <p class="book__closing-hint">{{ 'MRA_READER_SIGNATURES_HINT' | translate }}</p>
+            }
+            <img class="book__end-logo" alt="" [src]="logo" />
+            <h3 class="book__end-title" dir="auto">
+              {{
+                'MRA_READER_END_TITLE'
+                  | translate: { name: docName() || ('PDF_READER_VIEW_TITLE' | translate) }
+              }}
+            </h3>
+            <button
+              type="button"
+              class="book__end-btn"
+              data-testid="reader-view-end-back"
+              [attr.tabindex]="hidden ? -1 : null"
+              (click)="backToDocument()"
+            >
+              <ng-container *ngTemplateOutlet="svg; context: { $implicit: 'mra-document' }" />
+              {{ 'MRA_READER_BACK_TO_DOCUMENT' | translate }}
+            </button>
+          </div>
+        }
+        @case ('blank') {
+          <span class="book__blank-mark" aria-hidden="true">
+            <img alt="" [src]="logo" />
+          </span>
+        }
+        @default {
+          <button
+            type="button"
+            class="book__ribbon"
+            data-no-turn
+            [class.is-on]="isBookmarked(sheet)"
+            [attr.aria-pressed]="isBookmarked(sheet)"
+            [attr.tabindex]="hidden ? -1 : null"
+            [attr.aria-label]="
+              (isBookmarked(sheet) ? 'MRA_READER_BOOKMARK_REMOVE' : 'MRA_READER_BOOKMARK_ADD')
+                | translate
+            "
+            [title]="
+              (isBookmarked(sheet) ? 'MRA_READER_BOOKMARK_REMOVE' : 'MRA_READER_BOOKMARK_ADD')
+                | translate
+            "
+            (click)="toggleBookmark(sheet)"
+          >
+            <ng-container *ngTemplateOutlet="svg; context: { $implicit: 'mra-bookmark' }" />
+          </button>
+          @if (mode() === 'contract') {
+            <img class="book__seal" alt="" aria-hidden="true" [src]="logo" />
+          }
+          <ng-container *ngTemplateOutlet="running; context: { $implicit: sheet }" />
+          <div class="book__body">
+            <div class="book__flow">
+              @for (fragment of sheet.fragments; track $index) {
+                <ng-container
+                  *ngTemplateOutlet="
+                    blockTpl;
+                    context: { $implicit: blockOf(fragment), fragment: fragment }
+                  "
+                />
+              }
+            </div>
+          </div>
+          <footer class="book__foot">
+            <span class="book__number">
+              @if (mode() === 'contract') {
+                {{
+                  'MRA_READER_CONTRACT_FOLIO'
+                    | translate: { page: sheet.number, total: textSheets() }
+                }}
+                @if (reference) {
+                  · {{ reference }}
+                }
+              } @else {
+                {{ sheet.number }}
+              }
+            </span>
+            <span class="book__source">{{
+              'MRA_READER_FROM_PAGE' | translate: { page: sheet.source + 1 }
+            }}</span>
+          </footer>
+        }
+      }
+    </article>
+  }
+</ng-template>
+
+<div
+  class="reader"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="pdf-reader-view-title"
+  cdkTrapFocus
+  [cdkTrapFocusAutoCapture]="true"
+  [class.reader--modern]="modern"
+  [class.reader--book]="paged()"
+  [class.is-focus-read]="focusRead() && modern"
+>
+  <header class="reader__bar">
+    @if (modern) {
+      <button
+        type="button"
+        class="reader__icon-btn reader__back"
+        data-testid="reader-view-close"
+        [attr.aria-label]="'PDF_READER_VIEW_CLOSE' | translate"
+        [title]="'PDF_READER_VIEW_CLOSE' | translate"
+        (click)="closed.emit()"
+      >
+        <ng-container *ngTemplateOutlet="icon; context: { $implicit: 'close' }" />
+      </button>
+    } @else {
+      <span class="reader__badge" aria-hidden="true">
+        <mat-icon>chrome_reader_mode</mat-icon>
+      </span>
+    }
+    <div class="reader__heading">
+      @if (modern && multiFile && selection() !== null) {
+        <button
+          type="button"
+          class="reader__title-btn"
+          data-testid="reader-view-files"
+          aria-controls="pdf-reader-view-files"
+          [attr.aria-expanded]="switcherOpen()"
+          [title]="'MRA_READER_CHOOSE_FILE' | translate"
+          (click)="toggleSwitcher()"
+        >
+          <h2 id="pdf-reader-view-title" class="reader__title">
+            {{ selection() === allFiles ? ('MRA_READER_ALL_FILES' | translate) : docName() }}
+          </h2>
+          <ng-container *ngTemplateOutlet="svg; context: { $implicit: 'mra-chevron-down' }" />
+        </button>
+      } @else {
+        <h2
+          id="pdf-reader-view-title"
+          class="reader__title"
+          [attr.title]="modern && docName() ? docName() : null"
+        >
+          @if (modern && docName()) {
+            {{ docName() }}
+          } @else {
+            {{ 'PDF_READER_VIEW_TITLE' | translate }}
+          }
+        </h2>
+      }
+      <span class="reader__subtitle">
+        @if (modern) {
+          <span class="reader__kind">{{ 'PDF_READER_VIEW_TITLE' | translate }}</span>
+          @if (total() && !loading()) {
+            <span class="reader__where">
+              {{ 'PDF_PAGE_REGION' | translate: where() }}
+            </span>
+          }
+        } @else if (loading()) {
+          {{ 'PDF_READER_VIEW_LOADING' | translate: { done: loadedPages(), total: total() } }}
+        } @else {
+          {{ 'PDF_READER_VIEW_PAGES' | translate: { total: total() } }}
+        }
+      </span>
+    </div>
+
+    @if (modern) {
+      <div class="reader__modes" role="group" [attr.aria-label]="'MRA_READER_MODE' | translate">
+        <button
+          type="button"
+          class="reader__mode"
+          data-testid="reader-view-mode-book"
+          [class.is-on]="mode() === 'book'"
+          [attr.aria-pressed]="mode() === 'book'"
+          [title]="'MRA_READER_MODE_BOOK' | translate"
+          (click)="setMode('book')"
+        >
+          <ng-container *ngTemplateOutlet="svg; context: { $implicit: 'mra-book' }" />
+          <span class="reader__mode-label">{{ 'MRA_READER_MODE_BOOK' | translate }}</span>
+        </button>
+        <button
+          type="button"
+          class="reader__mode"
+          data-testid="reader-view-mode-contract"
+          [class.is-on]="mode() === 'contract'"
+          [attr.aria-pressed]="mode() === 'contract'"
+          [title]="'MRA_READER_MODE_CONTRACT' | translate"
+          (click)="setMode('contract')"
+        >
+          <ng-container *ngTemplateOutlet="svg; context: { $implicit: 'mra-page' }" />
+          <span class="reader__mode-label">{{ 'MRA_READER_MODE_CONTRACT' | translate }}</span>
+        </button>
+        <button
+          type="button"
+          class="reader__mode"
+          data-testid="reader-view-mode-scroll"
+          [class.is-on]="mode() === 'scroll'"
+          [attr.aria-pressed]="mode() === 'scroll'"
+          [title]="'MRA_READER_MODE_SCROLL' | translate"
+          (click)="setMode('scroll')"
+        >
+          <ng-container *ngTemplateOutlet="svg; context: { $implicit: 'mra-scroll-text' }" />
+          <span class="reader__mode-label">{{ 'MRA_READER_MODE_SCROLL' | translate }}</span>
+        </button>
+      </div>
+
+      <button
+        type="button"
+        class="reader__action reader__action--focus"
+        data-testid="reader-view-focus"
+        [class.is-on]="focusRead()"
+        [attr.aria-pressed]="focusRead()"
+        [title]="'MRA_READER_FOCUS_HINT' | translate"
+        (click)="toggleFocusRead()"
+      >
+        <ng-container *ngTemplateOutlet="svg; context: { $implicit: 'mra-target' }" />
+        <span class="reader__action-label">{{ 'MRA_READER_FOCUS' | translate }}</span>
+      </button>
+
+      <button
+        type="button"
+        class="reader__action"
+        data-testid="reader-view-contents"
+        aria-controls="pdf-reader-view-contents"
+        [class.is-on]="contentsOpen()"
+        [attr.aria-expanded]="contentsOpen()"
+        [title]="'MRA_READER_CONTENTS' | translate"
+        (click)="toggleContents()"
+      >
+        <ng-container *ngTemplateOutlet="svg; context: { $implicit: 'mra-list' }" />
+        <span class="reader__action-label">{{ 'MRA_READER_CONTENTS' | translate }}</span>
+      </button>
+    }
+
+    <button
+      type="button"
+      class="reader__action"
+      data-testid="reader-view-settings"
+      aria-controls="pdf-reader-view-settings"
+      [class.is-on]="settingsOpen()"
+      [attr.aria-expanded]="settingsOpen()"
+      [title]="'PDF_READER_VIEW_SETTINGS' | translate"
+      (click)="toggleSettings()"
+    >
+      <ng-container *ngTemplateOutlet="icon; context: { $implicit: 'text_format' }" />
+      <span class="reader__action-label">{{ 'PDF_READER_VIEW_SETTINGS' | translate }}</span>
+    </button>
+    @if (!modern) {
+      <button
+        type="button"
+        class="reader__icon-btn"
+        data-testid="reader-view-close"
+        [attr.aria-label]="'PDF_READER_VIEW_CLOSE' | translate"
+        [title]="'PDF_READER_VIEW_CLOSE' | translate"
+        (click)="closed.emit()"
+      >
+        <mat-icon aria-hidden="true">close</mat-icon>
+      </button>
+    }
+
+    @if (modern) {
+      <div
+        class="reader__progress"
+        role="progressbar"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        [attr.aria-valuenow]="progressPercent()"
+        [attr.aria-label]="'PDF_READER_VIEW_TITLE' | translate"
+      >
+        <span class="reader__progress-fill" [style.inline-size.%]="progress() * 100"></span>
+      </div>
+    }
+  </header>
+
+  @if (chooserOpen() || switcherOpen()) {
+    <div
+      class="reader__scrim"
+      aria-hidden="true"
+      [class.reader__scrim--dim]="chooserOpen()"
+      (click)="closeChooser()"
+    ></div>
+    <section
+      id="pdf-reader-view-files"
+      class="reader__settings reader__chooser"
+      role="dialog"
+      aria-labelledby="pdf-reader-view-files-title"
+      cdkTrapFocus
+      [cdkTrapFocusAutoCapture]="true"
+      [class.is-first]="chooserOpen()"
+      (keydown.escape)="closeSettings($event)"
+    >
+      <span class="reader__handle" aria-hidden="true"></span>
+      <div class="reader__settings-head">
+        <h3 id="pdf-reader-view-files-title">{{ 'MRA_READER_CHOOSE_FILE' | translate }}</h3>
+        <button
+          type="button"
+          class="reader__icon-btn"
+          data-testid="reader-view-files-close"
+          [attr.aria-label]="'PDF_READER_VIEW_CLOSE' | translate"
+          [title]="'PDF_READER_VIEW_CLOSE' | translate"
+          (click)="closeChooser()"
+        >
+          <ng-container *ngTemplateOutlet="icon; context: { $implicit: 'expand_more' }" />
+        </button>
+      </div>
+      @if (chooserOpen()) {
+        <p class="reader__chooser-hint">{{ 'MRA_READER_CHOOSE_FILE_HINT' | translate }}</p>
+      }
+      <ng-container *ngTemplateOutlet="filesTpl" />
+    </section>
+  }
+
+  @if (contentsOpen()) {
+    <div class="reader__scrim" aria-hidden="true" (click)="contentsOpen.set(false)"></div>
+    <section
+      id="pdf-reader-view-contents"
+      class="reader__settings reader__contents"
+      [attr.aria-label]="'MRA_READER_CONTENTS' | translate"
+      (keydown.escape)="closeSettings($event)"
+    >
+      <span class="reader__handle" aria-hidden="true"></span>
+      <div class="reader__settings-head">
+        <div class="reader__tabs" role="tablist">
+          <button
+            type="button"
+            role="tab"
+            class="reader__tab"
+            data-testid="reader-view-tab-contents"
+            [class.is-on]="contentsTab() === 'contents'"
+            [attr.aria-selected]="contentsTab() === 'contents'"
+            (click)="contentsTab.set('contents')"
+          >
+            {{ 'MRA_READER_CONTENTS' | translate }}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="reader__tab"
+            data-testid="reader-view-tab-bookmarks"
+            [class.is-on]="contentsTab() === 'bookmarks'"
+            [attr.aria-selected]="contentsTab() === 'bookmarks'"
+            (click)="contentsTab.set('bookmarks')"
+          >
+            {{ 'MRA_READER_BOOKMARKS' | translate }}
+            @if (bookmarkList().length) {
+              <span class="reader__tab-count">{{ bookmarkList().length }}</span>
+            }
+          </button>
+        </div>
+        <button
+          type="button"
+          class="reader__icon-btn"
+          data-testid="reader-view-contents-close"
+          [attr.aria-label]="'MRA_READER_CONTENTS_CLOSE' | translate"
+          [title]="'MRA_READER_CONTENTS_CLOSE' | translate"
+          (click)="contentsOpen.set(false)"
+        >
+          <ng-container *ngTemplateOutlet="icon; context: { $implicit: 'expand_more' }" />
+        </button>
+      </div>
+      @if (contentsTab() === 'contents') {
+        @if (headings().length) {
+          <ol class="reader__toc">
+            @for (heading of headings(); track heading.id) {
+              <li>
+                <button
+                  type="button"
+                  class="reader__toc-item"
+                  [class.is-chapter]="heading.kind === 'chapter'"
+                  [class.is-here]="heading.id === currentHeading()"
+                  [attr.aria-current]="heading.id === currentHeading() ? 'location' : null"
+                  [attr.data-testid]="'reader-view-heading-' + heading.id"
+                  (click)="goToHeading(heading.id)"
+                >
+                  <span class="reader__toc-text" dir="auto" [attr.lang]="heading.language">{{
+                    heading.text
+                  }}</span>
+                  <span class="reader__toc-page">{{ heading.page + 1 }}</span>
+                </button>
+              </li>
+            }
+          </ol>
+        } @else {
+          <p class="reader__toc-empty">{{ 'MRA_READER_CONTENTS_EMPTY' | translate }}</p>
+        }
+      } @else {
+        @if (bookmarkList().length) {
+          <ol class="reader__toc">
+            @for (mark of bookmarkList(); track mark.id) {
+              <li>
+                <button
+                  type="button"
+                  class="reader__toc-item"
+                  [attr.data-testid]="'reader-view-bookmark-' + mark.id"
+                  (click)="goToHeading(mark.id)"
+                >
+                  <ng-container *ngTemplateOutlet="svg; context: { $implicit: 'mra-bookmark' }" />
+                  <span class="reader__toc-text" dir="auto" [attr.lang]="mark.language">{{
+                    mark.text || ('MRA_READER_SCANNED_PAGE' | translate)
+                  }}</span>
+                  <span class="reader__toc-page">{{ mark.page + 1 }}</span>
+                </button>
+              </li>
+            }
+          </ol>
+        } @else {
+          <p class="reader__toc-empty">{{ 'MRA_READER_BOOKMARKS_EMPTY' | translate }}</p>
+        }
+      }
+    </section>
+  }
+
+  @if (settingsOpen()) {
+    <div class="reader__scrim" aria-hidden="true" (click)="settingsOpen.set(false)"></div>
+    <section
+      id="pdf-reader-view-settings"
+      class="reader__settings"
+      [attr.aria-label]="'PDF_READER_VIEW_SETTINGS' | translate"
+      (keydown.escape)="closeSettings($event)"
+    >
+      <span class="reader__handle" aria-hidden="true"></span>
+      <div class="reader__settings-head">
+        <h3>{{ 'PDF_READER_VIEW_SETTINGS' | translate }}</h3>
+        <button
+          type="button"
+          class="reader__icon-btn"
+          data-testid="reader-view-settings-close"
+          [attr.aria-label]="'PDF_READER_VIEW_SETTINGS_CLOSE' | translate"
+          [title]="'PDF_READER_VIEW_SETTINGS_CLOSE' | translate"
+          (click)="settingsOpen.set(false)"
+        >
+          <ng-container *ngTemplateOutlet="icon; context: { $implicit: 'expand_more' }" />
+        </button>
+      </div>
+
+      <div class="reader__grid">
+        <div class="reader__field">
+          <span class="reader__label" id="reader-size-label">{{
+            'PDF_READER_VIEW_SIZE' | translate
+          }}</span>
+          <div class="reader__stepper" role="group" aria-labelledby="reader-size-label">
+            <button
+              type="button"
+              class="reader__seg"
+              data-testid="reader-view-smaller"
+              [disabled]="settings().size === sizes[0]"
+              [attr.aria-label]="'PDF_READER_VIEW_SMALLER' | translate"
+              (click)="bigger(-1)"
+            >
+              <ng-container *ngTemplateOutlet="icon; context: { $implicit: 'text_decrease' }" />
+            </button>
+            <output class="reader__value" aria-live="polite">{{ settings().size }}</output>
+            <button
+              type="button"
+              class="reader__seg"
+              data-testid="reader-view-bigger"
+              [disabled]="settings().size === sizes[sizes.length - 1]"
+              [attr.aria-label]="'PDF_READER_VIEW_BIGGER' | translate"
+              (click)="bigger(1)"
+            >
+              <ng-container *ngTemplateOutlet="icon; context: { $implicit: 'text_increase' }" />
+            </button>
+          </div>
+        </div>
+
+        <div class="reader__field">
+          <span class="reader__label" id="reader-spacing-label">{{
+            'PDF_READER_VIEW_SPACING' | translate
+          }}</span>
+          <div class="reader__segments" role="radiogroup" aria-labelledby="reader-spacing-label">
+            @for (spacing of spacings; track spacing; let i = $index) {
+              <button
+                type="button"
+                role="radio"
+                class="reader__seg"
+                [attr.data-testid]="'reader-view-spacing-' + i"
+                [class.is-on]="settings().spacing === spacing"
+                [attr.aria-checked]="settings().spacing === spacing"
+                [attr.aria-label]="'PDF_READER_VIEW_SPACING_' + i | translate"
+                [title]="'PDF_READER_VIEW_SPACING_' + i | translate"
+                (click)="setSpacing(spacing)"
+              >
+                <ng-container *ngTemplateOutlet="icon; context: { $implicit: spacingIcons[i] }" />
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="reader__field reader__field--wide">
+          <span class="reader__label" id="reader-font-label">{{
+            'PDF_READER_VIEW_FONT' | translate
+          }}</span>
+          <div class="reader__segments" role="radiogroup" aria-labelledby="reader-font-label">
+            @for (font of fonts; track font) {
+              <button
+                type="button"
+                role="radio"
+                class="reader__seg reader__seg--text"
+                [attr.data-testid]="'reader-view-font-' + font"
+                [attr.data-font]="font"
+                [class.is-on]="settings().font === font"
+                [attr.aria-checked]="settings().font === font"
+                (click)="setFont(font)"
+              >
+                {{ 'PDF_READER_VIEW_FONT_' + font.toUpperCase() | translate }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="reader__field reader__field--wide">
+          <span class="reader__label" id="reader-width-label">{{
+            'PDF_READER_VIEW_WIDTH' | translate
+          }}</span>
+          <div class="reader__segments" role="radiogroup" aria-labelledby="reader-width-label">
+            @for (width of widths; track width) {
+              <button
+                type="button"
+                role="radio"
+                class="reader__seg reader__seg--text"
+                [attr.data-testid]="'reader-view-width-' + width"
+                [class.is-on]="settings().width === width"
+                [attr.aria-checked]="settings().width === width"
+                (click)="setWidth(width)"
+              >
+                {{ 'PDF_READER_VIEW_WIDTH_' + width.toUpperCase() | translate }}
+              </button>
+            }
+          </div>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        role="switch"
+        class="reader__switch"
+        data-testid="reader-view-relaxed"
+        [class.is-on]="settings().relaxed"
+        [attr.aria-checked]="settings().relaxed"
+        (click)="toggleRelaxed()"
+      >
+        <span class="reader__switch-text">
+          <span class="reader__switch-title">{{ 'PDF_READER_VIEW_RELAXED' | translate }}</span>
+          <span class="reader__switch-hint">{{ 'PDF_READER_VIEW_RELAXED_HINT' | translate }}</span>
+        </span>
+        <span class="reader__toggle" aria-hidden="true"></span>
+      </button>
+
+      <button
+        type="button"
+        class="reader__link"
+        data-testid="reader-view-match-panel"
+        [disabled]="followsPanel()"
+        [attr.aria-pressed]="followsPanel()"
+        (click)="matchPanel()"
+      >
+        <ng-container *ngTemplateOutlet="icon; context: { $implicit: 'settings_accessibility' }" />
+        <span class="reader__link-text">
+          {{
+            (followsPanel() ? 'PDF_READER_VIEW_FOLLOWS_PANEL' : 'PDF_READER_VIEW_MATCH_PANEL')
+              | translate
+          }}
+          @if (modern) {
+            <span class="reader__link-hint">{{
+              'PDF_READER_VIEW_MATCH_PANEL_HINT' | translate
+            }}</span>
+          }
+        </span>
+      </button>
+    </section>
+  }
+
+  @if (paged() && !loading()) {
+    <div
+      #stage
+      class="book"
+      role="region"
+      tabindex="0"
+      [attr.dir]="bookRtl() ? 'rtl' : 'ltr'"
+      [attr.aria-label]="'PDF_READER_VIEW_TITLE' | translate"
+      [attr.aria-describedby]="'pdf-reader-view-book-hint'"
+      [class.is-rtl]="bookRtl()"
+      [class.is-spread]="spread()"
+      [class.is-contract]="mode() === 'contract'"
+      [class.is-turning]="!!turning()"
+      [attr.data-font]="settings().font"
+      [attr.data-width]="settings().width"
+      [class.is-relaxed]="settings().relaxed"
+      [style.--reader-size]="'var(--fs-' + settings().size + ')'"
+      [style.--reader-spacing]="settings().spacing"
+      [style.--edge-before.px]="edges().before"
+      [style.--edge-after.px]="edges().after"
+      (click)="onStageClick($event)"
+      (pointerdown)="onPointerDown($event)"
+      (pointermove)="onPointerMove($event)"
+      (pointerup)="onPointerUp($event)"
+      (pointercancel)="onPointerUp($event)"
+    >
+      <p id="pdf-reader-view-book-hint" class="reader__sr">
+        {{ 'MRA_READER_BOOK_HINT' | translate }}
+      </p>
+      <p class="reader__sr" aria-live="polite">
+        @switch (sheets()[focus()]?.kind) {
+          @case ('cover') {
+            {{ 'MRA_READER_COVER_LABEL' | translate }}
+          }
+          @case ('end') {
+            {{ 'MRA_READER_END_LABEL' | translate }}
+          }
+          @case ('text') {
+            {{
+              'PDF_PAGE_REGION' | translate: { page: sheets()[focus()].number, total: textSheets() }
+            }}
+          }
+        }
+      </p>
+
+      <div class="book__spread">
+        @for (slot of slots(); track slot.pos) {
+          <div
+            class="book__slot"
+            [class.book__slot--start]="slot.pos === 'start'"
+            [class.book__slot--end]="slot.pos === 'end'"
+            [class.book__slot--single]="slot.pos === 'single'"
+            [class.has-leaf]="!!slot.leaf"
+            [class.is-empty]="slot.sheet === null"
+          >
+            @if ($first) {
+              <div class="book__sheet book__sheet--probe" aria-hidden="true">
+                <ng-container *ngTemplateOutlet="running; context: { $implicit: null }" />
+                <div #probe class="book__body">
+                  <div #measure class="book__flow book__flow--measure">
+                    @for (block of blocks(); track block.id) {
+                      <ng-container
+                        *ngTemplateOutlet="blockTpl; context: { $implicit: block, fragment: null }"
+                      />
+                    }
+                  </div>
+                </div>
+                <footer class="book__foot">
+                  <span class="book__number">0</span>
+                  <span class="book__source">0</span>
+                </footer>
+              </div>
+            }
+            @if (slot.sheet !== null) {
+              <ng-container *ngTemplateOutlet="sheetTpl; context: { $implicit: slot.sheet }" />
+              @if (slot.cast) {
+                <span class="book__cast" aria-hidden="true"></span>
+              }
+            }
+            @if (slot.leaf; as leaf) {
+              <div
+                class="book__leaf"
+                aria-hidden="true"
+                inert
+                [class.book__leaf--origin-end]="leaf.origin === 'end'"
+                [style.transform]="leafTransform(leaf)"
+              >
+                <div class="book__face book__face--front" [style.opacity]="leafOpacity(leaf)">
+                  @if (leaf.front !== null) {
+                    <ng-container
+                      *ngTemplateOutlet="sheetTpl; context: { $implicit: leaf.front, hidden: true }"
+                    />
+                  } @else {
+                    <div class="book__sheet book__sheet--blank"></div>
+                  }
+                  <span class="book__shade"></span>
+                </div>
+                <div class="book__face book__face--back" [style.opacity]="leafOpacity(leaf)">
+                  @if (leaf.back !== null) {
+                    <ng-container
+                      *ngTemplateOutlet="sheetTpl; context: { $implicit: leaf.back, hidden: true }"
+                    />
+                  } @else {
+                    <div class="book__sheet book__sheet--blank"></div>
+                  }
+                  <span class="book__shade"></span>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+      @if (sheets().length > 2) {
+        <div class="book__scrubber" data-no-turn>
+          <div class="book__scrub-track">
+            @for (tick of scrubTicks(); track $index) {
+              <span
+                class="book__scrub-tick"
+                aria-hidden="true"
+                [style.inset-inline-start.%]="tick"
+              ></span>
+            }
+            <input
+              #scrub
+              type="range"
+              class="book__scrub"
+              data-testid="reader-view-scrubber"
+              min="0"
+              [max]="sheets().length - 1"
+              [value]="focus()"
+              [attr.aria-label]="'MRA_READER_SCRUBBER' | translate"
+              [attr.aria-valuetext]="
+                'PDF_PAGE_REGION'
+                  | translate
+                    : { page: sheets()[scrubbing() ?? focus()]?.number || 0, total: textSheets() }
+              "
+              (input)="onScrub(scrub.value)"
+              (change)="endScrub(scrub.value)"
+            />
+            @if (scrubbing() !== null) {
+              <span
+                class="book__scrub-bubble"
+                aria-hidden="true"
+                [style.inset-inline-start.%]="(scrubbing()! / (sheets().length - 1)) * 100"
+              >
+                {{ sheets()[scrubbing()!]?.number || '·' }} / {{ textSheets() }}
+              </span>
+            }
+          </div>
+        </div>
+      }
+
+      <button
+        type="button"
+        class="book__nav book__nav--back"
+        data-testid="reader-view-page-back"
+        [disabled]="!canBack()"
+        [attr.aria-label]="'PREVIOUS_PAGE' | translate"
+        [title]="'PREVIOUS_PAGE' | translate"
+        (click)="back()"
+      >
+        <ng-container *ngTemplateOutlet="svg; context: { $implicit: 'mra-chevron-left' }" />
+      </button>
+      <button
+        type="button"
+        class="book__nav book__nav--forward"
+        data-testid="reader-view-page-forward"
+        [disabled]="!canForward()"
+        [attr.aria-label]="'NEXT_PAGE' | translate"
+        [title]="'NEXT_PAGE' | translate"
+        (click)="forward()"
+      >
+        <ng-container *ngTemplateOutlet="svg; context: { $implicit: 'mra-chevron-right' }" />
+      </button>
+    </div>
+  } @else {
+    <div
+      #area
+      class="reader__scroll"
+      tabindex="0"
+      [attr.aria-label]="'PDF_READER_VIEW_TITLE' | translate"
+      (scroll)="onScroll(area)"
+    >
+      <article
+        class="reader__text"
+        [attr.data-font]="settings().font"
+        [attr.data-width]="settings().width"
+        [class.is-relaxed]="settings().relaxed"
+        [style.--reader-size]="'var(--fs-' + settings().size + ')'"
+        [style.--reader-spacing]="settings().spacing"
+      >
+        @if (!loading()) {
+          @for (page of pages(); track page.key) {
+            <section
+              class="reader__page"
+              [attr.data-reader-first]="page.blocks[0].id"
+              [attr.aria-label]="
+                'PDF_PAGE_REGION'
+                  | translate: { page: page.index + 1, total: chapters()[page.chapter]?.pages || 1 }
+              "
+            >
+              <h3 class="reader__page-label">
+                @if (modern) {
+                  <span class="reader__page-chip">{{
+                    'PDF_READ_ALOUD_PAGE' | translate: { page: page.index + 1 }
+                  }}</span>
+                } @else {
+                  {{
+                    'PDF_PAGE_REGION'
+                      | translate
+                        : { page: page.index + 1, total: chapters()[page.chapter]?.pages || 1 }
+                  }}
+                }
+              </h3>
+              @for (block of page.blocks; track block.id) {
+                <ng-container
+                  *ngTemplateOutlet="blockTpl; context: { $implicit: block, fragment: null }"
+                />
+              }
+            </section>
+          }
+        }
+        @if (loading() && !chooserOpen()) {
+          <p class="reader__loading" role="status">
+            {{ 'MRA_READER_MAPPING' | translate: { done: loadedPages() } }}
+          </p>
+        }
+      </article>
+    </div>
+  }
+
+  @if (modern && mode() === 'scroll') {
+    <div class="reader__dock">
+      <button
+        type="button"
+        class="reader__dock-btn"
+        data-testid="reader-view-back"
+        (click)="closed.emit()"
+      >
+        <dc-inline-svg
+          class="reader__svg"
+          aria-hidden="true"
+          [svgPath]="'/assets/images/icons/mra-document.svg'"
+        />
+        {{ 'MRA_READER_BACK_TO_DOCUMENT' | translate }}
+      </button>
+    </div>
+  }
+</div>

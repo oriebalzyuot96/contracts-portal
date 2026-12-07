@@ -1,0 +1,159 @@
+@if (featureSet.importPdf() && !session.locked()) {
+  <dc-wce-button
+    size="sm"
+    icon="filePdf"
+    [iconSize]="16"
+    testId="contract-import-pdf"
+    [disabled]="!session.ready() || pdfImport.busy()"
+    (click)="pdfImport.request()"
+    ><span class="wce-contract-hide-sm">{{ 'WORD_EDITOR_IMPORT_PDF' | translate }}</span></dc-wce-button
+  >
+}
+@if (featureSet.ocr() && !host.readonly()) {
+  <dc-wce-dropdown
+    icon="scanText"
+    [showLabel]="true"
+    [alignEnd]="true"
+    testId="contract-ocr"
+    [label]="'WORD_EDITOR_OCR_ENTRY' | translate"
+    [options]="ocrMenu"
+    value=""
+    [disabled]="!session.canEdit()"
+    (changed)="commands.insertAction($event)"
+  />
+}
+@if (featureSet.download()) {
+  <dc-wce-dropdown
+    icon="download"
+    [showLabel]="true"
+    [alignEnd]="true"
+    testId="contract-export"
+    [label]="'WORD_EDITOR_CONTRACT_DOWNLOAD' | translate"
+    [options]="exportOptions()"
+    value=""
+    [disabled]="!session.ready() || files.exporting()"
+    [busy]="files.exporting()"
+    (changed)="host.runExport($event)"
+  />
+}
+@if (sheetLookOn) {
+  <dc-wce-icon-button
+    icon="contrast"
+    testId="contract-sheet-theme"
+    data-tour="sheet-theme"
+    [label]="'SHEET_THEME_TITLE' | translate"
+    [tooltip]="'SHEET_THEME_TITLE' | translate"
+    [matMenuTriggerFor]="sheetLook.menu()"
+  />
+}
+@if (featureSet.display() && !host.embedded()) {
+  <dc-wce-icon-button
+    icon="accessibility"
+    testId="contract-display"
+    [label]="'WORD_EDITOR_DISPLAY_TITLE' | translate"
+    [tooltip]="'WORD_EDITOR_DISPLAY_OPEN_TITLE' | translate"
+    [pressed]="host.displayOpen()"
+    (click)="host.displayOpen.set(!host.displayOpen())"
+  />
+}
+@if (events.collabStatus() === host.CollabStatus.Connecting) {
+  <dc-wce-skeleton kind="chips" testId="people-skeleton" />
+}
+@if (appearance.switchShown() && !host.readonly()) {
+  <dc-wce-icon-button
+    icon="sparkles"
+    testId="contract-look"
+    [pressed]="appearance.advanced()"
+    [label]="
+      (appearance.advanced() ? 'WORD_EDITOR_LOOK_SIMPLE' : 'WORD_EDITOR_LOOK_ADVANCED') | translate
+    "
+    [tooltip]="
+      (appearance.advanced() ? 'WORD_EDITOR_LOOK_SIMPLE' : 'WORD_EDITOR_LOOK_ADVANCED') | translate
+    "
+    (click)="appearance.toggle()"
+  />
+}
+@if (featureSet.theme() && !host.embedded()) {
+  <dc-wce-icon-button
+    [icon]="host.dark() ? 'sun' : 'moon'"
+    testId="contract-theme"
+    [pressed]="host.dark()"
+    [label]="(host.dark() ? 'WORD_EDITOR_THEME_TO_LIGHT' : 'WORD_EDITOR_THEME_TO_DARK') | translate"
+    (click)="theme.toggle()"
+  />
+}
+@if (!host.readonly()) {
+  <dc-wce-button
+    size="sm"
+    icon="play"
+    [iconSize]="16"
+    testId="contract-tour"
+    [label]="'WORD_EDITOR_TOUR_BUTTON_HINT' | translate"
+    (click)="host.startTour()"
+    ><span class="wce-contract-hide-sm">{{ 'WORD_EDITOR_TOUR_BUTTON' | translate }}</span></dc-wce-button
+  >
+}
+<dc-wce-dropdown
+  icon="help"
+  [alignEnd]="true"
+  testId="contract-help"
+  [label]="'WORD_EDITOR_HELP_MENU' | translate"
+  [options]="helpMenu()"
+  value=""
+  (changed)="runHelp($event)"
+/>
+@if (collab.status() === host.CollabStatus.Unavailable) {
+  <span
+    class="wce-contract-collab-off wce-contract-hide-sm"
+    role="status"
+    data-testid="collab-unavailable"
+    [title]="'WORD_EDITOR_COLLAB_UNAVAILABLE_HINT' | translate"
+  >
+    {{ 'WORD_EDITOR_COLLAB_UNAVAILABLE' | translate }}
+  </span>
+}
+@if (collab.others().length) {
+  @if (collab.editingHere(); as editor) {
+    <span
+      class="wce-contract-editing-here wce-contract-hide-sm"
+      role="status"
+      data-testid="collab-editing-here"
+      [attr.data-slot]="editor.slot"
+    >
+      {{ 'WORD_EDITOR_COLLAB_EDITING_HERE' | translate: { name: editor.name } }}
+    </span>
+  }
+  <ul
+    class="wce-contract-people"
+    data-testid="collab-people"
+    [attr.aria-label]="'WORD_EDITOR_COLLAB_PEOPLE' | translate"
+  >
+    @for (person of collab.others(); track person.id) {
+      <li class="wce-contract-person" [attr.data-slot]="person.slot">
+        <button
+          type="button"
+          class="wce-contract-person-btn"
+          data-testid="collab-follow"
+          [attr.data-user]="person.id"
+          [attr.aria-pressed]="collab.follow.following() === person.id"
+          [title]="(collab.follow.following() === person.id ? 'WORD_EDITOR_COLLAB_UNFOLLOW' : 'WORD_EDITOR_COLLAB_FOLLOW') | translate: { name: person.name }"
+          (click)="collab.follow.toggle(person.id)"
+        >
+          <span aria-hidden="true">{{ host.initials(person.name) }}</span
+          ><span class="wce-contract-sr">{{ person.name }}</span>
+        </button>
+      </li>
+    }
+  </ul>
+}
+<dc-sheet-theme-menu
+  #sheetLook
+  [readAloudOffered]="reader.supported"
+  [readAloudActive]="reader.status() !== 'idle'"
+  [textSettingsOffered]="featureSet.display()"
+  [readerViewOffered]="featureSet.bookReader()"
+  [readerText]="featureSet.bookReader()"
+  (readerViewRequested)="bookReader.show()"
+  (readAloudRequested)="reader.toggle()"
+  (textSettingsRequested)="host.displayOpen.set(true)"
+/>

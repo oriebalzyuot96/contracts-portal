@@ -1,0 +1,545 @@
+@use 'sass:map';
+.dc-editor-view-company {
+  --card-bg-hover: var(--surface-neutral-93-a35);
+  --border-color: var(--light-primary-2);
+
+  .main-viewer-company {
+  }
+
+  .info-tag-tooltip {
+    border: 1px solid var(--border-neutral-63);
+    background: var(--surface-neutral-93-a35);
+    padding: 2px 5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--fs-12);
+    font-weight: 400;
+    color: var(--text-indigo-21);
+    gap: 6px;
+    border-radius: 21px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    &:hover {
+      background: var(--surface-neutral-93-a50);
+    }
+
+    dc-inline-svg {
+      width: 16px;
+      height: 16px;
+    }
+  }
+
+  .mdc-radio__native-control:checked + .mdc-radio__background .mdc-radio__inner-circle {
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) scale(0.5) !important;
+  }
+
+  .check-box-container-editor {
+    .mat-mdc-checkbox .mdc-checkbox {
+      --mat-checkbox-state-layer-size: 20px !important;
+      --mat-ripple-surface-height: 20px !important;
+      --mat-ripple-surface-width: 20px !important;
+
+      .mdc-label {
+        cursor: pointer;
+      }
+    }
+
+    .mat-mdc-checkbox-ripple,
+    .mdc-checkbox__ripple {
+      height: 18px;
+      width: 18px;
+      border-radius: 3px !important;
+      left: 1px;
+      top: 1px;
+      right: 1px;
+    }
+
+    .mat-mdc-checkbox-touch-target {
+      height: 0 !important;
+      width: 0 !important;
+    }
+  }
+
+  .header-editor {
+    position: relative;
+    z-index: 50;
+    height: 84px !important;
+    display: flex;
+    align-items: flex-end;
+    box-shadow: 0px -2px 10px 0px var(--shadow-neutral-0-a10);
+    padding: 0px 30px 10px;
+    gap: 5px !important;
+
+    .dc-editor-guide-btn {
+      margin: 0;
+      padding: 4px;
+      border: none;
+      background: transparent;
+      font: inherit;
+      color: inherit;
+      line-height: 0;
+      min-width: 36px;
+      min-height: 36px;
+      box-sizing: border-box;
+    }
+
+    .title {
+      font-size: var(--fs-20);
+      font-weight: 700;
+      color: var(--darrk-black-level-5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px !important;
+    }
+  }
+
+  .col-editor-action {
+    width: 365px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ng-dropdown-panel {
+    border-color: var(--border-color) !important;
+  }
+
+  .ng-dropdown-panel.ng-select-top {
+    border-radius: 5px 5px 0px 0px !important;
+  }
+
+  .ng-select.ng-select-opened.ng-select-top > .ng-select-container {
+    border-top-right-radius: 0px !important;
+    border-top-left-radius: 0px !important;
+  }
+
+  .ng-select.ng-select-opened.ng-select-bottom > .ng-select-container {
+    border-bottom-right-radius: 0px !important;
+    border-bottom-left-radius: 0px !important;
+  }
+
+  .ng-dropdown-panel {
+    border-color: var(--border-color) !important;
+    border-radius: 0px 0px 5px 5px !important;
+  }
+
+  .container-editor-action {
+    .tag-container {
+      padding: 18px;
+    }
+
+    .mdc-label {
+      font-size: var(--fs-16) !important;
+      font-weight: 800;
+      color: var(--dark-grey);
+    }
+
+    .mdc-label-disabled {
+      .mdc-label {
+        color: var(--grey-level-4) !important;
+      }
+    }
+
+    .dc-label-child {
+      font-size: var(--fs-16) !important;
+      font-weight: 800;
+      color: var(--dark-grey);
+      margin-bottom: 8px;
+    }
+
+    .bar-code-container {
+      border-radius: 5px;
+      border: 1px solid var(--border-color);
+      padding: 5px 10px;
+      height: 40px;
+      display: flex;
+      gap: 7px;
+      align-items: center;
+
+      .label-field {
+        width: calc(100% - 30px);
+        color: var(--grey-level-4);
+        font-size: var(--fs-14);
+        font-weight: 400;
+      }
+
+      input {
+        width: 25px;
+        height: 25px;
+        padding: 0 !important;
+        border-radius: 3px;
+        border: 0px solid transparent;
+        cursor: pointer;
+      }
+    }
+
+    .option-editor-container {
+      transition: all 0.15s ease-out;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+
+      .radio-icon {
+        width: 30px;
+        display: flex;
+        align-items: center;
+
+        .circle-radio {
+          border: 2px solid var(--border-indigo-71);
+          width: 18px;
+          height: 18px;
+          border-radius: 50%;
+        }
+      }
+
+      .option-label {
+        width: calc(100% - 70px);
+        border-radius: 5px;
+        border: 1px solid var(--border-color);
+        padding: 10px 10px;
+        height: 40px;
+        color: var(--grey-level-4);
+        font-size: var(--fs-14);
+        font-weight: 400;
+        display: flex;
+        align-items: center;
+      }
+
+      .actions {
+        display: flex;
+        gap: 3px;
+        align-items: center;
+        justify-content: flex-end;
+        width: 40px;
+
+        .action-btn {
+          display: flex;
+          align-items: center;
+        }
+      }
+    }
+
+    textarea {
+      border-radius: 0;
+    }
+
+    .grid-container {
+      display: flex;
+      flex-direction: column;
+      padding: 28px 21px 40px;
+      gap: 3px;
+    }
+
+    .mt-7 {
+      margin-top: 7px;
+    }
+
+    .action-editor {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+
+    .tooltip-body-editor {
+      background-image: url('/assets/images/icons/barcode-tooltip.svg');
+      width: 20px;
+      height: 28px;
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .back-button {
+      width: 28px;
+      height: 28px;
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    // Keyboard users reach the tiles with Tab and pick one with Enter or Space.
+    .details-grid:focus-visible,
+    .tag-action:focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    .details-grid {
+      gap: 7px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      padding: 10px 10px;
+      border-radius: 4.5px;
+
+      &:hover {
+        background-color: var(--card-bg-hover);
+      }
+
+      &.active {
+        background-color: var(--card-bg-hover);
+        .title {
+          color: var(--brand-text) !important;
+        }
+      }
+
+      .tag-name {
+        width: 30.8px;
+        height: 30.8px;
+        align-items: center;
+        justify-content: center;
+        display: flex;
+        border-radius: 5.5px;
+      }
+
+      .details {
+        width: calc(100% - 27px);
+        gap: 7px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        .details-icon {
+          align-items: center;
+          justify-content: center;
+          display: flex;
+        }
+
+        .details-body {
+          display: flex;
+          flex-direction: column;
+          gap: 1.5px;
+
+          .title {
+            font-size: var(--fs-14);
+            font-weight: 700;
+            color: var(--darrk-black-level-2);
+          }
+
+          .sub-title {
+            font-size: var(--fs-12);
+            font-weight: 400;
+            color: var(--darrk-black-level-2);
+          }
+        }
+      }
+    }
+
+    background-color: var(--surface);
+
+    .main-title {
+      background-color: var(--brand);
+      font-size: var(--fs-18);
+      font-weight: 700;
+      color: var(--white);
+      display: flex;
+      align-items: center;
+      padding: 17px 21px;
+      height: 58px;
+      gap: 5px;
+    }
+
+    .tag-container {
+      display: flex;
+      gap: 6px 8px;
+      flex-wrap: wrap;
+      padding: 28px 21px 40px;
+    }
+
+    .tag-action {
+      width: 48.6%;
+      min-height: 32px;
+      border-radius: 5px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+
+      .tag-title {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        padding: 8px;
+        color: var(--grey-level-4);
+        font-size: var(--fs-14);
+        font-weight: 700;
+        width: calc(100% - 30px);
+
+        div {
+          padding-top: 1.3px;
+        }
+      }
+
+      .icon {
+        width: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-top-right-radius: 3.6px;
+        border-bottom-right-radius: 3.6px;
+      }
+    }
+  }
+
+  .container-editor-view {
+    width: calc(100% - 365px);
+    background-color: var(--surface);
+  }
+
+  .min-height-100dvh {
+    min-height: 100dvh;
+  }
+
+  .content-list {
+  }
+
+  .label-field {
+    font-size: var(--fs-16);
+    font-weight: 700;
+    color: var(--darrk-black-level-2);
+  }
+
+  .content-list::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .content-list::-webkit-scrollbar-thumb:hover {
+    background: var(--scrollbar-thumb-hover);
+  }
+
+  .content-list::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 10px;
+  }
+
+  .content-list::-webkit-scrollbar-track {
+    background: var(--surface-neutral-96-5);
+  }
+
+  @media (max-width: 767.98px) {
+    .flex-re-reverse-column {
+      flex-direction: column-reverse;
+    }
+
+    .container-editor-view,
+    .col-editor-action {
+      width: 100%;
+    }
+
+    .container-editor-view {
+      height: 100dvh;
+    }
+  }
+}
+
+.cdk-overlay-container {
+  z-index: 9999 !important;
+}
+
+.cdk-overlay-pane:has(.mat-menu-information-approval) {
+  z-index: 10000 !important;
+}
+
+.mat-mdc-menu-panel.mat-menu-information-approval {
+  height: auto !important;
+  border: 1px solid var(--border-neutral-93) !important;
+  border-radius: 5px !important;
+  width: 220px !important;
+  max-width: 220px !important;
+  min-height: max-content !important;
+  min-width: 220px !important;
+  box-shadow: 0 4px 6px var(--shadow-neutral-0-a10) !important;
+  background: var(--surface) !important;
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+
+  .mat-mdc-menu-content {
+    padding: 20px !important;
+    display: block !important;
+  }
+
+  .primary-details {
+    word-break: normal;
+    overflow-wrap: break-word;
+    font-weight: 700;
+    font-size: var(--fs-14);
+    color: var(--text-indigo-21); // var(--darrk-black-level-7)
+    display: flex;
+    align-items: center;
+  }
+
+  .divider-information {
+    height: 1px;
+    width: 100%;
+    background: var(--surface-neutral-93); // var(--grey-level-20)
+    margin: 8px 0;
+  }
+
+  .details-contact {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    .col-details {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      gap: 4px;
+
+      .main-label-desc {
+        display: flex;
+        align-items: center;
+        font-weight: 600;
+        font-size: var(--fs-12);
+        color: var(--text-neutral-55); // var(--grey-level-19)
+      }
+
+      .secondary-label-desc {
+        font-weight: 400;
+        font-size: var(--fs-14);
+        color: var(--text-indigo-21); // var(--darrk-black-level-7)
+        word-break: break-word;
+      }
+    }
+  }
+}
+
+// The tooltip is attached to <body>, so the side panel that holds its icon cannot clip it.
+.tooltip.editor-tooltip-upload {
+  &.bs-tooltip-top .tooltip-arrow::before {
+    border-top-color: var(--border-indigo-71) !important;
+  }
+
+  &.bs-tooltip-bottom .tooltip-arrow::before {
+    border-bottom-color: var(--border-indigo-71) !important;
+  }
+
+  &.bs-tooltip-start .tooltip-arrow::before {
+    border-left-color: var(--border-indigo-71) !important;
+  }
+
+  &.bs-tooltip-end .tooltip-arrow::before {
+    border-right-color: var(--border-indigo-71) !important;
+  }
+
+  .tooltip-inner {
+    max-inline-size: min(280px, calc(100vw - 32px));
+    background-color: var(--surface-indigo-71);
+    text-align: unset;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}

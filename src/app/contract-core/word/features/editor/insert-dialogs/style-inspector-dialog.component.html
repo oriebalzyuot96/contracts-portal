@@ -1,0 +1,33 @@
+<dc-wce-dialog [heading]="'WORD_EDITOR_INSPECTOR_TITLE' | translate" [closeLabel]="'WORD_EDITOR_CLOSE' | translate" testId="style-inspector-dialog" [width]="520" (closed)="closed.emit()">
+  <section class="wce-group" aria-labelledby="insp-para">
+    <h3 id="insp-para">{{ 'WORD_EDITOR_INSPECTOR_PARAGRAPH' | translate }}</h3>
+    <ol class="wce-inspect" data-testid="inspect-paragraph">
+      @for (s of info.paragraph; track s.id) {
+        <li><strong dir="auto">{{ s.name }}</strong>
+          <span class="wce-hint" dir="ltr">{{ s.props.join(', ') || ('WORD_EDITOR_INSPECTOR_NOTHING' | translate) }}</span></li>
+      }
+    </ol>
+  </section>
+  <section class="wce-group" aria-labelledby="insp-char">
+    <h3 id="insp-char">{{ 'WORD_EDITOR_INSPECTOR_CHARACTER' | translate }}</h3>
+    <ol class="wce-inspect" data-testid="inspect-character">
+      @for (s of info.character; track s.id) {
+        <li><strong dir="auto">{{ s.name }}</strong>
+          <span class="wce-hint" dir="ltr">{{ s.props.join(', ') || ('WORD_EDITOR_INSPECTOR_NOTHING' | translate) }}</span></li>
+      } @empty {
+        <li class="wce-hint">{{ 'WORD_EDITOR_INSPECTOR_NO_CHARACTER_STYLE' | translate }}</li>
+      }
+    </ol>
+  </section>
+  <section class="wce-group" aria-labelledby="insp-direct">
+    <h3 id="insp-direct">{{ 'WORD_EDITOR_INSPECTOR_DIRECT' | translate }}</h3>
+    <ul class="wce-inspect" data-testid="inspect-direct">
+      @for (d of info.direct.para; track $index) { <li dir="ltr">{{ d }}</li> }
+      @for (d of info.direct.run; track $index) { <li dir="ltr">{{ d }}</li> }
+      @if (!info.direct.para.length && !info.direct.run.length) { <li class="wce-hint">{{ 'WORD_EDITOR_DIRECT_NONE' | translate }}</li> }
+    </ul>
+  </section>
+  <div dialog-footer class="wce-foot">
+    <dc-wce-button variant="primary" testId="inspector-close" (click)="closed.emit()">{{ 'WORD_EDITOR_CLOSE' | translate }}</dc-wce-button>
+  </div>
+</dc-wce-dialog>

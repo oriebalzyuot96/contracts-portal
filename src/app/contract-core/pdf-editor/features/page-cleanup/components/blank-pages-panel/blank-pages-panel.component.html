@@ -1,0 +1,175 @@
+<div class="pc-scrim" (click)="close()"></div>
+<section
+  class="pc-dialog"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="pdf-blank-title"
+  data-testid="pdf-blank-panel"
+  (keydown)="onKeydown($event)"
+>
+  <header class="pc-head">
+    <h2 id="pdf-blank-title" class="pc-title" tabindex="-1" data-dialog-title>
+      {{ 'PDF_EDITOR_BLANK_TITLE' | translate }}
+    </h2>
+    <button
+      type="button"
+      class="pc-close"
+      data-testid="pdf-blank-close"
+      [attr.aria-label]="'PDF_EDITOR_FEATURE_CLOSE' | translate"
+      (click)="close()"
+    >
+      <mat-icon aria-hidden="true">close</mat-icon>
+    </button>
+  </header>
+
+  <p class="pc-text">{{ 'PDF_EDITOR_BLANK_INTRO' | translate }}</p>
+
+  <section class="pc-card pc-options">
+    <div class="pc-check">
+      <label class="pc-choice">
+        <input
+          type="checkbox"
+          data-testid="pdf-blank-ignore"
+          [checked]="service.ignoreHeadersFooters()"
+          (change)="service.setOptions({ ignoreHeadersFooters: checked($event) })"
+        />
+        {{ 'PDF_EDITOR_BLANK_IGNORE' | translate }}
+      </label>
+      <p class="pc-hint">{{ 'PDF_EDITOR_BLANK_IGNORE_HINT' | translate }}</p>
+    </div>
+    <div class="pc-field pc-tolerance">
+      <label class="pc-label" for="pdf-blank-tolerance">{{
+        'PDF_EDITOR_BLANK_TOLERANCE' | translate
+      }}</label>
+      <dc-pdf-feature-select
+        inputId="pdf-blank-tolerance"
+        data-testid="pdf-blank-tolerance"
+        [options]="toleranceOptions"
+        [value]="service.tolerance()"
+        (picked)="onTolerance($event)"
+      />
+    </div>
+  </section>
+
+  @switch (service.status()) {
+    @case (Status.Scanning) {
+      <div class="pc-scan" role="status" aria-live="polite" data-testid="pdf-blank-scanning">
+        <span class="pc-scan-icon" aria-hidden="true"><mat-icon>document_scanner</mat-icon></span>
+        <div class="pc-scan-text">
+          <span class="pc-scan-label">{{
+            'PDF_EDITOR_BLANK_SCANNING_N' | translate: { n: percent() }
+          }}</span>
+          <div
+            class="pc-bar"
+            role="progressbar"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            data-testid="pdf-blank-progress"
+            [attr.aria-valuenow]="percent()"
+            [attr.aria-label]="'PDF_EDITOR_BLANK_SCANNING' | translate"
+          >
+            <span class="pc-bar-fill" [style.inline-size.%]="percent()"></span>
+          </div>
+        </div>
+      </div>
+    }
+    @case (Status.Failed) {
+      <p class="pc-error" role="alert" data-testid="pdf-blank-failed">
+        {{ 'PDF_EDITOR_BLANK_FAILED' | translate }}
+      </p>
+    }
+    @default {
+      @if (service.candidates().length === 0 && service.status() === Status.Ready) {
+        <div class="pc-empty">
+          <mat-icon aria-hidden="true">task_alt</mat-icon>
+          <p class="pc-empty-text" role="status" data-testid="pdf-blank-none">
+            {{ 'PDF_EDITOR_BLANK_NONE' | translate }}
+          </p>
+        </div>
+      }
+    }
+  }
+
+  @if (service.candidates().length > 0) {
+    <section class="pc-card pc-results">
+      <div class="pc-card-head">
+        <span class="pc-card-title" role="status" data-testid="pdf-blank-count">
+          {{
+            foundKey()
+              | translate: { n: service.candidates().length, selected: service.selected().length }
+          }}
+        </span>
+        <span class="pc-links">
+          <button
+            type="button"
+            class="pc-link"
+            data-testid="pdf-blank-select-all"
+            (click)="service.tickAll(true)"
+          >
+            {{ 'PDF_EDITOR_BLANK_SELECT_ALL' | translate }}
+          </button>
+          <button
+            type="button"
+            class="pc-link"
+            data-testid="pdf-blank-select-none"
+            (click)="service.tickAll(false)"
+          >
+            {{ 'PDF_EDITOR_BLANK_SELECT_NONE' | translate }}
+          </button>
+        </span>
+      </div>
+      <ul class="pc-list dc-plain-list" data-testid="pdf-blank-list">
+        @for (candidate of service.candidates(); track candidate.page) {
+          <li>
+            <label class="pc-item" [class.pc-item-locked]="candidate.fields > 0">
+              <input
+                type="checkbox"
+                class="pc-item-check"
+                [attr.data-testid]="'pdf-blank-page-' + (candidate.page + 1)"
+                [checked]="service.isTicked(candidate.page)"
+                [disabled]="candidate.fields > 0"
+                (change)="service.toggle(candidate.page)"
+              />
+              <span class="pc-item-paper">
+                <dc-pdf-page-thumb class="pc-thumb" [page]="candidate.page" [width]="120" />
+              </span>
+              <span class="pc-item-text">
+                <span class="pc-item-name">{{
+                  'PDF_EDITOR_BLANK_PAGE' | translate: { n: candidate.page + 1 }
+                }}</span>
+                @if (candidate.fields > 0) {
+                  <span
+                    class="pc-item-warn"
+                    [attr.data-testid]="'pdf-blank-fields-' + (candidate.page + 1)"
+                    >{{ 'PDF_EDITOR_BLANK_HAS_FIELDS' | translate: { n: candidate.fields } }}</span
+                  >
+                }
+              </span>
+            </label>
+          </li>
+        }
+      </ul>
+    </section>
+    @if (service.removesEverything()) {
+      <p class="pc-warning" role="alert" data-testid="pdf-blank-all-warning">
+        {{ 'PDF_EDITOR_BLANK_ALL' | translate }}
+      </p>
+    }
+  }
+
+  <footer class="pc-footer">
+    <button type="button" class="pc-btn" data-testid="pdf-blank-cancel" (click)="close()">
+      {{ 'PDF_EDITOR_FEATURE_CANCEL' | translate }}
+    </button>
+    <button
+      type="button"
+      class="pc-btn pc-btn-primary"
+      data-testid="pdf-blank-remove"
+      [disabled]="!service.canRemove()"
+      (click)="remove()"
+    >
+      <mat-icon aria-hidden="true">layers_clear</mat-icon>
+      {{ 'PDF_EDITOR_BLANK_REMOVE_PAGES' | translate: { pages: service.selected().length | pdfPages } }}
+    </button>
+  </footer>
+</section>

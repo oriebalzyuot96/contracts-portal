@@ -1,0 +1,3 @@
+:host { display: inline-flex; flex: none; width: var(--wce-icon-size); height: var(--wce-icon-size); line-height: 0; }
+/* The glyph arrives as markup from the shared inline-svg component, outside this view's scope. */
+:host ::ng-deep svg { display: block; stroke-width: var(--wce-icon-stroke, 1.8); }

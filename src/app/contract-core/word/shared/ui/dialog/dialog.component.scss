@@ -1,0 +1,65 @@
+:host { display: contents; }
+.wce-sheet {
+  inset-block-start: 6vh;
+  width: min(var(--wce-dialog-width), calc(100vw - 24px));
+  max-width: none;
+  max-height: calc(100dvh - 12vh);
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  outline: none;
+}
+/* The title and the actions stay in view while a long dialog scrolls. */
+header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 20px 14px;
+  background:
+    linear-gradient(180deg, color-mix(in oklab, var(--wce-accent) 7%, var(--wce-panel)), var(--wce-panel));
+  border-block-end: 1px solid var(--wce-line);
+}
+.wce-dialog-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: var(--wce-on-accent);
+  background: linear-gradient(145deg, color-mix(in oklab, var(--wce-accent) 78%, var(--wce-on-accent)), var(--wce-accent));
+  border-radius: 12px;
+  box-shadow:
+    0 8px 18px color-mix(in oklab, var(--wce-accent) 30%, transparent),
+    inset 0 1px 0 color-mix(in oklab, var(--wce-on-accent) 30%, transparent);
+}
+h2 {
+  flex: 1;
+  margin: 0;
+  min-width: 0;
+  font-size: var(--fs-17);
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: var(--wce-ink);
+}
+.wce-body { display: grid; gap: 14px; padding: 18px 20px; }
+footer {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 14px 20px 18px;
+  background: var(--wce-panel);
+  border-block-start: 1px solid var(--wce-line);
+}
+footer:empty { display: none; }
+/* In a phone sheet the sheet gives the side padding. */
+.wce-in-sheet { margin-inline: -14px; }
+.wce-in-sheet header { padding-block-start: 4px; }

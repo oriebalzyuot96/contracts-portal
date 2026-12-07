@@ -10,14 +10,14 @@
 
   --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-arabic: 'IBM Plex Sans Arabic', 'Inter', system-ui, sans-serif;
-  --font-readable: 'Atkinson Hyperlegible', 'Verdana', 'Tahoma', sans-serif;
-  --font-ui: var(--font-sans);
+  --cp-font-readable: 'Atkinson Hyperlegible', 'Verdana', 'Tahoma', sans-serif;
+  --cp-font-ui: var(--font-sans);
   --font-mono: ui-monospace, 'Cascadia Code', 'Consolas', monospace;
   --line-height: 1.5;
   --letter-spacing: normal;
   --word-spacing: normal;
 
-  --primary: #4a2fe6;
+  --cp-primary: #4a2fe6;
   --primary-strong: #3b22c7;
   --primary-text: #4a2fe6;
   --primary-soft: #f3f0fe;
@@ -26,19 +26,19 @@
   --on-primary: #ffffff;
 
   --text: #15151e;
-  --text-secondary: #43434f;
-  --text-muted: #676775;
+  --cp-text-secondary: #43434f;
+  --cp-text-muted: #676775;
   --text-inverse: #ffffff;
 
-  --surface-page: #ffffff;
-  --surface: #ffffff;
-  --surface-raised: #ffffff;
+  --cp-surface-page: #ffffff;
+  --cp-surface: #ffffff;
+  --cp-surface-raised: #ffffff;
   --surface-sunken: #f7f7fa;
   --surface-head: #f4f4f7;
-  --surface-hover: #f4f4f7;
-  --border: #e2e2e9;
+  --cp-surface-hover: #f4f4f7;
+  --cp-border: #e2e2e9;
   --border-soft: #eeeef3;
-  --border-strong: #c9c9d4;
+  --cp-border-strong: #c9c9d4;
   --overlay: rgb(20 20 30 / 48%);
   --shadow-sm: 0 1px 3px rgb(20 20 40 / 8%);
   --shadow: 0 12px 40px rgb(20 20 40 / 18%);
@@ -71,15 +71,15 @@
   --info-bg: #e7f2fb;
   --info-line: #a9cdec;
   --info-dot: #2b8ad6;
-  --brand-text: var(--primary-text);
+  --cp-brand-text: var(--primary-text);
   --brand-bg: var(--primary-soft);
   --brand-line: var(--primary-line);
-  --brand-dot: var(--primary);
+  --brand-dot: var(--cp-primary);
   --badge-bg: #e5372b;
   --badge-text: #ffffff;
 
-  --focus-ring: var(--primary);
-  --focus-ring-width: 2px;
+  --cp-focus-ring: var(--cp-primary);
+  --cp-focus-ring-width: 2px;
   --radius-sm: #{rem(6px)};
   --radius: #{rem(8px)};
   --radius-md: #{rem(10px)};

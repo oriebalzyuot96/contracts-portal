@@ -1,0 +1,8 @@
+<div class="wce-ocr-crop" dir="ltr" role="img" data-testid="ocr-crop" [attr.aria-label]="'WORD_EDITOR_OCR_CROP_LABEL' | translate"
+  (pointerdown)="begin($event)" (pointermove)="move($event)" (pointerup)="end()" (pointercancel)="end()">
+  <img class="wce-ocr-crop-picture" [src]="source()" alt="" draggable="false" />
+  @if (shown(); as part) {
+    <span class="wce-ocr-crop-part" data-testid="ocr-crop-part" [style.left.%]="part.left * 100" [style.top.%]="part.top * 100"
+      [style.width.%]="part.width * 100" [style.height.%]="part.height * 100"></span>
+  }
+</div>

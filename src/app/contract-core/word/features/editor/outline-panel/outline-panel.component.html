@@ -1,0 +1,72 @@
+<aside class="wce-side" data-testid="outline-panel" [attr.aria-label]="'WORD_EDITOR_NAVIGATION' | translate">
+  <header class="wce-side-head">
+    <h2><dc-wce-icon name="outline" [size]="16" />{{ 'WORD_EDITOR_NAVIGATION' | translate }}</h2>
+    <dc-wce-icon-button size="sm" icon="x" [iconSize]="16" [label]="'WORD_EDITOR_CLOSE' | translate" (click)="session.toggleSide(Panel.Outline)" />
+  </header>
+  <div class="wce-side-body">
+    <dc-wce-segmented class="wce-nav-tabs" [label]="'WORD_EDITOR_NAVIGATION' | translate" [options]="tabOptions" [value]="tab()" (changed)="tab.set($event)" />
+    @switch (tab()) {
+      @case (Tab.Pages) {
+        <div #pages class="wce-nav-pages" data-testid="nav-pages" role="group" [attr.aria-label]="'WORD_EDITOR_PAGE_THUMBNAILS' | translate"></div>
+      }
+      @case (Tab.Results) {
+        <dc-wce-text-field icon="search" testId="nav-search" [label]="'WORD_EDITOR_NAV_SEARCH' | translate" [placeholder]="'WORD_EDITOR_NAV_SEARCH' | translate" [value]="query()" (valueChange)="query.set($event)" />
+        @if (query().trim()) {
+          <p class="wce-hint" role="status" data-testid="nav-result-count">{{ 'WORD_EDITOR_NAV_RESULTS_COUNT' | translate: { n: results().total } }}</p>
+          <ol class="wce-outline" data-testid="nav-results">
+            @for (r of results().list; track $index) {
+              <li>
+                <button type="button" class="wce-outline-item wce-nav-hit" [class.wce-current]="$index === hit()" [attr.data-testid]="'nav-result-' + $index" (click)="goHit($index)">
+                  <span dir="auto">{{ r.before }}<mark>{{ r.match }}</mark>{{ r.after }}</span>
+                </button>
+              </li>
+            }
+          </ol>
+        } @else {
+          <dc-wce-empty-state icon="search" testId="nav-results-empty" [heading]="'WORD_EDITOR_NAV_RESULTS_EMPTY' | translate" [hint]="'WORD_EDITOR_NAV_RESULTS_HINT' | translate" />
+        }
+      }
+      @default {
+        <dc-wce-dropdown [label]="'WORD_EDITOR_NAV_SHOW' | translate" testId="nav-kind" [options]="kindOptions" [value]="kind()" (changed)="kind.set($event)" />
+        @if (kind() !== Kind.Headings) {
+          <ol class="wce-outline" data-testid="nav-objects">
+            @for (o of objects(); track $index) {
+              <li>
+                <button type="button" class="wce-outline-item" [attr.data-testid]="'nav-item-' + $index" (click)="go(o.pid)">
+                  <span dir="auto"><strong>{{ itemKey() | translate: { n: o.n } }}</strong> {{ o.text }}</span>
+                </button>
+              </li>
+            } @empty {
+              <li class="wce-hint" data-testid="nav-empty">{{ 'WORD_EDITOR_NAV_NONE' | translate }}</li>
+            }
+          </ol>
+        } @else if (headings().length) {
+          <div class="wce-nav-fold">
+            <p class="wce-hint">{{ 'WORD_EDITOR_SECTION_DRAG_HINT' | translate }}</p>
+            <dc-wce-icon-button size="sm" icon="plus" [iconSize]="14" testId="nav-expand-all" [label]="'WORD_EDITOR_NAV_EXPAND_ALL' | translate" (click)="foldAll(false)" />
+            <dc-wce-icon-button size="sm" icon="minus" [iconSize]="14" testId="nav-collapse-all" [label]="'WORD_EDITOR_NAV_COLLAPSE_ALL' | translate" (click)="foldAll(true)" />
+          </div>
+          <ol class="wce-outline" data-testid="outline-list">
+            @for (h of shownHeadings(); track h.pid) {
+              <li class="wce-nav-row" [style.--wce-outline-level]="h.indent">
+                @if (h.parent) {
+                  <button type="button" class="wce-nav-twist" [class.wce-shut]="folded().has(h.pid)" [attr.data-testid]="'outline-twist-' + h.pid" [attr.aria-expanded]="!folded().has(h.pid)"
+                    [attr.aria-label]="(folded().has(h.pid) ? 'WORD_EDITOR_OUTLINE_EXPAND' : 'WORD_EDITOR_OUTLINE_COLLAPSE') | translate" (click)="toggleFold(h.pid)"><dc-wce-icon name="chevron" [size]="12" /></button>
+                }
+                <button type="button" class="wce-outline-item" [class.wce-current]="h.pid === current()" [attr.aria-current]="h.pid === current() ? 'location' : null"
+                  [attr.data-level]="h.level + 1" [attr.data-testid]="'outline-' + h.pid" [attr.draggable]="session.canEdit() && h.movable" [class.wce-dragging]="dragging() === h.pid"
+                  [class.wce-drop-before]="dropAt()?.pid === h.pid && !dropAt()!.after" [class.wce-drop-after]="dropAt()?.pid === h.pid && dropAt()!.after"
+                  [attr.aria-keyshortcuts]="session.canEdit() && h.movable ? 'Alt+Shift+ArrowUp Alt+Shift+ArrowDown' : null"
+                  (click)="go(h.pid)" (keydown)="onKey($event, h.pid)" (dragstart)="onDragStart($event, h.pid)" (dragover)="onDragOver($event, h.pid)" (drop)="onDrop($event)" (dragend)="endDrag()">
+                  <span dir="auto">{{ h.text }}</span>
+                </button>
+              </li>
+            }
+          </ol>
+        } @else {
+          <dc-wce-empty-state icon="outline" testId="outline-empty" [heading]="'WORD_EDITOR_NAVIGATION_EMPTY' | translate" [hint]="'WORD_EDITOR_NAVIGATION_HINT' | translate" />
+        }
+      }
+    }
+  </div>
+</aside>

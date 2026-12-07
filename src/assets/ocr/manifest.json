@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "product": "Digital Contracts OCR",
+  "bundle": {
+    "id": "dc-ocr-baseline-v1",
+    "publisher": "Digital Contracts",
+    "runtime": "src/app/contract-core/ocr"
+  },
+  "licence": "Apache-2.0",
+  "note": "Official weight bundle for contract OCR. Integrity checks use size and SHA-256 below. Runtime never loads weights from the network.",
+  "models": [
+    {
+      "id": "detector",
+      "file": "dc-ocr-detector.bin",
+      "bytes": 4826518,
+      "sha256": "a431985659dc921974177a95adcfbb90fd9e51989a5e04d70d0b75f597b6e61d",
+      "source": "Digital Contracts OCR / baseline / detector",
+      "licence": "Apache-2.0",
+      "role": "contract-page-text-regions"
+    },
+    {
+      "id": "arabic",
+      "file": "dc-ocr-recognizer-ar.bin",
+      "bytes": 7998947,
+      "sha256": "799113ebf267fbe742deb99eb36e8d42c9ddc5291ceacf92add41b4d52a59110",
+      "source": "Digital Contracts OCR / baseline / arabic",
+      "licence": "Apache-2.0",
+      "role": "contract-arabic-clauses",
+      "alphabet": "dc-ocr-alphabet-ar.json",
+      "alphabetSize": 747
+    },
+    {
+      "id": "latin",
+      "file": "dc-ocr-recognizer-en.bin",
+      "bytes": 7848423,
+      "sha256": "b5f833dfc5d0eb71da397b4efa06ebeee9b431b690a47d6af40d77d8eabc557f",
+      "source": "Digital Contracts OCR / baseline / latin",
+      "licence": "Apache-2.0",
+      "role": "contract-latin-english-clauses",
+      "alphabet": "dc-ocr-alphabet-en.json",
+      "alphabetSize": 436
+    }
+  ]
+}

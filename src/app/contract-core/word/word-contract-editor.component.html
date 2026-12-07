@@ -1,0 +1,360 @@
+<dc-wce-top-bar
+  [opening]="opening()" [saving]="files.saving()" [exporting]="files.exporting()" [embedded]="embedded()" [viewOnly]="readonly()"
+  (modeChange)="setMode($event)" (fileChosen)="openFile($event)" (newDocument)="newDocument()" (openSample)="openSample()"
+  (downloadCopy)="files.downloadCopy()" (exportPdf)="files.requestPdf(PdfKind.Standard)" (exportPdfA)="files.requestPdf(PdfKind.Archive)" (exportSigned)="files.exportSigned()" (exportJson)="files.exportJson()" (exportAs)="files.exportAs($event)" (print)="print()" (save)="files.save()" />
+
+<dc-wce-toolbar (commentRequested)="comments.start()" />
+<dc-wce-mini-toolbar (commentRequested)="comments.start()" />
+<dc-wce-contract-overlays />
+
+@if (session.macros()) {
+  <div class="wce-file-note" role="status" data-testid="macro-notice">
+    <dc-wce-icon name="lock" [size]="15" /><span>{{ 'WORD_EDITOR_MACROS_KEPT' | translate }}</span>
+    <dc-wce-button size="sm" variant="plain" testId="save-without-macros" [disabled]="files.saving()" (click)="files.saveWithoutMacros()">{{ 'WORD_EDITOR_SAVE_WITHOUT_MACROS' | translate }}</dc-wce-button>
+  </div>
+}
+
+<main #work class="wce-work" [attr.aria-busy]="opening()" (drop)="onDrop($event)">
+  @if (thumbsOpen()) {
+    @if (thumbStyle.modern()) {
+      <button type="button" class="wce-pages-scrim" data-testid="pages-scrim" tabindex="-1" [attr.aria-label]="'WORD_EDITOR_PAGES_HIDE' | translate" (click)="toggleThumbs()"></button>
+    }
+    <div class="wce-pages" [class.wce-pages-modern]="thumbStyle.modern()" data-testid="pages-pane" [attr.role]="thumbStyle.modern() ? 'dialog' : null" [attr.aria-label]="'WORD_EDITOR_PAGE_THUMBNAILS' | translate">
+      @if (thumbStyle.switchShown()) {
+        <dc-wce-thumbs-head titleKey="WORD_EDITOR_WORD_PAGES_RAIL" (closed)="toggleThumbs()" />
+      }
+      <aside #rail class="wce-rail" data-testid="thumbnail-rail" [attr.aria-label]="'WORD_EDITOR_PAGE_THUMBNAILS' | translate" (click)="onRailClick($event)"></aside>
+    </div>
+  }
+  <section class="wce-shell-stage">
+    <div #surface class="wce-surface" data-testid="surface" [class.wce-painting]="!!session.painter()" [attr.data-mode]="session.mode()"></div>
+    <dc-wce-comment-balloons />
+    <dc-wce-condition-badges />
+
+    @if (!session.ready()) {
+      <div class="wce-shell-empty">
+        @if (appearance.advanced()) { <dc-wce-look-scene [busy]="opening()" /> }
+        <span class="wce-logo wce-big" aria-hidden="true"><dc-wce-icon name="file" [size]="30" /></span>
+        @if (!embedded()) {
+          <h2>{{ 'WORD_EDITOR_EMPTY_TITLE' | translate }}</h2>
+          <p>{{ 'WORD_EDITOR_EMPTY_TEXT' | translate }}</p>
+          <div class="wce-shell-empty-actions">
+            <dc-wce-button variant="primary" icon="filePlus" [disabled]="opening()" (click)="newDocument()">{{ 'WORD_EDITOR_BLANK_DOCUMENT' | translate }}</dc-wce-button>
+            <dc-wce-button icon="sparkles" [disabled]="opening()" (click)="openSample()">{{ 'WORD_EDITOR_SAMPLE_CONTRACT' | translate }}</dc-wce-button>
+          </div>
+        }
+        @if (opening()) {
+          <div class="wce-skeleton" data-testid="loading-skeleton" aria-hidden="true"><i></i><i></i><i></i><i class="wce-short"></i><i></i><i class="wce-short"></i></div>
+          <p class="wce-loading" role="status">{{ 'WORD_EDITOR_LOADING' | translate }}</p>
+        }
+      </div>
+    } @else if (featureSet.review()) {
+      <dc-wce-review-bar />
+    }
+  </section>
+
+  <ng-template #sidePanel>
+    @switch (session.side()) {
+      @case (Panel.Placeholders) { @defer (on immediate) { <dc-wce-placeholders-panel /> } @loading { <dc-wce-skeleton kind="panel" testId="panel-skeleton" /> } @placeholder { <dc-wce-skeleton kind="panel" testId="panel-skeleton" /> } }
+      @case (Panel.Find) { @defer (on immediate) { <dc-wce-find-panel /> } @loading { <dc-wce-skeleton kind="panel" testId="panel-skeleton" /> } @placeholder { <dc-wce-skeleton kind="panel" testId="panel-skeleton" /> } }
+      @case (Panel.Review) { @defer (on immediate) { <dc-wce-review-panel /> } @loading { <dc-wce-skeleton kind="panel" testId="panel-skeleton" /> } @placeholder { <dc-wce-skeleton kind="panel" testId="panel-skeleton" /> } }
+      @case (Panel.Comments) { @defer (on immediate) { <dc-wce-comments-panel /> } @loading { <dc-wce-skeleton kind="panel" testId="panel-skeleton" /> } @placeholder { <dc-wce-skeleton kind="panel" testId="panel-skeleton" /> } }
+      @case (Panel.Versions) { @defer (on immediate) { <dc-wce-versions-panel (opened)="openVersion($event)" (compared)="compareVersion($event)" /> } @loading { <dc-wce-skeleton kind="panel" testId="panel-skeleton" /> } @placeholder { <dc-wce-skeleton kind="panel" testId="panel-skeleton" /> } }
+      @case (Panel.Styles) { @defer (on immediate) { <dc-wce-styles-panel /> } @loading { <dc-wce-skeleton kind="panel" testId="panel-skeleton" /> } @placeholder { <dc-wce-skeleton kind="panel" testId="panel-skeleton" /> } }
+      @case (Panel.Properties) { @defer (on immediate) { <dc-wce-properties-panel /> } @loading { <dc-wce-skeleton kind="panel" testId="panel-skeleton" /> } @placeholder { <dc-wce-skeleton kind="panel" testId="panel-skeleton" /> } }
+      @case (Panel.Outline) { @defer (on immediate) { <dc-wce-outline-panel /> } @loading { <dc-wce-skeleton kind="panel" testId="panel-skeleton" /> } @placeholder { <dc-wce-skeleton kind="panel" testId="panel-skeleton" /> } }
+      @case (Panel.Accessibility) { @defer (on immediate) { <dc-wce-accessibility-panel /> } @loading { <dc-wce-skeleton kind="panel" testId="panel-skeleton" /> } @placeholder { <dc-wce-skeleton kind="panel" testId="panel-skeleton" /> } }
+      @case (Panel.Gallery) { @defer (on immediate) { <dc-wce-gallery-panel /> } @loading { <dc-wce-skeleton kind="panel" testId="panel-skeleton" /> } @placeholder { <dc-wce-skeleton kind="panel" testId="panel-skeleton" /> } }
+      @case (Panel.TemplateCheck) { @defer (on immediate) { <dc-wce-template-check-panel /> } @loading { <dc-wce-skeleton kind="panel" testId="panel-skeleton" /> } @placeholder { <dc-wce-skeleton kind="panel" testId="panel-skeleton" /> } }
+      @case (Panel.Shortcuts) { @defer (on immediate) { <dc-wce-shortcuts-panel /> } @loading { <dc-wce-skeleton kind="panel" testId="panel-skeleton" /> } @placeholder { <dc-wce-skeleton kind="panel" testId="panel-skeleton" /> } }
+      @case (Panel.ClauseLibrary) { @defer (on immediate) { <dc-wce-clause-library-panel /> } @loading { <dc-wce-skeleton kind="panel" testId="panel-skeleton" /> } @placeholder { <dc-wce-skeleton kind="panel" testId="panel-skeleton" /> } }
+    }
+  </ng-template>
+
+  @if (session.side() === Panel.Signatures) {
+    @if (!viewport.phone() && session.viewRef()) {
+      <aside class="wce-side wce-fields-side" data-testid="signatures-panel" [attr.aria-label]="'WORD_EDITOR_SIGNER_FIELDS' | translate">
+        <header class="wce-side-head">
+          <h2><dc-wce-icon name="signature" [size]="16" />{{ 'WORD_EDITOR_SIGNATURE_FIELDS' | translate }}</h2>
+          <dc-wce-icon-button size="sm" icon="x" [iconSize]="16" [label]="'WORD_EDITOR_CLOSE' | translate" (click)="toggleFields()" />
+        </header>
+        <div class="wce-side-body">
+          @defer (on immediate) { <dc-wce-fields-panel /> }
+          @if (session.fields().length) {
+            <dc-wce-section heading="JSON" testId="sig-json-toggle">
+              <pre dir="ltr" data-testid="sig-json">{{ fieldsJson() }}</pre>
+            </dc-wce-section>
+          }
+        </div>
+      </aside>
+    }
+  } @else if (session.side()) {
+    @if (viewport.phone()) {
+      <dc-wce-bottom-sheet [label]="sideLabel() | translate" testId="side-sheet" (closed)="closeSide()">
+        <ng-container [ngTemplateOutlet]="sidePanel" />
+      </dc-wce-bottom-sheet>
+    } @else {
+      <ng-container [ngTemplateOutlet]="sidePanel" />
+    }
+  }
+
+  @if (fieldDock()) {
+    <nav class="wce-field-dock" data-testid="field-dock" [attr.aria-label]="'WORD_EDITOR_FIELD_TOOLS' | translate">
+      <dc-wce-button variant="plain" icon="plus" [iconSize]="20" testId="dock-palette" (click)="fieldsUi.show(FieldsTab.Palette)"><span>{{ 'WORD_EDITOR_PALETTE' | translate }}</span></dc-wce-button>
+      <dc-wce-button variant="plain" icon="settings" [iconSize]="20" testId="dock-inspector" [disabled]="!fieldSelection()" (click)="fieldsUi.show(FieldsTab.Inspector)"><span>{{ 'WORD_EDITOR_INSPECTOR' | translate }}</span></dc-wce-button>
+      <dc-wce-button variant="plain" icon="layers" [iconSize]="20" testId="dock-list" (click)="fieldsUi.show(FieldsTab.List)"><span>{{ 'WORD_EDITOR_FIELDS' | translate }}</span></dc-wce-button>
+      <dc-wce-button variant="plain" icon="copy" [iconSize]="20" testId="dock-duplicate" [disabled]="!fieldSelection()" (click)="session.view?.store?.duplicate()"><span>{{ 'WORD_EDITOR_DUPLICATE' | translate }}</span></dc-wce-button>
+      <dc-wce-button variant="plain" icon="trash" [iconSize]="20" testId="dock-delete" [disabled]="!fieldSelection()" (click)="session.view?.store?.remove()"><span>{{ 'WORD_EDITOR_DELETE' | translate }}</span></dc-wce-button>
+      <dc-wce-button variant="plain" icon="x" [iconSize]="20" testId="dock-close" (click)="toggleFields()"><span>{{ 'WORD_EDITOR_CLOSE' | translate }}</span></dc-wce-button>
+    </nav>
+    @if (fieldsUi.sheet(); as tab) {
+      <dc-wce-bottom-sheet [label]="sheetLabel(tab) | translate" testId="fields-sheet" [away]="fieldsUi.dragging()" (closed)="fieldsUi.closeSheet()">
+        @defer (on immediate) { <dc-wce-fields-panel [sheet]="tab" /> }
+      </dc-wce-bottom-sheet>
+    }
+  }
+
+  <nav class="wce-activity" [attr.aria-label]="'WORD_EDITOR_PANELS' | translate" [class.wce-off]="!session.ready()" [class.wce-hidden]="fieldDock()">
+    @if (!session.locked()) {
+    <dc-wce-button variant="plain" icon="braces" [iconSize]="18" testId="tab-placeholders" [title]="'WORD_EDITOR_TEXT_FIELDS' | translate" [pressed]="session.side() === Panel.Placeholders"
+      (click)="session.toggleSide(Panel.Placeholders)"><span>{{ 'WORD_EDITOR_TEXT_FIELDS' | translate }}</span></dc-wce-button>
+    }
+    <dc-wce-button variant="plain" icon="outline" [iconSize]="18" testId="tab-outline" [title]="'WORD_EDITOR_NAVIGATION_TITLE' | translate" [pressed]="session.side() === Panel.Outline"
+      (click)="session.toggleSide(Panel.Outline)"><span>{{ 'WORD_EDITOR_NAVIGATION' | translate }}</span></dc-wce-button>
+    <dc-wce-button variant="plain" icon="search" [iconSize]="18" testId="tab-find" [title]="'WORD_EDITOR_FIND_REPLACE' | translate" [pressed]="session.side() === Panel.Find"
+      (click)="session.toggleSide(Panel.Find)"><span>{{ 'WORD_EDITOR_FIND' | translate }}</span></dc-wce-button>
+    @if (featureSet.review() && !session.locked()) {
+      <dc-wce-button variant="plain" icon="review" [iconSize]="18" testId="tab-review" [title]="'WORD_EDITOR_REVIEW_COMMENTS' | translate" [pressed]="session.side() === Panel.Review"
+        (click)="session.toggleSide(Panel.Review)">
+        <span>{{ 'WORD_EDITOR_REVIEW' | translate }}</span>@if (session.revisions().length) {<i class="wce-shell-badge">{{ session.revisions().length }}</i>}
+      </dc-wce-button>
+    }
+    <dc-wce-button variant="plain" icon="comment" [iconSize]="18" testId="tab-comments" [title]="'WORD_EDITOR_COMMENTS' | translate" [pressed]="session.side() === Panel.Comments"
+      (click)="session.toggleSide(Panel.Comments)">
+      <span>{{ 'WORD_EDITOR_COMMENTS' | translate }}</span>@if (session.openCommentCount()) {<i class="wce-shell-badge" data-testid="comments-badge">{{ session.openCommentCount() }}</i>}
+    </dc-wce-button>
+    @if (featureSet.signatures() && !session.locked()) {
+      <dc-wce-button variant="plain" icon="signature" [iconSize]="18" testId="tab-signatures" [title]="'WORD_EDITOR_SIGNATURE_FIELDS' | translate" [pressed]="session.side() === Panel.Signatures"
+        [disabled]="session.mode() !== Mode.Edit" (click)="toggleFields()"><span>{{ 'WORD_EDITOR_SIGNATURES' | translate }}</span></dc-wce-button>
+    }
+    @if (!session.locked()) {
+    <dc-wce-button variant="plain" icon="settings" [iconSize]="18" testId="tab-properties" [title]="'WORD_EDITOR_PROPERTIES_DECK' | translate" [pressed]="session.side() === Panel.Properties"
+      (click)="session.toggleSide(Panel.Properties)"><span>{{ 'WORD_EDITOR_PROPERTIES_TAB' | translate }}</span></dc-wce-button>
+    <dc-wce-button variant="plain" icon="text" [iconSize]="18" testId="tab-styles" [title]="'WORD_EDITOR_STYLES' | translate" [pressed]="session.side() === Panel.Styles"
+      (click)="session.toggleSide(Panel.Styles)"><span>{{ 'WORD_EDITOR_STYLES' | translate }}</span></dc-wce-button>
+    <dc-wce-button variant="plain" icon="quickParts" [iconSize]="18" testId="tab-gallery" [title]="'WORD_EDITOR_GALLERY' | translate" [pressed]="session.side() === Panel.Gallery"
+      (click)="session.toggleSide(Panel.Gallery)"><span>{{ 'WORD_EDITOR_GALLERY_SHORT' | translate }}</span></dc-wce-button>
+    }
+    @if (featureSet.versions() && !session.locked()) {
+      <dc-wce-button variant="plain" icon="history" [iconSize]="18" testId="tab-versions" [title]="'WORD_EDITOR_VERSION_HISTORY' | translate" [pressed]="session.side() === Panel.Versions"
+        (click)="session.toggleSide(Panel.Versions)"><span>{{ 'WORD_EDITOR_VERSIONS' | translate }}</span></dc-wce-button>
+    }
+  </nav>
+</main>
+
+<dc-wce-status-bar [thumbsOpen]="thumbsOpen()" (thumbsToggled)="toggleThumbs()" (countRequested)="openCount()" (shortcutsRequested)="session.openSide(Panel.Shortcuts)" />
+
+@if (session.filling(); as f) {
+  @if (isDrawn(f)) {
+    @defer (on immediate) {
+      <dc-wce-signature-dialog [field]="f" (done)="fillDone($event)" (closed)="closeFill()" />
+    }
+  } @else {
+    @defer (on immediate) {
+      <dc-wce-fill-dialog [field]="f" (done)="fillDone($event)" (closed)="closeFill()" />
+    }
+  }
+}
+
+@if (menu(); as m) {
+  @defer (on immediate) {
+    <dc-wce-context-menu [x]="m.x" [y]="m.y" [items]="m.items" [label]="'WORD_EDITOR_MENU' | translate" (picked)="menuAction($event)" (closed)="closeMenu()" (dismissed)="menu.set(null)" />
+  }
+}
+
+@if (session.insertPicture(); as req) {
+  @defer (on immediate) { <dc-wce-insert-picture-dialog [file]="req.file" [at]="req.at" (closed)="session.insertPicture.set(null); session.focus()" /> }
+}
+@if (session.pictureDialog(); as ref) {
+  @defer (on immediate) { <dc-wce-picture-dialog [picture]="ref" (closed)="session.pictureDialog.set(null)" /> }
+}
+@if (session.shapeDialog(); as ref) {
+  @defer (on immediate) { <dc-wce-shape-dialog [shape]="ref" (closed)="session.shapeDialog.set(null); session.focus()" /> }
+}
+@if (session.formulaDialog(); as formula) {
+  @defer (on immediate) { <dc-wce-formula-dialog [formula]="formula" (closed)="session.formulaDialog.set(null); session.focus()" /> }
+}
+@if (session.chartDialog(); as request) {
+  @defer (on immediate) { <dc-wce-chart-dialog [request]="request" (closed)="session.chartDialog.set(null); session.focus()" /> }
+}
+@if (session.fontworkDialog(); as request) {
+  @defer (on immediate) { <dc-wce-fontwork-dialog [request]="request" (closed)="session.fontworkDialog.set(null); session.focus()" /> }
+}
+@if (mailMerge.opened()) {
+  @defer (on immediate) { <dc-wce-mail-merge-dialog /> }
+}
+@if (session.selectionPane()) {
+  @defer (on immediate) { <dc-wce-selection-pane (closed)="session.selectionPane.set(false); session.focus()" /> } @loading { <dc-wce-skeleton kind="panel" testId="panel-skeleton" /> } @placeholder { <dc-wce-skeleton kind="panel" testId="panel-skeleton" /> }
+}
+@if (session.referenceDialog(); as mode) {
+  @defer (on immediate) {
+    <dc-wce-reference-dialog [mode]="mode" (closed)="session.referenceDialog.set(null)" />
+  }
+}
+@if (session.tableDialog(); as mode) {
+  @defer (on immediate) {
+    <dc-wce-table-dialog [mode]="mode" (closed)="session.tableDialog.set(null)" />
+  }
+}
+@if (session.insertDialog()) {
+  @defer (on immediate) { <dc-wce-insert-dialogs /> }
+}
+@if (tools.conditionOpen()) {
+  @defer (on immediate) { <dc-wce-condition-dialog (closed)="tools.conditionOpen.set(false); session.focus()" /> }
+}
+@if (tools.variableKey(); as key) {
+  @defer (on immediate) { <dc-wce-variable-dialog [key]="key" (closed)="tools.variableKey.set(null); session.focus()" /> }
+}
+@if (session.referencesDialog()) {
+  @defer (on immediate) { <dc-wce-references-dialogs /> }
+}
+@if (session.paragraphOpen()) {
+  @defer (on immediate) {
+    <dc-wce-paragraph-dialog (closed)="session.paragraphOpen.set(false)" />
+  }
+}
+@if (session.characterOpen()) {
+  @defer (on immediate) {
+    <dc-wce-character-dialog (closed)="session.characterOpen.set(false); session.focus()" />
+  }
+}
+@if (session.propertiesOpen()) {
+  @defer (on immediate) {
+    <dc-wce-properties-dialog (closed)="session.propertiesOpen.set(false); session.focus()" />
+  }
+}
+@if (pageSetup.request(); as r) {
+  @defer (on immediate) {
+    <dc-wce-page-setup-dialog [request]="r" (closed)="pageSetup.close()" />
+  }
+}
+
+@if (watermark.request(); as r) {
+  @defer (on immediate) {
+    <dc-wce-watermark-dialog [request]="r" (closed)="watermark.close()" />
+  }
+}
+
+@if (formControls.request(); as r) {
+  @defer (on immediate) {
+    @if (r.mode === 'properties') {
+      <dc-wce-control-props-dialog [pos]="r.pos" [kind]="r.kind" [initial]="r.props" (closed)="formControls.close()" />
+    } @else {
+      <dc-wce-control-dialog [request]="r" (closed)="formControls.close()" />
+    }
+  }
+}
+
+@if (secure.request()) {
+  @defer (on immediate) { <dc-wce-file-password-dialog /> }
+}
+
+@if (protect.dialogOpen()) {
+  @defer (on immediate) {
+    <dc-wce-protect-dialog (closed)="protect.dialogOpen.set(false); session.focus()" />
+  }
+}
+
+@if (registry.paletteOpen()) {
+  @defer (on immediate) {
+    <dc-wce-command-palette (closed)="registry.paletteOpen.set(false); session.focus()" />
+  }
+}
+
+@if (files.pdfRequest(); as kind) {
+  @defer (on immediate) {
+    <dc-wce-pdf-export-dialog [kind]="kind" (closed)="files.pdfRequest.set(null); session.focus()" />
+  }
+}
+
+@if (pdfImport.isOpen()) {
+  @defer (on immediate) {
+    <dc-wce-pdf-import-dialog />
+  }
+}
+
+@if (compareDocs.isOpen()) {
+  @defer (on immediate) {
+    <dc-wce-compare-dialog />
+  }
+}
+
+@if (wordOcr.isOpen()) {
+  @defer (on immediate) {
+    <dc-wce-ocr-dialog />
+  }
+}
+
+@if (locks.unlockAsk()) {
+  @defer (on immediate) {
+    <dc-wce-clause-unlock-dialog />
+  }
+}
+
+<dc-wce-paste-options-chip />
+<dc-wce-focus-exit />
+
+@if (styles.dialog(); as r) {
+  @defer (on immediate) {
+    <dc-wce-style-dialog [request]="r" (closed)="styles.closeDialog()" />
+  }
+}
+
+@if (lists.dialog(); as r) {
+  @defer (on immediate) {
+    <dc-wce-list-dialog [request]="r" (closed)="lists.closeDialog()" />
+  }
+}
+
+@if (lists.valueDialog()) {
+  @defer (on immediate) {
+    <dc-wce-list-value-dialog (closed)="lists.closeDialog()" />
+  }
+}
+
+@if (countOpen(); as c) {
+  @defer (on immediate) {
+    <dc-wce-word-count-dialog [summary]="c" (closed)="closeCount()" />
+  }
+}
+
+@if (session.painter(); as p) {
+  <div class="wce-painter-pill" role="status" data-testid="painter-pill">
+    <dc-wce-icon name="brush" [size]="16" />{{ (p.sticky ? 'WORD_EDITOR_PAINTER_STICKY_PILL' : 'WORD_EDITOR_PAINTER_PILL') | translate }}
+    <dc-wce-button class="wce-pill-stop" variant="plain" (click)="session.painter.set(null)">{{ 'WORD_EDITOR_STOP' | translate }}</dc-wce-button>
+  </div>
+}
+@if (fieldPainter()) {
+  <div class="wce-painter-pill" role="status" data-testid="field-painter-pill">
+    <dc-wce-icon name="palette" [size]="16" />{{ 'WORD_EDITOR_PAINTER_ON' | translate }}
+    <dc-wce-button class="wce-pill-stop" variant="plain" (click)="stopFieldPainter()">{{ 'WORD_EDITOR_DONE' | translate }}</dc-wce-button>
+  </div>
+}
+
+@if (feedback.error()) {
+  <dc-wce-toast tone="error" testId="error" [text]="feedback.error()" [closeLabel]="'WORD_EDITOR_CLOSE' | translate" (closed)="feedback.clearError()" />
+}
+@if (feedback.notice()) {
+  <dc-wce-toast
+    testId="notice"
+    [tone]="feedback.noticeSuccess() ? 'success' : 'info'"
+    [text]="feedback.notice()"
+    [actionLabel]="feedback.action() ? (feedback.action()!.label | translate) : null"
+    (action)="feedback.act()"
+    (hold)="feedback.hold($event)"
+  />
+}
+
+@if (bookReader.isOpen()) {
+  <dc-wce-book-reader />
+}

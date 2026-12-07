@@ -1,0 +1,158 @@
+@use '../../shared/pdf-motion' as motion;
+@use '../../features/editor-port/feature-panel' as panel;
+
+:host {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding-inline: 16px;
+}
+
+.dl-scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--scrim);
+  backdrop-filter: blur(3px);
+  @include motion.backdrop-in;
+}
+
+.dl-dialog {
+  position: relative;
+  display: grid;
+  gap: 16px;
+  width: min(460px, 100%);
+  padding: 24px;
+  color: var(--text-primary);
+  background:
+    radial-gradient(
+      120% 70% at 50% -20%,
+      color-mix(in oklab, var(--brand) 9%, transparent),
+      transparent 62%
+    ),
+    var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  box-shadow:
+    0 40px 96px var(--shadow-neutral-0-a25),
+    0 12px 28px var(--shadow-neutral-0-a10);
+  @include motion.dialog-rise;
+}
+
+.dl-title {
+  @include panel.title;
+}
+
+.dl-text {
+  @include panel.body-text;
+  margin-block-start: -8px;
+}
+
+.dl-choices {
+  display: grid;
+  gap: 10px;
+}
+
+.dl-choice {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 14px;
+  text-align: start;
+  color: var(--text-primary);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  cursor: pointer;
+  transition:
+    border-color var(--dur-fast),
+    box-shadow var(--dur-fast),
+    transform var(--dur-fast);
+  @include panel.focus-ring;
+
+  &:active {
+    transform: translateY(1px);
+  }
+}
+
+@media (hover: hover) {
+  .dl-choice:hover {
+    border-color: var(--brand);
+    box-shadow: 0 8px 20px color-mix(in oklab, var(--brand) 16%, transparent);
+    transform: translateY(-1px);
+  }
+
+  .dl-link:hover,
+  .dl-cancel:hover {
+    background: var(--surface-hover);
+  }
+}
+
+.dl-choice-icon {
+  @include panel.title-icon;
+  box-sizing: content-box;
+  padding: 9px;
+  width: 22px;
+  height: 22px;
+  font-size: var(--fs-22);
+}
+
+.dl-choice-text {
+  display: grid;
+  gap: 3px;
+}
+
+.dl-choice-label {
+  font-size: var(--fs-14);
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.dl-choice-hint {
+  font-size: var(--fs-12);
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.dl-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-block-start: 14px;
+  border-block-start: 1px solid var(--border);
+}
+
+.dl-link,
+.dl-cancel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding-inline: 14px;
+  font-size: var(--fs-14);
+  font-weight: 600;
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+  @include panel.focus-ring;
+}
+
+.dl-link {
+  color: var(--link);
+
+  mat-icon {
+    font-size: var(--fs-18);
+    width: 1em;
+    height: 1em;
+  }
+}
+
+.dl-cancel {
+  margin-inline-start: auto;
+  color: var(--text-secondary);
+}

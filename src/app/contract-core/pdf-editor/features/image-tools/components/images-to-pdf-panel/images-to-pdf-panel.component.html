@@ -1,0 +1,283 @@
+<div class="it-scrim" (click)="close()"></div>
+<section
+  class="it-dialog"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="pdf-img2pdf-title"
+  aria-describedby="pdf-img2pdf-intro"
+  data-testid="pdf-img2pdf-panel"
+  [attr.aria-busy]="service.busy()"
+  (keydown)="onKeydown($event)"
+>
+  <header class="it-head">
+    <h2 id="pdf-img2pdf-title" class="it-title" tabindex="-1" data-dialog-title>
+      {{ 'PDF_EDITOR_IMG2PDF_TITLE' | translate }}
+    </h2>
+    <button
+      type="button"
+      class="it-close"
+      data-testid="pdf-img2pdf-close"
+      [attr.aria-label]="'PDF_EDITOR_FEATURE_CLOSE' | translate"
+      (click)="close()"
+    >
+      <mat-icon aria-hidden="true">close</mat-icon>
+    </button>
+  </header>
+
+  <p id="pdf-img2pdf-intro" class="it-hint">{{ 'PDF_EDITOR_IMG2PDF_INTRO' | translate }}</p>
+
+  <div class="it-dropzone" (dragover)="allowDrop($event)" (drop)="onDropFiles($event)">
+    <span class="it-dropzone-icon" aria-hidden="true"><mat-icon>cloud_upload</mat-icon></span>
+    <input
+      #files
+      type="file"
+      hidden
+      multiple
+      accept="image/png,image/jpeg,image/webp"
+      data-testid="pdf-img2pdf-input"
+      (change)="onFiles(files)"
+    />
+    <button
+      type="button"
+      class="it-btn it-btn-primary"
+      data-testid="pdf-img2pdf-choose"
+      [attr.aria-disabled]="service.busy()"
+      (click)="files.click()"
+    >
+      <mat-icon aria-hidden="true">add_photo_alternate</mat-icon>
+      {{ 'PDF_EDITOR_IMG2PDF_CHOOSE' | translate }}
+    </button>
+    <p class="it-meta">{{ 'PDF_EDITOR_IMG2PDF_DROP' | translate }}</p>
+  </div>
+
+  @if (service.rejected().length) {
+    <ul class="it-list dc-plain-list" data-testid="pdf-img2pdf-rejected">
+      @for (item of service.rejected(); track $index) {
+        <li class="it-notice it-notice-warning" data-testid="pdf-img2pdf-reject">
+          <mat-icon aria-hidden="true">block</mat-icon>
+          <span dir="auto">{{ rejectionKeys[item.reason] | translate: { name: item.name } }}</span>
+        </li>
+      }
+    </ul>
+  }
+
+  @if (service.pictures().length) {
+    <section class="it-card" aria-labelledby="pdf-img2pdf-list-title">
+      <h3 id="pdf-img2pdf-list-title" class="it-card-title">
+        {{ 'PDF_EDITOR_IMG2PDF_LIST' | translate: { n: service.pictures().length } }}
+      </h3>
+      <p class="it-meta">{{ 'PDF_EDITOR_IMG2PDF_LIST_HINT' | translate }}</p>
+      <ol class="it-items" data-testid="pdf-img2pdf-list">
+        @for (picture of service.pictures(); track picture.id; let index = $index) {
+          <li
+            class="it-row"
+            draggable="true"
+            data-testid="pdf-img2pdf-row"
+            [class.it-row-over]="dragOver() === picture.id"
+            (dragstart)="dragStart(picture.id, $event)"
+            (dragenter)="dragEnter(picture.id, $event)"
+            (dragover)="allowDrop($event)"
+            (drop)="dropOn(picture.id, $event)"
+            (dragend)="endDrag()"
+          >
+            <mat-icon class="it-grip" aria-hidden="true">drag_indicator</mat-icon>
+            <span class="it-ordinal" aria-hidden="true">{{ index + 1 }}</span>
+            <span class="it-thumb" aria-hidden="true">
+              @if (picture.previewUrl) {
+                <img
+                  [src]="picture.previewUrl"
+                  [style.transform]="'rotate(' + picture.userTurns + 'deg)'"
+                  alt=""
+                />
+              } @else {
+                <mat-icon>image</mat-icon>
+              }
+            </span>
+            <span class="it-row-text">
+              <span class="it-file" dir="auto" data-testid="pdf-img2pdf-name">{{
+                picture.name
+              }}</span>
+              <span class="it-meta">
+                {{
+                  'PDF_EDITOR_IMG2PDF_ITEM_META'
+                    | translate
+                      : {
+                          width: picture.item.width,
+                          height: picture.item.height,
+                          size: size(picture.fileBytes),
+                          unit: '',
+                        }
+                }}
+                @if (picture.reduced) {
+                  <span class="it-tag">{{ 'PDF_EDITOR_IMG2PDF_REDUCED_TAG' | translate }}</span>
+                }
+              </span>
+            </span>
+            <span class="it-row-actions">
+              <button
+                type="button"
+                class="it-close"
+                data-testid="pdf-img2pdf-up"
+                [disabled]="index === 0"
+                [attr.aria-label]="'PDF_EDITOR_IMG2PDF_UP' | translate: { name: picture.name }"
+                (click)="service.move(picture.id, -1)"
+              >
+                <mat-icon aria-hidden="true">arrow_upward</mat-icon>
+              </button>
+              <button
+                type="button"
+                class="it-close"
+                data-testid="pdf-img2pdf-down"
+                [disabled]="index === service.pictures().length - 1"
+                [attr.aria-label]="'PDF_EDITOR_IMG2PDF_DOWN' | translate: { name: picture.name }"
+                (click)="service.move(picture.id, 1)"
+              >
+                <mat-icon aria-hidden="true">arrow_downward</mat-icon>
+              </button>
+              <button
+                type="button"
+                class="it-close"
+                data-testid="pdf-img2pdf-rotate"
+                [attr.aria-label]="'PDF_EDITOR_IMG2PDF_ROTATE' | translate: { name: picture.name }"
+                (click)="service.rotate(picture.id)"
+              >
+                <mat-icon aria-hidden="true">rotate_right</mat-icon>
+              </button>
+              <button
+                type="button"
+                class="it-close"
+                data-testid="pdf-img2pdf-remove"
+                [attr.aria-label]="'PDF_EDITOR_IMG2PDF_REMOVE' | translate: { name: picture.name }"
+                (click)="service.remove(picture.id)"
+              >
+                <mat-icon aria-hidden="true">delete</mat-icon>
+              </button>
+            </span>
+          </li>
+        }
+      </ol>
+      <p class="it-hidden" role="status" aria-live="polite">{{ service.announcement() }}</p>
+    </section>
+
+    <div class="it-card it-grid">
+      <div class="it-field">
+        <label class="it-label" for="pdf-img2pdf-size">{{
+          'PDF_EDITOR_IMG2PDF_SIZE' | translate
+        }}</label>
+        <dc-pdf-feature-select
+          inputId="pdf-img2pdf-size"
+          data-testid="pdf-img2pdf-size"
+          [options]="sizeOptions"
+          [value]="service.size()"
+          (picked)="onSize($event)"
+        />
+      </div>
+      <div class="it-field">
+        <label class="it-label" for="pdf-img2pdf-margin">{{
+          'PDF_EDITOR_IMG2PDF_MARGIN' | translate
+        }}</label>
+        <dc-pdf-feature-select
+          inputId="pdf-img2pdf-margin"
+          data-testid="pdf-img2pdf-margin"
+          [options]="marginOptions"
+          [value]="service.margin()"
+          (picked)="onMargin($event)"
+        />
+      </div>
+      @if (service.ocrOffered) {
+        <label class="it-check" data-testid="pdf-img2pdf-recognise">
+          <input type="checkbox" [checked]="service.recogniseText()" (change)="onRecognise($event)" />
+          <span>{{ 'PDF_EDITOR_OCR_RECOGNISE' | translate }}</span>
+        </label>
+        <p class="it-hint">{{ 'PDF_EDITOR_OCR_RECOGNISE_HINT' | translate }}</p>
+      }
+      @if (service.canInsert()) {
+        <div class="it-field">
+          <label class="it-label" for="pdf-img2pdf-position">{{
+            'PDF_EDITOR_IMG2PDF_POSITION' | translate
+          }}</label>
+          <dc-pdf-feature-select
+            inputId="pdf-img2pdf-position"
+            data-testid="pdf-img2pdf-position"
+            [options]="positionOptions()"
+            [value]="service.position()"
+            (picked)="onPosition($event)"
+          />
+        </div>
+      }
+    </div>
+  }
+
+  @if (service.reducedCount()) {
+    <p class="it-notice it-notice-info" data-testid="pdf-img2pdf-reduced">
+      <mat-icon aria-hidden="true">info</mat-icon>
+      <span>{{ 'PDF_EDITOR_IMG2PDF_REDUCED' | translate: { n: service.reducedCount() } }}</span>
+    </p>
+  }
+
+  @if (service.progress(); as progress) {
+    <div class="it-progress it-progress-card">
+      <label class="it-label" for="pdf-img2pdf-progress">{{
+        'PDF_EDITOR_IMG2PDF_PROGRESS' | translate
+      }}</label>
+      <progress
+        id="pdf-img2pdf-progress"
+        data-testid="pdf-img2pdf-progress"
+        [value]="progress.value"
+        [max]="progress.max"
+      ></progress>
+    </div>
+  }
+
+  <p
+    class="it-status"
+    role="status"
+    aria-live="polite"
+    data-testid="pdf-img2pdf-status"
+    [class.it-status-done]="service.stage() === Stage.Done"
+    [class.it-status-failed]="service.stage() === Stage.Failed"
+  >
+    @switch (service.stage()) {
+      @case (Stage.Preparing) {
+        {{ 'PDF_EDITOR_IMG2PDF_PREPARING' | translate }}
+      }
+      @case (Stage.Working) {
+        {{ 'PDF_EDITOR_IMG2PDF_WORKING' | translate }}
+      }
+      @case (Stage.Done) {
+        {{ 'PDF_EDITOR_IMG2PDF_DONE' | translate }}
+      }
+      @case (Stage.Failed) {
+        {{ 'PDF_EDITOR_IMG2PDF_FAILED' | translate }}
+      }
+    }
+  </p>
+
+  <footer class="it-footer">
+    <button type="button" class="it-btn" data-testid="pdf-img2pdf-cancel" (click)="close()">
+      {{ 'PDF_EDITOR_FEATURE_CLOSE' | translate }}
+    </button>
+    <button
+      type="button"
+      class="it-btn"
+      data-testid="pdf-img2pdf-save"
+      [attr.aria-disabled]="!service.canSave()"
+      (click)="saveNew()"
+    >
+      <mat-icon aria-hidden="true">picture_as_pdf</mat-icon>
+      {{ 'PDF_EDITOR_IMG2PDF_SAVE_NEW' | translate }}
+    </button>
+    @if (service.canInsert()) {
+      <button
+        type="button"
+        class="it-btn it-btn-primary"
+        data-testid="pdf-img2pdf-add"
+        [attr.aria-disabled]="!service.canSave()"
+        (click)="add()"
+      >
+        <mat-icon aria-hidden="true">note_add</mat-icon>
+        {{ 'PDF_EDITOR_IMG2PDF_ADD' | translate }}
+      </button>
+    }
+  </footer>
+</section>

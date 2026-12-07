@@ -1,0 +1,57 @@
+<dc-wce-dialog
+  [heading]="'WORD_EDITOR_MARK_ENTRY_TITLE' | translate"
+  [closeLabel]="'WORD_EDITOR_CLOSE' | translate"
+  testId="mark-entry-dialog"
+  [width]="440"
+  [full]="true"
+  (closed)="closed.emit()"
+>
+  <section class="wce-group">
+    <dc-wce-text-field
+      [caption]="'WORD_EDITOR_INDEX_MAIN' | translate"
+      [label]="'WORD_EDITOR_INDEX_MAIN' | translate"
+      testId="mark-entry-main"
+      [maxLength]="max"
+      [value]="main()"
+      [autofocus]="true"
+      (valueChange)="main.set($event)"
+      (entered)="mark(false)"
+    />
+    <dc-wce-text-field
+      [caption]="'WORD_EDITOR_INDEX_SUB' | translate"
+      [label]="'WORD_EDITOR_INDEX_SUB' | translate"
+      testId="mark-entry-sub"
+      [maxLength]="max"
+      [value]="sub()"
+      (valueChange)="sub.set($event)"
+    />
+    <dc-wce-text-field
+      [caption]="'WORD_EDITOR_INDEX_SEE' | translate"
+      [label]="'WORD_EDITOR_INDEX_SEE' | translate"
+      [placeholder]="'WORD_EDITOR_INDEX_SEE_PLACEHOLDER' | translate"
+      testId="mark-entry-see"
+      [maxLength]="max"
+      [value]="see()"
+      (valueChange)="see.set($event)"
+    />
+    <p class="wce-hint">{{ 'WORD_EDITOR_MARK_ENTRY_HINT' | translate }}</p>
+  </section>
+  <div dialog-footer class="wce-foot">
+    <dc-wce-button testId="mark-entry-cancel" (click)="closed.emit()">{{
+      'WORD_EDITOR_CLOSE' | translate
+    }}</dc-wce-button>
+    <dc-wce-button
+      testId="mark-entry-all"
+      [disabled]="!canMarkAll || !main().trim()"
+      (click)="mark(true)"
+      >{{ 'WORD_EDITOR_INDEX_MARK_ALL' | translate }}</dc-wce-button
+    >
+    <dc-wce-button
+      variant="primary"
+      testId="mark-entry-apply"
+      [disabled]="!main().trim()"
+      (click)="mark(false)"
+      >{{ 'WORD_EDITOR_INDEX_MARK' | translate }}</dc-wce-button
+    >
+  </div>
+</dc-wce-dialog>

@@ -1,0 +1,74 @@
+/*
+ * The balloon layer lives inside the scrolling page host. Balloons and markers sit at physical
+ * page coordinates the engine measures (scene maths), so left/top stay physical here.
+ */
+:host { position: absolute; inset-block-start: 0; left: 0; width: 0; height: 0; z-index: var(--wce-z-balloons); }
+.wce-balloon-layer { position: absolute; inset-block-start: 0; left: 0; width: 0; height: 0; }
+
+.wce-balloon {
+  position: absolute;
+  width: calc(268px - 24px);
+  padding: 10px 12px;
+  border: 1px solid var(--wce-line);
+  border-radius: 14px;
+  background: var(--wce-panel);
+  color: var(--wce-ink);
+  box-shadow: var(--wce-shadow-md);
+  font-size: var(--fs-13);
+  cursor: pointer;
+  transition: top var(--wce-dur-slow) var(--wce-ease), box-shadow var(--wce-dur-fast) var(--wce-ease), opacity var(--wce-dur-fast) var(--wce-ease);
+}
+.wce-balloon:hover, .wce-balloon:focus-within, .wce-balloon.wce-linked { box-shadow: 0 0 0 2px color-mix(in oklab, var(--wce-doc-highlight) 45%, transparent), var(--wce-shadow-lg); }
+.wce-balloon:focus-visible { outline: 2px solid var(--wce-accent); outline-offset: 2px; }
+.wce-balloon.wce-active { cursor: default; border-color: color-mix(in oklab, var(--wce-accent) 40%, var(--wce-line)); box-shadow: 0 0 0 3px var(--wce-accent-soft), var(--wce-shadow-lg); z-index: 2; }
+.wce-balloon.wce-done:not(.wce-active) { opacity: 0.6; }
+
+/* The floating add button beside a selection. */
+.wce-quick-add {
+  position: absolute;
+  z-index: 3;
+  --wce-btn-min-height: 34px;
+  --wce-btn-padding: 0 9px;
+  --wce-btn-radius: 17px;
+  --wce-btn-bg: var(--wce-accent);
+  --wce-btn-color: var(--wce-on-solid);
+  --wce-btn-shadow: var(--wce-shadow-lg);
+  --wce-btn-hover-border: transparent;
+  --wce-btn-hover-bg: color-mix(in oklab, var(--wce-accent) 85%, var(--wce-ink));
+}
+
+/* The marker button: a speech-bubble chip in the author's colour. */
+.wce-marker {
+  position: absolute;
+  pointer-events: auto;
+  --wce-btn-min-height: 24px;
+  --wce-btn-padding: 0 5px;
+  --wce-btn-gap: 2px;
+  --wce-btn-radius: 12px;
+  --wce-btn-bg: var(--wce-who, var(--wce-accent));
+  --wce-btn-color: var(--wce-on-solid);
+  --wce-btn-font: 700 var(--fs-11) var(--wce-font-ui);
+  --wce-btn-shadow: var(--wce-shadow-md);
+  --wce-btn-hover-border: transparent;
+  min-width: 24px;
+}
+span.wce-marker {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  min-width: 24px;
+  padding: 0 5px;
+  border-radius: 12px;
+  background: var(--wce-who, var(--wce-accent));
+  color: var(--wce-on-solid);
+  box-shadow: var(--wce-shadow-md);
+}
+.wce-marker.wce-active { outline: 3px solid var(--wce-accent-soft); transform: scale(calc(1 + 0.12 * var(--wce-motion-scale))); }
+.wce-marker.wce-done { opacity: 0.55; }
+.wce-marker.wce-draft { background: var(--wce-accent); }
+
+.wce-balloon.wce-in-sheet { position: static; width: auto; box-shadow: none; border-color: var(--wce-line); cursor: default; }
+
+@media (prefers-reduced-motion: reduce) {
+  .wce-balloon { transition: none; }
+}

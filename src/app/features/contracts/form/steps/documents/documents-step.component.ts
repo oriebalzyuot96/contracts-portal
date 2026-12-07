@@ -57,6 +57,7 @@ export class DocumentsStepComponent {
   }
 
   protected remove(id: string): void {
+    this.state.removeFile(id);
     this.state.patch({ documents: this.normalise(this.docs().filter(d => d.id !== id)) });
   }
 
@@ -79,8 +80,10 @@ export class DocumentsStepComponent {
         this.toast.error(this.i18n.t('docs.tooBig', { name: file.name, max: MAX_MB }));
         continue;
       }
+      const id = `f-${Date.now().toString(36)}-${accepted.length}`;
+      this.state.addFile(id, file);
       accepted.push({
-        id: `f-${Date.now().toString(36)}-${accepted.length}`,
+        id,
         name: file.name,
         kind: DocumentKind.Attachment,
         pages: Math.max(1, Math.round(file.size / 60_000)),

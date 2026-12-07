@@ -1,0 +1,20 @@
+<dc-wce-dialog [heading]="'WORD_EDITOR_THESAURUS_TITLE' | translate" [closeLabel]="'WORD_EDITOR_CLOSE' | translate" testId="thesaurus-dialog" [width]="420" [full]="true" (closed)="closed.emit()">
+  <section class="wce-group">
+    <dc-wce-text-field [label]="'WORD_EDITOR_THESAURUS_WORD' | translate" [caption]="'WORD_EDITOR_THESAURUS_WORD' | translate" testId="thesaurus-word" [value]="word()" (committed)="lookUp($event)" />
+    <ul class="wce-formats" role="listbox" [attr.aria-label]="'WORD_EDITOR_THESAURUS_TITLE' | translate" data-testid="thesaurus-list">
+      @for (s of synonyms(); track s) {
+        <li role="presentation">
+          <button type="button" class="wce-format" role="option" [attr.data-testid]="'synonym-' + $index" [attr.aria-selected]="s === chosen()"
+            [attr.dir]="rtl ? 'rtl' : 'ltr'" (click)="chosen.set(s)" (dblclick)="replace(s)">{{ s }}</button>
+        </li>
+      } @empty {
+        <li class="wce-hint" data-testid="thesaurus-empty">{{ 'WORD_EDITOR_THESAURUS_EMPTY' | translate }}</li>
+      }
+    </ul>
+  </section>
+
+  <div dialog-footer class="wce-foot">
+    <dc-wce-button testId="thesaurus-cancel" (click)="closed.emit()">{{ 'WORD_EDITOR_CANCEL' | translate }}</dc-wce-button>
+    <dc-wce-button variant="primary" testId="thesaurus-replace" [disabled]="!chosen()" (click)="replace()">{{ 'WORD_EDITOR_THESAURUS_REPLACE' | translate }}</dc-wce-button>
+  </div>
+</dc-wce-dialog>

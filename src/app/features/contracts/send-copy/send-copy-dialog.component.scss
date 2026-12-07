@@ -2,7 +2,7 @@
 
 .intro {
   font-size: fs(14);
-  color: var(--text-secondary);
+  color: var(--cp-text-secondary);
 }
 
 .chips-input {
@@ -12,12 +12,12 @@
   align-items: center;
   min-block-size: rem(48px);
   padding: rem(6px) rem(10px);
-  border: 1px solid var(--border);
+  border: 1px solid var(--cp-border);
   border-radius: var(--radius);
-  background: var(--surface);
+  background: var(--cp-surface);
 
   &:focus-within {
-    outline: var(--focus-ring-width) solid var(--focus-ring);
+    outline: var(--cp-focus-ring-width) solid var(--cp-focus-ring);
     outline-offset: -1px;
   }
 
@@ -44,7 +44,7 @@
   gap: rem(4px);
   padding: rem(4px) rem(4px) rem(4px) rem(10px);
   border-radius: var(--radius-sm);
-  background: var(--primary);
+  background: var(--cp-primary);
   color: var(--on-primary);
   font-size: fs(13);
 

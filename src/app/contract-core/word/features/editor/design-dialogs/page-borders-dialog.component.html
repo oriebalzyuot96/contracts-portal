@@ -1,0 +1,70 @@
+<dc-wce-dialog [heading]="'WORD_EDITOR_PAGE_BORDERS' | translate" [closeLabel]="'WORD_EDITOR_CLOSE' | translate" testId="page-borders-dialog" [width]="720" (closed)="closed.emit()">
+  <dc-wce-segmented [label]="'WORD_EDITOR_PAGE_BORDERS_SETTING' | translate" [options]="settingOptions" [value]="setting()" (changed)="chooseSetting($event)" />
+  <div class="wce-design-layout wce-design-spaced wce-borders-layout">
+    <div class="wce-design-main">
+      <section class="wce-group" aria-labelledby="page-borders-style">
+        <h3 id="page-borders-style">{{ 'WORD_EDITOR_PAGE_BORDERS_STYLE' | translate }}</h3>
+        <div class="wce-borders-styles" role="listbox" aria-labelledby="page-borders-style">
+          @for (s of styles(); track s.val) {
+            <button type="button" class="wce-borders-style" role="option" [attr.aria-selected]="style() === s.val"
+              [attr.aria-label]="s.nameKey | translate" [attr.data-testid]="'page-borders-style-' + s.val" (click)="chooseStyle(s.val)">
+              <span class="wce-borders-sample" aria-hidden="true">
+                @for (b of s.bands; track $index) {
+                  <span class="wce-borders-band" [style.border-top]="b.css" [style.margin-top.px]="b.gap"></span>
+                }
+              </span>
+            </button>
+          }
+        </div>
+      </section>
+      <div class="wce-design-fields">
+        <dc-wce-color-field [label]="'WORD_EDITOR_PAGE_BORDERS_COLOR' | translate" testId="page-borders-color" empty="automatic" [value]="colorValue()" (changed)="chooseColor($event)" />
+        <div class="wce-borders-field">
+          <span class="wce-borders-caption">{{ 'WORD_EDITOR_PAGE_BORDERS_WIDTH' | translate }}</span>
+          <dc-wce-dropdown [label]="'WORD_EDITOR_PAGE_BORDERS_WIDTH' | translate" testId="page-borders-width" [options]="widthOptions" [value]="width()" (changed)="chooseWidth($event)" />
+        </div>
+      </div>
+      <section class="wce-group" aria-labelledby="page-borders-options">
+        <h3 id="page-borders-options">{{ 'WORD_EDITOR_PAGE_BORDERS_OPTIONS' | translate }}</h3>
+        <dc-wce-segmented [label]="'WORD_EDITOR_PAGE_BORDERS_MEASURE' | translate" [options]="offsetOptions" [value]="offsetFrom()" (changed)="chooseOffset($event)" />
+        <div class="wce-borders-margins">
+          @for (side of sidesList; track side) {
+            <dc-wce-text-field type="number" dir="ltr" inputMode="numeric" [min]="0" [max]="maxSpace" [step]="1" [compact]="true"
+              [testId]="'page-borders-margin-input-' + side"
+              [caption]="marginKeys[side] | translate" [label]="marginKeys[side] | translate"
+              [value]="margins()[side]" (committed)="setMargin(side, $event)" />
+          }
+        </div>
+      </section>
+    </div>
+
+    <div class="wce-borders-side">
+      <span class="wce-borders-caption" id="page-borders-preview">{{ 'WORD_EDITOR_PAGE_BORDERS_PREVIEW_HINT' | translate }}</span>
+      <div class="wce-design-page wce-borders-page" dir="ltr" data-testid="page-borders-preview">
+        <div class="wce-borders-text" aria-hidden="true">
+          @for (n of [1, 2, 3, 4, 5, 6, 7]; track n) {
+            <span class="wce-borders-text-line"></span>
+          }
+        </div>
+        <div class="wce-borders-box" data-testid="page-borders-box" aria-hidden="true"
+          [style.top]="preview().inset.top" [style.left]="preview().inset.left" [style.bottom]="preview().inset.bottom" [style.right]="preview().inset.right"
+          [style.border-top]="preview().top" [style.border-left]="preview().left" [style.border-bottom]="preview().bottom" [style.border-right]="preview().right"
+          [style.box-shadow]="preview().shadow"></div>
+        @for (side of sidesList; track side) {
+          <button type="button" [class]="'wce-borders-edge wce-borders-edge-' + side" [attr.aria-pressed]="!!sides()[side]"
+            [attr.aria-label]="sideKeys[side] | translate" [attr.title]="sideKeys[side] | translate"
+            [attr.data-testid]="'page-borders-side-' + side" (click)="toggleSide(side)"></button>
+        }
+      </div>
+      <div class="wce-borders-field">
+        <span class="wce-borders-caption">{{ 'WORD_EDITOR_PAGE_BORDERS_APPLY_TO' | translate }}</span>
+        <dc-wce-dropdown [label]="'WORD_EDITOR_PAGE_BORDERS_APPLY_TO' | translate" testId="page-borders-apply" [options]="scopeOptions" [value]="scope()" (changed)="scope.set($event)" />
+      </div>
+    </div>
+  </div>
+
+  <div dialog-footer class="wce-foot">
+    <dc-wce-button testId="page-borders-cancel" (click)="closed.emit()">{{ 'WORD_EDITOR_CANCEL' | translate }}</dc-wce-button>
+    <dc-wce-button variant="primary" testId="page-borders-ok" (click)="apply()">{{ 'WORD_EDITOR_APPLY' | translate }}</dc-wce-button>
+  </div>
+</dc-wce-dialog>

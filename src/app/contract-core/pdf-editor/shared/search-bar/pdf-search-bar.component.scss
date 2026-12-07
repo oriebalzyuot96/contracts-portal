@@ -1,0 +1,238 @@
+// The search panel floats over the top of the viewer, under the toolbar.
+:host {
+  position: absolute;
+  inset-block-start: calc(8px + var(--pdf-text-bar, 0px));
+  inset-inline-end: 16px;
+  z-index: 20;
+  display: grid;
+  gap: 8px;
+  width: min(380px, calc(100% - 32px));
+  padding: 10px;
+  border: 1px solid var(--pdf-search-line);
+  border-radius: 12px;
+  background: var(--pdf-search-surface);
+  box-shadow: var(--pdf-search-shadow);
+  color: var(--pdf-search-ink);
+  font-size: var(--fs-13);
+}
+
+.psb-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 4px 2px 10px;
+  border: 1px solid var(--pdf-search-line);
+  border-radius: 8px;
+  overflow: hidden;
+
+  &:focus-within {
+    border-color: var(--pdf-search-accent);
+  }
+}
+
+.psb-lead {
+  display: flex;
+  color: var(--pdf-search-muted);
+}
+
+.psb-input {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font-size: var(--fs-14);
+}
+
+.psb-count {
+  flex: none;
+  color: var(--pdf-search-muted);
+  font-size: var(--fs-12);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.psb-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--pdf-search-ink);
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: var(--pdf-search-hover);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+}
+
+.psb-up {
+  display: flex;
+  transform: rotate(90deg);
+}
+
+.psb-down {
+  display: flex;
+  transform: rotate(-90deg);
+}
+
+.psb-x {
+  font-size: var(--fs-18);
+  line-height: 1;
+}
+
+.psb-progress {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-start: 0;
+  height: 2px;
+  background: var(--pdf-search-accent);
+  transition: width 0.2s ease;
+}
+
+.psb-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.psb-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border: 1px solid var(--pdf-search-line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--pdf-search-muted);
+  font-size: var(--fs-12);
+  cursor: pointer;
+
+  &[aria-pressed='true'] {
+    border-color: var(--pdf-search-accent);
+    background: var(--pdf-search-accent-soft);
+    color: var(--pdf-search-accent);
+  }
+}
+
+.psb-replace {
+  position: relative;
+  display: grid;
+  gap: 8px;
+}
+
+.psb-replace-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.psb-action {
+  padding: 4px 12px;
+  border: 1px solid var(--pdf-search-accent);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--pdf-search-accent);
+  font-size: var(--fs-12);
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: var(--pdf-search-accent-soft);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+}
+
+.psb-replace-status {
+  min-height: 1.2em;
+  margin: 0;
+  color: var(--pdf-search-muted);
+  font-size: var(--fs-12);
+}
+
+.psb-glyph {
+  font-weight: 700;
+}
+
+.psb-panel {
+  display: grid;
+  gap: 6px;
+  max-height: 220px;
+  overflow: auto;
+
+  h4 {
+    margin: 0;
+    color: var(--pdf-search-muted);
+    font-size: var(--fs-12);
+    font-weight: 600;
+  }
+}
+
+.psb-chips,
+.psb-pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.psb-chip {
+  padding: 3px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--pdf-search-hover);
+  color: var(--pdf-search-ink);
+  font-size: var(--fs-12);
+  cursor: pointer;
+}
+
+.psb-page {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border: 1px solid var(--pdf-search-line);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--pdf-search-ink);
+  font-size: var(--fs-12);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+
+  b {
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--pdf-search-accent-soft);
+    color: var(--pdf-search-accent);
+    font-size: var(--fs-11);
+  }
+
+  &.is-on {
+    border-color: var(--pdf-search-accent);
+  }
+}
+
+.psb-more {
+  color: var(--pdf-search-accent);
+}
+
+@media (max-width: 600px) {
+  :host {
+    inset-inline: 8px;
+    width: auto;
+  }
+}

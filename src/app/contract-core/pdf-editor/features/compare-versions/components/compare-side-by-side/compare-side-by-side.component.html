@@ -1,0 +1,134 @@
+@if (compare.sideBySideOpen()) {
+  <div class="cs-scrim" data-testid="pdf-compare-view-scrim" (click)="close()"></div>
+  <section
+    class="cs"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="cs-title"
+    data-testid="pdf-compare-view"
+    [class.is-rtl]="rtl()"
+    [attr.dir]="rtl() ? 'rtl' : 'ltr'"
+    (keydown)="onKeydown($event)"
+  >
+    <header class="cs-head">
+      <h2 id="cs-title" class="cs-title" tabindex="-1">
+        {{ 'PDF_EDITOR_CMP_VIEW_TITLE' | translate }}
+      </h2>
+      <button
+        type="button"
+        class="cs-icon"
+        data-testid="pdf-compare-view-close"
+        [attr.aria-label]="'PDF_EDITOR_CMP_CLOSE' | translate"
+        (click)="close()"
+      >
+        <mat-icon aria-hidden="true">close</mat-icon>
+      </button>
+    </header>
+
+    <div class="cs-bar">
+      <button
+        type="button"
+        class="cs-button"
+        data-testid="pdf-compare-view-previous"
+        (click)="compare.previous()"
+      >
+        <mat-icon aria-hidden="true">expand_less</mat-icon>
+        {{ 'PDF_EDITOR_CMP_PREVIOUS' | translate }}
+      </button>
+      <span class="cs-position" aria-live="polite" data-testid="pdf-compare-view-position">
+        @if (compare.activeChange(); as change) {
+          {{
+            'PDF_EDITOR_CMP_POSITION'
+              | translate: { n: change.index + 1, total: compare.changes().length }
+          }}
+          <span class="cs-kind" [attr.data-kind]="change.kind">{{
+            kindKeys[change.kind] | translate
+          }}</span>
+        } @else {
+          {{ 'PDF_EDITOR_CMP_SUMMARY_CHANGES' | translate: { n: compare.changes().length } }}
+        }
+      </span>
+      <button
+        type="button"
+        class="cs-button"
+        data-testid="pdf-compare-view-next"
+        (click)="compare.next()"
+      >
+        {{ 'PDF_EDITOR_CMP_NEXT' | translate }}
+        <mat-icon aria-hidden="true">expand_more</mat-icon>
+      </button>
+    </div>
+
+    <div class="cs-panes">
+      @for (pane of panes(); track pane.side) {
+        <article
+          class="cs-pane"
+          [attr.data-side]="pane.side"
+          [attr.data-testid]="'pdf-compare-pane-' + pane.side"
+        >
+          <h3 class="cs-pane-title">
+            <mat-icon class="cs-pane-icon" aria-hidden="true">{{
+              pane.isOpenDocument ? 'edit_document' : 'history'
+            }}</mat-icon>
+            {{ pane.titleKey | translate }}
+            @if (pane.isOpenDocument) {
+              <span class="cs-tag">{{ 'PDF_EDITOR_CMP_OPEN_DOC' | translate }}</span>
+            }
+            @if (pane.pageIndex !== null) {
+              <span class="cs-pane-page">
+                {{ 'PDF_EDITOR_COMPARE_PAGE' | translate: { n: pane.pageIndex + 1 } }}
+              </span>
+            }
+          </h3>
+          @if (pane.pageIndex === null) {
+            <div class="cs-empty" data-testid="pdf-compare-pane-missing">
+              <mat-icon aria-hidden="true">find_in_page</mat-icon>
+              <span>{{ 'PDF_EDITOR_CMP_NOT_IN_VERSION' | translate }}</span>
+            </div>
+          } @else {
+            <div class="cs-paper" dir="ltr" [style.aspect-ratio]="pane.aspectRatio">
+              <canvas class="cs-canvas" aria-hidden="true" [attr.data-side]="pane.side"></canvas>
+              @for (box of pane.boxes; track $index) {
+                <span
+                  class="cs-mark"
+                  aria-hidden="true"
+                  data-testid="pdf-compare-mark-box"
+                  [class.cs-mark-active]="box.active"
+                  [class.cs-mark-caret]="box.caret"
+                  [attr.data-kind]="box.kind"
+                  [attr.data-change]="box.changeIndex"
+                  [style.left.%]="box.left"
+                  [style.top.%]="box.top"
+                  [style.width.%]="box.width"
+                  [style.height.%]="box.height"
+                ></span>
+              }
+            </div>
+            @if (undrawn().has(pane.side)) {
+              <p class="cs-missing" role="status">
+                {{ 'PDF_EDITOR_CMP_RENDER_FAILED' | translate }}
+              </p>
+            }
+          }
+        </article>
+      }
+    </div>
+
+    @if (compare.activeChange(); as change) {
+      <div class="cs-words" data-testid="pdf-compare-view-words">
+        @if (change.earlier; as earlier) {
+          <p class="cs-word cs-word-removed" dir="auto">
+            <mat-icon class="cs-word-icon" aria-hidden="true">remove</mat-icon>
+            <span class="cs-sr">{{ 'PDF_EDITOR_CMP_EARLIER' | translate }}:</span>{{ earlier.text }}
+          </p>
+        }
+        @if (change.later; as later) {
+          <p class="cs-word cs-word-added" dir="auto">
+            <mat-icon class="cs-word-icon" aria-hidden="true">add</mat-icon>
+            <span class="cs-sr">{{ 'PDF_EDITOR_CMP_LATER' | translate }}:</span>{{ later.text }}
+          </p>
+        }
+      </div>
+    }
+  </section>
+}

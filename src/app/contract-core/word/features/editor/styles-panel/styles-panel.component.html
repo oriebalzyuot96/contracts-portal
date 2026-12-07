@@ -1,0 +1,61 @@
+<aside class="wce-side" data-testid="styles-panel" [attr.aria-label]="'WORD_EDITOR_STYLES' | translate">
+  <header class="wce-side-head">
+    <h2><dc-wce-icon name="text" [size]="16" />{{ 'WORD_EDITOR_STYLES' | translate }}</h2>
+    <dc-wce-icon-button size="sm" icon="x" [iconSize]="16" [label]="'WORD_EDITOR_CLOSE' | translate" (click)="session.toggleSide(Panel.Styles)" />
+  </header>
+  <div class="wce-side-body">
+    <div class="wce-tools">
+      <dc-wce-dropdown [label]="'WORD_EDITOR_STYLES_SHOW' | translate" testId="styles-filter" [options]="filters" [value]="filter()" (changed)="filter.set($event)" />
+      <dc-wce-button size="sm" icon="plus" [iconSize]="15" testId="style-new" [disabled]="!session.canEdit()" (click)="styles.openNew()">{{ 'WORD_EDITOR_STYLE_NEW' | translate }}</dc-wce-button>
+      <dc-wce-button size="sm" icon="upload" [iconSize]="15" testId="style-load" [disabled]="!session.canEdit()" (click)="commands.openStyleLoad()">{{ 'WORD_EDITOR_STYLE_LOAD_BUTTON' | translate }}</dc-wce-button>
+      <dc-wce-button size="sm" icon="settings" [iconSize]="15" testId="style-theme" [disabled]="!session.canEdit()" (click)="commands.openTheme()">{{ 'WORD_EDITOR_THEME_MENU' | translate }}</dc-wce-button>
+    </div>
+    <dc-wce-checkbox testId="styles-preview" [checked]="preview()" (checkedChange)="preview.set($event)">{{ 'WORD_EDITOR_STYLES_PREVIEW' | translate }}</dc-wce-checkbox>
+
+    <ul class="wce-plain-list wce-styles">
+      @for (s of items(); track s.id) {
+        <li class="wce-row" [class.wce-on]="s.id === current()" data-testid="style-item" [attr.data-style]="s.id">
+          <dc-wce-button class="wce-name" variant="plain" [title]="kindLabel[s.kind] | translate" [disabled]="!session.canEdit()" [current]="s.id === current()" (click)="apply(s)">
+            <span class="wce-text" [style]="looks().get(s.id) ?? null">{{ s.name }}</span>
+            <span class="wce-kind" aria-hidden="true">{{ kindGlyph[s.kind] }}</span>
+          </dc-wce-button>
+          @if (session.canEdit()) {
+            <span class="wce-acts">
+              @if (!s.latent && s.kind !== 'table') {
+                <dc-wce-icon-button size="sm" icon="reopen" [iconSize]="14" [label]="'WORD_EDITOR_STYLE_UPDATE' | translate" [tooltip]="'WORD_EDITOR_STYLE_UPDATE' | translate" testId="style-update" (click)="styles.updateToMatch(s.id)" />
+              }
+              @if (!s.latent) {
+                <dc-wce-icon-button size="sm" icon="pen" [iconSize]="14" [label]="'WORD_EDITOR_STYLE_MODIFY' | translate" [tooltip]="'WORD_EDITOR_STYLE_MODIFY' | translate" testId="style-modify" (click)="styles.openModify(s.id)" />
+              }
+              <dc-wce-icon-button size="sm" icon="trash" tone="danger" [iconSize]="14" [label]="'WORD_EDITOR_DELETE' | translate" [tooltip]="(s.protected ? 'WORD_EDITOR_MSG_STYLE_PROTECTED' : 'WORD_EDITOR_DELETE') | translate"
+                testId="style-delete" [disabled]="s.protected" (click)="styles.remove(s.id, s.name)" />
+            </span>
+          }
+        </li>
+      }
+    </ul>
+
+    <dc-wce-section [heading]="'WORD_EDITOR_DIRECT_FORMATTING' | translate" testId="direct-toggle">
+      @let d = direct();
+      @if (!d.para.length && !d.run.length) {
+        <p class="wce-hint" data-testid="direct-none">{{ 'WORD_EDITOR_DIRECT_NONE' | translate }}</p>
+      }
+      @if (d.para.length) {
+        <h3>{{ 'WORD_EDITOR_STYLE_KIND_PARAGRAPH' | translate }}</h3>
+        <ul class="wce-plain-list wce-direct" data-testid="direct-para">
+          @for (x of d.para; track x.name) { <li>{{ x.text }}</li> }
+        </ul>
+      }
+      @if (d.run.length) {
+        <h3>{{ 'WORD_EDITOR_DIRECT_TEXT' | translate }}</h3>
+        <ul class="wce-plain-list wce-direct" data-testid="direct-run">
+          @for (x of d.run; track x.name) { <li>{{ x.text }}</li> }
+        </ul>
+      }
+      <div class="wce-pair">
+        <dc-wce-button size="sm" testId="clear-formatting" [title]="('WORD_EDITOR_CLEAR_FORMATTING_HINT' | translate) + ' (Ctrl+Space / Ctrl+Q)'" [disabled]="!session.canEdit() || !canClearFormatting()" (click)="styles.clear(false)">{{ 'WORD_EDITOR_CLEAR_FORMATTING' | translate }}</dc-wce-button>
+        <dc-wce-button size="sm" testId="clear-all" [title]="'WORD_EDITOR_CLEAR_ALL_HINT' | translate" [disabled]="!session.canEdit() || !canClearAll()" (click)="styles.clear(true)">{{ 'WORD_EDITOR_CLEAR_ALL' | translate }}</dc-wce-button>
+      </div>
+    </dc-wce-section>
+  </div>
+</aside>

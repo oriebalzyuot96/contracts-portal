@@ -1,0 +1,262 @@
+@use '../../../editor-port/feature-panel' as panel;
+@use '../../../editor-port/dialog-content' as content;
+
+:host {
+  --dialog-icon: 'edit_note';
+}
+
+.fx-scrim {
+  @include panel.scrim;
+}
+
+.fx {
+  @include panel.dialog(640px);
+}
+
+.fx-head {
+  @include panel.head;
+}
+
+.fx-title {
+  @include panel.title;
+}
+
+.fx-icon {
+  @include panel.icon-button;
+}
+
+.fx-text {
+  @include panel.body-text;
+}
+
+.fx-card {
+  @include content.section-card;
+}
+
+.fx-subtitle {
+  @include content.section-title;
+}
+
+.fx-hero {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: linear-gradient(
+    135deg,
+    var(--icon-tile-surface),
+    color-mix(in oklab, var(--icon-tile-surface) 40%, var(--surface-raised))
+  );
+  border: 1px solid color-mix(in oklab, var(--brand) 25%, var(--border));
+  border-radius: 14px;
+}
+
+.fx-hero-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  inline-size: 40px;
+  block-size: 40px;
+  color: var(--on-fill);
+  background: var(--brand);
+  border-radius: 12px;
+
+  mat-icon {
+    width: 22px;
+    height: 22px;
+    font-size: var(--fs-22);
+  }
+}
+
+.fx-count {
+  margin: 0;
+  font-size: var(--fs-15);
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.fx-kinds {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fx-kind {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas:
+    'icon count'
+    'label label';
+  gap: 4px 8px;
+  align-items: center;
+  padding: 10px 12px;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.fx-kind-icon {
+  grid-area: icon;
+  width: 20px;
+  height: 20px;
+  font-size: var(--fs-20);
+  color: var(--brand-text);
+}
+
+.fx-kind-count {
+  grid-area: count;
+  justify-self: end;
+  font-size: var(--fs-20);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--text-strong);
+}
+
+.fx-kind-label {
+  grid-area: label;
+  font-size: var(--fs-12);
+  color: var(--text-muted);
+}
+
+.fx-facts {
+  @include content.item-list;
+
+  > li {
+    align-items: flex-start;
+    padding-block: 8px;
+    font-size: var(--fs-13);
+    line-height: 1.5;
+    color: var(--text-secondary);
+  }
+
+  mat-icon {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    font-size: var(--fs-18);
+    color: var(--text-muted);
+  }
+}
+
+.fx-empty {
+  @include content.empty-state;
+  background: var(--surface-page);
+  border: 1px dashed var(--border-strong);
+  border-radius: 16px;
+}
+
+.fx-empty-text {
+  max-inline-size: 46ch;
+  margin: 0;
+}
+
+.fx-status,
+.fx-warning,
+.fx-error,
+.fx-done {
+  @include panel.notice;
+}
+
+.fx-status {
+  @include panel.tone-info;
+}
+
+.fx-warning {
+  @include panel.tone-warning;
+}
+
+.fx-error {
+  @include panel.tone-danger;
+}
+
+.fx-done {
+  @include panel.tone-success;
+}
+
+.fx-flagged {
+  @include content.item-list;
+  max-height: 260px;
+  overflow: auto;
+
+  > li {
+    align-items: flex-start;
+  }
+}
+
+.fx-flag-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  inline-size: 30px;
+  block-size: 30px;
+  color: var(--info-notice-text);
+  background: var(--info-notice-surface);
+  border-radius: 9px;
+
+  mat-icon {
+    width: 18px;
+    height: 18px;
+    font-size: var(--fs-18);
+  }
+}
+
+.fx-flag-out .fx-flag-icon {
+  color: var(--text-amber-46);
+  background: var(--surface-amber-95);
+}
+
+.fx-flag-body {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.fx-flag-head {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  font-size: var(--fs-13);
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.fx-flag-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.fx-flag-page {
+  flex-shrink: 0;
+  margin-inline-start: auto;
+  padding-block: 1px;
+  padding-inline: 8px;
+  font-size: var(--fs-11);
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--text-secondary);
+  background: var(--surface-page);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.fx-flag-text {
+  font-size: var(--fs-12);
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.fx-footer {
+  @include panel.footer;
+}
+
+.fx-button {
+  @include panel.button;
+}
+
+.fx-primary {
+  @include panel.button-primary;
+}

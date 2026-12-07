@@ -1,0 +1,19 @@
+:host {
+  display: block;
+  overflow: hidden;
+  background: var(--pdf-paper);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.pt-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity var(--dur-fast);
+}
+
+.pt-ready {
+  opacity: 1;
+}

@@ -1,0 +1,100 @@
+<dc-wce-dialog [heading]="(editing() ? 'WORD_EDITOR_CHART_EDIT_TITLE' : 'WORD_EDITOR_CHART_INSERT_TITLE') | translate" [closeLabel]="'WORD_EDITOR_CLOSE' | translate"
+  testId="chart-dialog" icon="chart" [width]="760" (closed)="closed.emit()">
+  <div class="wce-chart-layout">
+    <div class="wce-chart-settings">
+      <section class="wce-group" aria-labelledby="chart-type">
+        <h3 id="chart-type">{{ 'WORD_EDITOR_CHART_TYPE' | translate }}</h3>
+        <dc-wce-segmented [options]="types" [value]="table().type" [label]="'WORD_EDITOR_CHART_TYPE' | translate" [columns]="4" (changed)="setType($event)" />
+        <dc-wce-text-field [label]="'WORD_EDITOR_CHART_TITLE' | translate" [caption]="'WORD_EDITOR_CHART_TITLE' | translate" testId="chart-title"
+          [value]="table().title" [maxLength]="120" (valueChange)="setTitle($event)" />
+        <div class="wce-chart-switches">
+          <dc-wce-switch testId="chart-legend" [checked]="table().legend" (checkedChange)="setLegend($event)">{{ 'WORD_EDITOR_CHART_LEGEND' | translate }}</dc-wce-switch>
+          <dc-wce-switch testId="chart-labels" [checked]="table().labels" (checkedChange)="setLabels($event)">{{ 'WORD_EDITOR_CHART_LABELS' | translate }}</dc-wce-switch>
+        </div>
+      </section>
+
+      <section class="wce-group" aria-labelledby="chart-data">
+        <h3 id="chart-data">{{ 'WORD_EDITOR_CHART_DATA' | translate }}</h3>
+        @if (oneSeries() && table().series.length > 1) {
+          <p class="wce-hint">{{ 'WORD_EDITOR_CHART_PIE_HINT' | translate }}</p>
+        }
+        <div class="wce-chart-grid" role="group" [attr.aria-label]="'WORD_EDITOR_CHART_DATA' | translate" data-testid="chart-grid">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col" class="wce-chart-corner"><span class="wce-chart-ref" aria-hidden="true">A</span></th>
+                @for (s of table().series; track $index; let si = $index) {
+                  <th scope="col">
+                    <span class="wce-chart-ref" aria-hidden="true">{{ column(si + 1) }}1</span>
+                    <div class="wce-chart-head">
+                      <dc-wce-text-field [label]="'WORD_EDITOR_CHART_SERIES_NAME' | translate: { n: si + 1 }" [testId]="'chart-series-' + si"
+                        [value]="s.name" [maxLength]="60" (valueChange)="setSeriesName(si, $event)" />
+                      @if (table().series.length > 1) {
+                        <dc-wce-icon-button icon="minus" size="sm" [iconSize]="14" [label]="'WORD_EDITOR_CHART_REMOVE_SERIES' | translate: { name: s.name }"
+                          [testId]="'chart-remove-series-' + si" (click)="removeSeries(si)" />
+                      }
+                    </div>
+                  </th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (c of table().categories; track $index; let ci = $index) {
+                <tr>
+                  <th scope="row">
+                    <div class="wce-chart-head">
+                      <span class="wce-chart-ref" aria-hidden="true">{{ ci + 2 }}</span>
+                      @if (table().categories.length > 1) {
+                        <dc-wce-icon-button icon="minus" size="sm" [iconSize]="14" [label]="'WORD_EDITOR_CHART_REMOVE_CATEGORY' | translate: { name: c }"
+                          [testId]="'chart-remove-category-' + ci" (click)="removeCategory(ci)" />
+                      }
+                      <dc-wce-text-field [label]="'WORD_EDITOR_CHART_CATEGORY_NAME' | translate: { n: ci + 1 }" [testId]="'chart-category-' + ci"
+                        [value]="c" [maxLength]="60" (valueChange)="setCategory(ci, $event)" />
+                    </div>
+                  </th>
+                  @for (s of table().series; track $index; let si = $index) {
+                    @let result = results()[si][ci];
+                    <td [class.wce-chart-formula]="result.formula">
+                      <dc-wce-text-field dir="ltr" [label]="s.name + ' · ' + c + ' (' + column(si + 1) + (ci + 2) + ')'" [testId]="'chart-value-' + si + '-' + ci"
+                        [value]="texts()[si][ci]" [invalid]="result.error" (valueChange)="setValue(si, ci, $event)" />
+                      @if (result.formula || result.error) {
+                        <output class="wce-chart-result" [class.wce-chart-error]="result.error" [attr.data-testid]="'chart-result-' + si + '-' + ci">= {{ result.text }}</output>
+                      }
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <div class="wce-chart-add">
+          <dc-wce-button icon="plus" testId="chart-add-category" [disabled]="table().categories.length >= maxCategories" (click)="addCategory()">
+            {{ 'WORD_EDITOR_CHART_ADD_CATEGORY' | translate }}
+          </dc-wce-button>
+          <dc-wce-button icon="plus" testId="chart-add-series" [disabled]="table().series.length >= maxSeries" (click)="addSeries()">
+            {{ 'WORD_EDITOR_CHART_ADD_SERIES' | translate }}
+          </dc-wce-button>
+        </div>
+        @if (invalid()) {
+          <p class="wce-hint wce-warn" role="alert">{{ 'WORD_EDITOR_CHART_NUMBER_HINT' | translate }}</p>
+        } @else {
+          <p class="wce-hint">{{ 'WORD_EDITOR_CHART_FORMULA_HINT' | translate }}</p>
+        }
+      </section>
+    </div>
+
+    <figure class="wce-preview wce-chart-preview" data-testid="chart-preview">
+      @if (preview.value(); as src) {
+        <img [src]="src" [alt]="table().title || ('WORD_EDITOR_CHART' | translate)" />
+      }
+      <figcaption>{{ 'WORD_EDITOR_PREVIEW' | translate }}</figcaption>
+    </figure>
+  </div>
+
+  <div dialog-footer class="wce-foot">
+    <dc-wce-button testId="chart-cancel" (click)="closed.emit()">{{ 'WORD_EDITOR_CANCEL' | translate }}</dc-wce-button>
+    <dc-wce-button variant="primary" testId="chart-apply" [disabled]="invalid()" (click)="apply()">
+      {{ (editing() ? 'WORD_EDITOR_APPLY' : 'WORD_EDITOR_INSERT') | translate }}
+    </dc-wce-button>
+  </div>
+</dc-wce-dialog>

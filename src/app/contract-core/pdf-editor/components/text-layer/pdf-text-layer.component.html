@@ -1,0 +1,359 @@
+<div
+  class="tl-surface"
+  data-testid="pdf-text-surface"
+  [class.tl-surface-ink]="!!text.inkTool() || !!text.noteColor()"
+  [title]="
+    (text.noteColor()
+      ? 'PDF_EDITOR_NOTE_PLACE_HINT'
+      : text.inkTool()
+        ? 'PDF_EDITOR_INK_HINT'
+        : 'PDF_EDITOR_TEXT_ADD_HINT') | translate
+  "
+  (pointerdown)="onSurfaceDown($event)"
+></div>
+@if (emptyPage() && !text.inkTool()) {
+  <div class="tl-empty" data-testid="pdf-empty-page" role="group" [attr.aria-label]="'PDF_EDITOR_EMPTY_TITLE' | translate">
+    <p class="tl-empty-title">{{ 'PDF_EDITOR_EMPTY_TITLE' | translate }}</p>
+    <p class="tl-empty-hint">{{ 'PDF_EDITOR_EMPTY_HINT' | translate }}</p>
+    <div class="tl-empty-actions">
+      @for (preset of emptyPresets; track preset.id) {
+        <button
+          type="button"
+          class="tl-empty-btn"
+          [attr.data-testid]="'pdf-empty-' + preset.id"
+          (pointerdown)="$event.stopPropagation()"
+          (click)="startWith(preset.id)"
+        >
+          <mat-icon aria-hidden="true">{{ preset.icon }}</mat-icon>
+          <span>{{ preset.label | translate }}</span>
+        </button>
+      }
+    </div>
+  </div>
+}
+@if (liveStroke(); as live) {
+  <svg class="tl-ink-live" aria-hidden="true">
+    <polyline
+      [attr.points]="live.points"
+      [attr.stroke]="live.color"
+      [attr.stroke-width]="live.width * zoom()"
+      [attr.stroke-opacity]="live.highlighter ? 0.38 : 1"
+      [attr.stroke-linecap]="live.highlighter ? 'butt' : 'round'"
+      fill="none"
+      stroke-linejoin="round"
+    />
+  </svg>
+}
+@if (!text.inkTool()) {
+  @for (line of freeLines(); track $index; let i = $index) {
+    <button
+      type="button"
+      class="tl-line"
+      data-testid="pdf-text-line"
+      [attr.tabindex]="lineTabbable(i) ? 0 : -1"
+      [style.left.px]="line.x * zoom()"
+      [style.top.px]="line.y * zoom()"
+      [style.width.px]="line.width * zoom()"
+      [style.height.px]="line.height * zoom()"
+      [attr.aria-label]="('PDF_EDITOR_TEXT_EDIT_LINE' | translate) + ': ' + line.text"
+      [title]="'PDF_EDITOR_TEXT_EDIT_LINE' | translate"
+      (pointerdown)="onLineDown(line, $event)"
+      (click)="onLineClick(line, $event)"
+      (focus)="activeLine.set(i)"
+      (keydown)="onLineKey($event, i)"
+    ></button>
+  }
+}
+@if (suggest(); as s) {
+  <div
+    class="tl-suggest"
+    role="listbox"
+    data-testid="pdf-text-suggest"
+    [attr.aria-label]="'PDF_EDITOR_SUGGEST' | translate"
+    [style.left.px]="s.left"
+    [style.top.px]="s.top"
+    (pointerdown)="$event.stopPropagation(); $event.preventDefault()"
+  >
+    @for (word of s.words; track word; let i = $index) {
+      <button
+        type="button"
+        role="option"
+        class="tl-suggest-word"
+        [class.tl-suggest-on]="i === s.index"
+        [attr.aria-selected]="i === s.index"
+        (click)="accept(i)"
+      >
+        {{ word }}
+      </button>
+    }
+    <kbd class="tl-suggest-key" aria-hidden="true">Tab</kbd>
+  </div>
+}
+@for (guide of snapGuides(); track guide.axis + guide.at) {
+  <div
+    class="tl-snap"
+    aria-hidden="true"
+    data-testid="pdf-text-snap-guide"
+    [class.tl-snap-x]="guide.axis === 'x'"
+    [class.tl-snap-y]="guide.axis === 'y'"
+    [style.left.px]="guide.axis === 'x' ? guide.at * zoom() : null"
+    [style.top.px]="guide.axis === 'y' ? guide.at * zoom() : null"
+  ></div>
+}
+@for (box of boxes(); track box.id) {
+  @if (box.cover) {
+    <div
+      class="tl-cover"
+      [style.left.px]="box.cover.x * zoom()"
+      [style.top.px]="box.cover.y * zoom()"
+      [style.width.px]="box.cover.width * zoom()"
+      [style.height.px]="box.cover.height * zoom()"
+      [style.background]="box.cover.color"
+    ></div>
+  }
+  <div
+    class="tl-box"
+    data-testid="pdf-text-box"
+    [class.tl-box-on]="box.id === text.selectedId()"
+    [style.left.px]="box.rect.x * zoom()"
+    [style.top.px]="box.rect.y * zoom()"
+    [style.width.px]="box.rect.width * zoom()"
+    [style.height.px]="isObject(box) ? box.rect.height * zoom() : null"
+    [class.tl-object-box]="isObject(box)"
+    [class.tl-above-text]="!!box.kind && box.kind !== 'text'"
+    [class.tl-painting]="!!text.painterStyle()"
+    [attr.tabindex]="isObject(box) ? 0 : null"
+    [attr.data-object]="isObject(box) ? box.id : null"
+    (pointerdown)="onBoxDown(box, $event)"
+    (dblclick)="openShapeText(box)"
+    (keydown)="onObjectKey(box, $event)"
+  >
+    <span
+      class="tl-grip"
+      role="button"
+      tabindex="-1"
+      [attr.aria-label]="'PDF_EDITOR_TEXT_MOVE' | translate"
+      [title]="'PDF_EDITOR_TEXT_MOVE' | translate"
+      (pointerdown)="drag(box, $event, 'move')"
+      >⋮⋮</span
+    >
+    @if (box.id === text.selectedId() && (!box.kind || box.kind === 'text')) {
+      <dc-pdf-font-match class="tl-font-match" [box]="box" [detail]="true" />
+      <dc-pdf-overflow [box]="box" [zoom]="zoom()" />
+    }
+    @if (box.kind === 'image' && box.image) {
+      <img
+        class="tl-object"
+        alt=""
+        data-testid="pdf-object-image"
+        [src]="previews()[box.id] || box.image.src"
+        [style.opacity]="previews()[box.id] ? 1 : box.image.opacity"
+        draggable="false"
+      />
+    } @else if (box.kind === 'ink') {
+      @if (previews()[box.id]; as src) {
+        <img class="tl-object" alt="" data-testid="pdf-object-ink" [src]="src" draggable="false" />
+      }
+    } @else if (box.kind === 'note' && box.note) {
+      @if (box.id === text.selectedId()) {
+        <textarea
+          class="tl-note-input"
+          data-testid="pdf-note-input"
+          [style.background]="box.note.color"
+          [style.font-size.px]="12 * zoom()"
+          [attr.aria-label]="'PDF_EDITOR_NOTE' | translate"
+          [placeholder]="'PDF_EDITOR_NOTE_PLACEHOLDER' | translate"
+          [value]="box.note.text"
+          (pointerdown)="$event.stopPropagation()"
+          (input)="text.setNote({ text: $any($event.target).value })"
+        ></textarea>
+      } @else if (previews()[box.id]; as src) {
+        <img class="tl-object" alt="" data-testid="pdf-object-note" [src]="src" draggable="false" />
+      }
+    } @else if (box.kind === 'redact') {
+      <div
+        class="tl-redact"
+        data-testid="pdf-object-redact"
+        [title]="'PDF_EDITOR_REDACT_HINT' | translate"
+      ></div>
+    } @else if (box.kind === 'link') {
+      <div class="tl-link" data-testid="pdf-object-link" [title]="box.link ?? ''">
+        <span class="tl-link-url" [style.font-size.px]="10 * zoom()">{{ box.link }}</span>
+      </div>
+    } @else if (box.kind === 'chart' && box.chart) {
+      <dc-pdf-chart-view
+        class="tl-object"
+        data-testid="pdf-object-chart"
+        [data]="box.chart"
+        [width]="box.rect.width"
+        [height]="box.rect.height"
+        [zoom]="zoom()"
+      />
+    } @else if (box.kind === 'shape') {
+      <div class="tl-shape-frame" [attr.data-frame]="box.id" [style.transform]="shapeTurn(box)">
+        @if (box.shape; as shape) {
+          <dc-pdf-shape-live
+            class="tl-object"
+            data-testid="pdf-object-shape"
+            [shape]="shape"
+            [width]="box.rect.width"
+            [height]="box.rect.height"
+            [zoom]="zoom()"
+          />
+        }
+        @if (box.id === text.selectedId() && shapeVector()) {
+          @for (h of adjustPoints(box); track h.key) {
+            <span
+              class="tl-adjust"
+              role="button"
+              tabindex="-1"
+              data-testid="pdf-shape-adjust"
+              [attr.aria-label]="'PDF_EDITOR_SHAPE_ADJUST' | translate"
+              [title]="'PDF_EDITOR_SHAPE_ADJUST' | translate"
+              [style.left.px]="h.left"
+              [style.top.px]="h.top"
+              (pointerdown)="dragAdjust(box, h.handle, $event)"
+            ></span>
+          }
+          <span
+            class="tl-rotate"
+            role="button"
+            tabindex="-1"
+            data-testid="pdf-shape-rotate"
+            [attr.aria-label]="'PDF_EDITOR_SHAPE_ROTATE' | translate"
+            [title]="'PDF_EDITOR_SHAPE_ROTATE' | translate"
+            (pointerdown)="dragRotate(box, $event)"
+          ></span>
+        }
+        @if (shapeTextOn(box) && (box.text || editingShape() === box.id)) {
+          <div
+            class="tl-shape-text"
+            [class.tl-shape-text-on]="editingShape() === box.id"
+            [style.left.px]="shapeRoom(box).left"
+            [style.top.px]="shapeRoom(box).top"
+            [style.width.px]="shapeRoom(box).width"
+            [style.height.px]="shapeRoom(box).height"
+          >
+            <div
+              class="tl-shape-editable"
+              contenteditable="true"
+              role="textbox"
+              aria-multiline="true"
+              spellcheck="true"
+              data-testid="pdf-shape-text"
+              [attr.dir]="box.style.dir === TextDir.Auto ? null : box.style.dir"
+              [style.unicode-bidi]="box.style.dir === TextDir.Auto ? 'plaintext' : null"
+              [attr.aria-label]="'PDF_EDITOR_SHAPE_TEXT' | translate"
+              [style.font]="fontOf(box)"
+              [style.color]="box.style.color"
+              [style.line-height]="box.style.lineHeight"
+              [style.letter-spacing.px]="box.style.letterSpacing * zoom()"
+              [style.text-align]="box.style.align"
+              [attr.data-box]="box.id"
+              (pointerdown)="editingShape() === box.id && $event.stopPropagation()"
+              (focus)="text.selectedId.set(box.id)"
+              (beforeinput)="onBeforeInput($event)"
+              (input)="onInput(box, $event)"
+              (compositionstart)="composing = true"
+              (compositionend)="composing = false; onInput(box, $event)"
+              (keydown)="onKey(box, $event)"
+              (copy)="onCopy(box, $event, false)"
+              (cut)="onCopy(box, $event, true)"
+              (paste)="onPaste(box, $event)"
+              (drop)="$event.preventDefault()"
+              (blur)="editingShape.set(null)"
+            ></div>
+          </div>
+        }
+      </div>
+    } @else if (box.kind === 'table' && box.table) {
+      @if (box.id === text.selectedId() || !previews()[box.id]) {
+        <table
+          class="tl-table"
+          [attr.dir]="box.table.rtl ? 'rtl' : null"
+          data-testid="pdf-object-table"
+          [style.font]="fontOf(box)"
+          [style.color]="box.style.color"
+          [style.--tl-border]="box.table.border"
+          [style.--tl-head]="box.table.headerFill"
+        >
+          @for (row of box.table.rows; track r; let r = $index) {
+            <tr>
+              @for (cell of row; track c; let c = $index) {
+                <td
+                  contenteditable="plaintext-only"
+                  spellcheck="true"
+                  [class.tl-th]="box.table.header && r === 0"
+                  [attr.data-cell]="box.id + ':' + r + ':' + c"
+                  [style.text-align]="box.style.align"
+                  [style.unicode-bidi]="'plaintext'"
+                  (focus)="
+                    text.selectedId.set(box.id);
+                    text.activeCell.set({ boxId: box.id, row: r, col: c })
+                  "
+                  (input)="onCell(box, r, c, $event)"
+                  (keydown)="onCellKey(box, r, c, $event)"
+                  (paste)="onCellPaste(box, r, c, $event)"
+                ></td>
+              }
+            </tr>
+          }
+        </table>
+      } @else {
+        <img class="tl-preview" alt="" [src]="previews()[box.id]" (click)="select(box)" />
+      }
+    } @else if (box.id === text.selectedId() || !previews()[box.id]) {
+      <div
+        class="tl-editable"
+        contenteditable="true"
+        role="textbox"
+        aria-multiline="true"
+        spellcheck="true"
+        data-testid="pdf-text-editable"
+        [attr.dir]="box.style.dir === TextDir.Auto ? null : box.style.dir"
+        [style.unicode-bidi]="box.style.dir === TextDir.Auto ? 'plaintext' : null"
+        [attr.aria-label]="'PDF_EDITOR_TEXT_BOX' | translate"
+        [style.font]="fontOf(box)"
+        [style.color]="box.style.color"
+        [style.line-height]="box.style.lineHeight"
+        [style.letter-spacing.px]="box.style.letterSpacing * zoom()"
+        [style.text-align]="box.style.align"
+        [style.padding-inline-start.px]="box.style.indent * zoom()"
+        [attr.data-box]="box.id"
+        (focus)="text.selectedId.set(box.id)"
+        (beforeinput)="onBeforeInput($event)"
+        (input)="onInput(box, $event)"
+        (compositionstart)="composing = true"
+        (compositionend)="composing = false; onInput(box, $event)"
+        (keydown)="onKey(box, $event)"
+        (copy)="onCopy(box, $event, false)"
+        (cut)="onCopy(box, $event, true)"
+        (paste)="onPaste(box, $event)"
+        (drop)="$event.preventDefault()"
+        (blur)="onEditableBlur(box, $event)"
+      ></div>
+    } @else {
+      <img class="tl-preview" alt="" [src]="previews()[box.id]" (click)="select(box)" />
+    }
+    @if (box.id === text.selectedId() && resizable(box)) {
+      <span
+        class="tl-corner"
+        role="button"
+        tabindex="-1"
+        data-testid="pdf-object-resize"
+        [attr.aria-label]="'PDF_EDITOR_OBJECT_RESIZE' | translate"
+        [title]="'PDF_EDITOR_OBJECT_RESIZE' | translate"
+        (pointerdown)="drag(box, $event, 'size')"
+      ></span>
+    } @else if (box.id === text.selectedId() && !isObject(box)) {
+      <span
+        class="tl-resize"
+        role="button"
+        tabindex="-1"
+        [attr.aria-label]="'PDF_EDITOR_TEXT_WIDTH' | translate"
+        [title]="'PDF_EDITOR_TEXT_WIDTH' | translate"
+        (pointerdown)="drag(box, $event, 'width')"
+      ></span>
+    }
+  </div>
+}

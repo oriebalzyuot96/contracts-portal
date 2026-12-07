@@ -1,0 +1,9 @@
+@use '../../image-tools-panel' as tools;
+@use '../../image-tools-content' as rich;
+
+:host {
+  --dialog-icon: 'collections';
+}
+
+@include tools.styles(720px);
+@include rich.styles;

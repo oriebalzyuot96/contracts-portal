@@ -1,0 +1,46 @@
+<dc-wce-dialog
+  [heading]="'WORD_EDITOR_TOC_CUSTOM_TITLE' | translate"
+  [closeLabel]="'WORD_EDITOR_CLOSE' | translate"
+  testId="toc-dialog"
+  [width]="420"
+  [full]="true"
+  (closed)="closed.emit()"
+>
+  <section class="wce-group">
+    <dc-wce-dropdown
+      [label]="'WORD_EDITOR_TOC_LEVELS' | translate"
+      testId="toc-levels"
+      [options]="levelOptions"
+      [value]="levels()"
+      (changed)="levels.set($event)"
+    />
+    <dc-wce-switch
+      testId="toc-page-numbers"
+      [checked]="pageNumbers()"
+      (checkedChange)="pageNumbers.set($event)"
+      >{{ 'WORD_EDITOR_TOC_SHOW_PAGES' | translate }}</dc-wce-switch
+    >
+    <dc-wce-dropdown
+      [label]="'WORD_EDITOR_TABS_LEADER' | translate"
+      testId="toc-leader"
+      [options]="leaderOptions"
+      [value]="leader()"
+      [disabled]="!pageNumbers()"
+      (changed)="leader.set($event)"
+    />
+    <p class="wce-hint">
+      {{
+        (existing ? 'WORD_EDITOR_TOC_CUSTOM_HINT_CHANGE' : 'WORD_EDITOR_TOC_CUSTOM_HINT')
+          | translate
+      }}
+    </p>
+  </section>
+  <div dialog-footer class="wce-foot">
+    <dc-wce-button testId="toc-cancel" (click)="closed.emit()">{{
+      'WORD_EDITOR_CANCEL' | translate
+    }}</dc-wce-button>
+    <dc-wce-button variant="primary" testId="toc-apply" (click)="apply()">{{
+      (existing ? 'WORD_EDITOR_APPLY' : 'WORD_EDITOR_INSERT') | translate
+    }}</dc-wce-button>
+  </div>
+</dc-wce-dialog>

@@ -1,0 +1,248 @@
+@if (state(); as s) {
+  <div class="pp-scrim" aria-hidden="true" (click)="close()"></div>
+  <form
+    #panel
+    class="pp"
+    role="dialog"
+    aria-modal="true"
+    cdkTrapFocus
+    [cdkTrapFocusAutoCapture]="true"
+    data-testid="pdf-page-panel"
+    [class.pp-wide]="s.mode === 'signatures'"
+    [class.pp-delete]="s.mode === 'delete'"
+    [attr.aria-labelledby]="'pp-title'"
+    [attr.aria-describedby]="'pp-text'"
+    (submit)="$event.preventDefault(); confirm()"
+    (keydown.escape)="close()"
+  >
+    <ng-template #closeButton>
+      <button
+        type="button"
+        class="pp-close"
+        data-testid="pdf-page-panel-close"
+        [attr.aria-label]="'PDF_EDITOR_SHORTCUTS_CLOSE' | translate"
+        (click)="close()"
+      >
+        <mat-icon aria-hidden="true">close</mat-icon>
+      </button>
+    </ng-template>
+    @if (s.mode === 'delete') {
+      <header class="pp-head">
+        <div class="pp-titles">
+          <h3 id="pp-title">{{ 'PDF_EDITOR_PAGE_DELETE_TITLE' | translate: { n: s.page + 1 } }}</h3>
+          <p id="pp-text" class="pp-text" data-testid="pdf-page-delete-text">
+            @if (s.fields) {
+              {{ 'PDF_EDITOR_PAGE_DELETE_TEXT' | translate: { count: s.fields } }}
+            } @else {
+              {{ 'PDF_EDITOR_PAGE_DELETE_TEXT_EMPTY' | translate }}
+            }
+          </p>
+        </div>
+        <ng-container [ngTemplateOutlet]="closeButton" />
+      </header>
+      <div class="pp-note" role="note">
+        <mat-icon aria-hidden="true">info_outline</mat-icon>
+        <span>{{ 'PDF_EDITOR_PAGE_DELETE_NOTE' | translate }}</span>
+      </div>
+      <div class="pp-foot">
+        <button
+          type="button"
+          class="pp-btn pp-ghost"
+          data-testid="pdf-page-delete-cancel"
+          (click)="close()"
+        >
+          {{ 'PDF_EDITOR_SIZE_CANCEL' | translate }}
+        </button>
+        <button type="submit" class="pp-btn pp-danger" data-testid="pdf-page-delete-confirm">
+          <mat-icon aria-hidden="true">delete_outline</mat-icon>
+          <span>{{ 'PDF_EDITOR_PAGE_DELETE' | translate }}</span>
+        </button>
+      </div>
+    } @else if (s.mode === 'flatten') {
+      <header class="pp-head">
+        <div class="pp-titles">
+          <h3 id="pp-title">{{ 'PDF_EDITOR_FLATTEN_CONFIRM_TITLE' | translate: { n: s.page + 1 } }}</h3>
+          <p id="pp-text" class="pp-text" data-testid="pdf-page-flatten-text">
+            {{ 'PDF_EDITOR_FLATTEN_CONFIRM_TEXT' | translate }}
+          </p>
+        </div>
+        <ng-container [ngTemplateOutlet]="closeButton" />
+      </header>
+      <div class="pp-note" role="note">
+        <mat-icon aria-hidden="true">info_outline</mat-icon>
+        <span>{{ 'PDF_EDITOR_PAGE_DELETE_NOTE' | translate }}</span>
+      </div>
+      <div class="pp-foot">
+        <button
+          type="button"
+          class="pp-btn pp-ghost"
+          data-testid="pdf-page-flatten-cancel"
+          (click)="close()"
+        >
+          {{ 'PDF_EDITOR_SIZE_CANCEL' | translate }}
+        </button>
+        <button type="submit" class="pp-btn pp-primary" data-testid="pdf-page-flatten-confirm">
+          <mat-icon aria-hidden="true">layers</mat-icon>
+          <span>{{ 'PDF_EDITOR_FLATTEN_CONFIRM' | translate }}</span>
+        </button>
+      </div>
+    } @else {
+      <header class="pp-head">
+        <div class="pp-titles">
+          <h3 id="pp-title">{{ 'PDF_EDITOR_SIGN_PAGE_TITLE' | translate }}</h3>
+          <p id="pp-text" class="pp-text">{{ 'PDF_EDITOR_SIGN_PAGE_HINT' | translate }}</p>
+        </div>
+        <ng-container [ngTemplateOutlet]="closeButton" />
+      </header>
+      <div class="pp-gallery-tools">
+        <div
+          class="pp-chips"
+          role="tablist"
+          [attr.aria-label]="'PDF_EDITOR_SIGN_SECTORS' | translate"
+        >
+          <button
+            type="button"
+            role="tab"
+            class="pp-chip"
+            [class.pp-chip-on]="sector() === 'all'"
+            [attr.aria-selected]="sector() === 'all'"
+            data-testid="pdf-sign-sector-all"
+            (click)="sector.set('all')"
+          >
+            <mat-icon>apps</mat-icon>{{ 'PDF_EDITOR_SIGN_ALL' | translate }}
+            <b>{{ templates.length }}</b>
+          </button>
+          @for (key of sectors; track key) {
+            <button
+              type="button"
+              role="tab"
+              class="pp-chip"
+              [class.pp-chip-on]="sector() === key"
+              [attr.aria-selected]="sector() === key"
+              [attr.data-testid]="'pdf-sign-sector-' + key"
+              [style.--pp-accent]="sectorInfo[key].accent"
+              (click)="sector.set(key)"
+            >
+              <mat-icon>{{ sectorInfo[key].icon }}</mat-icon
+              >{{ 'PDF_EDITOR_SIGN_SECTOR_' + key | translate }}
+            </button>
+          }
+          <button
+            type="button"
+            role="tab"
+            class="pp-chip"
+            [class.pp-chip-on]="sector() === 'basic'"
+            [attr.aria-selected]="sector() === 'basic'"
+            data-testid="pdf-sign-sector-basic"
+            (click)="sector.set('basic')"
+          >
+            <mat-icon>crop_portrait</mat-icon>{{ 'PDF_EDITOR_SIGN_BASIC' | translate }}
+          </button>
+        </div>
+        <label class="pp-search">
+          <mat-icon aria-hidden="true">search</mat-icon>
+          <input
+            type="search"
+            data-testid="pdf-sign-search"
+            [placeholder]="'PDF_EDITOR_SIGN_SEARCH' | translate"
+            [attr.aria-label]="'PDF_EDITOR_SIGN_SEARCH' | translate"
+            [value]="query()"
+            (input)="query.set($any($event.target).value)"
+          />
+        </label>
+      </div>
+      @if (sector() !== 'basic') {
+        <p class="pp-count">
+          <mat-icon aria-hidden="true">auto_awesome_mosaic</mat-icon>
+          <span>{{ 'PDF_EDITOR_SIGN_COUNT' | translate: { n: shown().length } }}</span>
+        </p>
+        <div
+          class="pp-gallery"
+          role="radiogroup"
+          data-testid="pdf-sign-gallery"
+          [attr.aria-label]="'PDF_EDITOR_SIGN_PAGE_TITLE' | translate"
+        >
+          @for (template of shown(); track template.id) {
+            <label
+              class="pp-design"
+              [class.pp-design-on]="template.id === picked()"
+              [attr.data-testid]="'pdf-sign-design-' + template.id"
+              [style.--pp-accent]="sectorInfo[template.sector].accent"
+            >
+              <input
+                type="radio"
+                name="pp-design"
+                [checked]="template.id === picked()"
+                (change)="picked.set(template.id)"
+              />
+              <span class="pp-tick" aria-hidden="true"><mat-icon>check</mat-icon></span>
+              <span class="pp-thumb">
+                @if (thumbs()[template.id]; as src) {
+                  <img [src]="src" alt="" />
+                } @else {
+                  <i class="pp-thumb-wait" aria-hidden="true"></i>
+                }
+              </span>
+              <span class="pp-design-name">{{
+                'PDF_EDITOR_SIGN_STYLE_' + template.style | translate
+              }}</span>
+              <span class="pp-design-sector">{{
+                'PDF_EDITOR_SIGN_SECTOR_' + template.sector | translate
+              }}</span>
+            </label>
+          }
+        </div>
+      }
+      <div
+        class="pp-layouts"
+        [hidden]="sector() !== 'basic'"
+        role="radiogroup"
+        [attr.aria-label]="'PDF_EDITOR_SIGN_PAGE_TITLE' | translate"
+      >
+        @for (layout of layouts; track layout) {
+          <label
+            class="pp-layout"
+            [class.pp-layout-on]="layout === picked()"
+            [attr.data-testid]="'pdf-sign-layout-' + layout"
+          >
+            <input
+              type="radio"
+              name="pp-layout"
+              [checked]="layout === picked()"
+              (change)="picked.set(layout)"
+            />
+            <span class="pp-tick" aria-hidden="true"><mat-icon>check</mat-icon></span>
+            <span class="pp-sheet" [class]="'pp-sheet pp-' + layout" aria-hidden="true">
+              <i class="pp-head-line"></i>
+              @if (layout !== 'blank') {
+                <i></i><i></i><i></i><i></i>
+              }
+            </span>
+            <span class="pp-name">{{ labels[layout] | translate }}</span>
+          </label>
+        }
+      </div>
+      @if (s.recipients > 0) {
+        <label class="pp-check" [class.pp-check-off]="picked() === 'blank'">
+          <input
+            type="checkbox"
+            data-testid="pdf-sign-add-fields"
+            [checked]="addFields() && picked() !== 'blank'"
+            [disabled]="picked() === 'blank'"
+            (change)="addFields.set($any($event.target).checked)"
+          />
+          <span>{{ 'PDF_EDITOR_SIGN_PAGE_FIELDS' | translate: { n: s.recipients } }}</span>
+        </label>
+      }
+      <div class="pp-foot">
+        <button type="button" class="pp-btn pp-ghost" (click)="close()">
+          {{ 'PDF_EDITOR_SIZE_CANCEL' | translate }}
+        </button>
+        <button type="submit" class="pp-btn pp-primary" data-testid="pdf-sign-page-add">
+          <mat-icon aria-hidden="true">add</mat-icon>
+          <span>{{ 'PDF_EDITOR_SIGN_PAGE_ADD' | translate }}</span>
+        </button>
+      </div>
+    }
+  </form>
+}

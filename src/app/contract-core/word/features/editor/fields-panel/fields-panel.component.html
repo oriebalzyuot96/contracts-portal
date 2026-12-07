@@ -1,0 +1,17 @@
+@if (!sheet()) {
+  <div class="wce-side-tabs" role="tablist" [attr.aria-label]="'WORD_EDITOR_SIGNATURE_FIELDS' | translate">
+    @for (t of tabs; track t.id; let i = $index) {
+      <dc-wce-button class="wce-tab" variant="plain" role="tab" [selected]="current() === t.id" [tabIndex]="current() === t.id ? 0 : -1" [testId]="t.testId"
+        controls="fields-tabpanel" (click)="ui.tab.set(t.id)" (keydown)="onTabKey($event, i)">
+        {{ t.label | translate }}@if (t.id === Tab.Inspector && count()) {<span class="wce-badge-count">{{ count() }}</span>}
+      </dc-wce-button>
+    }
+  </div>
+}
+<div class="wce-body" id="fields-tabpanel" [attr.role]="sheet() ? null : 'tabpanel'">
+  @switch (current()) {
+    @case (Tab.Palette) { @defer (on immediate) { <dc-wce-field-palette /> } }
+    @case (Tab.List) { @defer (on immediate) { <dc-wce-fields-list /> } }
+    @default { @defer (on immediate) { <dc-wce-field-inspector /> } }
+  }
+</div>

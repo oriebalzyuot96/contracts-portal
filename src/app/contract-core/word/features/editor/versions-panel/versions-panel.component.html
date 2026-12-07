@@ -1,0 +1,45 @@
+<aside class="wce-side" data-testid="versions-panel" [attr.aria-label]="'WORD_EDITOR_VERSIONS' | translate">
+  <header class="wce-side-head">
+    <h2><dc-wce-icon name="history" [size]="16" />{{ 'WORD_EDITOR_VERSION_HISTORY' | translate }}</h2>
+    <dc-wce-icon-button size="sm" icon="x" [iconSize]="16" [label]="'WORD_EDITOR_CLOSE' | translate" (click)="session.toggleSide(Panel.Versions)" />
+  </header>
+  <div class="wce-side-body">
+    <section class="wce-card">
+      <p class="wce-hint">{{ 'WORD_EDITOR_VERSIONS_HINT' | translate }}</p>
+      <div class="wce-pair">
+        <dc-wce-text-field [label]="'WORD_EDITOR_VERSION_NOTE' | translate" [placeholder]="'WORD_EDITOR_VERSION_NOTE_PLACEHOLDER' | translate" testId="version-note" [value]="note()" (valueChange)="note.set($event)" />
+        <dc-wce-button variant="primary" size="sm" testId="save-version" [disabled]="!session.ready() || saving()" [busy]="saving()" (click)="saveNow()">{{ 'WORD_EDITOR_SAVE_VERSION' | translate }}</dc-wce-button>
+      </div>
+    </section>
+    @if (versions(); as list) {
+      <ul class="wce-plain-list">
+        @for (v of list; track v.id) {
+          <li class="wce-card wce-version" data-testid="version" [attr.aria-busy]="actingId() === v.id">
+            @if (actingId() === v.id) { <dc-wce-skeleton kind="preview" testId="version-skeleton" /> }
+            <div class="wce-version-head">
+              <strong>{{ time(v) }}</strong>
+              <span class="wce-count">{{ 'WORD_EDITOR_SIZE_KB' | translate: { n: kb(v) } }}</span>
+            </div>
+            <p class="wce-hint"><dc-wce-icon name="user" [size]="13" /> {{ v.author }}@if (v.note) { — {{ v.note }}}</p>
+            <div class="wce-pair">
+              <dc-wce-button size="sm" icon="eye" [iconSize]="15" testId="version-open" [title]="'WORD_EDITOR_OPEN_FOR_VIEW' | translate" [disabled]="actingId() !== null" (click)="act(v, Action.Open)">{{ 'WORD_EDITOR_OPEN' | translate }}</dc-wce-button>
+              <dc-wce-button size="sm" icon="reopen" [iconSize]="15" testId="version-restore" [title]="'WORD_EDITOR_RESTORE_VERSION' | translate" [disabled]="actingId() !== null" (click)="act(v, Action.Restore)">{{ 'WORD_EDITOR_RESTORE' | translate }}</dc-wce-button>
+              <dc-wce-button size="sm" icon="review" [iconSize]="15" testId="version-compare" [title]="'WORD_EDITOR_COMPARE_VERSION_HINT' | translate" [disabled]="actingId() !== null || !session.canEdit()" (click)="act(v, Action.Compare)">{{ 'WORD_EDITOR_COMPARE_VERSION' | translate }}</dc-wce-button>
+              <dc-wce-icon-button size="sm" icon="filePdf" [iconSize]="15" testId="version-compare-report" [label]="'WORD_EDITOR_COMPARE_REPORT_PDF' | translate" [tooltip]="'WORD_EDITOR_COMPARE_REPORT_PDF_HINT' | translate"
+                [disabled]="actingId() !== null || report.busy()" (click)="report.exportPdf(v)" />
+              <dc-wce-icon-button size="sm" icon="download" [iconSize]="15" testId="version-download" [label]="'WORD_EDITOR_DOWNLOAD' | translate" [disabled]="actingId() !== null" (click)="act(v, Action.Download)" />
+              @if (confirming() === v.id) {
+                <dc-wce-button size="sm" variant="danger" icon="trash" [iconSize]="15" testId="version-delete-confirm" (click)="confirming.set(null); act(v, Action.Delete)">{{ 'WORD_EDITOR_DELETE' | translate }}</dc-wce-button>
+                <dc-wce-button size="sm" variant="plain" testId="version-delete-cancel" (click)="confirming.set(null)">{{ 'WORD_EDITOR_CANCEL' | translate }}</dc-wce-button>
+              } @else {
+                <dc-wce-icon-button size="sm" icon="trash" [iconSize]="15" tone="danger" testId="version-delete" [label]="'WORD_EDITOR_DELETE_VERSION' | translate" [disabled]="actingId() !== null" (click)="confirming.set(v.id)" />
+              }
+            </div>
+          </li>
+        } @empty {
+          <li><dc-wce-empty-state icon="history" testId="versions-empty" [heading]="'WORD_EDITOR_NO_VERSIONS' | translate" [hint]="'WORD_EDITOR_EMPTY_VERSIONS_HINT' | translate" /></li>
+        }
+      </ul>
+    }
+  </div>
+</aside>

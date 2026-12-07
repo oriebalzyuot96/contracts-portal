@@ -1,0 +1,48 @@
+@let d = dictionary.dictionary();
+<dc-wce-dialog [heading]="'WORD_EDITOR_VOICE_DICTIONARY' | translate" [closeLabel]="'WORD_EDITOR_CLOSE' | translate" testId="voice-dictionary-dialog" [width]="520" (closed)="closed.emit()">
+  <p class="wce-hint">{{ 'WORD_EDITOR_VOICE_DICTIONARY_HINT' | translate }}</p>
+
+  <section class="wce-group">
+    <h3 class="wce-section-title">{{ 'WORD_EDITOR_VOICE_CORRECTIONS' | translate }}</h3>
+  <div class="wce-add-row">
+    <dc-wce-text-field class="wce-grow" [label]="'WORD_EDITOR_VOICE_HEARD' | translate" [caption]="'WORD_EDITOR_VOICE_HEARD' | translate" testId="voice-dict-heard"
+      [value]="heard()" [maxLength]="maxLength" (valueChange)="heard.set($event)" (entered)="addCorrection()" />
+    <dc-wce-text-field class="wce-grow" [label]="'WORD_EDITOR_VOICE_WRITE' | translate" [caption]="'WORD_EDITOR_VOICE_WRITE' | translate" testId="voice-dict-write"
+      [value]="write()" [maxLength]="maxLength" (valueChange)="write.set($event)" (entered)="addCorrection()" />
+    <dc-wce-button icon="plus" testId="voice-dict-add-correction" (click)="addCorrection()">{{ 'WORD_EDITOR_VOICE_ADD' | translate }}</dc-wce-button>
+  </div>
+  @if (d.corrections.length) {
+    <ul class="wce-entries" data-testid="voice-dict-corrections">
+      @for (c of d.corrections; track c.heard) {
+        <li class="wce-entry">
+          <bdi class="wce-heard">{{ c.heard }}</bdi><span class="wce-arrow" aria-hidden="true">→</span><bdi class="wce-write">{{ c.write }}</bdi>
+          <dc-wce-icon-button icon="trash" size="sm" [label]="'WORD_EDITOR_VOICE_REMOVE' | translate" (click)="dictionary.removeCorrection(c.heard)" />
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="wce-empty">{{ 'WORD_EDITOR_VOICE_NO_CORRECTIONS' | translate }}</p>
+  }
+  </section>
+
+  <section class="wce-group">
+    <h3 class="wce-section-title">{{ 'WORD_EDITOR_VOICE_WORDS' | translate }}</h3>
+  <div class="wce-add-row">
+    <dc-wce-text-field class="wce-grow" [label]="'WORD_EDITOR_VOICE_WORD' | translate" testId="voice-dict-word" [value]="word()" [maxLength]="maxLength"
+      (valueChange)="word.set($event)" (entered)="addWord()" />
+    <dc-wce-button icon="plus" testId="voice-dict-add-word" (click)="addWord()">{{ 'WORD_EDITOR_VOICE_ADD' | translate }}</dc-wce-button>
+  </div>
+  @if (d.words.length) {
+    <ul class="wce-entries wce-words" data-testid="voice-dict-words">
+      @for (w of d.words; track w) {
+        <li class="wce-entry"><bdi>{{ w }}</bdi><dc-wce-icon-button icon="x" size="sm" [label]="'WORD_EDITOR_VOICE_REMOVE' | translate" (click)="dictionary.removeWord(w)" /></li>
+      }
+    </ul>
+  } @else {
+    <p class="wce-empty">{{ 'WORD_EDITOR_VOICE_NO_WORDS' | translate }}</p>
+  }
+  </section>
+  <div dialog-footer>
+    <dc-wce-button variant="primary" testId="voice-dict-done" (click)="closed.emit()">{{ 'WORD_EDITOR_DONE' | translate }}</dc-wce-button>
+  </div>
+</dc-wce-dialog>

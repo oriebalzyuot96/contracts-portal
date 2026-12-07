@@ -1,0 +1,163 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.wce-empty {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 28px 8px;
+  color: var(--wce-muted);
+  text-align: center;
+}
+.wce-empty p {
+  margin: 0;
+  font-size: var(--fs-13);
+  line-height: 1.5;
+}
+
+.wce-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.wce-type {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-14);
+  font-weight: 700;
+}
+.wce-type::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--signer, var(--wce-accent));
+}
+.wce-where {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 120px;
+  font-size: var(--fs-12);
+}
+
+.wce-row {
+  display: grid;
+  gap: 6px;
+  font-size: var(--fs-12);
+  font-weight: 600;
+  color: var(--wce-muted);
+}
+.wce-lbl {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--fs-12);
+  font-weight: 600;
+  color: var(--wce-muted);
+}
+.wce-toggles {
+  display: grid;
+  gap: 8px;
+}
+.wce-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.wce-box {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.wce-tool {
+  --wce-btn-justify: center;
+  --wce-btn-min-height: 32px;
+  --wce-btn-padding: 0 8px;
+  --wce-btn-border: 1px solid var(--wce-line);
+  --wce-btn-hover-border: var(--wce-accent);
+  --wce-btn-radius: 9px;
+  --wce-btn-bg: var(--wce-surface);
+  --wce-btn-color: var(--wce-ink);
+}
+.wce-tool[class] {
+  min-width: 34px;
+}
+.wce-format-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.wce-format-bar .wce-divider {
+  width: 1px;
+  height: 22px;
+  margin: 0 4px;
+  background: var(--wce-line);
+}
+.wce-format-bar .wce-b {
+  --wce-btn-font: 800 var(--fs-13) var(--wce-font-ui);
+}
+.wce-format-bar .wce-i {
+  --wce-btn-font: italic 600 var(--fs-13) var(--wce-font-ui);
+}
+.wce-format-bar .wce-u {
+  --wce-btn-font: 600 var(--fs-13) var(--wce-font-ui);
+  text-decoration: underline;
+}
+.wce-tool {
+  --wce-btn-on-border: var(--wce-accent);
+  --wce-btn-on-color: var(--wce-accent);
+  --wce-btn-on-bg: color-mix(in oklab, var(--wce-accent) 10%, var(--wce-surface));
+}
+.wce-tools {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.wce-tools .wce-tool {
+  --wce-btn-min-height: 34px;
+}
+
+.wce-confirm {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid color-mix(in oklab, var(--wce-accent) 40%, var(--wce-line));
+  border-radius: 12px;
+  background: color-mix(in oklab, var(--wce-accent) 6%, var(--wce-surface));
+  animation: wce-menu-in 180ms var(--wce-ease);
+}
+.wce-confirm strong {
+  font-size: var(--fs-13);
+}
+.wce-confirm p {
+  margin: 0;
+  font-size: var(--fs-12);
+  line-height: 1.45;
+  color: var(--wce-muted);
+}
+.wce-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.wce-error {
+  color: var(--wce-danger);
+  font-size: var(--fs-11-5);
+}
+
+.wce-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 4px;
+}
+.wce-actions dc-wce-button:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}

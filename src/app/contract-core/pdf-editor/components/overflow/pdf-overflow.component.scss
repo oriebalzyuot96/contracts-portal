@@ -1,0 +1,37 @@
+:host {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.of-bar {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: -2px;
+  height: 4px;
+  background: var(--pdf-danger-fill);
+  border-radius: 2px;
+}
+
+.of-btn {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-start: 4px;
+  padding: 1px 8px;
+  font-size: var(--fs-11);
+  line-height: 1.5;
+  color: var(--on-fill);
+  white-space: nowrap;
+  pointer-events: auto;
+  cursor: pointer;
+  background: var(--pdf-danger-fill);
+  border: 0;
+  border-radius: 999px;
+
+  &:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+}

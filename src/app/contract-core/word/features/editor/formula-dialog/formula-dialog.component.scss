@@ -1,0 +1,24 @@
+:host { display: contents; }
+
+.wce-formula-result {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--wce-line);
+  border-radius: 10px;
+  background: var(--wce-surface);
+  color: var(--wce-muted);
+  font-size: var(--fs-12);
+
+  output {
+    color: var(--wce-accent);
+    font-size: var(--fs-18);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.wce-formula-error output { color: var(--wce-danger); }

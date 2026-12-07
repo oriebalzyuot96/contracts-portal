@@ -1,0 +1,217 @@
+/* Indent markers: first line above, hanging and the start box below, the end triangle opposite. */
+.dx-ruler-marker {
+  position: absolute;
+  width: 10px;
+  transform: translateX(-50%);
+  background: var(--wce-muted);
+  cursor: ew-resize;
+  outline: none;
+  transition: background-color var(--wce-dur-fast) var(--wce-ease);
+}
+.dx-ruler-marker:hover,
+.dx-ruler-marker:focus-visible {
+  background: var(--wce-accent);
+}
+.dx-ruler-marker:focus-visible {
+  box-shadow: 0 0 0 2px var(--wce-focus);
+}
+.dx-ruler-first {
+  inset-block-start: -1px;
+  height: 7px;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+.dx-ruler-hanging,
+.dx-ruler-end {
+  inset-block-start: 9px;
+  height: 6px;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.dx-ruler-start {
+  inset-block-start: 15px;
+  height: 5px;
+  border-radius: 1px;
+}
+.dx-ruler-hanging:focus-visible,
+.dx-ruler-first:focus-visible,
+.dx-ruler-end:focus-visible {
+  box-shadow: none;
+  background: var(--wce-accent);
+}
+
+/* Tab stops: Word's L for a start tab (mirrored right to left), ⊥ for centre, ⅃ for end. */
+.dx-ruler-tab {
+  position: absolute;
+  inset-block-start: 9px;
+  width: 7px;
+  height: 7px;
+  border: 0 solid var(--wce-ink);
+  border-block-end-width: 2px;
+  pointer-events: auto;
+  cursor: ew-resize;
+  outline: none;
+}
+.dx-ruler-tab:hover,
+.dx-ruler-tab:focus-visible {
+  border-color: var(--wce-accent);
+}
+.dx-ruler-tab-start {
+  border-left-width: 2px;
+}
+.dx-ruler-tab-end {
+  border-right-width: 2px;
+  transform: translateX(-100%);
+}
+.dx-ruler-rtl .dx-ruler-tab-start {
+  border-left-width: 0;
+  border-right-width: 2px;
+  transform: translateX(-100%);
+}
+.dx-ruler-rtl .dx-ruler-tab-end {
+  border-right-width: 0;
+  border-left-width: 2px;
+  transform: none;
+}
+.dx-ruler-tab-center,
+.dx-ruler-tab-decimal,
+.dx-ruler-tab-bar {
+  width: 9px;
+  transform: translateX(-50%);
+}
+.dx-ruler-tab-center::before,
+.dx-ruler-tab-decimal::before,
+.dx-ruler-tab-bar::before {
+  content: '';
+  position: absolute;
+  left: calc(50% - 1px);
+  inset-block: 0;
+  border-left: 2px solid;
+  border-color: inherit;
+}
+.dx-ruler-tab-decimal::after {
+  content: '';
+  position: absolute;
+  left: calc(50% + 2px);
+  inset-block-start: 2px;
+  width: 2px;
+  height: 2px;
+  background: var(--wce-ink);
+}
+.dx-ruler-tab-bar {
+  border-block-end-width: 0;
+}
+.dx-ruler-off {
+  opacity: 0.35;
+}
+.dx-ruler-locked .dx-ruler-marker,
+.dx-ruler-locked .dx-ruler-tab {
+  cursor: default;
+  opacity: 0.6;
+}
+.dx-ruler-locked .dx-ruler-marker:hover,
+.dx-ruler-locked .dx-ruler-marker:focus-visible {
+  background: var(--wce-muted);
+}
+.dx-ruler-margin {
+  position: absolute;
+  inset-block: 0;
+  width: 8px;
+  transform: translateX(-50%);
+  cursor: ew-resize;
+  outline: none;
+  background: transparent;
+  transition: background-color var(--wce-dur-fast) var(--wce-ease);
+}
+.dx-ruler-margin:hover,
+.dx-ruler-margin:focus-visible {
+  background: var(--wce-accent);
+  opacity: 0.4;
+}
+.dx-ruler-margin:focus-visible {
+  box-shadow: 0 0 0 2px var(--wce-focus);
+}
+.dx-ruler-marker,
+.dx-ruler-tab {
+  z-index: 1;
+}
+.dx-ruler-locked .dx-ruler-margin {
+  cursor: default;
+  pointer-events: none;
+}
+.dx-ruler-guide {
+  position: absolute;
+  inset-block: 0;
+  width: 0;
+  border-left: calc(1px / var(--zoom, 1)) dashed var(--wce-paper-ink);
+  opacity: 0.6;
+  pointer-events: none;
+}
+@media (max-width: 900px) {
+  .dx-ruler {
+    display: none;
+  }
+}
+
+/* Thumbnail rail: page cards stacked one under another, like the PDF editor. */
+.dx-thumb-space {
+  flex: none;
+  pointer-events: none;
+}
+.dx-thumb {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  margin: 0 0 14px;
+  padding: 6px 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--wce-muted);
+  cursor: pointer;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 116px 170px;
+}
+.dx-thumb-paper {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--wce-paper);
+  box-shadow: var(--wce-shadow-thumb);
+  transition:
+    transform var(--wce-dur-fast) var(--wce-ease),
+    box-shadow var(--wce-dur-fast) var(--wce-ease);
+}
+.dx-thumb-paper .dx-page {
+  position: absolute;
+  inset-block-start: 0;
+  left: 0;
+  margin: 0;
+  box-shadow: none;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+.dx-thumb-num {
+  font-size: var(--fs-12);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.dx-thumb:hover .dx-thumb-paper,
+.dx-thumb:focus-visible .dx-thumb-paper {
+  transform: translateY(calc(-2px * var(--wce-motion-scale)));
+}
+.dx-thumb:focus-visible {
+  outline: none;
+}
+.dx-thumb:focus-visible .dx-thumb-paper {
+  box-shadow: 0 0 0 3px var(--wce-focus);
+}
+.dx-thumb.dx-active .dx-thumb-paper {
+  box-shadow:
+    0 0 0 2px var(--wce-accent),
+    0 8px 20px -8px color-mix(in oklab, var(--wce-accent) 60%, transparent);
+}
+.dx-thumb.dx-active .dx-thumb-num {
+  color: var(--wce-accent);
+}

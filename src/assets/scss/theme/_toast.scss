@@ -1,0 +1,80 @@
+// System toasts (AppToastComponent): a neutral card with a tinted icon tile per kind. The kind
+// colour only paints the icon, its tile and the countdown line; the text stays on the text roles.
+:root {
+  --toast-surface: var(--surface-raised);
+  --toast-text: var(--text-primary);
+  --toast-text-secondary: var(--text-secondary);
+  --toast-border: var(--border);
+  --toast-shadow: 0 1px 2px rgba(13, 18, 28, 0.06), 0 12px 32px -8px rgba(13, 18, 28, 0.2);
+  --toast-close: var(--text-muted);
+  --toast-close-hover-surface: var(--surface-hover);
+  --toast-tile-mix: 13%;
+  --toast-tile-line: transparent;
+  --toast-progress-opacity: 0.55;
+  --toast-success: #079455;
+  --toast-error: #d92d20;
+  --toast-warning: #dc6803;
+  --toast-info: var(--brand);
+}
+
+html:is([data-theme='dark']) {
+  --toast-border: color-mix(in srgb, var(--text-primary) 14%, transparent);
+  --toast-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 16px 40px -8px rgba(0, 0, 0, 0.65);
+  --toast-tile-mix: 18%;
+  --toast-success: #47cd89;
+  --toast-error: #f97066;
+  --toast-warning: #fdb022;
+  --toast-info: var(--brand-text);
+}
+
+html[data-contrast='high'] {
+  --toast-border: var(--border-strong);
+  --toast-close: var(--text-primary);
+  --toast-progress-opacity: 1;
+  --toast-success: #05603a;
+  --toast-error: #b42318;
+  --toast-warning: #93370d;
+}
+
+html[data-theme='dark'][data-contrast='high'] {
+  --toast-shadow: none;
+  --toast-success: #75e0a7;
+  --toast-error: #fda29b;
+  --toast-warning: #fec84b;
+}
+
+html[data-contrast='yellow'] {
+  --toast-surface: var(--surface);
+  --toast-border: var(--border-strong);
+  --toast-shadow: none;
+  --toast-close: var(--text-primary);
+  --toast-tile-mix: 0%;
+  --toast-tile-line: currentColor;
+  --toast-progress-opacity: 1;
+  --toast-success: var(--text-primary);
+  --toast-error: var(--text-primary);
+  --toast-warning: var(--text-primary);
+  --toast-info: var(--text-primary);
+}
+
+// The redesigned approval page: the toast takes that page's own roles and the company brand.
+body.mra-theme {
+  --toast-surface: var(--mr-surface);
+  --toast-text: var(--mr-text-strong);
+  --toast-text-secondary: var(--mr-text-secondary);
+  --toast-border: var(--mr-line-strong);
+  --toast-shadow: var(--mr-shadow-float);
+  --toast-close: var(--mr-text-muted);
+  --toast-close-hover-surface: var(--mr-surface-sunken);
+  --toast-success: var(--mr-success);
+  --toast-error: var(--mr-danger);
+  --toast-warning: var(--mr-warning);
+  --toast-info: var(--mr-brand);
+}
+
+html[data-contrast='yellow'] body.mra-theme {
+  --toast-success: var(--mr-text-strong);
+  --toast-error: var(--mr-text-strong);
+  --toast-warning: var(--mr-text-strong);
+  --toast-info: var(--mr-text-strong);
+}

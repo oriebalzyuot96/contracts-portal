@@ -1,0 +1,7 @@
+@use 'sass:meta';
+
+// The upload editor's recipient colours (recipient circles, field tiles, panel titles) travel
+// with the editor, so every page that hosts it shows them.
+.dc-editor-view-company {
+  @include meta.load-css('../company/individuals');
+}

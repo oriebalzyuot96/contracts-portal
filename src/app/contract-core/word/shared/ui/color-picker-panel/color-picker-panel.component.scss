@@ -1,0 +1,278 @@
+:host {
+  --wce-cp-cell: 22px;
+  --wce-cp-gap: 4px;
+  --wce-cp-ink: var(--wce-picker-black);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: calc(var(--wce-cp-cell) * 10 + var(--wce-cp-gap) * 9);
+  max-width: 100%;
+  color: var(--wce-ink);
+  font: 500 var(--fs-12-5) var(--wce-font-ui);
+}
+.wce-cp-ink-light {
+  --wce-cp-ink: var(--wce-picker-white);
+}
+
+.wce-cp-empty,
+.wce-cp-more {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 32px;
+  padding: 4px 8px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color var(--wce-dur-fast) var(--wce-ease);
+}
+.wce-cp-empty:hover,
+.wce-cp-empty:focus-visible,
+.wce-cp-more:hover,
+.wce-cp-more:focus-visible {
+  background: var(--wce-chip);
+}
+.wce-cp-empty[aria-pressed='true'] {
+  border-color: var(--wce-accent);
+  background: var(--wce-accent-soft);
+}
+.wce-cp-more span {
+  flex: 1;
+}
+.wce-cp-caret {
+  color: var(--wce-muted);
+  transition: transform var(--wce-dur-fast) var(--wce-ease);
+}
+.wce-cp-more[aria-expanded='true'] .wce-cp-caret {
+  transform: rotate(180deg);
+}
+
+.wce-cp-chip {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px var(--wce-line-strong);
+}
+.wce-cp-auto {
+  background: var(--wce-picker-black);
+}
+.wce-cp-none {
+  background:
+    linear-gradient(
+      to top right,
+      transparent calc(50% - 1px),
+      var(--wce-danger) calc(50% - 1px) calc(50% + 1px),
+      transparent calc(50% + 1px)
+    ),
+    var(--wce-surface);
+}
+
+.wce-cp-title {
+  margin: 4px 0 0;
+  color: var(--wce-muted);
+  font-size: var(--fs-11-5);
+  font-weight: 700;
+}
+
+.wce-cp-grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wce-cp-gap);
+}
+.wce-cp-grid.wce-cp-spaced .wce-cp-row:first-child {
+  margin-block-end: 4px;
+}
+.wce-cp-row {
+  display: grid;
+  grid-template-columns: repeat(10, var(--wce-cp-cell));
+  gap: var(--wce-cp-gap);
+}
+.wce-cp-swatch {
+  display: grid;
+  place-items: center;
+  width: var(--wce-cp-cell);
+  height: var(--wce-cp-cell);
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: var(--wce-cp-swatch);
+  color: var(--wce-cp-ink);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--wce-ink) 18%, transparent);
+  cursor: pointer;
+  transition:
+    transform var(--wce-dur-press) var(--wce-ease),
+    box-shadow var(--wce-dur-fast) var(--wce-ease);
+}
+.wce-cp-swatch:hover,
+.wce-cp-swatch:focus-visible {
+  transform: scale(calc(1 + 0.12 * var(--wce-motion-scale)));
+  box-shadow:
+    0 0 0 2px var(--wce-panel),
+    0 0 0 3px var(--wce-ink);
+}
+.wce-cp-swatch:focus-visible {
+  outline: 2px solid var(--wce-focus-ring);
+  outline-offset: 2px;
+}
+.wce-cp-swatch[aria-selected='true'] {
+  box-shadow:
+    0 0 0 2px var(--wce-panel),
+    0 0 0 4px var(--wce-accent);
+}
+
+.wce-cp-custom {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-block-start: 6px;
+  border-block-start: 1px solid var(--wce-line);
+}
+
+.wce-cp-pad {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1.4;
+  border-radius: 8px;
+  background:
+    linear-gradient(to top, var(--wce-picker-black), transparent),
+    linear-gradient(to right, var(--wce-picker-white), var(--wce-cp-hue));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--wce-ink) 15%, transparent);
+  cursor: crosshair;
+  touch-action: none;
+}
+.wce-cp-pad::after,
+.wce-cp-track::after {
+  content: '';
+  position: absolute;
+  inset-inline-start: var(--wce-cp-x, 0%);
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--wce-cp-ink);
+  border-radius: 50%;
+  background: var(--wce-cp-thumb);
+  box-shadow: var(--wce-shadow-handle);
+  translate: -50% -50%;
+  pointer-events: none;
+}
+.wce-cp-pad::after {
+  top: var(--wce-cp-y, 0%);
+}
+.wce-cp-track::after {
+  top: 50%;
+  border-color: var(--wce-picker-white);
+}
+.wce-cp-pad:focus-visible,
+.wce-cp-track:focus-visible {
+  outline: 2px solid var(--wce-focus-ring);
+  outline-offset: 2px;
+}
+
+.wce-cp-track {
+  position: relative;
+  height: 12px;
+  margin-inline: 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  touch-action: none;
+}
+.wce-cp-hue {
+  background: var(--wce-cp-track);
+}
+.wce-cp-alpha {
+  background:
+    linear-gradient(to right, transparent, var(--wce-cp-solid)),
+    repeating-conic-gradient(var(--wce-line-strong) 0 25%, var(--wce-surface) 0 50%) 0 0 / 8px 8px;
+}
+
+.wce-cp-fields {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+}
+.wce-cp-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+  color: var(--wce-muted);
+  font-size: var(--fs-11);
+  font-weight: 700;
+}
+.wce-cp-field-hex {
+  flex: 2.2;
+}
+.wce-cp-field input {
+  width: 100%;
+  height: 30px;
+  padding: 0 6px;
+  border: 1px solid var(--wce-line);
+  border-radius: 7px;
+  background: var(--wce-surface);
+  color: var(--wce-ink);
+  font: 500 var(--fs-12) var(--wce-font-mono);
+  -moz-appearance: textfield;
+}
+.wce-cp-field input::-webkit-inner-spin-button {
+  appearance: none;
+  margin: 0;
+}
+.wce-cp-field input:focus {
+  outline: none;
+  border-color: var(--wce-accent);
+  box-shadow: 0 0 0 3px var(--wce-focus);
+}
+.wce-cp-field input[aria-invalid='true'] {
+  border-color: var(--wce-danger);
+  box-shadow: 0 0 0 3px var(--wce-danger-soft);
+}
+.wce-cp-dropper {
+  flex: none;
+}
+.wce-cp-error {
+  margin: -4px 0 0;
+  color: var(--wce-danger);
+  font-size: var(--fs-11-5);
+  font-weight: 600;
+}
+
+.wce-cp-preview {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  overflow: hidden;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px var(--wce-line-strong);
+}
+.wce-cp-new,
+.wce-cp-current {
+  padding: 8px;
+  color: var(--wce-cp-ink);
+  font-size: var(--fs-11-5);
+  font-weight: 700;
+  text-align: center;
+  background:
+    linear-gradient(var(--wce-cp-swatch), var(--wce-cp-swatch)),
+    repeating-conic-gradient(var(--wce-line-strong) 0 25%, var(--wce-surface) 0 50%) 0 0 / 8px 8px;
+}
+.wce-cp-current.wce-cp-none {
+  color: var(--wce-ink);
+}
+
+.wce-cp-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+@media (pointer: coarse) {
+  :host {
+    --wce-cp-cell: 28px;
+    --wce-cp-gap: 5px;
+  }
+}

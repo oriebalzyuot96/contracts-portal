@@ -1,0 +1,114 @@
+/*
+ * The editor's shared sheets. The root component is not encapsulated, so every rule here is scoped
+ * to the editor root: under :where(.wce-root), which keeps each selector's own weight so component
+ * styles still win over these defaults, as they do in the standalone editor. Colours, fonts, layers
+ * and motion come from the --wce-* tokens in variables.scss.
+ */
+@use 'sass:meta';
+
+/* The shell grid: top bar, toolbar, two optional banners, the work area (row 5), the status bar (row 6). */
+.wce-root {
+  display: grid;
+  grid-template-rows: auto auto auto auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  height: 100%;
+  box-sizing: border-box;
+  font-family: var(--wce-font-ui);
+  font-size: var(--fs-14);
+  overflow: hidden;
+  color: var(--wce-ink);
+  background: var(--wce-bg);
+}
+
+:where(.wce-root) {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+  :focus-visible {
+    outline: 2px solid var(--wce-accent);
+    outline-offset: 2px;
+  }
+  h1,
+  h2,
+  h3 {
+    margin: 0;
+  }
+  .wce-plain-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  /* The app's global list bullet skips .wce-root lists; the editor's lists have none. */
+  ul li::before {
+    display: none;
+  }
+
+  @include meta.load-css('word-contract-editor.shell');
+  @include meta.load-css('word-contract-editor.controls');
+  @include meta.load-css('word-contract-editor.menus');
+  @include meta.load-css('word-contract-editor.panels');
+  @include meta.load-css('word-contract-editor.overlays');
+  @include meta.load-css('word-contract-editor.thumbs');
+}
+
+/* Display choices that are not plain tokens: greyscale and spacing. The pages keep their own. */
+.wce-root[data-contrast='greyscale'] {
+  filter: grayscale(1);
+}
+.wce-root[data-line-spacing='wide'] {
+  line-height: 1.6;
+}
+.wce-root[data-line-spacing='wide'] {
+  p,
+  li,
+  label,
+  td,
+  th,
+  dd,
+  dt,
+  small,
+  .wce-toast {
+    &:not(.wce-surface *) {
+      line-height: 1.75;
+    }
+  }
+}
+.wce-root[data-letter-spacing='wide'] {
+  word-spacing: 0.16em;
+}
+.wce-root[data-letter-spacing='wide']:not([lang='ar']) {
+  letter-spacing: 0.05em;
+}
+:where(.wce-root) {
+  .wce-surface,
+  .dx-thumb {
+    letter-spacing: normal;
+    word-spacing: normal;
+    line-height: normal;
+  }
+}
+
+/* Focus mode: only the page and its scroll area stay; both shells' bars, ribbons and panels step aside. */
+.wce-root.wce-focus {
+  > :is(
+      dc-wce-top-bar,
+      dc-wce-toolbar,
+      dc-wce-status-bar,
+      .wce-file-note,
+      .wce-contract-header,
+      .wce-contract-toolbar-wrap,
+      .wce-contract-readonly-note,
+      .wce-contract-footer
+    ),
+  .wce-work > :not(.wce-shell-stage),
+  .wce-shell-stage > dc-wce-review-bar,
+  .wce-surface > dc-wce-comment-balloons,
+  .dx-ruler {
+    display: none;
+  }
+  .wce-surface {
+    padding: 24px 16px calc(72px + env(safe-area-inset-bottom));
+  }
+}

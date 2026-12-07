@@ -1,0 +1,127 @@
+@if (guard.pending()) {
+  <dc-pdf-huge-file-confirm />
+} @else {
+  @switch (panels.open()) {
+    @case (Panel.AccessibilityCheck) {
+      @defer (on immediate) {
+        <dc-pdf-accessibility-check-panel />
+      }
+    }
+    @case (Panel.ExportOptions) {
+      @defer (on immediate) {
+        <dc-pdf-export-options-panel />
+      }
+    }
+    @case (Panel.PageStamps) {
+      @defer (on immediate) {
+        <dc-pdf-page-stamps-panel />
+      }
+    }
+    @case (Panel.NUp) {
+      @defer (on immediate) {
+        <dc-pdf-n-up-panel />
+      }
+    }
+    @case (Panel.Booklet) {
+      @defer (on immediate) {
+        <dc-pdf-booklet-panel />
+      }
+    }
+    @case (Panel.SplitBookmarks) {
+      @defer (on immediate) {
+        <dc-pdf-split-bookmarks-panel />
+      }
+    }
+    @case (Panel.DocumentProperties) {
+      @defer (on immediate) {
+        <dc-pdf-properties-panel />
+      }
+    }
+    @case (Panel.Bates) {
+      @defer (on immediate) {
+        <dc-pdf-bates-panel />
+      }
+    }
+    @case (Panel.Measure) {
+      @defer (on immediate) {
+        <dc-pdf-measure />
+      }
+    }
+    @case (Panel.PageImages) {
+      @defer (on immediate) {
+        <dc-pdf-page-images />
+      }
+    }
+    @case (Panel.LinkEdit) {
+      @defer (on immediate) {
+        <dc-pdf-link-edit />
+      }
+    }
+    @case (Panel.BookmarksEditor) {
+      @defer (on immediate) {
+        <dc-pdf-bookmarks-editor />
+      }
+    }
+    @case (Panel.ImagesToPdf) {
+      @defer (on immediate) {
+        <dc-pdf-images-to-pdf-panel />
+      }
+    }
+    @case (Panel.PdfToImages) {
+      @defer (on immediate) {
+        <dc-pdf-to-images-panel />
+      }
+    }
+    @case (Panel.ExtractImages) {
+      @defer (on immediate) {
+        <dc-pdf-extract-images-panel />
+      }
+    }
+    @case (Panel.SplitRanges) {
+      @defer (on immediate) {
+        <dc-pdf-split-ranges-panel />
+      }
+    }
+    @case (Panel.RemoveBlankPages) {
+      @defer (on immediate) {
+        <dc-pdf-blank-pages-panel />
+      }
+    }
+    @case (Panel.CropPages) {
+      @defer (on immediate) {
+        <dc-pdf-crop-pages-panel />
+      }
+    }
+    @case (Panel.Ocr) {
+      @defer (on immediate) {
+        <dc-pdf-ocr-panel />
+      }
+    }
+    @case (Panel.ResizePages) {
+      @defer (on immediate) {
+        <dc-pdf-resize-pages-panel />
+      }
+    }
+    @case (Panel.InsertPdf) {
+      @defer (on immediate) {
+        <dc-pdf-insert-pdf-panel />
+      }
+    }
+    @case (Panel.MergePdf) {
+      @defer (on immediate) {
+        <dc-pdf-merge-pdf-panel />
+      }
+    }
+    @case (Panel.FormImport) {
+      @defer (on immediate) {
+        <dc-pdf-form-import-panel />
+      }
+    }
+    @case (Panel.Chart) {
+      @defer (on immediate) {
+        <dc-pdf-chart-dialog />
+      }
+    }
+  }
+}
+<dc-pdf-background-job />

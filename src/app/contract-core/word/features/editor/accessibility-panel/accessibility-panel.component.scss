@@ -1,0 +1,22 @@
+/* Panel chrome lives in the global panels sheet. */
+:host { display: contents; }
+
+.wce-a11y-count { margin: 0 0 8px; color: var(--wce-muted); font-size: var(--fs-12); }
+.wce-a11y-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+
+.wce-a11y-item {
+  display: grid;
+  gap: 4px;
+  padding: 8px 10px;
+  border: 1px solid var(--wce-line);
+  border-inline-start: 3px solid var(--wce-accent);
+  border-radius: 6px;
+  font-size: var(--fs-13);
+
+  strong { display: flex; align-items: center; gap: 6px; color: var(--wce-ink); }
+}
+
+.wce-a11y-text { overflow: hidden; color: var(--wce-ink); text-overflow: ellipsis; white-space: nowrap; }
+.wce-a11y-hint { color: var(--wce-muted); font-size: var(--fs-12); line-height: 1.4; }
+.wce-a11y-actions, .wce-a11y-title { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.wce-a11y-title dc-wce-text-field { flex: 1; min-width: 140px; }

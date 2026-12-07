@@ -1,0 +1,18 @@
+<span class="dc-loader__card">
+  <span class="dc-loader__mark" aria-hidden="true">
+    <span class="dc-loader__glow"></span>
+    <img class="dc-loader__logo" src="/assets/images/logo-mark.svg" alt="" width="28" height="34" />
+    <ng-lottie
+      class="dc-loader__lottie"
+      [options]="options"
+      width="104px"
+      height="104px"
+      (animationCreated)="onAnimationCreated($event)"
+    />
+  </span>
+  @if (withStatus()) {
+    @if (hint()) {
+      <span class="dc-loader__hint">{{ hint() }}</span>
+    }
+  }
+</span>

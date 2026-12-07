@@ -1,0 +1,489 @@
+<div class="ps-scrim" (click)="close()"></div>
+<section
+  class="ps-dialog"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="pdf-stamps-title"
+  data-testid="pdf-stamps-panel"
+  (keydown)="onKeydown($event)"
+>
+  <header class="ps-head">
+    <h2 id="pdf-stamps-title" class="ps-title" tabindex="-1" data-dialog-title>
+      {{ 'PDF_EDITOR_STAMPS_TITLE' | translate }}
+    </h2>
+    <button
+      type="button"
+      class="ps-close"
+      data-testid="pdf-stamps-close"
+      [attr.aria-label]="'PDF_EDITOR_FEATURE_CLOSE' | translate"
+      (click)="close()"
+    >
+      <mat-icon aria-hidden="true">close</mat-icon>
+    </button>
+  </header>
+
+  <div class="ps-tabs" role="tablist" [attr.aria-label]="'PDF_EDITOR_STAMPS_TITLE' | translate">
+    @for (tab of tabs; track tab) {
+      <button
+        type="button"
+        role="tab"
+        class="ps-tab"
+        [id]="'pdf-stamps-tab-' + tab"
+        [attr.aria-selected]="tab === service.tab()"
+        [attr.aria-controls]="'pdf-stamps-tabpanel'"
+        [attr.tabindex]="tab === service.tab() ? 0 : -1"
+        [attr.data-testid]="'pdf-stamps-tab-' + tab"
+        (click)="service.selectTab(tab)"
+        (keydown)="onTabKey($event, tab)"
+      >
+        {{ tabKeys[tab] | translate }}
+      </button>
+    }
+  </div>
+
+  <div class="ps-body">
+    <div
+      id="pdf-stamps-tabpanel"
+      class="ps-form"
+      role="tabpanel"
+      [attr.aria-labelledby]="'pdf-stamps-tab-' + service.tab()"
+    >
+      @switch (service.tab()) {
+        @case (Tab.Watermark) {
+          @let watermark = service.watermark();
+          <fieldset class="ps-group">
+            <legend class="ps-label">{{ 'PDF_EDITOR_STAMPS_KIND' | translate }}</legend>
+            <div class="ps-row">
+              @for (kind of kinds; track kind) {
+                <label class="ps-choice">
+                  <input
+                    type="radio"
+                    name="pdf-stamps-kind"
+                    [value]="kind"
+                    [checked]="kind === watermark.kind"
+                    [attr.data-testid]="'pdf-stamps-kind-' + kind"
+                    (change)="onKind($event)"
+                  />
+                  {{ kindKeys[kind] | translate }}
+                </label>
+              }
+            </div>
+          </fieldset>
+
+          <section class="ps-card">
+            @if (watermark.kind === Kind.Text) {
+              <div class="ps-field">
+                <label class="ps-label" for="pdf-stamps-text">
+                  {{ 'PDF_EDITOR_STAMPS_TEXT' | translate }}
+                </label>
+                <input
+                  id="pdf-stamps-text"
+                  class="ps-input"
+                  type="text"
+                  dir="auto"
+                  maxlength="120"
+                  data-testid="pdf-stamps-text"
+                  [value]="watermark.text"
+                  (input)="service.patchWatermark({ text: value($event) })"
+                />
+              </div>
+              <div class="ps-field" role="group" aria-labelledby="pdf-stamps-presets-label">
+                <span id="pdf-stamps-presets-label" class="ps-label">
+                  {{ 'PDF_EDITOR_WM_PRESETS' | translate }}
+                </span>
+                <div class="ps-row">
+                  @for (preset of presets; track preset) {
+                    <button
+                      type="button"
+                      class="ps-btn ps-pill"
+                      [attr.data-testid]="'pdf-stamps-preset-' + $index"
+                      (click)="usePreset(preset)"
+                    >
+                      {{ preset | translate }}
+                    </button>
+                  }
+                </div>
+              </div>
+              <div class="ps-field">
+                <label class="ps-label" for="pdf-stamps-size">
+                  {{ 'PDF_EDITOR_STAMPS_FONT_SIZE' | translate }}
+                </label>
+                <input
+                  id="pdf-stamps-size"
+                  class="ps-input"
+                  type="number"
+                  min="6"
+                  max="200"
+                  data-testid="pdf-stamps-size"
+                  [value]="watermark.fontSize"
+                  (change)="onWatermarkSize($event)"
+                />
+              </div>
+            } @else {
+              <div class="ps-field">
+                <div class="ps-drop" [class.ps-drop-done]="!!watermark.image">
+                  <mat-icon aria-hidden="true">{{
+                    watermark.image ? 'check_circle' : 'add_photo_alternate'
+                  }}</mat-icon>
+                  <label class="ps-label ps-drop-label" for="pdf-stamps-image">
+                    {{ 'PDF_EDITOR_STAMPS_IMAGE' | translate }}
+                  </label>
+                  <input
+                    id="pdf-stamps-image"
+                    class="ps-drop-input"
+                    type="file"
+                    [accept]="imageTypes"
+                    data-testid="pdf-stamps-image"
+                    [attr.aria-describedby]="service.imageError() ? 'pdf-stamps-image-error' : null"
+                    [attr.aria-invalid]="!!service.imageError()"
+                    (change)="onImage($event)"
+                  />
+                </div>
+                @if (service.imageError(); as error) {
+                  <p id="pdf-stamps-image-error" class="ps-error" role="alert">
+                    {{ error | translate }}
+                  </p>
+                }
+                @if (watermark.image) {
+                  <button
+                    type="button"
+                    class="ps-btn ps-remove"
+                    data-testid="pdf-stamps-image-remove"
+                    (click)="service.clearImage()"
+                  >
+                    <mat-icon aria-hidden="true">delete</mat-icon>
+                    {{ 'PDF_EDITOR_STAMPS_IMAGE_REMOVE' | translate }}
+                  </button>
+                }
+              </div>
+              <div class="ps-field">
+                <label class="ps-label" for="pdf-stamps-scale">
+                  {{ 'PDF_EDITOR_STAMPS_IMAGE_SCALE' | translate }}
+                </label>
+                <input
+                  id="pdf-stamps-scale"
+                  class="ps-range"
+                  type="range"
+                  min="10"
+                  max="100"
+                  step="5"
+                  data-testid="pdf-stamps-scale"
+                  [value]="watermark.imageScale * 100"
+                  (input)="service.patchWatermark({ imageScale: number($event, 50) / 100 })"
+                />
+              </div>
+              @if (service.sealOffered) {
+                <dc-pdf-seal-options />
+              }
+            }
+
+            <div class="ps-pair">
+              <div class="ps-field">
+                <label class="ps-label ps-label-value" for="pdf-stamps-opacity">
+                  {{ 'PDF_EDITOR_STAMPS_OPACITY' | translate }}
+                  <span class="ps-value" dir="ltr">{{ opacityPercent() }}%</span>
+                </label>
+                <input
+                  id="pdf-stamps-opacity"
+                  class="ps-range"
+                  type="range"
+                  min="5"
+                  max="100"
+                  step="5"
+                  data-testid="pdf-stamps-opacity"
+                  [value]="opacityPercent()"
+                  (input)="onOpacity($event)"
+                />
+              </div>
+              <div class="ps-field">
+                <label class="ps-label" for="pdf-stamps-rotation">
+                  {{ 'PDF_EDITOR_STAMPS_ROTATION' | translate }}
+                </label>
+                <input
+                  id="pdf-stamps-rotation"
+                  class="ps-input"
+                  type="number"
+                  min="-180"
+                  max="180"
+                  step="5"
+                  data-testid="pdf-stamps-rotation"
+                  [value]="watermark.rotation"
+                  (input)="service.patchWatermark({ rotation: number($event, 0) })"
+                />
+              </div>
+            </div>
+          </section>
+        }
+        @case (Tab.HeaderFooter) {
+          @let headerFooter = service.headerFooter();
+          <label class="ps-option">
+            <input
+              type="checkbox"
+              data-testid="pdf-stamps-odd-even"
+              [checked]="headerFooter.oddEven"
+              (change)="onOddEven($event)"
+            />
+            {{ 'PDF_EDITOR_HF_ODD_EVEN' | translate }}
+          </label>
+          @for (even of headerFooter.oddEven ? [false, true] : [false]; track even) {
+            @let prefix = even ? 'pdf-stamps-even-slot-' : 'pdf-stamps-slot-';
+            <fieldset class="ps-group">
+              @if (headerFooter.oddEven) {
+                <legend class="ps-label">
+                  {{
+                    (even ? 'PDF_EDITOR_STAMPS_EVEN_PAGES' : 'PDF_EDITOR_STAMPS_ODD_PAGES')
+                      | translate
+                  }}
+                </legend>
+              }
+              <div class="ps-slots" dir="ltr">
+                @for (slot of slots; track slot) {
+                  <div class="ps-field">
+                    <label class="ps-label" [for]="prefix + slot">
+                      {{ slotKeys[slot] | translate }}
+                    </label>
+                    <input
+                      class="ps-input"
+                      type="text"
+                      dir="auto"
+                      maxlength="120"
+                      [id]="prefix + slot"
+                      [value]="(even ? headerFooter.evenSlots : headerFooter.slots)[slot]"
+                      [attr.data-testid]="prefix + slot"
+                      (focus)="focusSlot(slot, even)"
+                      (input)="service.setSlot(slot, value($event), even)"
+                    />
+                  </div>
+                }
+              </div>
+            </fieldset>
+          }
+          <section class="ps-card" role="group" aria-labelledby="pdf-stamps-tokens-label">
+            <span id="pdf-stamps-tokens-label" class="ps-subtitle">
+              {{
+                'PDF_EDITOR_STAMPS_INSERT'
+                  | translate: { place: (slotKeys[activeSlot()] | translate) }
+              }}
+            </span>
+            <div class="ps-row">
+              @for (token of tokens; track token) {
+                <button
+                  type="button"
+                  class="ps-btn ps-pill"
+                  [attr.data-testid]="'pdf-stamps-token-' + $index"
+                  (click)="insertToken(token)"
+                >
+                  <mat-icon aria-hidden="true">add</mat-icon>
+                  {{ tokenKeys[token] | translate }}
+                </button>
+              }
+            </div>
+          </section>
+          <label class="ps-option">
+            <input
+              type="checkbox"
+              data-testid="pdf-stamps-rule"
+              [checked]="headerFooter.rule"
+              (change)="onRule($event)"
+            />
+            {{ 'PDF_EDITOR_HF_RULE' | translate }}
+          </label>
+        }
+        @case (Tab.PageNumbers) {
+          @let pageNumbers = service.pageNumbers();
+          <section class="ps-card ps-grid">
+            <div class="ps-field">
+              <label class="ps-label" for="pdf-stamps-format">
+                {{ 'PDF_EDITOR_STAMPS_FORMAT' | translate }}
+              </label>
+              <dc-pdf-feature-select
+                inputId="pdf-stamps-format"
+                data-testid="pdf-stamps-format"
+                [options]="formatOptions"
+                [value]="pageNumbers.format"
+                (picked)="onFormat($event)"
+              />
+            </div>
+            <div class="ps-field">
+              <label class="ps-label" for="pdf-stamps-digits">
+                {{ 'PDF_EDITOR_STAMPS_DIGITS' | translate }}
+              </label>
+              <dc-pdf-feature-select
+                inputId="pdf-stamps-digits"
+                data-testid="pdf-stamps-digits"
+                [options]="digitOptions"
+                [value]="pageNumbers.digits"
+                (picked)="onDigits($event)"
+              />
+            </div>
+            <div class="ps-field">
+              <label class="ps-label" for="pdf-stamps-start">
+                {{ 'PDF_EDITOR_STAMPS_START_AT' | translate }}
+              </label>
+              <input
+                id="pdf-stamps-start"
+                class="ps-input"
+                type="number"
+                min="0"
+                step="1"
+                data-testid="pdf-stamps-start"
+                [value]="pageNumbers.startAt"
+                (input)="onStartAt($event)"
+                (change)="syncStartAt($event)"
+              />
+            </div>
+          </section>
+        }
+      }
+
+      @if (service.tab() !== Tab.HeaderFooter) {
+        <fieldset class="ps-group ps-place">
+          <legend class="ps-label">{{ 'PDF_EDITOR_STAMPS_POSITION' | translate }}</legend>
+          <div class="ps-anchors" dir="ltr" data-testid="pdf-stamps-anchors">
+            @for (anchor of service.tab() === Tab.Watermark ? anchors : edgeAnchors; track anchor) {
+              <label class="ps-anchor" [title]="anchorKeys[anchor] | translate">
+                <input
+                  type="radio"
+                  name="pdf-stamps-anchor"
+                  [value]="anchor"
+                  [checked]="anchor === currentAnchor()"
+                  [attr.data-testid]="'pdf-stamps-anchor-' + anchor"
+                  (change)="onAnchor($event)"
+                />
+                <span class="ps-sr">{{ anchorKeys[anchor] | translate }}</span>
+              </label>
+            }
+          </div>
+        </fieldset>
+      }
+
+      <section class="ps-card ps-grid">
+        @if (service.tab() !== Tab.Watermark) {
+          <dc-pdf-stamp-direction [tab]="service.tab()" />
+          @for (current of [service.tab()]; track current) {
+            <label class="ps-option ps-span">
+              <input
+                type="checkbox"
+                data-testid="pdf-stamps-skip-first"
+                [checked]="skipFirst()"
+                (change)="onSkipFirst($event)"
+              />
+              {{
+                (current === Tab.HeaderFooter
+                  ? 'PDF_EDITOR_HF_SKIP_FIRST'
+                  : 'PDF_EDITOR_PN_SKIP_FIRST'
+                ) | translate
+              }}
+            </label>
+          }
+          <div class="ps-field">
+            <label class="ps-label" for="pdf-stamps-text-size">
+              {{ 'PDF_EDITOR_STAMPS_FONT_SIZE' | translate }}
+            </label>
+            <input
+              id="pdf-stamps-text-size"
+              class="ps-input"
+              type="number"
+              min="6"
+              max="48"
+              data-testid="pdf-stamps-text-size"
+              [value]="currentFontSize()"
+              (change)="onFontSize($event)"
+            />
+          </div>
+        }
+        <div class="ps-field">
+          <label class="ps-label" for="pdf-stamps-font">{{
+            'PDF_EDITOR_STAMPS_FONT' | translate
+          }}</label>
+          <dc-pdf-feature-select
+            inputId="pdf-stamps-font"
+            data-testid="pdf-stamps-font"
+            [options]="fontOptions"
+            [value]="service.font()"
+            (picked)="onFont($event)"
+          />
+        </div>
+        <div class="ps-field">
+          <label class="ps-label" for="pdf-stamps-ink">{{
+            'PDF_EDITOR_STAMPS_INK' | translate
+          }}</label>
+          <dc-pdf-feature-select
+            inputId="pdf-stamps-ink"
+            data-testid="pdf-stamps-ink"
+            [options]="inkOptions"
+            [value]="currentInk()"
+            (picked)="onInk($event)"
+          />
+        </div>
+        <div class="ps-field ps-span">
+          <label class="ps-label" for="pdf-stamps-range">{{
+            'PDF_EDITOR_STAMPS_RANGE' | translate
+          }}</label>
+          <input
+            id="pdf-stamps-range"
+            class="ps-input"
+            type="text"
+            dir="ltr"
+            inputmode="numeric"
+            data-testid="pdf-stamps-range"
+            aria-describedby="pdf-stamps-range-hint"
+            [value]="service.range()"
+            [attr.aria-invalid]="service.invalid()"
+            (input)="service.setRange(value($event))"
+          />
+          <p
+            id="pdf-stamps-range-hint"
+            class="ps-hint"
+            [class.ps-error]="service.invalid()"
+            [attr.role]="service.invalid() ? 'alert' : null"
+            data-testid="pdf-stamps-range-hint"
+          >
+            @if (service.invalid()) {
+              {{ 'PDF_EDITOR_STAMPS_RANGE_INVALID' | translate: { total: host.pagesCount() } }}
+            } @else {
+              {{ 'PDF_EDITOR_STAMPS_RANGE_HINT' | translate }}
+            }
+          </p>
+        </div>
+      </section>
+    </div>
+
+    <dc-pdf-stamp-preview class="ps-preview" />
+  </div>
+
+  <p class="ps-status" role="status" aria-live="polite" data-testid="pdf-stamps-status">
+    @if (service.confirming()) {
+      {{ 'PDF_EDITOR_STAMPS_CONFIRM' | translate }}
+    } @else if (service.status() === Status.Working) {
+      {{ 'PDF_EDITOR_STAMPS_WORKING' | translate }}
+    } @else if (service.status() === Status.Failed) {
+      {{
+        (service.signaturesKept() ? 'PDF_EDITOR_STAMPS_SIGNED_REFUSED' : 'PDF_EDITOR_STAMPS_FAILED')
+          | translate
+      }}
+    } @else if (!host.canEdit()) {
+      {{ 'PDF_EDITOR_STAMPS_VIEW_ONLY' | translate }}
+    } @else if (host.keepsHistory()) {
+      {{ 'PDF_EDITOR_STAMPS_UNDO_HINT' | translate }}
+    }
+  </p>
+
+  <footer class="ps-footer">
+    <button type="button" class="ps-btn" data-testid="pdf-stamps-cancel" (click)="close()">
+      {{ 'PDF_EDITOR_FEATURE_CANCEL' | translate }}
+    </button>
+    <button
+      type="button"
+      class="ps-btn ps-btn-primary"
+      data-testid="pdf-stamps-apply"
+      [disabled]="!service.canApply()"
+      (click)="apply()"
+    >
+      {{
+        (service.confirming() ? 'PDF_EDITOR_STAMPS_APPLY_CONFIRM' : 'PDF_EDITOR_STAMPS_APPLY')
+          | translate
+      }}
+    </button>
+  </footer>
+</section>

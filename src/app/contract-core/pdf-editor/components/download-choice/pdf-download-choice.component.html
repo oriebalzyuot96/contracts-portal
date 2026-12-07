@@ -1,0 +1,77 @@
+<div class="dl-scrim" aria-hidden="true" (pointerdown)="cancel()"></div>
+<section
+  class="dl-dialog"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="pdf-download-title"
+  aria-describedby="pdf-download-text"
+  data-testid="pdf-download-choice"
+  cdkTrapFocus
+  [cdkTrapFocusAutoCapture]="true"
+>
+  <h2 id="pdf-download-title" class="dl-title">
+    {{ 'PDF_EDITOR_DOWNLOAD_CHOICE_TITLE' | translate }}
+  </h2>
+  <p id="pdf-download-text" class="dl-text">{{ 'PDF_EDITOR_DOWNLOAD_CHOICE_TEXT' | translate }}</p>
+  <div class="dl-choices">
+    <button
+      type="button"
+      class="dl-choice"
+      #firstChoice
+      cdkFocusInitial
+      data-testid="pdf-download-with-fields"
+      (click)="chosen.emit(Fields.With)"
+    >
+      <mat-icon class="dl-choice-icon" aria-hidden="true">assignment_turned_in</mat-icon>
+      <span class="dl-choice-text">
+        <span class="dl-choice-label">{{ 'PDF_EDITOR_DOWNLOAD_WITH_FIELDS' | translate }}</span>
+        <span class="dl-choice-hint">{{ 'PDF_EDITOR_DOWNLOAD_WITH_FIELDS_HINT' | translate }}</span>
+      </span>
+    </button>
+    <button
+      type="button"
+      class="dl-choice"
+      data-testid="pdf-download-without-fields"
+      (click)="chosen.emit(Fields.Without)"
+    >
+      <mat-icon class="dl-choice-icon" aria-hidden="true">description</mat-icon>
+      <span class="dl-choice-text">
+        <span class="dl-choice-label">{{ 'PDF_EDITOR_DOWNLOAD_WITHOUT_FIELDS' | translate }}</span>
+        <span class="dl-choice-hint">{{
+          'PDF_EDITOR_DOWNLOAD_WITHOUT_FIELDS_HINT' | translate
+        }}</span>
+      </span>
+    </button>
+    @if (allowWord()) {
+      <button
+        type="button"
+        class="dl-choice"
+        data-testid="pdf-download-as-word"
+        (click)="chosen.emit(Fields.Word)"
+      >
+        <mat-icon class="dl-choice-icon" aria-hidden="true">article</mat-icon>
+        <span class="dl-choice-text">
+          <span class="dl-choice-label">{{ 'PDF_EDITOR_DOWNLOAD_AS_WORD' | translate }}</span>
+          <span class="dl-choice-hint">{{ 'PDF_EDITOR_DOWNLOAD_AS_WORD_HINT' | translate }}</span>
+        </span>
+      </button>
+    }
+  </div>
+  <footer class="dl-foot">
+    @if (showOptions()) {
+      <button
+        type="button"
+        class="dl-link"
+        aria-haspopup="dialog"
+        data-testid="pdf-download-options"
+        (click)="options.emit()"
+      >
+        <mat-icon aria-hidden="true">tune</mat-icon>
+        {{ 'PDF_EDITOR_FEATURES_EXPORT' | translate }}
+      </button>
+    }
+    <button type="button" class="dl-cancel" data-testid="pdf-download-cancel" (click)="cancel()">
+      {{ 'PDF_EDITOR_DOWNLOAD_CANCEL' | translate }}
+    </button>
+  </footer>
+</section>

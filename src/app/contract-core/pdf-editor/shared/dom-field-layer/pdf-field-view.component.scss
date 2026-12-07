@@ -1,0 +1,965 @@
+// Field geometry follows the PDF page, whose coordinates are physical: the host pins direction to
+// ltr, so the left/right offsets of the scene, shapes, handles and controls below are deliberate.
+// The chrome row (settings, delete, owner chip) sits at the start edge: left, or right through
+// :host(.controls-rtl) in Arabic.
+:host {
+  position: absolute;
+  display: block;
+  direction: ltr;
+  pointer-events: none;
+}
+
+// The field as drawn: content, outline, grip and handles, turned together around the centre. Only
+// it takes pointer events, so the corners of the upright host around a turned field stay clickable
+// through to the page.
+.field-frame {
+  position: absolute;
+  inset: 0;
+}
+
+:host(.field-pulse) .field-frame {
+  border-radius: 6px;
+  outline: 2px solid var(--pdf-field-tone, var(--sign-field-pulse));
+  outline-offset: 1px;
+  animation: field-pulse-ring calc(0.7s * var(--motion-scale, 1)) ease-in-out 3;
+}
+
+// Outline and shadow only: the pulse never moves the field or anything around it.
+@keyframes field-pulse-ring {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0
+      color-mix(in srgb, var(--pdf-field-tone, var(--sign-field-pulse)) 40%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 6px transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host(.field-pulse) .field-frame {
+    animation: none;
+  }
+}
+
+// The field reached with the keyboard while editing.
+:host(:focus-visible) {
+  outline: none;
+}
+
+:host(:focus-visible) .field-frame {
+  border-radius: 6px;
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+// The field under the signer's hand or reached with Next / Previous.
+:host(.field-focused) .field-frame {
+  border-radius: 6px;
+  outline: 2px solid var(--pdf-field-focus-color, var(--sign-field-focus-ring));
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px var(--sign-field-focus-halo);
+}
+
+:host(.field-focused.field-pulse) .field-frame {
+  outline-width: 3px;
+}
+
+// Another party's field: there to read, not to fill in.
+:host(.field-others) .field-scene {
+  opacity: var(--sign-field-others-opacity);
+}
+
+// A small field keeps its drawn size on a phone but takes a finger-sized press. The larger
+// press area sits under every field's own box (the page's field layer isolates the stacking),
+// so it never steals a press from a neighbouring field.
+@media (pointer: coarse) {
+  :host(.interactive.approval) .field-frame::before {
+    position: absolute;
+    inset-block: min(0px, calc((100% - var(--sign-field-touch)) / 2));
+    inset-inline: min(0px, calc((100% - var(--sign-field-touch)) / 2));
+    z-index: -1;
+    content: '';
+  }
+}
+
+:host(.interactive) .field-frame {
+  pointer-events: auto;
+  cursor: move;
+  touch-action: none;
+}
+
+:host(.locked) .field-frame {
+  pointer-events: auto;
+  cursor: not-allowed;
+}
+
+:host(.interactive.approval) .field-frame {
+  cursor: pointer;
+  touch-action: auto;
+}
+
+// Settings, delete and who fills the field in, in one row just above the field at its start edge,
+// so they never cover the field's text. On a turned field the host binds the lift and inset that
+// carry the row to the top and start edge of the turned box. Pointer events reach only the buttons.
+.chrome-row {
+  position: absolute;
+  // Clear of the resize handles, which stand 6px proud of the field's edge.
+  bottom: calc(100% + 12px + var(--pdf-field-chrome-lift, 0px));
+  left: var(--pdf-field-chrome-inset, 0px);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: max(100%, 240px);
+  pointer-events: none;
+}
+
+:host(.controls-rtl) .chrome-row {
+  right: var(--pdf-field-chrome-inset, 0px);
+  left: auto;
+  direction: rtl;
+}
+
+// A field near the page's far edge: the row hangs from the field's other edge and runs back over
+// the page, so the recipient's name is not cut off.
+:host(.chrome-at-end) .chrome-row {
+  right: var(--pdf-field-chrome-inset, 0px);
+  left: auto;
+  flex-direction: row-reverse;
+}
+
+:host(.chrome-at-end.controls-rtl) .chrome-row {
+  right: auto;
+  left: var(--pdf-field-chrome-inset, 0px);
+}
+
+// A field at the top of its page has no room above it: the row goes under the field instead.
+:host(.chip-below) .chrome-row {
+  top: calc(100% + 12px);
+  bottom: auto;
+}
+
+// Who fills the field in. It fades in on hover and stays while the field is selected.
+.owner-chip {
+  position: relative;
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 5px;
+  max-width: 180px;
+  padding: 2px 8px 2px 6px;
+  font-family: inherit;
+  font-size: var(--fs-11);
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+  color: var(--text-strong);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  box-shadow: 0 2px 8px var(--shadow-neutral-0-a15);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(3px);
+  transition:
+    opacity var(--dur-fast) ease-out,
+    transform var(--dur-fast) ease-out;
+}
+
+:host(:hover) .owner-chip,
+:host(:focus-within) .owner-chip,
+.owner-chip.owner-chip-on {
+  opacity: 1;
+  transform: none;
+}
+
+.owner-dot {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--surface-raised);
+}
+
+.owner-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.field-scene {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+
+.group-fill {
+  position: absolute;
+  inset: 0;
+}
+
+.field-shapes {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+}
+
+.field-tick {
+  fill: none;
+  stroke: var(--darrk-black-level-2);
+  stroke-width: 1;
+}
+
+.field-triangle {
+  fill: var(--darrk-black-level-2);
+}
+
+/* Scene units are page points, so these sizes follow the zoom like the page does. */
+.field-box {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 8px;
+  border: 1px dashed var(--sign-field-border);
+  background: var(--sign-field-surface);
+  color: var(--sign-field-name);
+  font-family: inherit;
+  font-size: var(--fs-11);
+  font-weight: 600;
+  line-height: 1.2;
+  overflow: hidden;
+  pointer-events: auto;
+  cursor: text;
+
+  &.is-readonly {
+    cursor: default;
+  }
+
+  :host(.field-required-empty) & {
+    border-style: solid;
+    border-color: var(--sign-field-required-border);
+    background: var(--sign-field-required-surface);
+  }
+
+  &.is-filled {
+    border-style: solid;
+    border-color: var(--sign-field-done-border);
+    background: var(--sign-field-done-surface);
+  }
+
+  &:focus-within {
+    border-style: solid;
+    border-color: var(--sign-field-border-focus);
+    background: var(--sign-field-surface);
+    box-shadow: 0 0 0 3px var(--sign-field-ring);
+  }
+
+  :host(.field-focused) & {
+    border-style: solid;
+    border-color: var(--pdf-field-focus-color, var(--sign-field-border-focus));
+    background: color-mix(
+      in srgb,
+      var(--pdf-field-focus-color, var(--sign-field-border-focus)) 12%,
+      var(--sign-field-surface)
+    );
+  }
+
+  &.is-invalid {
+    border-style: solid;
+    border-color: var(--sign-field-invalid-border);
+    background: var(--sign-field-invalid-surface);
+
+    .field-input {
+      border-block-end-color: var(--sign-field-invalid-border);
+    }
+  }
+}
+
+.field-box--image {
+  cursor: pointer;
+
+  .field-box__name {
+    max-inline-size: 100%;
+  }
+}
+
+.field-box__name {
+  flex: none;
+  max-inline-size: 45%;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.field-box__icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--sign-field-icon);
+}
+
+.field-box__required {
+  flex: none;
+  margin-inline-start: -0.4em;
+  color: var(--sign-field-required-mark);
+  font-weight: 700;
+}
+
+// Drawn only by hosts that style them (the modern signing page); hidden everywhere else.
+.field-state-tag,
+.field-focus-chip {
+  display: none;
+}
+
+// Editing: the field is required.
+.field-required-mark {
+  position: absolute;
+  top: 0;
+  inset-inline-end: 2px;
+  z-index: 1;
+  color: var(--sign-field-required-mark);
+  font-size: var(--fs-13);
+  font-weight: 700;
+  line-height: 1;
+  pointer-events: none;
+}
+
+// Filled in: a calm check on the field's top end corner, over the signature or the value.
+.field-done-badge {
+  position: absolute;
+  top: -0.6em;
+  right: -0.6em;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 1.2em;
+  height: 1.2em;
+  border-radius: 50%;
+  background: var(--sign-field-done-check-ink);
+  color: var(--sign-field-done-check);
+  pointer-events: none;
+}
+
+// The focused field's edit button takes the corner the done mark sits in.
+:host(:has(.gear)) .field-done-badge {
+  display: none;
+}
+
+:host(.controls-rtl) .field-done-badge {
+  right: auto;
+  left: -0.6em;
+}
+
+.field-box__value,
+.field-input {
+  flex: 1;
+  min-inline-size: 0;
+  color: var(--sign-field-ink);
+  font: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.field-input {
+  padding: 0;
+  border: 0;
+  border-block-end: 1px solid var(--sign-field-line);
+  border-radius: 0;
+  background: transparent;
+  outline: none;
+
+  &::placeholder {
+    color: var(--sign-field-placeholder);
+    font-weight: 400;
+  }
+
+  &:-webkit-autofill,
+  &:-webkit-autofill:hover,
+  &:-webkit-autofill:focus {
+    transition:
+      background-color 0s 600000s,
+      color 0s 600000s;
+    -webkit-text-fill-color: var(--sign-field-ink);
+    caret-color: var(--sign-field-ink);
+  }
+}
+
+.field-input-error {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline-start: 0;
+  z-index: 3;
+  margin-block-start: 4px;
+  padding: 4px 8px;
+  border: 1px solid var(--sign-reject-border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--sign-reject-text);
+  font-size: var(--fs-11);
+  line-height: 1.3;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.field-image,
+.sign-here {
+  position: absolute;
+  max-width: none;
+  user-select: none;
+  pointer-events: none;
+}
+
+// The redesigned signing page's tag: a pill with an arrow at the field, on the side the page layer
+// found free. The classic page keeps the picture tag above, so the pill shows only on the new one.
+.sign-tag {
+  position: absolute;
+  z-index: 3;
+  display: none;
+  align-items: center;
+  block-size: 1.8em;
+  padding-inline: 0.75em;
+  border-radius: 0.5em;
+  white-space: nowrap;
+  font-weight: 700;
+  line-height: 1;
+  pointer-events: none;
+  user-select: none;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inline-size: 0.8em;
+    block-size: 0.8em;
+    background: inherit;
+    transform: rotate(45deg);
+  }
+
+  &--left {
+    inset-inline-end: calc(100% + 0.7em);
+    inset-block-start: 50%;
+    translate: 0 -50%;
+
+    &::after {
+      inset-inline-end: -0.3em;
+      inset-block-start: calc(50% - 0.4em);
+    }
+  }
+
+  &--right {
+    inset-inline-start: calc(100% + 0.7em);
+    inset-block-start: 50%;
+    translate: 0 -50%;
+
+    &::after {
+      inset-inline-start: -0.3em;
+      inset-block-start: calc(50% - 0.4em);
+    }
+  }
+
+  &--top {
+    inset-block-end: calc(100% + 0.7em);
+    inset-inline-start: 50%;
+    translate: -50% 0;
+
+    &::after {
+      inset-block-end: -0.3em;
+      inset-inline-start: calc(50% - 0.4em);
+    }
+  }
+
+  &--bottom {
+    inset-block-start: calc(100% + 0.7em);
+    inset-inline-start: 50%;
+    translate: -50% 0;
+
+    &::after {
+      inset-block-start: -0.3em;
+      inset-inline-start: calc(50% - 0.4em);
+    }
+  }
+}
+
+.sign-tag__text,
+.sign-tag__locked,
+.sign-tag__grace {
+  position: relative;
+  z-index: 1;
+}
+
+// Shown instead of the action while the signer cannot act yet (the host says when).
+.sign-tag__locked,
+.sign-tag__grace {
+  display: none;
+}
+
+// Text fields: each line box is fontSize × 1.13, lines are 1.2 apart, and the first
+// line starts at the field top. A CSS line box of 1.356em centres the glyphs, so the
+// text is pulled up by half the difference, 0.113em.
+.field-text {
+  position: absolute;
+  margin-top: -0.113em;
+  line-height: 1.356;
+  white-space: pre;
+  font-family: 'Times New Roman', serif;
+  user-select: none;
+
+  &.rtl {
+    direction: rtl;
+    unicode-bidi: plaintext;
+  }
+}
+
+.gear {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  padding: 3px;
+  border: 0;
+  border-radius: 2px;
+  cursor: pointer;
+  pointer-events: auto;
+
+  &:hover,
+  &:focus-visible {
+    opacity: 0.7;
+  }
+
+  img,
+  dc-inline-svg,
+  ::ng-deep svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  dc-inline-svg {
+    display: grid;
+    color: var(--white);
+  }
+}
+
+// Edit controls keep a fixed screen size; the resize grip sits 10px inside the bottom-right corner.
+.control {
+  position: absolute;
+  pointer-events: auto;
+  border: 0;
+  padding: 0;
+}
+
+.control-square {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+
+  img {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.control-square:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+// A finger needs a bigger button than a pointer: larger squares, each with a 44px press area.
+@media (pointer: coarse) {
+  .chrome-row {
+    gap: 12px;
+    bottom: calc(100% + 10px + var(--pdf-field-chrome-lift, 0px));
+  }
+
+  :host(.chip-below) .chrome-row {
+    top: calc(100% + 10px);
+  }
+
+  .control-square {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+
+    img {
+      width: 18px;
+      height: 18px;
+    }
+
+    &::before {
+      position: absolute;
+      inset: -7px;
+      content: '';
+    }
+  }
+}
+
+// Round handles on every side and corner (the "circles" resize style).
+.handle {
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  background: var(--surface);
+  border: 2px solid var(--pdf-field-accent, var(--pdf-guide-line));
+  border-radius: 50%;
+  box-shadow: 0 1px 3px var(--shadow-neutral-0-a15);
+  touch-action: none;
+  transition: transform var(--dur-fast) ease;
+
+  &:hover,
+  &:focus-visible {
+    transform: scale(1.25);
+  }
+}
+
+.handle-nw {
+  left: 0;
+  top: 0;
+  cursor: nwse-resize;
+}
+.handle-n {
+  left: 50%;
+  top: 0;
+  cursor: ns-resize;
+}
+.handle-ne {
+  left: 100%;
+  top: 0;
+  cursor: nesw-resize;
+}
+.handle-e {
+  left: 100%;
+  top: 50%;
+  cursor: ew-resize;
+}
+.handle-se {
+  left: 100%;
+  top: 100%;
+  cursor: nwse-resize;
+}
+.handle-s {
+  left: 50%;
+  top: 100%;
+  cursor: ns-resize;
+}
+.handle-sw {
+  left: 0;
+  top: 100%;
+  cursor: nesw-resize;
+}
+.handle-w {
+  left: 0;
+  top: 50%;
+  cursor: ew-resize;
+}
+
+.control-resize {
+  right: 0;
+  bottom: 0;
+  width: 20px;
+  height: 20px;
+  cursor: se-resize;
+
+  svg {
+    position: absolute;
+    left: 0;
+    top: 0;
+  }
+}
+
+// Round turn handle joined to the field by a short stem. It hangs from the edge that faces down the
+// page once turned (`data-side`), so it stays clear of the settings row above the field.
+.rotate-stem {
+  position: absolute;
+  width: 1px;
+  height: 12px;
+  background: var(--pdf-field-accent, var(--pdf-guide-line));
+  pointer-events: none;
+
+  &[data-side='bottom'] {
+    inset-block-start: 100%;
+    inset-inline-start: 50%;
+  }
+  &[data-side='top'] {
+    inset-block-end: 100%;
+    inset-inline-start: 50%;
+  }
+  &[data-side='right'],
+  &[data-side='left'] {
+    inset-block-start: 50%;
+    width: 12px;
+    height: 1px;
+  }
+  &[data-side='right'] {
+    inset-inline-start: 100%;
+  }
+  &[data-side='left'] {
+    inset-inline-end: 100%;
+  }
+}
+
+.control-rotate {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-block-start: -11px;
+  margin-inline-start: -11px;
+
+  &[data-side='bottom'] {
+    inset-block-start: calc(100% + 21px);
+    inset-inline-start: 50%;
+  }
+  &[data-side='top'] {
+    inset-block-start: -21px;
+    inset-inline-start: 50%;
+  }
+  &[data-side='right'] {
+    inset-block-start: 50%;
+    inset-inline-start: calc(100% + 21px);
+  }
+  &[data-side='left'] {
+    inset-block-start: 50%;
+    inset-inline-start: -21px;
+  }
+
+  color: var(--text-strong);
+  background: var(--surface);
+  border: 2px solid var(--pdf-field-accent, var(--pdf-guide-line));
+  border-radius: 50%;
+  box-shadow: 0 1px 3px var(--shadow-neutral-0-a15);
+  cursor: grab;
+  touch-action: none;
+  transition: transform var(--dur-fast) ease;
+
+  &:hover,
+  &:focus-visible {
+    transform: scale(1.15);
+  }
+
+  &:active {
+    cursor: grabbing;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+// "Show my fields" marks every one of them the way pointing at one does: a solid edge in the
+// field's colour and a light tint of it inside, kept until the control is pressed again.
+:host(.approval.field-pulse) {
+  z-index: 2;
+}
+
+:host(.approval.field-pulse) .field-frame {
+  background: color-mix(in srgb, var(--pdf-field-tone, var(--sign-field-pulse)) 10%, transparent);
+}
+
+:host(.approval.field-pulse) .field-box {
+  border-style: solid;
+  border-color: var(--pdf-field-tone, var(--sign-field-pulse));
+  background: color-mix(
+    in srgb,
+    var(--pdf-field-tone, var(--sign-field-pulse)) 12%,
+    var(--sign-field-surface)
+  );
+}
+
+// "Highlight empty fields": a dashed amber edge and tint, so what is still to fill stands apart
+// from the solid mark of "Show my fields". An empty field takes this one when both are on.
+:host(.approval.field-empty-mark) {
+  z-index: 3;
+}
+
+:host(.approval.field-empty-mark) .field-frame {
+  border-radius: 6px;
+  outline: 2px dashed var(--sign-field-empty-mark);
+  outline-offset: 2px;
+  background: var(--sign-field-empty-mark-surface);
+}
+
+:host(.approval.field-empty-mark) .field-box {
+  border-style: dashed;
+  border-color: var(--sign-field-empty-mark);
+  background: var(--sign-field-empty-mark-surface);
+}
+
+// The sender's review before sending: "Highlight all fields" rings every field in its recipient's
+// colour; "Highlight empty required fields" puts the dashed amber mark on required fields with no
+// value. Outline and tint only, so placing and resizing are unchanged.
+:host(.field-review),
+:host(.field-review-empty) {
+  z-index: 2;
+}
+
+:host(.field-review) .field-frame {
+  border-radius: 6px;
+  outline: 2px solid var(--pdf-field-accent, var(--sign-field-pulse));
+  outline-offset: 2px;
+  background: color-mix(in srgb, var(--pdf-field-accent, var(--sign-field-pulse)) 10%, transparent);
+}
+
+:host(.field-review-empty) .field-frame {
+  border-radius: 6px;
+  outline: 2px dashed var(--sign-field-empty-mark);
+  outline-offset: 2px;
+  background: var(--sign-field-empty-mark-surface);
+}
+
+// Pointing at one of the signer's own fields outlines it exactly as "Show my fields" does, without
+// the pulse, so both read as the same mark.
+@media (hover: hover) {
+  :host(.approval.interactive:hover) .field-frame {
+    border-radius: 6px;
+    outline: 2px solid var(--pdf-field-tone, var(--sign-field-pulse));
+    outline-offset: 1px;
+    background: color-mix(in srgb, var(--pdf-field-tone, var(--sign-field-pulse)) 10%, transparent);
+    cursor: pointer;
+  }
+
+  // The field's own box takes the same colour on its edge and a light tint of it inside.
+  :host(.approval.interactive:hover) .field-box {
+    border-style: solid;
+    border-color: var(--pdf-field-tone, var(--sign-field-pulse));
+    background: color-mix(
+      in srgb,
+      var(--pdf-field-tone, var(--sign-field-pulse)) 12%,
+      var(--sign-field-surface)
+    );
+  }
+}
+
+// High-contrast themes keep their own marking colours; a field or branding colour could be unreadable there.
+:host-context(html[data-contrast]:not([data-contrast='off']):not([data-contrast='none'])) {
+  --pdf-field-tone: initial !important;
+}
+
+:host(.approval.interactive) {
+  z-index: 2;
+}
+
+:host(.field-picked) {
+  z-index: 1;
+  outline: none;
+}
+
+:host(.field-picked:focus-visible) .field-frame {
+  outline: 2px solid var(--sign-field-focus-ring);
+  outline-offset: 3px;
+}
+
+:host(.field-arranging) {
+  z-index: 2;
+  transition: none;
+}
+
+:host(.field-arranging) .field-frame {
+  opacity: 0.85;
+}
+
+// The image of a filled signature, initials or stamp always draws over the field's own box.
+.field-box--image ~ .field-image {
+  z-index: 1;
+  object-fit: contain;
+}
+
+.field-done-badge {
+  z-index: 2;
+}
+
+.arrange-bar {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  z-index: 3;
+  display: flex;
+  gap: 4px;
+  pointer-events: auto;
+}
+
+:host(.controls-rtl) .arrange-bar {
+  direction: rtl;
+}
+
+.arrange-bar--end {
+  right: 0;
+  left: auto;
+}
+
+.arrange-bar__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-raised);
+  color: var(--text-strong);
+  font: inherit;
+  font-size: var(--fs-12);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  @media (pointer: coarse) {
+    min-height: 44px;
+    padding: 0 14px;
+  }
+}
+
+// A finger needs more than the drawn dot: each handle takes a 32px press.
+@media (pointer: coarse) {
+  :host(.field-resizable) .handle::before {
+    position: absolute;
+    inset: calc(50% - 16px);
+    content: '';
+  }
+}
+
+// Signing: the grip under a field its signer may move. A finger moves the field from here only,
+// so a swipe that starts on the field itself still scrolls the document.
+.move-grip {
+  top: 100%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-left: -12px;
+  color: var(--text-strong);
+  background: var(--surface);
+  border: 2px solid var(--pdf-field-tone, var(--pdf-guide-line));
+  border-radius: 50%;
+  box-shadow: 0 1px 3px var(--shadow-neutral-0-a15);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+
+  @media (pointer: coarse) {
+    width: 32px;
+    height: 32px;
+    margin-left: -16px;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :host(:not(:hover):not(:focus-visible):not(.field-focused):not(.field-picked)) .move-grip {
+    opacity: 0;
+    pointer-events: none;
+  }
+}

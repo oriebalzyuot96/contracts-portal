@@ -1,0 +1,13 @@
+<dc-wce-dropdown [label]="'WORD_EDITOR_PAGE_FILL' | translate" testId="page-fill-kind" [options]="options" [value]="kind()" (changed)="setKind($event)" />
+@if (kind() === 'gradient') {
+  <div class="wce-row">
+    <dc-wce-color-field [label]="'WORD_EDITOR_PAGE_FILL_SECOND' | translate" testId="page-fill-color2" [value]="'#' + color2()" (changed)="setColor2($event)" />
+    <dc-wce-text-field type="number" dir="ltr" inputMode="numeric" [min]="0" [max]="359" [step]="15" [caption]="'WORD_EDITOR_PAGE_FILL_ANGLE' | translate" [label]="'WORD_EDITOR_PAGE_FILL_ANGLE' | translate" testId="page-fill-angle" [value]="angle()" (committed)="setAngle($event)" />
+  </div>
+}
+@if (kind() === 'picture') {
+  <div class="wce-row">
+    <dc-wce-button size="sm" testId="page-fill-choose" (click)="choose()">{{ 'WORD_EDITOR_PAGE_FILL_CHOOSE' | translate }}</dc-wce-button>
+    <dc-wce-checkbox testId="page-fill-tile" [checked]="tile()" (checkedChange)="setTile($event)">{{ 'WORD_EDITOR_PAGE_FILL_TILE' | translate }}</dc-wce-checkbox>
+  </div>
+}

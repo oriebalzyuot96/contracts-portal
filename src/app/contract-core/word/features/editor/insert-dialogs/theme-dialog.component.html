@@ -1,0 +1,113 @@
+<dc-wce-dialog [heading]="'WORD_EDITOR_THEME_TITLE' | translate" [closeLabel]="'WORD_EDITOR_CLOSE' | translate" testId="theme-dialog" [width]="720" (closed)="closed.emit()">
+  <dc-wce-segmented [label]="'WORD_EDITOR_THEME_TITLE' | translate" [options]="tabs" [value]="tab()" (changed)="tab.set($event)" />
+  <div class="wce-theme-layout">
+    <div class="wce-theme-main">
+      @switch (tab()) {
+        @case ('themes') {
+          <div class="wce-theme-gallery" role="radiogroup" [attr.aria-label]="'WORD_EDITOR_THEME_TAB_THEMES' | translate">
+            @for (t of themes; track t.theme.name) {
+              <button type="button" class="wce-theme-card" role="radio" [attr.aria-checked]="theme() === t.theme.name" [attr.data-testid]="'theme-whole-' + t.theme.name" (click)="chooseTheme(t.theme)">
+                <span class="wce-theme-card-face" aria-hidden="true" [style.background]="t.theme.colors.colors.lt1" [style.color]="t.theme.colors.colors.dk1">
+                  <span class="wce-theme-card-title" dir="ltr" [style.font-family]="t.theme.fonts.majorLatin + ', ' + t.theme.fonts.majorCs" [style.color]="t.theme.colors.colors.accent1">{{ sample.short }}</span>
+                  <span class="wce-theme-swatches">
+                    @for (hex of t.accents; track $index) { <span class="wce-theme-swatch" [style.background]="hex"></span> }
+                  </span>
+                </span>
+                <span class="wce-theme-card-name">{{ t.key | translate }}</span>
+              </button>
+            }
+          </div>
+        }
+        @case ('colors') {
+          <div class="wce-theme-list" role="radiogroup" [attr.aria-label]="'WORD_EDITOR_THEME_COLORS' | translate">
+            @for (c of colorSchemes(); track c.scheme.name) {
+              <div class="wce-theme-row">
+                <button type="button" class="wce-theme-choice" role="radio" [attr.aria-checked]="color().name === c.scheme.name" [attr.data-testid]="'theme-color-' + c.scheme.name" (click)="chooseColor(c.scheme)">
+                  <span class="wce-theme-swatches" aria-hidden="true">
+                    @for (hex of c.accents; track $index) { <span class="wce-theme-swatch" [style.background]="hex"></span> }
+                  </span>
+                  <span class="wce-theme-name">{{ c.scheme.name }}</span>
+                </button>
+                @if (c.mine) {
+                  <dc-wce-icon-button icon="trash" size="sm" [label]="'WORD_EDITOR_THEME_REMOVE_SCHEME' | translate: { name: c.scheme.name }" [testId]="'theme-color-remove-' + c.scheme.name" (click)="removeColors(c.scheme.name)" />
+                }
+              </div>
+            }
+          </div>
+          @if (colorDraft(); as draft) {
+            <section class="wce-group wce-theme-editor" aria-labelledby="theme-custom-colors" data-testid="theme-color-editor">
+              <h3 id="theme-custom-colors">{{ 'WORD_EDITOR_THEME_CUSTOM_COLORS' | translate }}</h3>
+              <dc-wce-text-field [caption]="'WORD_EDITOR_THEME_SCHEME_NAME' | translate" [label]="'WORD_EDITOR_THEME_SCHEME_NAME' | translate" testId="theme-color-name" [maxLength]="60" [invalid]="!colorNameOk()" [value]="draft.name" (valueChange)="nameColors($event)" />
+              <div class="wce-theme-slots">
+                @for (s of slots; track s.slot) {
+                  <dc-wce-color-field [label]="s.key | translate" [testId]="'theme-slot-' + s.slot" [value]="draft.colors[s.slot]" (changed)="setSlot(s.slot, $event)" />
+                }
+              </div>
+              <div class="wce-row">
+                <dc-wce-button size="sm" testId="theme-color-discard" (click)="colorDraft.set(null)">{{ 'WORD_EDITOR_CANCEL' | translate }}</dc-wce-button>
+                <dc-wce-button size="sm" variant="primary" testId="theme-color-save" [disabled]="!colorNameOk()" (click)="saveColors()">{{ 'WORD_EDITOR_THEME_SAVE_SCHEME' | translate }}</dc-wce-button>
+              </div>
+            </section>
+          } @else {
+            <dc-wce-button size="sm" icon="palette" testId="theme-customize-colors" (click)="customizeColors()">{{ 'WORD_EDITOR_THEME_CUSTOM_COLORS' | translate }}</dc-wce-button>
+          }
+        }
+        @case ('fonts') {
+          <div class="wce-theme-list" role="radiogroup" [attr.aria-label]="'WORD_EDITOR_THEME_FONTS' | translate">
+            @for (f of fontSchemes(); track f.scheme.name) {
+              <div class="wce-theme-row">
+                <button type="button" class="wce-theme-choice" role="radio" [attr.aria-checked]="font().name === f.scheme.name" [attr.data-testid]="'theme-font-' + f.scheme.name" (click)="chooseFont(f.scheme)">
+                  <span class="wce-theme-name">{{ f.scheme.name }}</span>
+                  <span class="wce-theme-sample" dir="ltr" [style.font-family]="f.scheme.majorLatin">{{ f.scheme.majorLatin }}</span>
+                  <span class="wce-theme-sample" dir="ltr" [style.font-family]="f.scheme.minorLatin">{{ f.scheme.minorLatin }}</span>
+                  <span class="wce-theme-sample" dir="rtl" lang="ar" [style.font-family]="f.scheme.majorCs">{{ sample.titleArabic }}</span>
+                </button>
+                @if (f.mine) {
+                  <dc-wce-icon-button icon="trash" size="sm" [label]="'WORD_EDITOR_THEME_REMOVE_SCHEME' | translate: { name: f.scheme.name }" [testId]="'theme-font-remove-' + f.scheme.name" (click)="removeFonts(f.scheme.name)" />
+                }
+              </div>
+            }
+          </div>
+          @if (fontDraft(); as draft) {
+            <section class="wce-group wce-theme-editor" aria-labelledby="theme-custom-fonts" data-testid="theme-font-editor">
+              <h3 id="theme-custom-fonts">{{ 'WORD_EDITOR_THEME_CUSTOM_FONTS' | translate }}</h3>
+              <dc-wce-text-field [caption]="'WORD_EDITOR_THEME_SCHEME_NAME' | translate" [label]="'WORD_EDITOR_THEME_SCHEME_NAME' | translate" testId="theme-font-name" [maxLength]="60" [invalid]="!fontNameOk()" [value]="draft.name" (valueChange)="nameFonts($event)" />
+              <div class="wce-theme-faces">
+                @for (p of fontParts; track p.part) {
+                  <label class="wce-theme-face">
+                    <span class="wce-field-name">{{ p.key | translate }}</span>
+                    <dc-wce-dropdown [label]="p.key | translate" [testId]="'theme-face-' + p.part" [options]="fonts()" [value]="draft[p.part]" [placeholder]="draft[p.part]" (changed)="setFontPart(p.part, $event)" />
+                  </label>
+                }
+              </div>
+              <div class="wce-row">
+                <dc-wce-button size="sm" testId="theme-font-discard" (click)="fontDraft.set(null)">{{ 'WORD_EDITOR_CANCEL' | translate }}</dc-wce-button>
+                <dc-wce-button size="sm" variant="primary" testId="theme-font-save" [disabled]="!fontNameOk()" (click)="saveFonts()">{{ 'WORD_EDITOR_THEME_SAVE_SCHEME' | translate }}</dc-wce-button>
+              </div>
+            </section>
+          } @else {
+            <dc-wce-button size="sm" testId="theme-customize-fonts" (click)="customizeFonts()">{{ 'WORD_EDITOR_THEME_CUSTOM_FONTS' | translate }}</dc-wce-button>
+          }
+        }
+      }
+    </div>
+    <aside class="wce-theme-preview" data-testid="theme-preview" [attr.aria-label]="'WORD_EDITOR_THEME_PREVIEW' | translate"
+      [style.background]="shownColors().colors.lt1" [style.color]="shownColors().colors.dk1">
+      <p class="wce-theme-preview-title" dir="ltr" data-testid="theme-preview-title" [style.font-family]="shownFonts().majorLatin" [style.color]="shownColors().colors.accent1">{{ sample.titleLatin }}</p>
+      <p class="wce-theme-preview-body" dir="ltr" [style.font-family]="shownFonts().minorLatin">{{ sample.bodyLatin }}</p>
+      <p class="wce-theme-preview-title" dir="rtl" lang="ar" [style.font-family]="shownFonts().majorCs" [style.color]="shownColors().colors.dk2">{{ sample.titleArabic }}</p>
+      <p class="wce-theme-preview-body" dir="rtl" lang="ar" [style.font-family]="shownFonts().minorCs">{{ sample.bodyArabic }} <span [style.color]="shownColors().colors.hlink">{{ 'WORD_EDITOR_THEME_SLOT_HLINK' | translate }}</span></p>
+      <span class="wce-theme-swatches" aria-hidden="true">
+        @for (hex of shownAccents(); track $index) {
+          <span class="wce-theme-swatch" [style.background]="hex"></span>
+        }
+      </span>
+    </aside>
+  </div>
+  <p class="wce-hint">{{ 'WORD_EDITOR_THEME_HINT' | translate }}</p>
+
+  <div dialog-footer class="wce-foot">
+    <dc-wce-button testId="theme-cancel" (click)="closed.emit()">{{ 'WORD_EDITOR_CANCEL' | translate }}</dc-wce-button>
+    <dc-wce-button variant="primary" testId="theme-apply" [disabled]="!changed()" (click)="apply()">{{ 'WORD_EDITOR_APPLY' | translate }}</dc-wce-button>
+  </div>
+</dc-wce-dialog>

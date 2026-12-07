@@ -1,0 +1,227 @@
+// Third-party widgets that paint with fixed colours. Bootstrap reads its --bs-* variables (and its
+// own dark mode through data-bs-theme, set beside data-theme); the rest are mapped onto role tokens.
+
+:root,
+[data-bs-theme='dark'] {
+  --bs-body-bg: var(--surface-page);
+  --bs-body-color: var(--text-primary);
+  --bs-emphasis-color: var(--text-strong);
+  --bs-secondary-color: var(--text-secondary);
+  --bs-tertiary-color: var(--text-muted);
+  --bs-border-color: var(--border);
+  --bs-border-color-translucent: var(--border);
+  --bs-secondary-bg: var(--surface-raised);
+  --bs-tertiary-bg: var(--surface-hover);
+  --bs-link-color: var(--link);
+  --bs-link-hover-color: var(--link);
+  --bs-heading-color: inherit;
+}
+
+html .tooltip {
+  --bs-tooltip-bg: var(--tooltip-surface);
+  --bs-tooltip-color: var(--on-fill);
+}
+
+html:is([data-theme='dark'], [data-contrast='yellow']) {
+  // Bootstrap utilities that set fixed colours with !important.
+  .bg-light,
+  .bg-white,
+  .bg-body,
+  .bg-body-tertiary,
+  .table-light {
+    background-color: var(--surface-raised) !important;
+    --bs-table-bg: var(--surface-raised);
+    color: var(--text-primary);
+  }
+
+  .bg-body-secondary {
+    background-color: var(--surface-hover) !important;
+  }
+
+  .text-dark,
+  .text-black,
+  .text-body,
+  .link-dark {
+    color: var(--text-primary) !important;
+  }
+
+  .text-muted,
+  .text-secondary,
+  .text-black-50 {
+    color: var(--text-muted) !important;
+  }
+
+  .btn-light {
+    --bs-btn-bg: var(--surface-raised);
+    --bs-btn-color: var(--text-primary);
+    --bs-btn-border-color: var(--border);
+    --bs-btn-hover-bg: var(--surface-hover);
+    --bs-btn-hover-color: var(--text-strong);
+  }
+
+  .card,
+  .modal-content,
+  .dropdown-menu,
+  .popover,
+  .list-group-item,
+  .offcanvas,
+  .accordion-item,
+  .accordion-button {
+    --bs-card-bg: var(--surface);
+    --bs-modal-bg: var(--surface-raised);
+    --bs-dropdown-bg: var(--surface-raised);
+    --bs-dropdown-link-color: var(--text-primary);
+    --bs-dropdown-link-hover-bg: var(--surface-hover);
+    --bs-popover-bg: var(--surface-raised);
+    --bs-list-group-bg: var(--surface);
+    --bs-offcanvas-bg: var(--surface-raised);
+    --bs-accordion-bg: var(--surface);
+    --bs-accordion-active-bg: var(--surface-hover);
+    color: var(--text-primary);
+  }
+
+  .table {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--text-primary);
+    --bs-table-striped-bg: var(--surface-hover);
+    --bs-table-hover-bg: var(--surface-hover);
+    --bs-table-border-color: var(--border);
+  }
+
+  .form-control,
+  .form-select,
+  .input-group-text {
+    background-color: var(--surface);
+    color: var(--text-primary);
+    border-color: var(--border-strong);
+
+    &::placeholder {
+      color: var(--placeholder-color);
+    }
+
+    &:disabled,
+    &[readonly] {
+      background-color: var(--surface-hover);
+    }
+  }
+
+  // ng-select default theme
+  .ng-select {
+    .ng-select-container {
+      background-color: var(--surface);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    &.ng-select-disabled > .ng-select-container {
+      background-color: var(--surface-hover);
+    }
+
+    .ng-arrow-wrapper .ng-arrow {
+      border-top-color: var(--text-muted);
+    }
+
+    &.ng-select-multiple .ng-select-container .ng-value-container .ng-value {
+      background-color: var(--surface-hover);
+      color: var(--text-primary);
+    }
+  }
+
+  .ng-dropdown-panel {
+    background-color: var(--surface-raised);
+    border-color: var(--border);
+
+    .ng-dropdown-panel-items .ng-option {
+      background-color: var(--surface-raised);
+      color: var(--text-primary);
+
+      &.ng-option-marked {
+        background-color: var(--surface-hover);
+        color: var(--text-strong);
+      }
+
+      &.ng-option-selected {
+        background-color: var(--surface-hover);
+        color: var(--brand-text);
+      }
+
+      &.ng-option-disabled {
+        color: var(--text-muted);
+      }
+    }
+
+    .ng-dropdown-header,
+    .ng-dropdown-footer,
+    .ng-dropdown-panel-items .ng-optgroup {
+      background-color: var(--surface-raised);
+      border-color: var(--border);
+      color: var(--text-secondary);
+    }
+  }
+
+  // ng-bootstrap datepicker
+  .ngb-dp-header,
+  .ngb-dp-week,
+  .ngb-dp-weekdays,
+  .ngb-dp-month-name,
+  ngb-datepicker {
+    background-color: var(--surface-raised) !important;
+    color: var(--text-primary);
+  }
+
+  .ngb-dp-day .btn-light {
+    color: var(--text-primary);
+    background-color: transparent;
+
+    &:hover {
+      background-color: var(--surface-hover);
+    }
+  }
+
+  .ngb-dp-weekday {
+    color: var(--text-secondary) !important;
+  }
+
+  .mat-mdc-dialog-surface,
+  .mat-mdc-menu-panel,
+  .mat-mdc-select-panel,
+  .mat-mdc-autocomplete-panel,
+  .mat-datepicker-content,
+  .mat-bottom-sheet-container {
+    background-color: var(--surface-raised);
+    color: var(--text-primary);
+  }
+
+  // ngx-skeleton-loader
+  .skeleton-loader {
+    --ngx-skeleton-loader-base-color: var(--skeleton-bar-end);
+    --ngx-skeleton-loader-light-mode-color: var(--skeleton-bar-start);
+  }
+
+  // ngx-colors picker panel
+  ngx-colors-panel .opened {
+    background: var(--surface-raised);
+    color: var(--text-primary);
+    box-shadow: var(--shadow-dropdown-lg);
+
+    input {
+      background: var(--surface);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+  }
+}
+
+// The row action dots are a single-colour background image; paint them with the text colour so
+// they read in every theme and contrast mode.
+html .dots-table {
+  background-image: none !important;
+  background-color: var(--text-secondary);
+  -webkit-mask: url('/assets/images/icons/dots.svg') center / contain no-repeat;
+  mask: url('/assets/images/icons/dots.svg') center / contain no-repeat;
+}
+
+// ng-select greys out its "no results" and disabled options at #ccc (1.6:1 on white).
+.ng-dropdown-panel .ng-dropdown-panel-items .ng-option.ng-option-disabled {
+  color: var(--text-muted);
+}

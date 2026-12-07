@@ -1,0 +1,14 @@
+:host { display: contents; }
+.wce-dp { display: flex; flex-direction: column; min-height: 100%; }
+.wce-dp-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 16px 8px; }
+.wce-dp-head h2 { display: flex; align-items: center; gap: 8px; font-size: var(--fs-16); }
+.wce-dp-groups { display: grid; padding: 0 16px; }
+section { display: grid; gap: 10px; padding-block: 12px; border-block-end: 1px solid var(--wce-line); }
+section:last-child { border-block-end: 0; }
+h3 { display: flex; align-items: center; gap: 6px; font-size: var(--fs-13); color: var(--wce-ink); }
+.wce-dp-hint { margin: 0; color: var(--wce-muted); font-size: var(--fs-12); }
+.wce-dp-switches { display: grid; gap: 8px; }
+.wce-dp-foot { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: auto; padding: 14px 16px 18px; border-block-start: 1px solid var(--wce-line); background: var(--wce-panel); }
+/* In a phone sheet the sheet gives the side padding. */
+.wce-dp-in-sheet { margin-inline: -14px; }
+.wce-dp-in-sheet .wce-dp-head { padding-block-start: 2px; }

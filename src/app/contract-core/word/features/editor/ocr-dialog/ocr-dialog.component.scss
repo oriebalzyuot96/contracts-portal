@@ -1,0 +1,75 @@
+.wce-ocr { display: grid; gap: 14px; }
+.wce-ocr-hint { margin: 0; color: var(--wce-muted); font-size: var(--fs-12-5); line-height: 1.55; }
+.wce-ocr-pick { justify-self: start; }
+.wce-ocr-file {
+  display: flex;
+  align-items: center;
+  padding: 12px 14px;
+  border: 1px solid var(--wce-line);
+  border-radius: 14px;
+  background: color-mix(in oklab, var(--wce-chip) 45%, var(--wce-panel));
+}
+.wce-ocr-name { min-width: 0; overflow-wrap: anywhere; font-weight: 700; font-size: var(--fs-13); color: var(--wce-ink); }
+.wce-ocr-status { display: grid; gap: 8px; color: var(--wce-ink); font-size: var(--fs-12-5); }
+.wce-ocr-bar { overflow: hidden; block-size: 8px; border-radius: 999px; background: var(--wce-chip); }
+.wce-ocr-fill { display: block; block-size: 100%; border-radius: inherit; background: var(--wce-accent); transition: inline-size var(--dur-fast); }
+.wce-ocr-error {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in oklab, var(--wce-danger) 40%, var(--wce-line));
+  border-inline-start-width: 4px;
+  border-radius: 12px;
+  background: color-mix(in oklab, var(--wce-danger) 10%, var(--wce-panel));
+  color: var(--wce-danger);
+  font-size: var(--fs-12-5);
+}
+.wce-foot { display: flex; flex: 1; align-items: center; flex-wrap: wrap; gap: 10px; }
+.wce-ocr-doubt { margin: 0; color: var(--wce-muted); font-size: var(--fs-12-5); line-height: 1.5; }
+.wce-ocr-regions { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; max-block-size: 40vh; overflow: auto; }
+.wce-ocr-region { display: grid; gap: 4px; padding: 8px 10px; border: 1px solid var(--wce-line); border-radius: 12px; background: color-mix(in oklab, var(--wce-chip) 35%, var(--wce-panel)); }
+.wce-ocr-kind { font-weight: 700; margin-inline-end: 8px; color: var(--wce-ink); }
+.wce-ocr-summary { color: var(--wce-muted); font-size: var(--fs-12); overflow-wrap: anywhere; }
+.wce-ocr-drop {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border: 1.5px dashed var(--wce-line);
+  border-radius: 16px;
+  background: color-mix(in oklab, var(--wce-chip) 30%, var(--wce-panel));
+  transition: border-color var(--dur-fast), background var(--dur-fast);
+}
+.wce-ocr-drop.wce-is-dragging {
+  border-color: var(--wce-accent);
+  background: color-mix(in oklab, var(--wce-accent) 10%, var(--wce-panel));
+}
+.wce-ocr-pick-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.wce-ocr-paste {
+  min-block-size: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--wce-line);
+  border-radius: 12px;
+  background: var(--wce-panel);
+  color: var(--wce-muted);
+  font-size: var(--fs-12-5);
+  line-height: 1.5;
+  cursor: text;
+  caret-color: transparent;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.wce-ocr-paste:empty::before { content: attr(data-placeholder); }
+.wce-ocr-paste:focus-visible { outline: 2px solid var(--wce-accent); outline-offset: 2px; }
+.wce-ocr-file { gap: 12px; }
+.wce-ocr-thumb {
+  flex: none;
+  inline-size: 56px;
+  block-size: 56px;
+  object-fit: cover;
+  border: 1px solid var(--wce-line);
+  border-radius: 10px;
+  background: var(--wce-panel);
+}
+.wce-ocr-fields { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; max-block-size: 30vh; overflow: auto; }
+.wce-ocr-field { display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: 8px; padding: 6px 10px; border: 1px solid var(--wce-line); border-radius: 12px; background: color-mix(in oklab, var(--wce-chip) 35%, var(--wce-panel)); }
+.wce-ocr-field.wce-is-invalid { border-color: var(--wce-danger); }
+.wce-ocr-value { color: var(--wce-ink); font-size: var(--fs-13); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }

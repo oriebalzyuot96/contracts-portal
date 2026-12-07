@@ -1,0 +1,5 @@
+<label class="wce-switch">
+  <input type="checkbox" role="switch" [checked]="checked()" [disabled]="disabled()" [attr.data-testid]="testId()" (change)="checkedChange.emit(read($event))" />
+  <span class="wce-track" aria-hidden="true"></span>
+  <span class="wce-text"><ng-content />@if (hint(); as h) { <small>{{ h }}</small> }</span>
+</label>

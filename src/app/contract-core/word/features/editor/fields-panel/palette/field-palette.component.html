@@ -1,0 +1,52 @@
+<h3 class="wce-overline">{{ 'WORD_EDITOR_RECIPIENTS' | translate }}</h3>
+<ul class="wce-signers wce-plain-list" role="radiogroup" [attr.aria-label]="'WORD_EDITOR_RECIPIENTS' | translate">
+  @for (s of signers(); track s.id; let i = $index) {
+    <li class="wce-signer" [class.wce-on]="s.id === activeId()" [style.--signer]="s.color">
+      <dc-wce-button class="wce-who" variant="plain" role="radio" [checked]="s.id === activeId()" [label]="s.name" [title]="'WORD_EDITOR_RECIPIENTS_HINT' | translate"
+        [testId]="'signer-' + i" (click)="pick(s)" (pointerdown)="startSignerDrag($event, s)">
+        <dc-wce-avatar [name]="s.name" [color]="s.color" />
+      </dc-wce-button>
+      @if (fixedRecipients()) {
+        <span class="wce-name wce-name-fixed" [attr.data-testid]="'signer-name-' + i">{{ s.name }}</span>
+      } @else {
+        <dc-wce-text-field class="wce-name" [value]="s.name" [label]="'WORD_EDITOR_RECIPIENT_NAME' | translate" [testId]="'signer-name-' + i" (committed)="rename(s, $event)" />
+        <dc-wce-icon-button size="sm" icon="x" [iconSize]="15" [label]="'WORD_EDITOR_REMOVE_RECIPIENT' | translate: { name: s.name }" [testId]="'signer-remove-' + i"
+          [disabled]="signers().length < 2" (click)="remove(s)" />
+      }
+    </li>
+  }
+</ul>
+@if (fixedRecipients()) {
+  <p class="wce-hint" data-testid="recipients-from-form">{{ 'WORD_EDITOR_RECIPIENTS_FROM_FORM' | translate }}</p>
+} @else {
+  <div class="wce-add-signer">
+    <dc-wce-text-field [value]="draft()" [label]="'WORD_EDITOR_NEW_RECIPIENT' | translate" [placeholder]="'WORD_EDITOR_NEW_RECIPIENT' | translate" testId="new-signer" (valueChange)="draft.set($event)" (entered)="addSigner()" />
+    <dc-wce-icon-button icon="plus" [label]="'WORD_EDITOR_ADD_RECIPIENT' | translate" testId="add-signer" (click)="addSigner()" />
+  </div>
+}
+<p class="wce-hint">{{ 'WORD_EDITOR_RECIPIENTS_HINT' | translate }}</p>
+
+<dc-wce-button class="wce-detect" variant="plain" testId="detect" (click)="detect()">
+  <dc-wce-icon name="sparkles" [size]="17" />
+  <span class="wce-detect-text"><b>{{ 'WORD_EDITOR_DETECT_FIELDS' | translate }}</b><small>{{ 'WORD_EDITOR_DETECT_HINT' | translate }}</small></span>
+</dc-wce-button>
+@if (detected(); as n) {
+  <p class="wce-hint" role="status" data-testid="detected">{{ 'WORD_EDITOR_DETECTED' | translate: { n } }}</p>
+} @else if (detected() === 0) {
+  <p class="wce-hint" role="status" data-testid="detected">{{ 'WORD_EDITOR_DETECT_NONE' | translate }}</p>
+}
+<p class="wce-hint">{{ 'WORD_EDITOR_PALETTE_HINT' | translate }}</p>
+
+@for (g of groups; track g.id) {
+  <h3 class="wce-overline wce-group-title">{{ g.id | fieldGroup }}</h3>
+  <div class="wce-items">
+    @for (type of g.types; track type) {
+      <dc-wce-button class="wce-item" variant="plain" [style.--signer]="signerColor()" [label]="type | fieldType"
+        [testId]="type === 'Signature' ? 'add-signature' : 'field-type-' + type"
+        (pointerdown)="startDrag($event, type)" (keydown.enter)="keyAdd($event, type)" (keydown.space)="keyAdd($event, type)">
+        <span class="wce-ico"><dc-wce-icon [name]="icons[type]" [size]="17" /></span>
+        <span class="wce-lbl">{{ type | fieldType }}</span>
+      </dc-wce-button>
+    }
+  </div>
+}

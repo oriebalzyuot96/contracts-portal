@@ -1,0 +1,106 @@
+@use '../../shared/pdf-motion' as motion;
+@use '../text-toolbar/pdf-tool-ui' as ui;
+
+:host {
+  --pdf-ribbon-btn: 30px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 8;
+  display: block;
+  max-width: calc(100% - 16px);
+  visibility: hidden;
+  pointer-events: none;
+}
+:host(.fb-placed) {
+  visibility: visible;
+}
+:host(.fb-mobile) {
+  --pdf-ribbon-btn: 40px;
+  position: fixed;
+  top: auto;
+  inset-inline: 8px;
+  bottom: var(--fb-bottom, 8px);
+  z-index: 1000;
+  max-width: none;
+  visibility: visible;
+}
+
+.fb {
+  display: grid;
+  gap: 4px;
+  max-width: 100%;
+  padding: 4px;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px var(--pdf-ribbon-shadow);
+  pointer-events: auto;
+  @include motion.popover-in(bottom center);
+}
+:host(.fb-below) .fb {
+  transform-origin: top center;
+}
+.fb-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.fb-row::-webkit-scrollbar {
+  display: none;
+}
+.fb-extra {
+  flex-wrap: wrap;
+  padding-block-start: 4px;
+  border-block-start: 1px solid var(--border);
+}
+:host(.fb-mobile) .fb-extra {
+  flex-wrap: nowrap;
+}
+.fb-group,
+.fb-size {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 2px;
+}
+.fb-caption {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding-inline: 6px 8px;
+  font-size: var(--fs-12);
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--pdf-ribbon-chip-text);
+  background: var(--pdf-ribbon-chip-surface);
+  border-radius: 999px;
+}
+.fb-caption mat-icon {
+  width: 16px;
+  height: 16px;
+  font-size: var(--fs-16);
+}
+:host(.fb-mobile) .fb-caption {
+  padding-inline: 6px;
+}
+:host(.fb-mobile) .fb-caption-name {
+  display: none;
+}
+.fb-sep {
+  flex-shrink: 0;
+  width: 1px;
+  height: 20px;
+  margin-inline: 3px;
+  background: var(--border);
+}
+
+@include ui.buttons;
+
+.tt-flip-v {
+  transform: rotate(90deg);
+}

@@ -1,0 +1,12 @@
+<div class="wce-swatches" role="radiogroup" [attr.aria-label]="label()">
+  @for (o of options(); track o.value; let i = $index) {
+    <button #sw type="button" role="radio" class="wce-swatch" [style.--wce-swatch]="o.color" [attr.aria-checked]="o.value === value()" [attr.tabindex]="tabStop(o, i)"
+      [attr.aria-label]="o.label" [attr.title]="o.label" [attr.data-testid]="o.testId ?? null" [attr.aria-haspopup]="isPicker(o) ? 'dialog' : null"
+      [attr.aria-expanded]="isPicker(o) ? !!pickerAnchor() : null" (click)="choose(o, sw)" (keydown)="onKey($event, i)">
+      @if (o.value === value()) { <dc-wce-icon name="check" [size]="14" /> } @else if (isPicker(o)) { <dc-wce-icon name="palette" [size]="14" /> }
+    </button>
+  }
+</div>
+@if (pickerAnchor(); as anchor) {
+  <dc-wce-color-popover [anchor]="anchor" [label]="label()" [value]="pickerValue()" (picked)="pick($event)" (closed)="closePicker()" />
+}

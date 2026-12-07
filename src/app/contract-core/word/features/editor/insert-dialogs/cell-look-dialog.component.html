@@ -1,0 +1,30 @@
+<dc-wce-dialog [heading]="'WORD_EDITOR_CELL_LOOK_TITLE' | translate" [closeLabel]="'WORD_EDITOR_CLOSE' | translate" testId="cell-look-dialog" [width]="460" (closed)="closed.emit()">
+  <section class="wce-group" aria-labelledby="cell-borders">
+    <h3 id="cell-borders">{{ 'WORD_EDITOR_CELL_BORDERS' | translate }}</h3>
+    <div class="wce-grid2">
+      @for (c of sideChoices; track c.side) {
+        <dc-wce-checkbox [testId]="'cell-side-' + c.side" [checked]="sides().includes(c.side)" (checkedChange)="toggleSide(c.side, $event)">{{ c.key | translate }}</dc-wce-checkbox>
+      }
+    </div>
+    @if (sides().length) {
+      <dc-wce-dropdown [label]="'WORD_EDITOR_CELL_LINE' | translate" testId="cell-line" [options]="lineOptions" [value]="line()" (changed)="line.set($event)" />
+      <div class="wce-grid2">
+        <dc-wce-text-field type="number" dir="ltr" inputMode="decimal" [min]="0.25" [max]="6" [step]="0.25" [caption]="'WORD_EDITOR_CELL_WIDTH' | translate" [label]="'WORD_EDITOR_CELL_WIDTH' | translate" testId="cell-width" [value]="width()" (committed)="setWidth($event)" />
+        <dc-wce-color-field [label]="'WORD_EDITOR_CELL_COLOR' | translate" testId="cell-color" [value]="color()" (changed)="color.set($event.toUpperCase())" />
+      </div>
+    }
+  </section>
+  <section class="wce-group" aria-labelledby="cell-shading">
+    <h3 id="cell-shading">{{ 'WORD_EDITOR_CELL_SHADING' | translate }}</h3>
+    <dc-wce-checkbox testId="cell-shaded" [checked]="shaded()" (checkedChange)="shaded.set($event); clearShade.set(false)">{{ 'WORD_EDITOR_CELL_SHADE_WITH' | translate }}</dc-wce-checkbox>
+    @if (shaded()) {
+      <dc-wce-color-field [label]="'WORD_EDITOR_CELL_SHADE_COLOR' | translate" testId="cell-shade-color" [value]="shade()" (changed)="shade.set($event.toUpperCase())" />
+    } @else {
+      <dc-wce-checkbox testId="cell-shade-clear" [checked]="clearShade()" (checkedChange)="clearShade.set($event)">{{ 'WORD_EDITOR_CELL_SHADE_CLEAR' | translate }}</dc-wce-checkbox>
+    }
+  </section>
+  <div dialog-footer class="wce-foot">
+    <dc-wce-button testId="cell-look-cancel" (click)="closed.emit()">{{ 'WORD_EDITOR_CANCEL' | translate }}</dc-wce-button>
+    <dc-wce-button variant="primary" testId="cell-look-apply" [disabled]="!canApply()" (click)="apply()">{{ 'WORD_EDITOR_APPLY' | translate }}</dc-wce-button>
+  </div>
+</dc-wce-dialog>

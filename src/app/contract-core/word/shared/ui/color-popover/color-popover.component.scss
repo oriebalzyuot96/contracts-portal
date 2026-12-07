@@ -1,0 +1,16 @@
+:host { display: contents; }
+.wce-cp-pop {
+  position: fixed;
+  z-index: var(--wce-z-dropdown);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 10px;
+  border: 1px solid var(--wce-line);
+  border-radius: 12px;
+  background: var(--wce-panel);
+  color: var(--wce-ink);
+  box-shadow: var(--wce-shadow-lg);
+  animation: wce-menu-in 140ms var(--wce-ease);
+}
+.wce-cp-in-sheet { margin-inline: auto; }
+.wce-cp-pop:not(.wce-placed) { opacity: 0; }

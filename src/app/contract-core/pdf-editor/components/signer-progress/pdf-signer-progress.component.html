@@ -1,0 +1,59 @@
+<div
+  class="sp"
+  [class.sp--complete]="complete()"
+  [class.sp--pulse]="highlighting()"
+  role="region"
+  [attr.aria-label]="'PDF_EDITOR_SIGNER_REGION' | translate"
+>
+  <div class="sp-main">
+    <p class="sp-status" role="status" aria-live="polite">
+      @if (complete()) {
+        <span class="sp-status-line">{{ 'PDF_EDITOR_SIGNER_COMPLETE' | translate }}</span>
+      } @else if (total() > 0) {
+        <span class="sp-status-line">{{
+          'PDF_EDITOR_SIGNER_REMAINING' | translate: { count: remaining(), total: total() }
+        }}</span>
+        <span class="sp-status-sub">{{
+          'PDF_EDITOR_SIGNER_PROGRESS' | translate: { done: done(), total: total() }
+        }}</span>
+      }
+    </p>
+    @if (total() > 0) {
+      <div
+        class="sp-track"
+        role="progressbar"
+        [attr.aria-valuenow]="done()"
+        [attr.aria-valuemin]="0"
+        [attr.aria-valuemax]="total()"
+        [attr.aria-label]="'PDF_EDITOR_SIGNER_PROGRESS' | translate: { done: done(), total: total() }"
+      >
+        <div class="sp-fill" [style.width.%]="percent()"></div>
+      </div>
+    }
+  </div>
+  <button
+    type="button"
+    class="sp-btn"
+    [class.sp-btn--on]="highlighting()"
+    [attr.aria-pressed]="highlighting()"
+    [attr.title]="'PDF_EDITOR_SIGNER_HIGHLIGHT_HINT' | translate"
+    (click)="onHighlightClick($event)"
+  >
+    <span class="sp-btn-icon" aria-hidden="true">◎</span>
+    <span class="sp-btn-label">{{ 'PDF_EDITOR_SIGNER_HIGHLIGHT' | translate }}</span>
+  </button>
+  @if (total() > 0) {
+    <button
+      type="button"
+      class="sp-btn sp-btn--empty"
+      data-testid="pdf-signer-highlight-empty"
+      [class.sp-btn--on]="highlightingEmpty()"
+      [attr.aria-pressed]="highlightingEmpty()"
+      [attr.title]="'PDF_EDITOR_SIGNER_HIGHLIGHT_EMPTY_HINT' | translate"
+      (click)="onHighlightEmptyClick($event)"
+    >
+      <span class="sp-btn-icon" aria-hidden="true">◌</span>
+      <span class="sp-btn-label">{{ 'PDF_EDITOR_SIGNER_HIGHLIGHT_EMPTY' | translate }}</span>
+    </button>
+  }
+</div>

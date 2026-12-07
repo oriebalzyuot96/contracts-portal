@@ -1,0 +1,98 @@
+<div class="read-bar" role="toolbar" [attr.aria-label]="'PDF_READ_ALOUD_TITLE' | translate">
+  <button
+    type="button"
+    class="read-bar__btn"
+    data-testid="read-aloud-previous"
+    [attr.aria-label]="'PDF_READ_ALOUD_PREVIOUS' | translate"
+    [title]="'PDF_READ_ALOUD_PREVIOUS' | translate"
+    (click)="reader.previous()"
+  >
+    <mat-icon aria-hidden="true">skip_previous</mat-icon>
+  </button>
+  <button
+    type="button"
+    class="read-bar__btn read-bar__btn--main"
+    data-testid="read-aloud-play"
+    [attr.aria-label]="
+      (reader.state() === 'playing' ? 'PDF_READ_ALOUD_PAUSE' : 'PDF_READ_ALOUD_PLAY') | translate
+    "
+    [title]="
+      (reader.state() === 'playing' ? 'PDF_READ_ALOUD_PAUSE' : 'PDF_READ_ALOUD_PLAY') | translate
+    "
+    (click)="togglePlay()"
+  >
+    <mat-icon aria-hidden="true">{{
+      reader.state() === 'playing' ? 'pause' : 'play_arrow'
+    }}</mat-icon>
+  </button>
+  <button
+    type="button"
+    class="read-bar__btn"
+    data-testid="read-aloud-next"
+    [attr.aria-label]="'PDF_READ_ALOUD_NEXT' | translate"
+    [title]="'PDF_READ_ALOUD_NEXT' | translate"
+    (click)="reader.next()"
+  >
+    <mat-icon aria-hidden="true">skip_next</mat-icon>
+  </button>
+  <button
+    type="button"
+    class="read-bar__rate"
+    data-testid="read-aloud-rate"
+    [attr.aria-label]="'PDF_READ_ALOUD_SPEED' | translate: { rate: reader.rate() }"
+    [title]="'PDF_READ_ALOUD_SPEED' | translate: { rate: reader.rate() }"
+    (click)="nextRate()"
+  >
+    <bdi>{{ reader.rate() }}×</bdi>
+  </button>
+  <p class="read-bar__status" role="status" aria-live="polite">
+    @if (reader.pageWithoutText()) {
+      {{ 'PDF_READ_ALOUD_NO_TEXT' | translate: { page: reader.pageIndex() + 1 } }}
+    } @else if (reader.state() === 'loading') {
+      {{ 'PDF_READ_ALOUD_LOADING' | translate }}
+    } @else {
+      {{ 'PDF_READ_ALOUD_PAGE' | translate: { page: reader.pageIndex() + 1 } }}
+      <span class="read-bar__hint">{{ 'PDF_READ_ALOUD_TAP_HINT' | translate }}</span>
+    }
+  </p>
+  <button
+    type="button"
+    class="read-bar__btn"
+    data-testid="read-aloud-close"
+    [attr.aria-label]="'PDF_READ_ALOUD_CLOSE' | translate"
+    [title]="'PDF_READ_ALOUD_CLOSE' | translate"
+    (click)="reader.close()"
+  >
+    <mat-icon aria-hidden="true">close</mat-icon>
+  </button>
+</div>
+@if (reader.missingVoice(); as language) {
+  @if (!reader.voiceNoticeClosed()) {
+    <div class="read-bar__notice" data-testid="read-aloud-voice-notice">
+      <mat-icon aria-hidden="true">record_voice_over</mat-icon>
+      <p class="read-bar__notice-text" role="status">
+        {{ (language === 'ar' ? 'MRA_VOICE_HINT_NO_AR' : 'MRA_VOICE_HINT_NO_EN') | translate }}
+      </p>
+      <span class="read-bar__notice-dot" aria-hidden="true">·</span>
+      <button
+        type="button"
+        class="read-bar__link"
+        data-testid="read-aloud-voice-how"
+        aria-haspopup="dialog"
+        (click)="reader.openVoiceHelp('missing', language)"
+      >
+        {{ 'MRA_VOICE_HINT_HOW' | translate }}
+      </button>
+      <button
+        type="button"
+        class="read-bar__btn read-bar__btn--small"
+        data-testid="read-aloud-voice-notice-close"
+        [attr.aria-label]="'PDF_READ_ALOUD_VOICE_NOTICE_CLOSE' | translate"
+        [title]="'PDF_READ_ALOUD_VOICE_NOTICE_CLOSE' | translate"
+        (click)="reader.voiceNoticeClosed.set(true)"
+      >
+        <mat-icon aria-hidden="true">close</mat-icon>
+      </button>
+    </div>
+  }
+}

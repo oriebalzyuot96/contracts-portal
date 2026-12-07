@@ -1,0 +1,29 @@
+@switch (session.referencesDialog()) {
+  @case (Kind.Caption) {
+    <dc-wce-caption-dialog (closed)="references.close()" />
+  }
+  @case (Kind.Figures) {
+    <dc-wce-figures-dialog (closed)="references.close()" />
+  }
+  @case (Kind.MarkEntry) {
+    <dc-wce-mark-entry-dialog (closed)="references.close()" />
+  }
+  @case (Kind.Index) {
+    <dc-wce-index-dialog (closed)="references.close()" />
+  }
+  @case (Kind.Sources) {
+    <dc-wce-sources-dialog (closed)="references.close()" />
+  }
+  @case (Kind.Citation) {
+    <dc-wce-citation-dialog (closed)="references.close()" />
+  }
+  @case (Kind.Toc) {
+    <dc-wce-toc-dialog (closed)="references.close()" />
+  }
+  @case (Kind.MarkCitation) {
+    <dc-wce-mark-citation-dialog (closed)="references.close()" />
+  }
+  @case (Kind.Authorities) {
+    <dc-wce-authorities-dialog (closed)="references.close()" />
+  }
+}

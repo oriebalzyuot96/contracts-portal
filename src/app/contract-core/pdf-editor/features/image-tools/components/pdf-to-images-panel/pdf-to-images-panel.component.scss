@@ -1,0 +1,9 @@
+@use '../../image-tools-panel' as tools;
+@use '../../image-tools-content' as rich;
+
+:host {
+  --dialog-icon: 'photo_library';
+}
+
+@include tools.styles(720px);
+@include rich.styles;

@@ -12,7 +12,7 @@
 .summary {
   @include stack(12px);
   padding: rem(16px) rem(18px);
-  border: 1px solid var(--border);
+  border: 1px solid var(--cp-border);
   border-radius: var(--radius-lg);
 
   &__head {
@@ -71,7 +71,7 @@
 .consent {
   @include stack(6px);
   padding: rem(14px) rem(16px);
-  border: 1.5px solid var(--border);
+  border: 1.5px solid var(--cp-border);
   border-radius: var(--radius-md);
   transition: border-color var(--duration) var(--ease), background-color var(--duration) var(--ease);
 

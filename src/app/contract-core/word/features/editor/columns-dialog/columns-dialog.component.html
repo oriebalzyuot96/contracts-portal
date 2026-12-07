@@ -1,0 +1,30 @@
+@let v = values();
+<dc-wce-dialog [heading]="'WORD_EDITOR_PAGE_COLUMNS' | translate" [closeLabel]="'WORD_EDITOR_CLOSE' | translate" testId="columns-dialog" [width]="460" (closed)="closed.emit()">
+  <section class="wce-group" aria-labelledby="cols-presets">
+    <h3 id="cols-presets">{{ 'WORD_EDITOR_LAYOUT_COLUMNS_PRESETS' | translate }}</h3>
+    <dc-wce-segmented [label]="'WORD_EDITOR_LAYOUT_COLUMNS_PRESETS' | translate" [options]="presetOptions" [value]="preset()" (changed)="setPreset($event)" />
+    <div class="wce-cols-sample" aria-hidden="true" data-testid="columns-sample">
+      @for (share of sample(); track $index) {
+        @if ($index && v.line) { <span class="wce-cols-rule"></span> }
+        <span class="wce-cols-col" [style.flex-grow]="share"></span>
+      }
+    </div>
+  </section>
+  <section class="wce-group" aria-labelledby="cols-options">
+    <h3 id="cols-options">{{ 'WORD_EDITOR_LAYOUT_COLUMNS_OPTIONS' | translate }}</h3>
+    <div class="wce-grid2">
+      <dc-wce-text-field type="number" dir="ltr" inputMode="numeric" [min]="1" [max]="max" [step]="1" [disabled]="v.preset !== 'equal'"
+        [caption]="'WORD_EDITOR_LAYOUT_COLUMNS_COUNT' | translate" [label]="'WORD_EDITOR_LAYOUT_COLUMNS_COUNT' | translate" testId="columns-count"
+        [value]="v.count" (committed)="setCount($event)" />
+      <dc-wce-text-field type="number" dir="ltr" inputMode="decimal" [min]="0" [step]="0.1" [disabled]="v.count < 2"
+        [caption]="'WORD_EDITOR_LAYOUT_COLUMNS_SPACING' | translate" [label]="'WORD_EDITOR_LAYOUT_COLUMNS_SPACING' | translate" testId="columns-spacing"
+        [value]="spaceCm()" (committed)="setSpace($event)" />
+    </div>
+    <dc-wce-checkbox testId="columns-line" [checked]="v.line" [disabled]="v.count < 2" (checkedChange)="setLine($event)">{{ 'WORD_EDITOR_LAYOUT_COLUMNS_LINE' | translate }}</dc-wce-checkbox>
+  </section>
+
+  <div dialog-footer class="wce-foot">
+    <dc-wce-button testId="columns-cancel" (click)="closed.emit()">{{ 'WORD_EDITOR_CANCEL' | translate }}</dc-wce-button>
+    <dc-wce-button variant="primary" testId="columns-apply" (click)="apply()">{{ 'WORD_EDITOR_APPLY' | translate }}</dc-wce-button>
+  </div>
+</dc-wce-dialog>

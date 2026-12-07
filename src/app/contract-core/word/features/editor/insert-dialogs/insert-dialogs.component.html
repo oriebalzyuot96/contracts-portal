@@ -1,0 +1,98 @@
+@switch (session.insertDialog()) {
+  @case (Kind.DateTime) {
+    <dc-wce-date-time-dialog (closed)="close()" />
+  }
+  @case (Kind.Field) {
+    <dc-wce-field-dialog (closed)="close()" />
+  }
+  @case (Kind.SpecialChars) {
+    <dc-wce-special-char-dialog (closed)="close()" />
+  }
+  @case (Kind.LegacyForm) {
+    <dc-wce-legacy-form-dialog (closed)="close()" />
+  }
+  @case (Kind.TableStyle) {
+    <dc-wce-table-style-dialog (closed)="close()" />
+  }
+  @case (Kind.CellLook) {
+    <dc-wce-cell-look-dialog (closed)="close()" />
+  }
+  @case (Kind.StyleLoad) {
+    <dc-wce-style-load-dialog (closed)="close()" />
+  }
+  @case (Kind.StyleInspector) {
+    <dc-wce-style-inspector-dialog (closed)="close()" />
+  }
+  @case (Kind.Qr) {
+    <dc-wce-qr-dialog (closed)="close()" />
+  }
+  @case (Kind.About) {
+    <dc-wce-about-dialog (closed)="close()" />
+  }
+  @case (Kind.Theme) {
+    <dc-wce-theme-dialog (closed)="close()" />
+  }
+  @case (Kind.NoteSettings) {
+    <dc-wce-note-settings-dialog (closed)="close()" />
+  }
+  @case (Kind.PasteSpecial) {
+    <dc-wce-paste-special-dialog (closed)="close()" />
+  }
+  @case (Kind.Emoji) {
+    <dc-wce-media-picker-dialog kind="emoji" (closed)="close()" />
+  }
+  @case (Kind.Gif) {
+    <dc-wce-media-picker-dialog kind="gif" (closed)="close()" />
+  }
+  @case (Kind.SortTable) {
+    <dc-wce-sort-table-dialog (closed)="close()" />
+  }
+  @case (Kind.AutoCorrect) {
+    <dc-wce-autocorrect-dialog (closed)="close()" />
+  }
+  @case (Kind.Tabs) {
+    <dc-wce-tabs-dialog (closed)="close()" />
+  }
+  @case (Kind.Language) {
+    <dc-wce-language-dialog (closed)="close()" />
+  }
+  @case (Kind.Thesaurus) {
+    <dc-wce-thesaurus-dialog (closed)="close()" />
+  }
+  @case (Kind.Redact) {
+    <dc-wce-redact-dialog (closed)="close()" />
+  }
+  @case (Kind.Freeform) {
+    <dc-wce-freeform-dialog (closed)="close()" />
+  }
+  @case (Kind.Equation) {
+    <dc-wce-equation-dialog (closed)="close()" />
+  }
+  @case (Kind.TableSize) {
+    <dc-wce-table-size-dialog (closed)="close()" />
+  }
+  @case (Kind.DropCap) {
+    <dc-wce-drop-cap-dialog (closed)="close()" />
+  }
+  @case (Kind.SignatureLine) {
+    <dc-wce-signature-line-dialog (closed)="close()" />
+  }
+  @case (Kind.InsertGallery) {
+    <dc-wce-insert-gallery-dialog (closed)="close()" />
+  }
+  @case (Kind.TableGrid) {
+    <dc-wce-table-grid-dialog (closed)="close()" />
+  }
+  @case (Kind.Link) {
+    <dc-wce-link-dialog (closed)="close()" />
+  }
+  @case (Kind.TextToTable) {
+    <dc-wce-convert-table-dialog direction="toTable" (closed)="close()" />
+  }
+  @case (Kind.TableToText) {
+    <dc-wce-convert-table-dialog direction="toText" (closed)="close()" />
+  }
+  @default {
+    <dc-wce-design-dialogs (closed)="close()" />
+  }
+}

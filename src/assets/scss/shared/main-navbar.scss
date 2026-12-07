@@ -1,0 +1,129 @@
+.dc-main-navbar {
+  width: calc(100% - 256px);
+  height: 100vh; // Default height when no footer
+  color: var(--text-neutral-0-a54);
+  display: flex;
+  z-index: 1;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  overflow-y: auto; // Scrollbar appears on navbar container
+  overflow-x: hidden;
+  position: relative;
+
+  &:has(.footer-fixed) {
+    height: calc(
+      100vh - var(--footer-fixed-height, 60px)
+    ); // Subtract footer height (default 60px, or TS calculated)
+  }
+
+  &.close {
+    width: calc(100% - 70px);
+  }
+
+  &.open {
+    width: calc(100% - 256px);
+  }
+
+  .dc-main-navbar-side-wrapper-action {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 0 20px;
+    height: 64px;
+    width: 100%;
+    max-width: 100%;
+    justify-content: flex-end;
+    background: var(--surface);
+    flex-shrink: 0;
+    transition: box-shadow 0.2s ease-in-out;
+
+    &.scrolled {
+      box-shadow: 0 2px 8px var(--shadow-neutral-0-a8-2);
+    }
+
+    .side-bar-icon {
+      margin: 0 15px;
+    }
+
+    .dc-avatar {
+      width: unset !important;
+      align-items: unset !important;
+    }
+  }
+
+  .main-content {
+    width: 100%;
+    max-width: 100%;
+    overflow: visible; // Remove scrolling from main-content, let parent handle it
+    flex: 1;
+    min-height: 0;
+    margin-left: 0;
+    padding-left: 0;
+    position: relative;
+    z-index: 1;
+
+    &:has(.footer-fixed) {
+      padding-bottom: var(
+        --footer-fixed-height,
+        60px
+      ); // Add padding equal to footer height so content is visible above footer
+    }
+  }
+
+  .dark-icon {
+    .mat-icon {
+      color: var(--grey-level-4);
+    }
+  }
+
+  .grey-icon {
+    .mat-icon {
+      color: var(--text-neutral-92);
+    }
+  }
+}
+
+@media (width <= 991px) {
+  body,
+  html {
+    overflow: hidden !important;
+  }
+  .main-content {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    padding: 25px !important;
+    padding-bottom: 130px !important;
+    .main-content-body,
+    .container-page {
+      padding: 0 !important;
+    }
+  }
+
+  .dc-main-navbar {
+    height: 100dvh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-top: 0;
+    width: 100% !important;
+
+    .main-content-body {
+      padding: 10px 0 30px;
+    }
+  }
+}
+
+.approval-view {
+  overflow-y: hidden !important;
+  .dc-main-navbar {
+    overflow: hidden !important;
+  }
+  .main-content {
+    padding: 0 !important;
+  }
+  .xng-breadcrumb-list,
+  .title-page {
+    display: none !important;
+  }
+}

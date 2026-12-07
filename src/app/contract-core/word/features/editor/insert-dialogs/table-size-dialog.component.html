@@ -1,0 +1,21 @@
+<dc-wce-dialog [heading]="'WORD_EDITOR_PROPERTIES_TABLE_SIZE' | translate" [closeLabel]="'WORD_EDITOR_CLOSE' | translate" testId="table-size-dialog" [width]="440" [full]="true" (closed)="closed.emit()">
+  <section class="wce-group" aria-labelledby="ts-width">
+    <h3 id="ts-width">{{ 'WORD_EDITOR_TABLE_WIDTH' | translate }}</h3>
+    <dc-wce-dropdown [label]="'WORD_EDITOR_TABLE_WIDTH' | translate" testId="table-width-mode" [options]="widthOptions" [value]="widthMode()" (changed)="widthMode.set($event)" />
+    @if (widthMode() !== Width.Auto) {
+      <dc-wce-text-field type="number" dir="ltr" inputMode="decimal" [min]="1" [step]="widthMode() === Width.Percent ? 5 : 0.5" [invalid]="!widthValid()" [label]="'WORD_EDITOR_TABLE_WIDTH_VALUE' | translate" [caption]="'WORD_EDITOR_TABLE_WIDTH_VALUE' | translate" testId="table-width-value" [value]="widthValue()" (committed)="setWidth($event)" />
+    }
+  </section>
+  <section class="wce-group" aria-labelledby="ts-height">
+    <h3 id="ts-height">{{ 'WORD_EDITOR_TABLE_ROW_HEIGHT' | translate: { n: rows } }}</h3>
+    <dc-wce-dropdown [label]="'WORD_EDITOR_TABLE_ROW_HEIGHT' | translate: { n: rows }" testId="table-height-rule" [options]="heightOptions" [value]="heightRule()" (changed)="heightRule.set($event)" />
+    @if (heightRule() !== Height.Auto) {
+      <dc-wce-text-field type="number" dir="ltr" inputMode="decimal" [min]="0.1" [step]="0.1" [invalid]="!heightValid()" [label]="'WORD_EDITOR_TABLE_HEIGHT_VALUE' | translate" [caption]="'WORD_EDITOR_TABLE_HEIGHT_VALUE' | translate" testId="table-height-value" [value]="heightValue()" (committed)="setHeight($event)" />
+    }
+  </section>
+
+  <div dialog-footer class="wce-foot">
+    <dc-wce-button testId="table-size-cancel" (click)="closed.emit()">{{ 'WORD_EDITOR_CANCEL' | translate }}</dc-wce-button>
+    <dc-wce-button variant="primary" testId="table-size-apply" [disabled]="!widthValid() || !heightValid()" (click)="apply()">{{ 'WORD_EDITOR_APPLY' | translate }}</dc-wce-button>
+  </div>
+</dc-wce-dialog>

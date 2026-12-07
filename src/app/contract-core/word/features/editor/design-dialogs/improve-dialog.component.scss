@@ -1,0 +1,111 @@
+:host {
+  display: contents;
+}
+:host(.wce-improve-more) {
+  display: block;
+  grid-column: 1 / -1;
+}
+.wce-improve-none {
+  margin: 0 0 8px;
+  font-size: var(--fs-13);
+  font-weight: 600;
+}
+.wce-improve-list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wce-improve-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 6px 8px;
+  border-radius: 8px;
+
+  &:not(.wce-improve-off):hover {
+    background: var(--wce-hover);
+  }
+}
+.wce-improve-off {
+  color: var(--wce-muted);
+}
+.wce-improve-label {
+  display: block;
+  font-weight: 600;
+}
+.wce-improve-hint {
+  display: block;
+  font-size: var(--fs-12);
+  font-weight: 400;
+  color: var(--wce-muted);
+}
+.wce-improve-count {
+  min-width: 28px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--wce-chip);
+  font-size: var(--fs-12);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.wce-improve-designs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 6px;
+  padding-inline-start: 28px;
+}
+.wce-improve-design {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  padding: 6px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--wce-hover);
+  }
+  &:focus-within {
+    outline: 2px solid var(--wce-accent);
+    outline-offset: 1px;
+  }
+  input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+}
+.wce-improve-design-on {
+  border-color: var(--wce-accent);
+  background: color-mix(in oklab, var(--wce-accent) 10%, transparent);
+}
+.wce-improve-design-preview {
+  display: grid;
+  overflow: hidden;
+  border: 1px solid var(--wce-line);
+  border-radius: 4px;
+  background: var(--wce-paper);
+}
+.wce-improve-design-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  height: 10px;
+
+  & + & {
+    border-block-start: 1px solid var(--wce-line);
+  }
+}
+.wce-improve-design-cell + .wce-improve-design-cell {
+  border-inline-start: 1px solid var(--wce-line);
+}
+.wce-improve-design-name {
+  font-size: var(--fs-12);
+  font-weight: 600;
+}

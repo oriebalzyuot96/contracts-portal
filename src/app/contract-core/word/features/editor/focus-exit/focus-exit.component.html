@@ -1,0 +1,12 @@
+@if (session.focusing()) {
+  <dc-wce-button
+    class="wce-focus-exit"
+    size="sm"
+    variant="primary"
+    icon="x"
+    testId="focus-exit"
+    [title]="'WORD_EDITOR_VIEW_FOCUS_EXIT_TITLE' | translate"
+    (click)="session.toggleFocus(false)"
+    >{{ 'WORD_EDITOR_VIEW_FOCUS_EXIT' | translate }}</dc-wce-button
+  >
+}

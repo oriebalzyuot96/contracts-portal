@@ -1,0 +1,173 @@
+<aside
+  class="fl"
+  data-testid="pdf-fields-list"
+  [attr.aria-label]="'PDF_EDITOR_FIELDS_LIST' | translate"
+>
+  <header class="fl-head">
+    <span class="fl-badge" aria-hidden="true"><mat-icon>format_list_bulleted</mat-icon></span>
+    <div class="fl-titles">
+      <h2 class="fl-title">{{ 'PDF_EDITOR_FIELDS_LIST' | translate }}</h2>
+      <p class="fl-summary" data-testid="pdf-fields-summary">
+        {{ 'PDF_EDITOR_FIELDS_SUMMARY' | translate: { count: total(), required: requiredTotal() } }}
+      </p>
+    </div>
+    <button
+      type="button"
+      class="fl-icon-btn"
+      data-testid="pdf-fields-list-close"
+      [attr.aria-label]="'PDF_EDITOR_PROPS_CLOSE' | translate"
+      (click)="context.fieldsListOpen.set(false)"
+    >
+      <mat-icon aria-hidden="true">close</mat-icon>
+    </button>
+  </header>
+
+  @if (total()) {
+    <dc-pdf-tab-order-bar />
+    <div class="fl-tools">
+      <label class="fl-search">
+        <mat-icon aria-hidden="true">search</mat-icon>
+        <input
+          type="search"
+          data-testid="pdf-fields-search"
+          [attr.aria-label]="'PDF_EDITOR_FIELDS_SEARCH' | translate"
+          [placeholder]="'PDF_EDITOR_FIELDS_SEARCH' | translate"
+          [value]="query()"
+          (input)="query.set($any($event.target).value)"
+        />
+      </label>
+      <button
+        type="button"
+        class="fl-chip"
+        data-testid="pdf-fields-required-only"
+        [class.fl-chip-on]="requiredOnly()"
+        [attr.aria-pressed]="requiredOnly()"
+        (click)="requiredOnly.set(!requiredOnly())"
+      >
+        <span class="fl-chip-star" aria-hidden="true">*</span>
+        {{ 'PDF_EDITOR_FIELDS_REQUIRED_ONLY' | translate }}
+      </button>
+    </div>
+  }
+
+  @if (issues().length) {
+    <section class="fl-issues" data-testid="pdf-fields-issues" role="status">
+      <h3 class="fl-issues-title">
+        <mat-icon aria-hidden="true">warning_amber</mat-icon>
+        {{ 'PDF_EDITOR_FIELDS_ISSUES' | translate: { count: issues().length } }}
+      </h3>
+      <ul class="fl-issues-list dc-plain-list">
+        @for (issue of issues(); track $index) {
+          <li>
+            <button
+              type="button"
+              class="fl-issue"
+              data-testid="pdf-fields-issue"
+              (click)="showIssue(issue)"
+            >
+              <span class="fl-issue-text">{{
+                'PDF_EDITOR_FIELDS_ISSUE_' + issue.kind | translate
+              }}</span>
+              <span class="fl-page">{{
+                'PDF_EDITOR_FIELDS_PAGE_SHORT' | translate: { n: issue.page + 1 }
+              }}</span>
+            </button>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  <div class="fl-body">
+    @if (!total()) {
+      <div class="fl-empty-state" data-testid="pdf-fields-empty">
+        <span class="fl-empty-art" aria-hidden="true"><mat-icon>post_add</mat-icon></span>
+        <p class="fl-empty-title">{{ 'PDF_EDITOR_FIELDS_EMPTY_TITLE' | translate }}</p>
+        <p class="fl-empty-hint">{{ 'PDF_EDITOR_FIELDS_EMPTY_HINT' | translate }}</p>
+      </div>
+    }
+    @if (total() && !shownTotal()) {
+      <p class="fl-no-match" data-testid="pdf-fields-no-match">
+        {{ 'PDF_EDITOR_FIELDS_NO_MATCH' | translate }}
+      </p>
+    }
+    @for (group of shown(); track group.key) {
+      <section
+        class="fl-group"
+        [style.--fl-color]="group.color"
+        [class.fl-group-closed]="collapsed().has(group.key)"
+        [attr.data-testid]="'pdf-fields-group-' + group.key"
+      >
+        <button
+          type="button"
+          class="fl-group-head"
+          [attr.aria-expanded]="!collapsed().has(group.key)"
+          (click)="toggle(group.key)"
+        >
+          <span class="fl-avatar" aria-hidden="true">{{ initial(group.name) }}</span>
+          <span class="fl-group-text">
+            <span class="fl-group-name">{{
+              group.name ?? ('PDF_EDITOR_FIELDS_ALL' | translate)
+            }}</span>
+            <span class="fl-group-meta">
+              {{
+                'PDF_EDITOR_FIELDS_SUMMARY'
+                  | translate: { count: group.count, required: group.required }
+              }}
+            </span>
+          </span>
+          <mat-icon class="fl-chevron" aria-hidden="true">expand_more</mat-icon>
+        </button>
+        @if (!collapsed().has(group.key)) {
+          @if (!group.count) {
+            <p class="fl-group-empty">{{ 'PDF_EDITOR_FIELDS_NONE' | translate }}</p>
+          }
+          <ul class="fl-rows dc-plain-list">
+            @for (page of group.pages; track page.page) {
+              @for (field of page.fields; track key(field)) {
+                <li>
+                  <button
+                    type="button"
+                    class="fl-row"
+                    [class.fl-row-selected]="selected().has(key(field))"
+                    [attr.aria-current]="selected().has(key(field)) ? 'true' : null"
+                    [attr.data-testid]="'pdf-fields-row-' + key(field)"
+                    (click)="context.revealField(field)"
+                  >
+                    @if (tabOrder.visible()) {
+                      <span class="fl-tab-number" data-testid="pdf-fields-row-number">{{
+                        tabOrder.numbers().get(key(field))
+                      }}</span>
+                    }
+                    <span class="fl-type-icon" aria-hidden="true"
+                      ><mat-icon>{{ icon(field) }}</mat-icon></span
+                    >
+                    <span class="fl-type">{{ label(field) | translate }}</span>
+                    @if (field.required) {
+                      <span
+                        class="fl-required"
+                        [attr.aria-label]="'REQUIRED' | translate"
+                        [title]="'REQUIRED' | translate"
+                        >*</span
+                      >
+                    }
+                    <span class="fl-page">{{
+                      'PDF_EDITOR_FIELDS_PAGE_SHORT' | translate: { n: field.page + 1 }
+                    }}</span>
+                  </button>
+                </li>
+              }
+            }
+          </ul>
+        }
+      </section>
+    }
+  </div>
+
+  @if (total()) {
+    <footer class="fl-foot">
+      <mat-icon aria-hidden="true">touch_app</mat-icon>
+      <span>{{ 'PDF_EDITOR_FIELDS_HINT' | translate }}</span>
+    </footer>
+  }
+</aside>

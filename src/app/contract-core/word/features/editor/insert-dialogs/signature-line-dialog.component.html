@@ -1,0 +1,31 @@
+<dc-wce-dialog [heading]="'WORD_EDITOR_SIGNATURE_LINE_TITLE' | translate" [closeLabel]="'WORD_EDITOR_CLOSE' | translate" testId="signature-line-dialog" [width]="480" [full]="true" (closed)="closed.emit()">
+  <section class="wce-group">
+    <dc-wce-text-field [caption]="'WORD_EDITOR_SIGNATURE_LINE_NAME' | translate" [label]="'WORD_EDITOR_SIGNATURE_LINE_NAME' | translate" testId="signature-line-name" [maxLength]="maxText"
+      [value]="name()" [autofocus]="true" (valueChange)="name.set($event)" />
+    <div class="wce-grid2">
+      <dc-wce-text-field [caption]="'WORD_EDITOR_SIGNATURE_LINE_JOB' | translate" [label]="'WORD_EDITOR_SIGNATURE_LINE_JOB' | translate" testId="signature-line-title" [maxLength]="maxText"
+        [value]="title()" (valueChange)="title.set($event)" />
+      <dc-wce-text-field type="email" dir="ltr" [caption]="'WORD_EDITOR_SIGNATURE_LINE_EMAIL' | translate" [label]="'WORD_EDITOR_SIGNATURE_LINE_EMAIL' | translate" testId="signature-line-email"
+        [maxLength]="maxText" [value]="email()" (valueChange)="email.set($event)" />
+    </div>
+    <dc-wce-textarea [caption]="'WORD_EDITOR_SIGNATURE_LINE_INSTRUCTIONS' | translate" [label]="'WORD_EDITOR_SIGNATURE_LINE_INSTRUCTIONS' | translate" testId="signature-line-instructions"
+      [rows]="2" [maxLength]="300" [value]="instructions()" (valueChange)="instructions.set($event)" />
+    <dc-wce-checkbox testId="signature-line-date" [checked]="showDate()" (checkedChange)="showDate.set($event)">{{ 'WORD_EDITOR_SIGNATURE_LINE_SHOW_DATE' | translate }}</dc-wce-checkbox>
+    @if (session.features.signatures()) {
+      <dc-wce-checkbox testId="signature-line-field" [checked]="withField()" (checkedChange)="withField.set($event)">{{ 'WORD_EDITOR_SIGNATURE_LINE_ADD_FIELD' | translate }}</dc-wce-checkbox>
+    }
+    <div class="wce-sign-sample" aria-hidden="true" data-testid="signature-line-sample" [attr.dir]="rtl ? 'rtl' : 'ltr'">
+      <span class="wce-sign-line">X</span>
+      @if (name()) { <strong>{{ name() }}</strong> }
+      @if (title()) { <span>{{ title() }}</span> }
+      @if (email()) { <span dir="ltr">{{ email() }}</span> }
+      @if (showDate()) { <span>{{ 'WORD_EDITOR_SIGNATURE_LINE_DATE_SAMPLE' | translate }}</span> }
+    </div>
+    <p class="wce-hint">{{ 'WORD_EDITOR_SIGNATURE_LINE_HINT' | translate }}</p>
+  </section>
+
+  <div dialog-footer class="wce-foot">
+    <dc-wce-button testId="signature-line-cancel" (click)="closed.emit()">{{ 'WORD_EDITOR_CANCEL' | translate }}</dc-wce-button>
+    <dc-wce-button variant="primary" testId="signature-line-apply" (click)="apply()">{{ 'WORD_EDITOR_INSERT' | translate }}</dc-wce-button>
+  </div>
+</dc-wce-dialog>

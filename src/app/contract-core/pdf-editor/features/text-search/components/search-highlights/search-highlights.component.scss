@@ -1,0 +1,61 @@
+@use '../../../editor-port/feature-panel' as panel;
+
+// The copy tools float over the top of the viewer, across from the search bar.
+dc-pdf-search-highlights {
+  position: absolute;
+  inset-block-start: 8px;
+  inset-inline-start: 16px;
+  z-index: 20;
+  max-width: calc(100% - 32px);
+}
+
+.pdf-search-live {
+  @include panel.visually-hidden;
+}
+
+.pdf-search-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding-block: 6px;
+  padding-inline: 8px;
+  color: var(--pdf-search-ink);
+  background: var(--pdf-search-surface);
+  border: 1px solid var(--pdf-search-line);
+  border-radius: 12px;
+  box-shadow: var(--pdf-search-shadow);
+}
+
+.pdf-search-tool {
+  @include panel.button;
+  min-height: 32px;
+  padding-inline: 10px;
+  font-size: var(--fs-13);
+}
+
+.pdf-search-copied,
+.pdf-search-note {
+  font-size: var(--fs-13);
+  color: var(--text-secondary);
+}
+
+.pdf-search-hl-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.pdf-search-hl {
+  position: absolute;
+  background: var(--pdf-text-hover);
+  border-radius: 2px;
+  outline: 1px solid var(--pdf-text-box-line);
+  mix-blend-mode: multiply;
+}
+
+.pdf-search-hl-current {
+  background: var(--pdf-link-fill);
+  outline: 2px solid var(--pdf-link-line);
+}

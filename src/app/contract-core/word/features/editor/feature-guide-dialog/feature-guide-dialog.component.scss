@@ -1,0 +1,33 @@
+.wce-guide {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wce-guide-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.wce-guide-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--wce-accent-soft);
+  color: var(--wce-accent);
+}
+.wce-guide-title {
+  margin: 0;
+  font: 700 var(--fs-14) var(--wce-font-ui);
+  color: var(--wce-ink);
+}
+.wce-guide-text {
+  margin: 2px 0 0;
+  font-size: var(--fs-13);
+  line-height: 1.5;
+  color: var(--wce-muted);
+}

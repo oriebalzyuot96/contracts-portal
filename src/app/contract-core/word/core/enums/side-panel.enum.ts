@@ -1,0 +1,16 @@
+export enum SidePanel {
+  Placeholders = 'placeholders',
+  Signatures = 'signatures',
+  Review = 'review',
+  Comments = 'comments',
+  Find = 'find',
+  Versions = 'versions',
+  Styles = 'styles',
+  Outline = 'outline',
+  Accessibility = 'accessibility',
+  Gallery = 'gallery',
+  TemplateCheck = 'templateCheck',
+  Shortcuts = 'shortcuts',
+  ClauseLibrary = 'clause-library',
+  Properties = 'properties',
+}

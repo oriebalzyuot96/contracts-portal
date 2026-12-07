@@ -1,0 +1,13 @@
+<div class="wce-sheet-backdrop" [class.wce-away]="away()" aria-hidden="true" (click)="closed.emit()"></div>
+<div #box class="wce-bottom-sheet" [class]="'wce-bottom-sheet ' + sheetClass()" role="dialog" aria-modal="true" tabindex="-1" [class.wce-full]="size() === Size.Full" [class.wce-away]="away()" [class.wce-titled]="heading()"
+  [class.wce-dragging]="offset() > 0" [style.--wce-drag.px]="offset()" [attr.aria-label]="label()" [attr.data-testid]="testId()" (keydown)="onKey($event)">
+  <button type="button" class="wce-grabber" data-testid="sheet-handle" [attr.aria-label]="handleLabel() || label()" [attr.aria-expanded]="size() === Size.Full"
+    (pointerdown)="startDrag($event)" (click)="toggleSize()"><span aria-hidden="true"></span></button>
+  @if (heading()) {
+    <header class="wce-sheet-head">
+      <h2 class="wce-sheet-title" data-testid="sheet-title">{{ label() }}</h2>
+      <dc-wce-icon-button icon="x" [iconSize]="18" testId="sheet-close" [label]="closeLabel() || label()" (click)="closed.emit()" />
+    </header>
+  }
+  <div class="wce-content"><ng-content /></div>
+</div>

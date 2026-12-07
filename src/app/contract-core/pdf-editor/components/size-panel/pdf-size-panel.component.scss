@@ -1,0 +1,103 @@
+@use '../../shared/pdf-motion' as motion;
+@use '../../features/editor-port/feature-panel' as panel;
+@use '../../features/editor-port/dialog-content' as content;
+
+:host {
+  display: contents;
+}
+.pdf-size {
+  position: fixed;
+  z-index: 1100;
+  display: grid;
+  gap: 12px;
+  width: 288px;
+  padding: 14px;
+  color: var(--text-primary);
+  background:
+    radial-gradient(
+      120% 60% at 50% -20%,
+      color-mix(in oklab, var(--brand) 8%, transparent),
+      transparent 62%
+    ),
+    var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow:
+    0 24px 56px var(--shadow-neutral-0-a25),
+    0 6px 16px var(--shadow-neutral-0-a10);
+  @include motion.popover-in(top left);
+}
+.pdf-size > * {
+  @include motion.stagger(8);
+}
+h3 {
+  @include panel.title;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-block-end: 12px;
+  font-size: var(--fs-14);
+  border-block-end: 1px solid var(--border);
+
+  &::before {
+    content: 'aspect_ratio';
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    inline-size: 30px;
+    block-size: 30px;
+    font-family: 'Material Icons';
+    font-size: var(--fs-18);
+    font-weight: 400;
+    font-feature-settings: 'liga';
+    color: var(--brand-text);
+    background: var(--icon-tile-surface);
+    border-radius: 9px;
+  }
+}
+.pdf-size-grid {
+  @include content.section-card;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 12px;
+}
+label {
+  display: grid;
+  gap: 4px;
+  font-size: var(--fs-12);
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+input {
+  @include panel.input;
+  min-height: 36px;
+  padding-inline: 10px;
+  font-size: var(--fs-13);
+  font-variant-numeric: tabular-nums;
+}
+.pdf-size-unit {
+  margin: -4px 0 0;
+  font-size: var(--fs-11);
+  color: var(--text-muted);
+}
+.pdf-size-error {
+  @include panel.notice;
+  @include panel.tone-danger;
+  padding-block: 8px;
+  font-size: var(--fs-12);
+}
+.pdf-size-foot {
+  @include panel.footer;
+  gap: 8px;
+  padding-block-start: 12px;
+}
+.pdf-size-btn {
+  @include panel.button;
+  min-height: 34px;
+  padding-inline: 14px;
+  font-size: var(--fs-13);
+}
+.pdf-size-primary {
+  @include panel.button-primary;
+}

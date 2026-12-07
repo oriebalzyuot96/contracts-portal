@@ -24,15 +24,15 @@
     @include flex-center;
     inline-size: rem(20px);
     block-size: rem(20px);
-    border: 1.5px solid var(--border-strong);
+    border: 1.5px solid var(--cp-border-strong);
     border-radius: var(--radius-sm);
-    background: var(--surface);
+    background: var(--cp-surface);
     color: var(--on-primary);
     transition: background-color var(--duration) var(--ease);
   }
 
   &:is([aria-checked='true'], [aria-checked='mixed']) .checkbox__box {
-    border-color: var(--primary);
-    background: var(--primary);
+    border-color: var(--cp-primary);
+    background: var(--cp-primary);
   }
 }

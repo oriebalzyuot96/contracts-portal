@@ -1,0 +1,27 @@
+<dc-wce-dialog [heading]="'WORD_EDITOR_LEGACY_FORM_TITLE' | translate" [closeLabel]="'WORD_EDITOR_CLOSE' | translate" testId="legacy-form-dialog" [width]="440" (closed)="closed.emit()">
+  <section class="wce-group">
+    @if (isNew) {
+      <dc-wce-dropdown [label]="'WORD_EDITOR_LEGACY_FORM_KIND' | translate" testId="legacy-kind" [options]="kindOptions" [value]="kind()" (changed)="kind.set($event)" />
+    }
+    <dc-wce-text-field [caption]="'WORD_EDITOR_LEGACY_FORM_NAME' | translate" [label]="'WORD_EDITOR_LEGACY_FORM_NAME' | translate" testId="legacy-name" [value]="name()" (committed)="name.set($event)" />
+    @switch (kind()) {
+      @case ('text') {
+        <dc-wce-text-field [caption]="'WORD_EDITOR_LEGACY_FORM_DEFAULT' | translate" [label]="'WORD_EDITOR_LEGACY_FORM_DEFAULT' | translate" testId="legacy-text" [value]="text()" (committed)="text.set($event)" />
+        <dc-wce-text-field type="number" dir="ltr" inputMode="numeric" [min]="0" [max]="32767" [step]="1" [caption]="'WORD_EDITOR_LEGACY_FORM_MAX' | translate" [label]="'WORD_EDITOR_LEGACY_FORM_MAX' | translate" testId="legacy-max" [value]="maxLength()" (committed)="setMax($event)" />
+      }
+      @case ('check') {
+        <dc-wce-checkbox testId="legacy-checked" [checked]="checked()" (checkedChange)="checked.set($event)">{{ 'WORD_EDITOR_LEGACY_FORM_CHECKED' | translate }}</dc-wce-checkbox>
+      }
+      @case ('drop') {
+        <dc-wce-textarea [label]="'WORD_EDITOR_LEGACY_FORM_ENTRIES' | translate" [caption]="'WORD_EDITOR_LEGACY_FORM_ENTRIES' | translate" testId="legacy-entries" [rows]="4" [maxLength]="2000" [value]="entries()" (valueChange)="entries.set($event)" />
+        @if (list().length) {
+          <dc-wce-dropdown [label]="'WORD_EDITOR_LEGACY_FORM_SHOWING' | translate" testId="legacy-showing" [options]="entryOptions()" [value]="selected()" (changed)="selected.set($event)" />
+        }
+      }
+    }
+  </section>
+  <div dialog-footer class="wce-foot">
+    <dc-wce-button testId="legacy-cancel" (click)="closed.emit()">{{ 'WORD_EDITOR_CANCEL' | translate }}</dc-wce-button>
+    <dc-wce-button variant="primary" testId="legacy-apply" [disabled]="!canApply()" (click)="apply()">{{ (isNew ? 'WORD_EDITOR_INSERT' : 'WORD_EDITOR_APPLY') | translate }}</dc-wce-button>
+  </div>
+</dc-wce-dialog>

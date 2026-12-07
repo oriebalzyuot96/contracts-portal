@@ -1,0 +1,242 @@
+@use 'toolbar-controls';
+
+:host {
+  display: contents;
+}
+
+/*
+ * One row of grouped cards, most used first. Groups that do not fit wrap onto rows that stay
+ * clipped until "More tools" opens them, so the bar never grows on its own.
+ */
+.wce-toolbar {
+  --wce-icon-btn-size: 32px;
+  --wce-dd-height: var(--wce-icon-btn-size);
+  --wce-dd-icon-height: var(--wce-icon-btn-size);
+  --wce-tb-row: calc(var(--wce-icon-btn-size) + 6px);
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 6px 12px;
+  border-block-end: 1px solid var(--wce-line);
+  background: color-mix(in oklab, var(--wce-panel) 92%, var(--wce-bg));
+}
+.wce-toolbar.wce-off {
+  opacity: 0.5;
+  pointer-events: none;
+}
+.wce-tb-groups {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 8px;
+  min-width: 0;
+}
+/* The row gap is wider than the clip's slack, so the second row never shows its top edge. */
+.wce-toolbar:not(.wce-expanded) .wce-tb-groups {
+  max-height: calc(var(--wce-tb-row) + 4px);
+  overflow: hidden;
+  overflow: clip;
+}
+/* Closed, the row shows the cards of one tab; undo and redo carry no tab and always show. */
+.wce-toolbar:not(.wce-expanded)[data-tab='home'] .wce-group[data-tab]:not([data-tab='home']),
+.wce-toolbar:not(.wce-expanded)[data-tab='insert'] .wce-group[data-tab]:not([data-tab='insert']),
+.wce-toolbar:not(.wce-expanded)[data-tab='layout'] .wce-group[data-tab]:not([data-tab='layout']),
+.wce-toolbar:not(.wce-expanded)[data-tab='tools'] .wce-group[data-tab]:not([data-tab='tools']) {
+  display: none;
+}
+.wce-tb-tabs {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  box-sizing: border-box;
+  min-height: var(--wce-tb-row);
+  padding: 2px;
+  border: 1px solid var(--wce-line);
+  border-radius: 12px;
+  background: var(--wce-panel);
+}
+.wce-tb-tab {
+  height: var(--wce-icon-btn-size);
+  padding: 0 8px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--wce-muted);
+  font: 600 var(--fs-13) var(--wce-font-ui);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--wce-dur-fast) var(--wce-ease),
+    color var(--wce-dur-fast) var(--wce-ease);
+}
+.wce-tb-tab:hover {
+  background: var(--wce-chip);
+  color: var(--wce-ink);
+}
+.wce-tb-tab:focus-visible {
+  outline: 2px solid var(--wce-focus-ring);
+  outline-offset: 1px;
+}
+.wce-tb-tab[aria-pressed='true'] {
+  background: var(--wce-accent-soft);
+  color: var(--wce-accent);
+}
+.wce-group {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  box-sizing: border-box;
+  min-height: var(--wce-tb-row);
+  padding: 2px;
+  border: 1px solid var(--wce-line);
+  border-radius: 12px;
+  background: var(--wce-panel);
+}
+.wce-group.wce-locked {
+  opacity: 0.45;
+}
+/* Each card is named once the bar is open, where there is room to read it. */
+.wce-group-label {
+  display: none;
+  padding-inline: 8px 4px;
+  font: 600 var(--fs-11) var(--wce-font-ui);
+  color: var(--wce-muted);
+  white-space: nowrap;
+}
+.wce-toolbar.wce-expanded .wce-group-label {
+  display: inline;
+}
+dc-wce-button.wce-more {
+  display: flex;
+  flex: none;
+  align-items: center;
+  min-height: var(--wce-tb-row);
+}
+dc-wce-icon-button.wce-sticky {
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 2px var(--wce-accent);
+}
+.wce-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 6px 12px;
+  border-block-end: 1px solid var(--wce-line);
+  background: var(--wce-accent-soft);
+  font-size: var(--fs-13);
+}
+.wce-banner-title {
+  font-weight: 600;
+}
+.wce-banner-gap {
+  flex: 1;
+}
+.wce-listening {
+  color: var(--wce-danger);
+}
+.wce-link-input {
+  flex: 1;
+  max-width: 420px;
+  --wce-control-min-height: 30px;
+}
+
+/* Touch screens get 44 px targets. */
+@media (pointer: coarse) {
+  .wce-toolbar {
+    --wce-icon-btn-size: 44px;
+  }
+}
+
+/* An open bar on a narrow screen: a long group wraps inside its card rather than pushing the bar wider. */
+@media (max-width: 900px) {
+  .wce-toolbar {
+    padding-inline: 8px;
+  }
+  .wce-toolbar.wce-expanded .wce-group {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+}
+@media (max-width: 420px) {
+  .wce-link-input {
+    min-width: 0;
+  }
+  .wce-banner {
+    flex-wrap: wrap;
+  }
+}
+
+/* Phones: inside a sheet the toolbar lists only that sheet's groups, one card per row, unfolded. */
+@media (max-width: 767.98px) {
+  .wce-toolbar[data-phone-section] {
+    --wce-icon-btn-size: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .wce-toolbar[data-phone-section] .wce-tb-groups {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .wce-toolbar[data-phone-section] .wce-group {
+    display: none;
+  }
+  .wce-toolbar[data-phone-section='format'] .wce-tb-font,
+  .wce-toolbar[data-phone-section='format'] .wce-tb-text,
+  .wce-toolbar[data-phone-section='format'] .wce-tb-paragraph,
+  .wce-toolbar[data-phone-section='format'] .wce-tb-design,
+  .wce-toolbar[data-phone-section='format'] .wce-tb-editing,
+  .wce-toolbar[data-phone-section='insert'] .wce-tb-insert,
+  .wce-toolbar[data-phone-section='more'] .wce-tb-history,
+  .wce-toolbar[data-phone-section='more'] .wce-tb-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 4px;
+  }
+  .wce-toolbar[data-phone-section] .wce-group-label {
+    flex-basis: 100%;
+    padding-block: 4px;
+  }
+  /* The phone bar has its own undo and redo. */
+  .wce-toolbar[data-phone-section='more'] .wce-tb-undo {
+    display: none;
+  }
+}
+
+/* Read mode's controls float over the reading view, which covers the rest of the editor. */
+.wce-read-bar {
+  position: fixed;
+  inset-block-start: 12px;
+  inset-inline-end: 16px;
+  z-index: calc(var(--wce-z-reading) + 1);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  max-width: calc(100% - 32px);
+  padding: 6px 8px;
+  border: 1px solid var(--wce-line);
+  border-radius: 14px;
+  background: var(--wce-panel);
+  box-shadow: var(--wce-shadow-md);
+}
+.wce-read-page {
+  min-width: 0;
+  color: var(--wce-muted);
+  font-size: var(--fs-13);
+  white-space: nowrap;
+}
+@media (max-width: 600px) {
+  .wce-read-bar {
+    inset-inline: 8px;
+    inset-block: auto calc(8px + env(safe-area-inset-bottom));
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}

@@ -1,0 +1,54 @@
+@use '../../../editor-port/feature-panel' as panel;
+
+.ts {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.ts-title {
+  margin: 0;
+  font-size: var(--fs-14);
+  font-weight: 700;
+  color: var(--text-strong);
+  border-radius: 4px;
+  @include panel.focus-ring;
+}
+
+.ts-list,
+.ts-figures,
+.ts-warnings {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-inline-start: 0;
+  list-style: none;
+  @include panel.body-text;
+}
+
+.ts-figures,
+.ts-warnings {
+  margin-block-start: 6px;
+  font-size: var(--fs-13);
+}
+
+.ts-figure {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.ts-btn {
+  @include panel.button;
+  min-height: 32px;
+  padding-inline: 10px;
+}
+
+// The app's global list style draws a dot before every item.
+.ts li::before {
+  content: none;
+}

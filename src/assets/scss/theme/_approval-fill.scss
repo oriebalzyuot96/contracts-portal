@@ -1,0 +1,75 @@
+// The phone fill dock, field sheet and stepper summary on the approval page.
+:root {
+  --sign-field-empty-mark: #dc6803;
+  --sign-field-empty-mark-surface: rgba(247, 144, 9, 0.16);
+  --fill-sheet-surface: var(--surface);
+  --fill-sheet-ink: var(--sign-ink);
+  --fill-sheet-muted: var(--sign-ink-label);
+  --fill-sheet-line: var(--sign-row-border);
+  --fill-sheet-accent: var(--sign-brand);
+  --fill-sheet-accent-text: var(--sign-brand-text);
+  --fill-sheet-accent-surface: var(--sign-brand-surface);
+  --fill-sheet-on-accent: #ffffff;
+  --fill-sheet-done: #067647;
+  --fill-sheet-done-fill: #067647;
+  --fill-sheet-done-surface: var(--sign-green-surface);
+  --fill-sheet-track: var(--sign-track);
+  --fill-sheet-field-surface: #ffffff;
+  --fill-sheet-field-border: #d5d7da;
+  --fill-sheet-danger: var(--sign-red-ink);
+  --fill-sheet-live: #d92d20;
+  --fill-sheet-live-surface: #fef3f2;
+  --fill-sheet-warn: #b45309;
+  --fill-sheet-scrim: rgba(14, 12, 34, 0.45);
+  --fill-sheet-shadow: rgba(14, 12, 34, 0.18);
+  --ink-hue-track: linear-gradient(
+    to right,
+    hsl(0 100% 50%),
+    hsl(60 100% 50%),
+    hsl(120 100% 50%),
+    hsl(180 100% 50%),
+    hsl(240 100% 50%),
+    hsl(300 100% 50%),
+    hsl(359 100% 50%)
+  );
+  --ink-area-white: #ffffff;
+  --ink-area-black: #000000;
+}
+
+html[data-theme='dark'] {
+  --sign-field-empty-mark: #fdb022;
+  --sign-field-empty-mark-surface: rgba(253, 176, 34, 0.2);
+  --fill-sheet-done: #47cd89;
+  --fill-sheet-field-surface: #141925;
+  --fill-sheet-field-border: #3a4150;
+  --fill-sheet-live: #f97066;
+  --fill-sheet-live-surface: rgba(249, 112, 102, 0.14);
+  --fill-sheet-warn: #fdb022;
+  --fill-sheet-scrim: rgba(0, 0, 0, 0.6);
+  --fill-sheet-shadow: rgba(0, 0, 0, 0.5);
+}
+
+html[data-contrast='yellow'] {
+  --sign-field-empty-mark: #ffffff;
+  --sign-field-empty-mark-surface: #333300;
+  --fill-sheet-surface: #000000;
+  --fill-sheet-ink: #ffea00;
+  --fill-sheet-muted: #fff59d;
+  --fill-sheet-line: #ffea00;
+  --fill-sheet-accent: #ffea00;
+  --fill-sheet-accent-text: #ffea00;
+  --fill-sheet-accent-surface: #000000;
+  --fill-sheet-on-accent: #000000;
+  --fill-sheet-done: #ffea00;
+  --fill-sheet-done-fill: #ffea00;
+  --fill-sheet-done-surface: #000000;
+  --fill-sheet-track: #333300;
+  --fill-sheet-field-surface: #000000;
+  --fill-sheet-field-border: #ffea00;
+  --fill-sheet-danger: #ffffff;
+  --fill-sheet-live: #ffffff;
+  --fill-sheet-live-surface: #333300;
+  --fill-sheet-warn: #ffffff;
+  --fill-sheet-scrim: rgba(0, 0, 0, 0.75);
+  --fill-sheet-shadow: transparent;
+}

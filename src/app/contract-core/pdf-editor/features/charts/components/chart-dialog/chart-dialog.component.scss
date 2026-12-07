@@ -1,0 +1,195 @@
+@use '../../../editor-port/feature-panel' as panel;
+@use '../../../editor-port/dialog-content' as content;
+@use '../../../editor-port/page-tool-blocks' as blocks;
+
+:host {
+  --dialog-icon: 'bar_chart';
+}
+
+.ch-scrim {
+  @include panel.scrim;
+}
+
+.ch-dialog {
+  @include panel.dialog(960px);
+}
+
+.ch-head {
+  @include panel.head;
+}
+
+.ch-title {
+  @include panel.title;
+}
+
+.ch-close {
+  @include panel.icon-button;
+}
+
+.ch-body {
+  @include blocks.split-body(760px);
+}
+
+.ch-form {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.ch-group {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.ch-group > legend {
+  @include blocks.legend-title;
+}
+
+.ch-card {
+  @include content.section-card;
+}
+
+.ch-label {
+  @include panel.label;
+  margin: 0;
+  padding: 0;
+}
+
+.ch-kinds {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+
+  @media (max-width: 520px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.ch-kinds label:has(> input[type='radio']) {
+  flex-direction: column;
+  justify-content: center;
+  min-height: 64px;
+  text-align: center;
+}
+
+.ch-grid-wrap {
+  min-width: 0;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.ch-grid {
+  inline-size: 100%;
+  min-inline-size: max-content;
+  border-collapse: collapse;
+}
+
+.ch-grid th,
+.ch-grid td {
+  padding: 4px;
+  font-weight: 500;
+  text-align: start;
+  vertical-align: middle;
+  background: var(--surface);
+  border-block-end: 1px solid var(--border);
+}
+
+.ch-grid th[scope='row'],
+.ch-grid thead th:first-child {
+  min-inline-size: 150px;
+}
+
+.ch-grid td,
+.ch-grid thead th:not(:first-child) {
+  min-inline-size: 110px;
+}
+
+.ch-grid tbody tr:last-child > * {
+  border-block-end: 0;
+}
+
+.ch-cell {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.ch-input {
+  @include panel.input;
+  min-height: 36px;
+  padding-inline: 8px;
+}
+
+.ch-number {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.ch-unused {
+  opacity: 0.45;
+}
+
+.ch-icon {
+  @include panel.icon-button;
+  width: 32px;
+  height: 32px;
+
+  &:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+}
+
+.ch-hidden {
+  @include panel.visually-hidden;
+}
+
+.ch-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ch-preview {
+  @include blocks.preview-column(760px);
+  gap: 12px;
+  padding: 20px;
+}
+
+.ch-paper {
+  inline-size: 100%;
+  overflow: hidden;
+  border-radius: 6px;
+  box-shadow: 0 12px 28px var(--shadow-neutral-0-a10);
+}
+
+.ch-caption {
+  @include blocks.badge;
+  margin: 0;
+}
+
+.ch-hint {
+  @include panel.body-text;
+  margin: 0;
+  font-size: var(--fs-12);
+  color: var(--text-muted);
+}
+
+.ch-note {
+  @include panel.notice;
+  @include panel.tone-info;
+}
+
+.ch-footer {
+  @include panel.footer;
+}
+
+.ch-btn {
+  @include panel.button;
+}
+
+.ch-btn-primary {
+  @include panel.button-primary;
+}

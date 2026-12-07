@@ -1,0 +1,9 @@
+@if (caption(); as c) { <label class="wce-cap" [for]="id">{{ c }}</label> }
+<span class="wce-box" [class.wce-with-icon]="!!icon()" [class.wce-compact]="compact()">
+  @if (icon(); as name) { <dc-wce-icon class="wce-lead" [name]="name" [size]="16" /> }
+  <input #el [id]="id" [type]="type()" [dir]="dir()" [value]="value()" [attr.placeholder]="placeholder() || null" [attr.aria-label]="caption() ? null : label()"
+    [attr.data-testid]="testId()" [disabled]="disabled()" [attr.autofocus]="autofocus() || null" (blur)="blurred.emit(read($event))" [attr.aria-invalid]="invalid() || null" [attr.aria-describedby]="describedBy()" [attr.maxlength]="maxLength()"
+    [attr.min]="min()" [attr.max]="max()" [attr.step]="step()" [attr.inputmode]="inputMode()" [attr.autocomplete]="autocomplete()"
+    (input)="valueChange.emit(read($event))" (change)="committed.emit(read($event))"
+    (keydown.enter)="entered.emit(read($event))" (keydown.escape)="escaped.emit()" />
+</span>

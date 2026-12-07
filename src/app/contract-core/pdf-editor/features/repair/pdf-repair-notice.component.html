@@ -1,0 +1,44 @@
+@if (notice(); as report) {
+  <section
+    class="rn"
+    data-testid="pdf-repair-notice"
+    [class.rn-failed]="failed()"
+    [class.is-rtl]="rtl()"
+    [attr.dir]="rtl() ? 'rtl' : 'ltr'"
+    [attr.role]="failed() ? 'alert' : 'status'"
+    [attr.aria-live]="failed() ? 'assertive' : 'polite'"
+    aria-labelledby="rn-title"
+    (keydown.escape)="dismiss()"
+  >
+    <mat-icon class="rn-icon" aria-hidden="true">{{
+      failed() ? 'error_outline' : 'build_circle'
+    }}</mat-icon>
+    <div class="rn-body">
+      @if (failed()) {
+        <h3 id="rn-title" class="rn-title">{{ 'PDF_EDITOR_REPAIR_FAILED_TITLE' | translate }}</h3>
+        @if (failureKey(); as key) {
+          <p class="rn-text" data-testid="pdf-repair-failure">{{ key | translate }}</p>
+        }
+      } @else {
+        <h3 id="rn-title" class="rn-title">{{ 'PDF_EDITOR_REPAIR_TITLE' | translate }}</h3>
+        <p class="rn-text">{{ 'PDF_EDITOR_REPAIR_INTRO' | translate }}</p>
+        <ul class="rn-list dc-plain-list" data-testid="pdf-repair-list">
+          @for (item of report.items; track item.kind) {
+            <li [attr.data-repair]="item.kind">
+              {{ item.messageKey | translate: { count: item.count } }}
+            </li>
+          }
+        </ul>
+      }
+    </div>
+    <button
+      type="button"
+      class="rn-close"
+      data-testid="pdf-repair-dismiss"
+      [attr.aria-label]="'PDF_EDITOR_REPAIR_DISMISS' | translate"
+      (click)="dismiss()"
+    >
+      <mat-icon aria-hidden="true">close</mat-icon>
+    </button>
+  </section>
+}

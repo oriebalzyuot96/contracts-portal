@@ -1,0 +1,19 @@
+<dc-wce-dialog [heading]="'WORD_EDITOR_REDACT_MENU' | translate" [closeLabel]="'WORD_EDITOR_CLOSE' | translate" testId="redact-dialog" [width]="460" [full]="true" (closed)="closed.emit()">
+  <section class="wce-group">
+    <p class="wce-hint">{{ 'WORD_EDITOR_REDACT_HINT' | translate }}</p>
+    @for (c of choices; track c.pattern) {
+      <dc-wce-checkbox [testId]="'redact-' + c.pattern" [checked]="picked().includes(c.pattern)" (checkedChange)="toggle(c.pattern, $event)">{{ c.label }}</dc-wce-checkbox>
+    }
+    <dc-wce-textarea [label]="'WORD_EDITOR_REDACT_CUSTOM' | translate" [caption]="'WORD_EDITOR_REDACT_CUSTOM' | translate" testId="redact-custom" [rows]="3" [value]="custom()" (valueChange)="custom.set($event)" />
+    <p class="wce-hint" data-testid="redact-count" aria-live="polite">{{ 'WORD_EDITOR_REDACT_COUNT' | translate: { n: count() } }}</p>
+    <dc-wce-checkbox testId="redact-pictures" [checked]="pictures()" (checkedChange)="pictures.set($event)">{{ 'WORD_EDITOR_REDACT_PICTURES' | translate }}</dc-wce-checkbox>
+  </section>
+
+  <div dialog-footer class="wce-foot">
+    <dc-wce-button testId="redact-cancel" (click)="closed.emit()">{{ 'WORD_EDITOR_CANCEL' | translate }}</dc-wce-button>
+    @if (hasSelection) {
+      <dc-wce-button testId="redact-selection" (click)="redactSelection()">{{ 'WORD_EDITOR_REDACT_SELECTION' | translate }}</dc-wce-button>
+    }
+    <dc-wce-button variant="primary" testId="redact-apply" [disabled]="!count()" (click)="redactMatches()">{{ 'WORD_EDITOR_REDACT_APPLY' | translate }}</dc-wce-button>
+  </div>
+</dc-wce-dialog>

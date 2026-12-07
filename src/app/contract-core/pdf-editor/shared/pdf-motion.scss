@@ -1,0 +1,115 @@
+// Motion shared by the PDF editor's dialogs, popovers and side panels. Every duration and delay is
+// multiplied by --motion-scale, which the accessibility panel and the system's reduced-motion
+// setting set to 0, so nothing moves for people who turned motion off.
+
+$spring: cubic-bezier(0.2, 0.9, 0.3, 1.25);
+$ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+@function ms($value) {
+  @return calc(#{$value} * var(--motion-scale, 1));
+}
+
+/** A dialog centred with translate(-50%, -50%) springs up from slightly below and smaller. */
+@mixin dialog-in {
+  animation: pdf-dialog-in ms(340ms) $spring both;
+}
+
+/** A dialog centred with margin auto (no transform) rises into place. */
+@mixin dialog-rise {
+  animation: pdf-dialog-rise ms(320ms) $ease-out both;
+}
+
+/** A popover opened at the pointer grows out of `$origin`. */
+@mixin popover-in($origin: top left) {
+  transform-origin: $origin;
+  animation: pdf-popover-in ms(240ms) $spring both;
+}
+
+/** A panel docked at the inline end slides in from that side. */
+@mixin slide-in {
+  animation: pdf-slide-in ms(320ms) $ease-out both;
+}
+
+/** A dimmed backdrop fades in under a dialog. */
+@mixin backdrop-in {
+  animation: pdf-backdrop-in ms(260ms) ease-out both;
+}
+
+/** Children rise into place one after another; put it on the children. */
+@mixin stagger($count: 10, $step: 32ms, $base: 70ms) {
+  animation: pdf-rise ms(360ms) $ease-out both;
+  @for $i from 1 through $count {
+    &:nth-child(#{$i}) {
+      animation-delay: ms($base + $step * ($i - 1));
+    }
+  }
+}
+
+@keyframes pdf-dialog-in {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -44%) scale(0.94);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes pdf-dialog-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes pdf-popover-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.88) translateY(-4px);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes pdf-slide-in {
+  0% {
+    opacity: 0;
+    transform: translateX(calc(24px * var(--pdf-slide-dir, 1)));
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes pdf-backdrop-in {
+  0% {
+    opacity: 0;
+    backdrop-filter: blur(0);
+  }
+  100% {
+    opacity: 1;
+    backdrop-filter: blur(2px);
+  }
+}
+
+@keyframes pdf-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}

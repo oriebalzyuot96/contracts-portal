@@ -1,0 +1,108 @@
+@use '../editor-port/feature-panel' as panel;
+
+// The bar docked at the bottom while things on the pages are picked and changed (pictures,
+// links). It leaves the pages free to click.
+@mixin styles {
+  .ob-bar {
+    position: fixed;
+    inset-block-end: 16px;
+    inset-inline: 0;
+    z-index: 1100;
+    display: grid;
+    gap: 10px;
+    box-sizing: border-box;
+    width: min(620px, calc(100vw - 32px));
+    max-height: 60vh;
+    margin-inline: auto;
+    padding: 12px;
+    overflow: auto;
+    color: var(--text-primary);
+    background: var(--surface-raised);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 0 12px 40px var(--shadow-neutral-0-a15);
+  }
+
+  .ob-head {
+    @include panel.head;
+  }
+
+  .ob-title {
+    @include panel.title;
+    font-size: var(--fs-16);
+  }
+
+  .ob-icon {
+    @include panel.icon-button;
+  }
+
+  .ob-text {
+    @include panel.body-text;
+    font-size: var(--fs-13);
+  }
+
+  .ob-label {
+    @include panel.label;
+  }
+
+  .ob-input {
+    @include panel.input;
+  }
+
+  .ob-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 10px;
+  }
+
+  .ob-choices,
+  .ob-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .ob-choice {
+    @include panel.tab;
+  }
+
+  .ob-button {
+    @include panel.button;
+  }
+
+  .ob-primary {
+    @include panel.button-primary;
+  }
+
+  .ob-danger {
+    color: var(--pdf-danger-text);
+  }
+
+  .ob-file {
+    position: relative;
+
+    &:focus-within {
+      outline: var(--focus-ring-width, 2px) solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    &.is-disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+  }
+
+  .ob-file-input {
+    @include panel.visually-hidden;
+  }
+
+  .ob-status {
+    @include panel.body-text;
+    min-height: 1.5em;
+    font-size: var(--fs-13);
+
+    &.is-error {
+      color: var(--pdf-danger-text);
+    }
+  }
+}

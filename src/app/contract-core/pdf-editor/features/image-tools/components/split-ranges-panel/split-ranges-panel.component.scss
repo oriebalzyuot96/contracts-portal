@@ -1,0 +1,104 @@
+@use '../../image-tools-panel' as tools;
+@use '../../../editor-port/dialog-content' as content;
+@use '../../../editor-port/page-tool-blocks' as blocks;
+
+:host {
+  --dialog-icon: 'content_cut';
+}
+
+@include tools.styles(700px);
+
+.sr-card {
+  @include content.section-card;
+  gap: 14px;
+}
+
+.sr-card-title {
+  @include content.section-title;
+}
+
+.sr-field {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.sr-divided {
+  gap: 6px;
+  padding-block-start: 14px;
+  border-block-start: 1px dashed var(--border);
+}
+
+.sr-segments {
+  @include blocks.segmented;
+}
+
+.sr-segment {
+  @include blocks.segment;
+}
+
+.sr-every {
+  max-inline-size: 160px;
+}
+
+.sr-pattern {
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+}
+
+.sr-hint {
+  margin: 0;
+  font-size: var(--fs-12);
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.sr-problem {
+  color: var(--pdf-danger-text);
+}
+
+.sr-list {
+  @include content.item-list;
+  max-height: 36vh;
+  overflow: auto;
+}
+
+.sr-row {
+  flex-wrap: wrap;
+}
+
+.sr-tile {
+  @include blocks.file-tile(36px);
+
+  mat-icon {
+    width: 20px;
+    height: 20px;
+    font-size: var(--fs-20);
+  }
+}
+
+.sr-text {
+  @include blocks.row-text;
+  flex-basis: 160px;
+}
+
+.sr-name {
+  @include blocks.row-name;
+}
+
+.sr-meta {
+  @include blocks.row-meta;
+}
+
+.sr-download {
+  min-height: 34px;
+  padding-inline: 12px;
+  font-size: var(--fs-13);
+}
+
+.sr-progress {
+  @include blocks.progress;
+}
+
+.sr-status {
+  @include blocks.summary;
+}

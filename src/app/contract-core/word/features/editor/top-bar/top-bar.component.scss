@@ -1,0 +1,209 @@
+:host {
+  display: contents;
+}
+
+.wce-topbar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 58px;
+  padding: 0 14px;
+  border-block-end: 1px solid var(--wce-line);
+  background: var(--wce-panel);
+}
+.wce-topbar.wce-topbar-slim {
+  justify-content: flex-end;
+  min-height: 44px;
+  padding-block: 4px;
+}
+.wce-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 0;
+}
+.wce-title {
+  display: grid;
+  min-width: 0;
+  line-height: 1.25;
+}
+.wce-app-name {
+  overflow: hidden;
+  font-size: var(--fs-14-5);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.wce-title .wce-file {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--fs-12);
+  color: var(--wce-muted);
+}
+.wce-title .wce-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--wce-warning);
+}
+
+.wce-modes {
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 13px;
+  background: var(--wce-chip);
+  overflow-x: auto;
+}
+.wce-modes::-webkit-scrollbar {
+  display: none;
+}
+@supports (-moz-appearance: none) {
+  .wce-modes {
+    scrollbar-width: none;
+  }
+}
+.wce-mode {
+  flex: none;
+  --wce-btn-gap: 6px;
+  --wce-btn-min-height: 32px;
+  --wce-btn-padding: 0 11px;
+  --wce-btn-radius: 9px;
+  --wce-btn-color: var(--wce-muted);
+  --wce-btn-font: 600 var(--fs-13) var(--wce-font-ui);
+  --wce-btn-on-bg: var(--wce-surface);
+  --wce-btn-on-color: var(--wce-accent);
+  --wce-btn-on-border: transparent;
+  --wce-btn-on-shadow: var(--wce-shadow-sm);
+  white-space: nowrap;
+}
+.wce-mode:hover,
+.wce-mode:focus-visible {
+  --wce-btn-color: var(--wce-ink);
+}
+
+.wce-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  flex: 1 1 0;
+}
+.wce-user {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-block: 2px;
+  padding-inline: 2px 8px;
+}
+.wce-user .wce-avatar {
+  width: 28px;
+  height: 28px;
+  background: var(--wce-gradient);
+}
+.wce-user-input {
+  width: 130px;
+  --wce-control-min-height: 34px;
+}
+.wce-w-user {
+  width: 130px;
+}
+
+@media (max-width: 1380px) {
+  .wce-mode span {
+    display: none;
+  }
+  .wce-app-name {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .wce-hide-sm {
+    display: none;
+  }
+  .wce-topbar {
+    flex-wrap: wrap;
+    row-gap: 6px;
+    min-height: 0;
+    padding: 8px 10px;
+    gap: 8px;
+  }
+  .wce-brand {
+    flex: 1 1 auto;
+  }
+  .wce-actions {
+    flex: 0 1 auto;
+    gap: 2px;
+  }
+  .wce-modes {
+    order: 3;
+    flex: 1 0 100%;
+  }
+  .wce-mode {
+    flex: 1 0 auto;
+    --wce-btn-justify: center;
+    --wce-btn-padding: 0 8px;
+  }
+  .wce-w-user {
+    width: 104px;
+  }
+  .wce-user {
+    padding: 0;
+  }
+  .wce-user .wce-avatar {
+    display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .wce-brand {
+    order: -1;
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  .wce-brand .wce-logo {
+    display: none;
+  }
+  .wce-title {
+    width: 100%;
+  }
+  .wce-title .wce-file {
+    font-size: var(--fs-13);
+    color: var(--wce-ink);
+  }
+  .wce-actions {
+    flex: 1 1 100%;
+    justify-content: space-between;
+  }
+  .wce-topbar {
+    --wce-icon-btn-size: 38px;
+  }
+  .wce-w-user {
+    width: 96px;
+  }
+}
+
+/* Phones: every action must fit beside the others, Save included. */
+@media (max-width: 420px) {
+  .wce-mode {
+    --wce-btn-padding: 0 6px;
+  }
+  .wce-topbar {
+    --wce-icon-btn-size: 34px;
+    padding-inline: 8px;
+  }
+  .wce-w-user {
+    width: 72px;
+  }
+  /* Touch targets stay 42px; on the narrowest phones the actions wrap rather than run off screen. */
+  .wce-actions {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+}

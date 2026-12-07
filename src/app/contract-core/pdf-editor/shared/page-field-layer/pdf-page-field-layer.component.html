@@ -1,0 +1,67 @@
+@if (grid()) {
+  <svg class="overlay" [attr.width]="pageWidth() * zoom()" [attr.height]="pageHeight() * zoom()">
+    <defs>
+      <pattern
+        [attr.id]="'grid-' + pageIndex()"
+        [attr.width]="gridStep()"
+        [attr.height]="gridStep()"
+        patternUnits="userSpaceOnUse"
+        [attr.patternTransform]="'scale(' + zoom() + ')'"
+      >
+        <path
+          class="grid-line"
+          [attr.d]="gridPath()"
+          fill="none"
+          stroke-width="0.5"
+          stroke-dasharray="2 2"
+        />
+      </pattern>
+    </defs>
+    <rect width="100%" height="100%" [attr.fill]="'url(#grid-' + pageIndex() + ')'" />
+  </svg>
+}
+@if (!hidden()) {
+  @for (item of items(); track key(item.field)) {
+    <dc-pdf-field-view
+      [field]="item.field"
+      [look]="item.look"
+      [zoom]="zoom()"
+      [lang]="lang()"
+      [inlineTextEntry]="inlineTextEntry()"
+      [pageWidth]="pageWidth()"
+      [pageHeight]="pageHeight()"
+      [enlargeLimit]="enlargeLimitOf().get(key(item.field)) ?? null"
+      [signHereSide]="signHereSideOf().get(key(item.field)) ?? 'left'"
+      [preview]="
+        previewId() === key(item.field) || previewGroup()?.has(key(item.field)) ? preview() : null
+      "
+      (resetRotation)="rotationReset.emit(key(item.field))"
+      (arrangeKey)="arrangeKey.emit({ fieldId: key(item.field), event: $event })"
+      [tabStop]="tabStopKey() === key(item.field)"
+      (editKey)="onEditKey(key(item.field), $event)"
+      (arrangeAction)="arrangeAction.emit({ fieldId: key(item.field), action: $event })"
+      (fieldDown)="pointer.emit({ fieldId: key(item.field), control: null, event: $event })"
+      (controlDown)="
+        pointer.emit({ fieldId: key(item.field), control: $event.control, event: $event.event })
+      "
+    />
+  }
+}
+@if (guides().length) {
+  <svg class="overlay" [attr.width]="pageWidth() * zoom()" [attr.height]="pageHeight() * zoom()">
+    <g [attr.transform]="'scale(' + zoom() + ')'">
+      @for (line of guides(); track $index) {
+        <line
+          [attr.x1]="line.x1"
+          [attr.y1]="line.y1"
+          [attr.x2]="line.x2"
+          [attr.y2]="line.y2"
+          stroke="gray"
+          stroke-width="1"
+          stroke-dasharray="1 1"
+          [class.guide-gap]="line.kind === 'gap'"
+        />
+      }
+    </g>
+  </svg>
+}

@@ -1,0 +1,69 @@
+<ng-template #list let-nodes>
+  @for (node of nodes; track node.key) {
+    @let item = node.item;
+    @switch (item.kind) {
+      @case (Kind.Sep) { <hr /> }
+      @case (Kind.Heading) { <p class="wce-menu-label" role="presentation">{{ item.label }}</p> }
+      @case (Kind.Icons) {
+        <div class="wce-menu-icons" role="group" [attr.aria-label]="item.label" [style.grid-template-columns]="item.columns ? 'repeat(' + item.columns + ', 1fr)' : null">
+          @for (c of item.children ?? []; track c.id) {
+            <button type="button" [attr.role]="c.checked === undefined ? 'menuitem' : 'menuitemradio'" [attr.aria-checked]="c.checked ?? null"
+              class="wce-menu-icon" [class.wce-checked]="c.checked" [disabled]="c.disabled" [attr.aria-label]="c.label" [title]="c.kbd ? c.label + ' (' + c.kbd + ')' : c.label" [attr.aria-keyshortcuts]="c.kbd ?? null"
+              [attr.data-testid]="c.testId ?? null" (mousedown)="$event.preventDefault()" (click)="picked.emit(c.id)">
+              @if (c.icon) { <dc-wce-icon [name]="c.icon" [size]="17" /> }
+            </button>
+          }
+        </div>
+      }
+      @case (Kind.Chips) {
+        <div class="wce-menu-chips" role="group" [attr.aria-label]="item.label">
+          @for (c of item.children ?? []; track c.id) {
+            <button type="button" role="menuitem" class="wce-menu-chip" [style.--signer]="c.color" [attr.aria-current]="c.current || null"
+              [attr.data-testid]="c.testId ?? null" (mousedown)="$event.preventDefault()" (click)="picked.emit(c.id)">
+              <span class="wce-dot" aria-hidden="true"></span><span>{{ c.label }}</span>
+            </button>
+          }
+        </div>
+      }
+      @default {
+        @if (node.sub) {
+          <button type="button" role="menuitem" class="wce-menu-parent" aria-haspopup="menu" [attr.aria-expanded]="isOpen(node)"
+            [class.wce-open]="isOpen(node)" [disabled]="item.disabled" [attr.data-owner]="node.key" [attr.data-testid]="item.testId ?? null"
+            (mousedown)="$event.preventDefault()" (mouseenter)="hover(node)" (click)="toggle(node)">
+            @if (item.icon) { <dc-wce-icon [name]="item.icon" [size]="16" /> } @else { <i class="wce-menu-gap" aria-hidden="true"></i> }
+            <span>{{ item.label }}</span>
+            <dc-wce-icon class="wce-menu-arrow" name="right" [size]="14" />
+          </button>
+          @if (isOpen(node)) {
+            <div class="wce-context-menu wce-submenu" [class.wce-submenu-inline]="phone()" role="menu" [attr.aria-label]="item.label" [attr.data-path]="node.key">
+              <ng-container [ngTemplateOutlet]="list" [ngTemplateOutletContext]="{ $implicit: node.sub }" />
+            </div>
+          }
+        } @else {
+          <button type="button" [attr.role]="item.checked === undefined ? 'menuitem' : 'menuitemradio'" [attr.aria-checked]="item.checked ?? null"
+            [class.wce-danger]="item.danger" [class.wce-checked]="item.checked" [disabled]="item.disabled" [attr.data-testid]="item.testId ?? null"
+            (mousedown)="$event.preventDefault()" (mouseenter)="hover(node)" (click)="picked.emit(item.id)">
+            @if (item.checked) { <dc-wce-icon name="check" [size]="16" /> }
+            @else if (item.icon) { <dc-wce-icon [name]="item.icon" [size]="16" /> }
+            @else if (node.depth) { <i class="wce-menu-gap" aria-hidden="true"></i> }
+            <span>{{ item.label }}</span>
+            @if (item.kbd) { <kbd dir="ltr">{{ item.kbd }}</kbd> }
+          </button>
+        }
+      }
+    }
+  }
+</ng-template>
+
+@if (phone()) {
+  <dc-wce-bottom-sheet [label]="label()" testId="context-menu-sheet" (closed)="closed.emit()">
+    <div #menu class="wce-context-menu wce-in-sheet" role="menu" data-testid="context-menu" [attr.aria-label]="label()" (keydown)="onKey($event)" (contextmenu)="$event.preventDefault()">
+      <ng-container [ngTemplateOutlet]="list" [ngTemplateOutletContext]="{ $implicit: tree() }" />
+    </div>
+  </dc-wce-bottom-sheet>
+} @else {
+  <div #menu class="wce-context-menu" role="menu" data-testid="context-menu" [attr.aria-label]="label()"
+    [style.left.px]="pos().left" [style.top.px]="pos().top" (keydown)="onKey($event)" (contextmenu)="$event.preventDefault()">
+    <ng-container [ngTemplateOutlet]="list" [ngTemplateOutletContext]="{ $implicit: tree() }" />
+  </div>
+}

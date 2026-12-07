@@ -1,0 +1,55 @@
+<div class="wce-visibility" role="group" [attr.aria-label]="'WORD_EDITOR_RECIPIENTS' | translate">
+  @for (s of signers(); track s.id; let i = $index) {
+    @let hidden = isHidden(s);
+    <dc-wce-chip [color]="s.color" icon="eye" [pressed]="!hidden" [testId]="'eye-' + i"
+      [title]="(hidden ? 'WORD_EDITOR_SHOW_SIGNER' : 'WORD_EDITOR_HIDE_SIGNER') | translate: { name: s.name }" (click)="toggleHidden(s)">{{ s.name }}</dc-wce-chip>
+  }
+</div>
+
+<div class="wce-filters">
+  <dc-wce-text-field type="search" icon="search" [label]="'WORD_EDITOR_FILTER_FIELDS' | translate" [placeholder]="'WORD_EDITOR_FILTER_FIELDS' | translate" testId="field-search"
+    [value]="query()" (valueChange)="query.set($event)" />
+  <div class="wce-two">
+    <dc-wce-dropdown [label]="'WORD_EDITOR_RECIPIENT' | translate" testId="filter-signer" [options]="signerOptions()" [value]="signerFilter()" (changed)="signerFilter.set($event)" />
+    <dc-wce-dropdown [label]="'WORD_EDITOR_TYPE_FILTER' | translate" testId="filter-type" [options]="typeOptions" [value]="typeFilter()" (changed)="typeFilter.set($event)" />
+  </div>
+  <div class="wce-bar">
+    <dc-wce-switch testId="filter-unfilled" [checked]="unfilledOnly()" (checkedChange)="unfilledOnly.set($event)">{{ 'WORD_EDITOR_UNFILLED_ONLY' | translate }}</dc-wce-switch>
+    <dc-wce-switch testId="filter-required" [checked]="requiredOnly()" (checkedChange)="requiredOnly.set($event)">{{ 'WORD_EDITOR_REQUIRED_ONLY' | translate }}</dc-wce-switch>
+    <dc-wce-button variant="link" testId="select-shown" [disabled]="!shown().length" (click)="selectShown()">{{ 'WORD_EDITOR_SELECT_SHOWN' | translate }}</dc-wce-button>
+  </div>
+  <div class="wce-meta">
+    <p class="wce-total" aria-live="polite" data-testid="field-count">{{ 'WORD_EDITOR_FIELD_COUNT' | translate: { n: shown().length } }}</p>
+    <p class="wce-progress-text" data-testid="list-progress">{{ 'WORD_EDITOR_LIST_PROGRESS' | translate: { done: progress().done, total: progress().total } }}</p>
+  </div>
+  <div class="wce-progress" role="progressbar" aria-valuemin="0" [attr.aria-valuemax]="progress().total" [attr.aria-valuenow]="progress().done"
+    [attr.aria-label]="'WORD_EDITOR_LIST_PROGRESS' | translate: { done: progress().done, total: progress().total }">
+    <span [style.inline-size.%]="progress().ratio * 100"></span>
+  </div>
+</div>
+
+@for (g of groups(); track g.signer?.id ?? '') {
+  <h3 class="wce-overline wce-group" data-testid="field-group" [style.--signer]="g.signer?.color ?? null">
+    <i class="wce-group-dot" aria-hidden="true"></i>{{ g.signer ? g.signer.name : ('WORD_EDITOR_UNASSIGNED' | translate) }}
+    <span class="wce-group-count">{{ g.fields.length }}</span>
+  </h3>
+  <ul class="wce-list wce-plain-list" [attr.aria-label]="g.signer ? g.signer.name : ('WORD_EDITOR_UNASSIGNED' | translate)">
+  @for (f of g.fields; track f.id) {
+    @let i = rowIndex(f);
+    <li>
+      <dc-wce-button class="wce-row" variant="plain" testId="field-row" [class.wce-selected]="isSelected(f)" [class.wce-dim]="dimmed(f)" [current]="isSelected(f)"
+        [style.--signer]="color(f)" (click)="open(f, $event)" (keydown)="onKey($event, i)">
+        <span class="wce-ico"><dc-wce-icon [name]="icons[f.type]" [size]="16" /></span>
+        <span class="wce-text">
+          <b>{{ f.label || (f.type | fieldType) }}@if (f.required) {<i class="wce-req" aria-hidden="true">*</i>}</b>
+          <small>{{ value(f) || (f.type | fieldType) }}</small>
+        </span>
+        @if (filled(f)) { <dc-wce-icon class="wce-ok" name="check" [size]="15" /> }
+        <span class="wce-page">{{ 'WORD_EDITOR_PAGE_N' | translate: { n: f.page } }}</span>
+      </dc-wce-button>
+    </li>
+  }
+  </ul>
+} @empty {
+  <p class="wce-empty">{{ 'WORD_EDITOR_NO_FIELDS_MATCH' | translate }}</p>
+}

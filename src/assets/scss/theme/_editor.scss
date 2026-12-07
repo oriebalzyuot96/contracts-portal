@@ -1,0 +1,413 @@
+// Word contract editor. The tokens sit on the editor root rather than :root, so its light and
+// dark themes (and the values derived from them) stay inside the editor.
+.wce-root {
+  --wce-accent: #4f46e5;
+  --wce-accent-2: #ec4899;
+  --wce-on-accent: #ffffff;
+  // Text and icons on solid coloured fills (avatars, markers, the logo, the error toast).
+  --wce-on-solid: #ffffff;
+  --wce-gradient: linear-gradient(
+    120deg,
+    var(--wce-accent),
+    color-mix(in oklab, var(--wce-accent) 55%, var(--wce-accent-2))
+  );
+  --wce-accent-soft: color-mix(in oklab, var(--wce-accent) 12%, transparent);
+  --wce-font-ui:
+    'Inter', 'Segoe UI', system-ui, -apple-system, 'Noto Sans Arabic', Tahoma, sans-serif;
+  --wce-font-mono: ui-monospace, monospace;
+  // Locally installed reading fonts only (no downloads); Verdana and Tahoma cover the rest.
+  --wce-font-readable:
+    'Atkinson Hyperlegible', 'OpenDyslexic', 'Lexend', Verdana, Tahoma, 'Noto Sans Arabic',
+    sans-serif;
+  --wce-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --wce-ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --wce-dur-press: 120ms;
+  --wce-dur-fast: 150ms;
+  --wce-dur-slow: 200ms;
+  --wce-dur-sheet: 260ms;
+  // Reduced motion sets this to 0, which flattens every movement that multiplies by it.
+  --wce-motion-scale: 1;
+  // A spring that overshoots a little and settles, for the Advanced design's sheets and toasts.
+  --wce-spring: linear(0, 0.36 9%, 0.84 22%, 1.05 35%, 1.03 47%, 0.99 62%, 1);
+  // Skeletons for loading content, and the Advanced design's 3D backdrop.
+  --wce-skeleton-base: #e7eaf1;
+  --wce-skeleton-shine: #f5f6fa;
+  --wce-scene-glow: color-mix(in oklab, var(--wce-accent) 22%, transparent);
+  // Lines drawn on the backdrop's sheets, which are paper in every theme.
+  --wce-scene-ink-line: color-mix(in oklab, var(--wce-accent) 70%, #ffffff);
+  --wce-scene-text-line: #d5d9e3;
+  --wce-bg: #f6f7fb;
+  --wce-canvas: #eceef4;
+  --wce-panel: #ffffff;
+  --wce-surface: #ffffff;
+  --wce-chip: #eef0f5;
+  --wce-hover: #eef0f5;
+  --wce-ink: #111827;
+  --wce-muted: #5b6475;
+  --wce-line: #e3e6ee;
+  --wce-line-strong: #c9cedb;
+  --wce-focus: color-mix(in oklab, var(--wce-accent) 55%, transparent);
+  --wce-focus-ring: var(--wce-accent);
+  --wce-danger: #dc2626;
+  // The dictation banner's microphone level.
+  --wce-level-meter: #16a34a;
+  --wce-danger-soft: color-mix(in oklab, var(--wce-danger) 10%, transparent);
+  --wce-success: #16a34a;
+  --wce-warning: #f59e0b;
+  --wce-scrim: rgb(15 23 42 / 0.35);
+  // Read mode: the shade round the lines in focus, the desk under a sepia or inverse page, the syllable dots.
+  --wce-read-shade: rgb(15 23 42 / 0.62);
+  --wce-read-sepia-desk: #eadfc6;
+  --wce-read-inverse-desk: #0b0f19;
+  --wce-read-syllable: #4f46e5;
+  --wce-shadow-sm: 0 1px 2px rgb(15 23 42 / 0.08);
+  --wce-shadow-md: 0 1px 2px rgb(15 23 42 / 0.06), 0 8px 24px -10px rgb(15 23 42 / 0.22);
+  --wce-shadow-lg: 0 2px 6px rgb(15 23 42 / 0.06), 0 24px 48px -16px rgb(15 23 42 / 0.32);
+
+  // The document is paper: it keeps print colours in every theme.
+  --wce-paper: #ffffff;
+  --wce-paper-ink: #000000;
+  --wce-shadow-page: 0 1px 3px rgb(15 23 42 / 0.12), 0 12px 32px -14px rgb(15 23 42 / 0.35);
+  --wce-doc-accent: #4f46e5;
+  --wce-doc-placeholder: #fff3c4;
+  --wce-doc-placeholder-line: #c79a00;
+  --wce-doc-comment: #fde9c9;
+  --wce-doc-highlight: #f59e0b;
+  --wce-doc-shadow: rgb(0 0 0 / 0.4);
+  // The paragraph Read Aloud is speaking.
+  --wce-doc-reading: #38bdf8;
+  // Editable ranges of a protected document, shaded as Word shades them.
+  --wce-doc-editable: #fdf3c4;
+  --wce-doc-editable-line: #b98900;
+  // Co-editing: one colour per person (slot 1 to 6), for their presence chip and the blocks they hold.
+  --wce-collab-1: #2563eb;
+  --wce-collab-2: #db2777;
+  --wce-collab-3: #059669;
+  --wce-collab-4: #d97706;
+  --wce-collab-5: #7c3aed;
+  --wce-collab-6: #0891b2;
+  --wce-doc-locked: #e7edfb;
+  --wce-doc-locked-line: #3d5a99;
+  --wce-doc-spell: #dc2626;
+  --wce-doc-guide: #db2777;
+  --wce-doc-missing: #fbe9e7;
+  --wce-doc-missing-line: #b3261e;
+  // The dashed header and footer edges, and their name tags, while a header or footer is edited.
+  --wce-doc-part-edge: #6b7280;
+  --wce-doc-part-tag-bg: #f3f4f6;
+  --wce-doc-part-tag-size: var(--fs-11);
+  --wce-font-doc-ui: 'Segoe UI', Tahoma, sans-serif;
+  --wce-font-doc-art: Arial, sans-serif;
+  // Placed fields sit on paper too: a light wash and print ink in every theme.
+  --wce-field-bg: rgb(255 255 255 / 0.72);
+  --wce-field-ink: #111827;
+  --wce-shadow-handle: 0 1px 3px rgb(0 0 0 / 0.2);
+  --wce-shadow-thumb: 0 1px 2px rgb(15 23 42 / 0.1), 0 4px 12px -6px rgb(15 23 42 / 0.25);
+  // Fonts offered for typed signatures, Latin and Arabic scripts.
+  --wce-font-sign-1: 'Segoe Script', 'Brush Script MT', 'Lucida Handwriting', cursive;
+  --wce-font-sign-2: 'Lucida Handwriting', 'Segoe Print', cursive;
+  --wce-font-sign-3: 'Ink Free', 'Bradley Hand', cursive;
+  --wce-font-sign-ar-1: 'Diwani Letter', 'DecoType Thuluth', 'Traditional Arabic', serif;
+  --wce-font-sign-ar-2: 'Aldhabi', 'Andalus', 'Arabic Typesetting', serif;
+  --wce-font-sign-ar-3: 'Traditional Arabic', 'Simplified Arabic', serif;
+
+  // Layers, lowest first.
+  --wce-z-balloons: 6;
+  --wce-z-floating: 12;
+  --wce-z-panel: 30;
+  --wce-z-drawer: 40;
+  --wce-z-reading: 45;
+  --wce-z-pill: 50;
+  --wce-z-menu: 60;
+  --wce-z-dropdown: 70;
+  --wce-z-modal: 80;
+  --wce-z-toast: 90;
+  color-scheme: light;
+}
+
+// Dark: set on the editor root by its theme service, which also follows the system setting.
+.wce-root[data-theme='dark'] {
+  --wce-accent: #818cf8;
+  --wce-accent-2: #f472b6;
+  --wce-on-accent: #0b0f19;
+  --wce-bg: #0b0f19;
+  --wce-canvas: #070a12;
+  --wce-panel: #111726;
+  --wce-surface: #172033;
+  --wce-chip: #1c2539;
+  --wce-hover: #1c2539;
+  --wce-ink: #e8ecf5;
+  --wce-muted: #98a2b8;
+  --wce-line: #222c42;
+  --wce-line-strong: #34405c;
+  --wce-danger: #f87171;
+  --wce-success: #4ade80;
+  --wce-warning: #fbbf24;
+  --wce-level-meter: #4ade80;
+  --wce-doc-reading: #7dd3fc;
+  --wce-scrim: rgb(0 0 0 / 0.55);
+  --wce-shadow-md: 0 1px 2px rgb(0 0 0 / 0.4), 0 10px 28px -12px rgb(0 0 0 / 0.7);
+  --wce-shadow-lg: 0 2px 6px rgb(0 0 0 / 0.4), 0 28px 56px -18px rgb(0 0 0 / 0.8);
+  --wce-skeleton-base: #1d2638;
+  --wce-skeleton-shine: #2a354c;
+  --wce-scene-glow: color-mix(in oklab, var(--wce-accent) 30%, transparent);
+  --wce-scene-ink-line: color-mix(in oklab, var(--wce-accent) 70%, #ffffff);
+  --wce-scene-text-line: #d5d9e3;
+  --wce-collab-1: #60a5fa;
+  --wce-collab-2: #f472b6;
+  --wce-collab-3: #34d399;
+  --wce-collab-4: #fbbf24;
+  --wce-collab-5: #a78bfa;
+  --wce-collab-6: #22d3ee;
+  // Paper stays paper: the locked-clause shading keeps its print colours on the page.
+  --wce-doc-locked: #e7edfb;
+  --wce-doc-locked-line: #3d5a99;
+  color-scheme: dark;
+}
+
+// Motion: the display panel's choice on the editor root wins; System follows the operating system.
+.wce-root[data-motion='reduce'] {
+  --wce-motion-scale: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wce-root:not([data-motion='full']) {
+    --wce-motion-scale: 0;
+  }
+}
+
+// Display choices for the editor, written on its root by the display service.
+.wce-root {
+  --wce-palette-indigo: #4f46e5;
+  --wce-palette-teal: #0d9488;
+  --wce-palette-ocean: #0369a1;
+  --wce-palette-emerald: #047857;
+  --wce-palette-rose: #e11d48;
+  --wce-palette-amber: #b45309;
+}
+
+.wce-root[data-accent='teal'] {
+  --wce-accent: var(--wce-palette-teal);
+  --wce-accent-2: #f59e0b;
+}
+.wce-root[data-accent='ocean'] {
+  --wce-accent: var(--wce-palette-ocean);
+  --wce-accent-2: #f97316;
+}
+.wce-root[data-accent='emerald'] {
+  --wce-accent: var(--wce-palette-emerald);
+  --wce-accent-2: #84cc16;
+}
+.wce-root[data-accent='rose'] {
+  --wce-accent: var(--wce-palette-rose);
+  --wce-accent-2: #f59e0b;
+}
+.wce-root[data-accent='amber'] {
+  --wce-accent: var(--wce-palette-amber);
+  --wce-accent-2: #db2777;
+}
+// Violet: lavender and plum neutrals, a violet accent and an orchid second accent, as the signing
+// page's Violet theme. An accent the person picked still wins; the contrast choices keep their own.
+.wce-root[data-ui-theme='violet'][data-contrast='normal']:not([data-theme='dark']) {
+  --wce-bg: #f8f4fe;
+  --wce-canvas: #f2edf9;
+  --wce-panel: #fefcff;
+  --wce-surface: #fefcff;
+  --wce-chip: #ece4f8;
+  --wce-hover: #f1eafb;
+  --wce-ink: #2c2244;
+  --wce-muted: #594d70;
+  --wce-line: #e7e0f1;
+  --wce-line-strong: #d6cde1;
+  --wce-read-syllable: #6d4fe0;
+}
+.wce-root[data-ui-theme='violet'][data-accent='indigo']:not([data-theme='dark']) {
+  --wce-accent: #6d4fe0;
+  --wce-accent-2: #c65fd2;
+}
+.wce-root[data-ui-theme='violet'][data-theme='dark'][data-contrast='normal'] {
+  --wce-bg: #1a1124;
+  --wce-canvas: #160e1e;
+  --wce-panel: #1f1529;
+  --wce-surface: #241a30;
+  --wce-chip: #2d2140;
+  --wce-hover: #2d2140;
+  --wce-ink: #e9dff1;
+  --wce-muted: #c0b2d0;
+  --wce-line: #33264a;
+  --wce-line-strong: #4a3a63;
+}
+.wce-root[data-ui-theme='violet'][data-theme='dark'][data-accent='indigo'] {
+  --wce-accent: #ab98f7;
+  --wce-accent-2: #e7a3f0;
+}
+.wce-root[data-accent='custom'] {
+  --wce-accent: var(--wce-accent-custom);
+  --wce-accent-2: color-mix(in oklab, var(--wce-accent-custom) 55%, #ec4899);
+}
+.wce-root[data-accent='custom'][data-accent-ink='dark'] {
+  --wce-on-accent: #0b0f19;
+}
+
+// Dark: lighter shades of the same palettes, with dark ink on them.
+.wce-root[data-theme='dark'][data-accent='teal'] {
+  --wce-accent: #2dd4bf;
+}
+.wce-root[data-theme='dark'][data-accent='ocean'] {
+  --wce-accent: #38bdf8;
+}
+.wce-root[data-theme='dark'][data-accent='emerald'] {
+  --wce-accent: #34d399;
+}
+.wce-root[data-theme='dark'][data-accent='rose'] {
+  --wce-accent: #fb7185;
+}
+.wce-root[data-theme='dark'][data-accent='amber'] {
+  --wce-accent: #fbbf24;
+}
+.wce-root[data-theme='dark'][data-accent='custom'] {
+  --wce-accent: color-mix(in oklab, var(--wce-accent-custom) 70%, #ffffff);
+  --wce-on-accent: #0b0f19;
+}
+
+// Interface text size, four steps. The editor's --fs-* sizes follow it; the pages keep theirs.
+$wce-font-sizes: (
+  '10': 10,
+  '10-5': 10.5,
+  '11': 11,
+  '11-5': 11.5,
+  '12': 12,
+  '12-5': 12.5,
+  '13': 13,
+  '13-5': 13.5,
+  '14': 14,
+  '14-5': 14.5,
+  '15': 15,
+  '16': 16,
+  '17': 17,
+  '18': 18,
+  '20': 20,
+  '22': 22,
+  '24': 24,
+  '34': 34,
+);
+.wce-root {
+  --wce-text-scale: 1;
+  @each $name, $px in $wce-font-sizes {
+    --fs-#{$name}: calc(#{$px}px * var(--wce-text-scale));
+  }
+}
+.wce-root .dx-pages {
+  @each $name, $px in $wce-font-sizes {
+    --fs-#{$name}: #{$px}px;
+  }
+}
+.wce-root[data-text-size='s'] {
+  --wce-text-scale: 0.92;
+}
+.wce-root[data-text-size='l'] {
+  --wce-text-scale: 1.12;
+}
+.wce-root[data-text-size='xl'] {
+  --wce-text-scale: 1.25;
+}
+
+.wce-root[data-readable-font='on'] {
+  --wce-font-ui: var(--wce-font-readable);
+}
+
+// High contrast: pure ink on paper, strong lines, the focus ring in ink.
+.wce-root[data-contrast='high'] {
+  --wce-ink: #000000;
+  --wce-muted: #1f2937;
+  --wce-line: #374151;
+  --wce-line-strong: #000000;
+  --wce-bg: #ffffff;
+  --wce-panel: #ffffff;
+  --wce-surface: #ffffff;
+  --wce-chip: #eceef2;
+  --wce-hover: #e2e5ea;
+  --wce-focus-ring: #000000;
+}
+.wce-root[data-theme='dark'][data-contrast='high'] {
+  --wce-ink: #ffffff;
+  --wce-muted: #e5e7eb;
+  --wce-line: #d1d5db;
+  --wce-line-strong: #ffffff;
+  --wce-bg: #000000;
+  --wce-canvas: #000000;
+  --wce-panel: #000000;
+  --wce-surface: #000000;
+  --wce-chip: #1a1a1a;
+  --wce-hover: #262626;
+  --wce-focus-ring: #ffffff;
+}
+
+// Yellow on black, in either theme. [data-theme] lifts it over the dark accent palettes.
+.wce-root[data-contrast='yellow'][data-theme] {
+  --wce-accent: #ffea00;
+  --wce-accent-2: #ffea00;
+  --wce-on-accent: #000000;
+  --wce-on-solid: #000000;
+  --wce-bg: #000000;
+  --wce-canvas: #000000;
+  --wce-panel: #000000;
+  --wce-surface: #000000;
+  --wce-chip: #1a1a00;
+  --wce-hover: #2a2a00;
+  --wce-ink: #ffea00;
+  --wce-muted: #fff59d;
+  --wce-line: #ffea00;
+  --wce-line-strong: #ffea00;
+  --wce-danger: #ff8a80;
+  --wce-focus-ring: #ffffff;
+  --wce-scrim: rgb(0 0 0 / 0.7);
+  color-scheme: dark;
+}
+
+// Contract editor: the template screens' layout of the Word editor (dc-wce-contract-editor).
+.wce-root.wce-contract {
+  --ce-desk: #e7eaf0;
+  --ce-header-bg: var(--wce-panel);
+  --ce-mark-bg: color-mix(in oklab, var(--wce-accent) 12%, var(--wce-panel));
+  --ce-mark-ink: var(--wce-accent);
+  --ce-kind-ink: var(--wce-accent);
+  --ce-fact-ink: var(--wce-ink);
+  --ce-status-clean: var(--wce-success);
+  --ce-status-dirty: var(--wce-warning);
+  --ce-status-view: var(--wce-muted);
+  --ce-status-bg: var(--wce-chip);
+  --ce-tab-on-bg: var(--wce-accent-soft);
+  --ce-tab-on-ink: var(--wce-accent);
+  --ce-tab-badge-bg: var(--wce-accent);
+  --ce-tab-badge-ink: var(--wce-on-accent);
+  --ce-note-bg: color-mix(in oklab, var(--wce-accent) 7%, var(--wce-panel));
+  --ce-skeleton-a: var(--wce-chip);
+  --ce-skeleton-b: var(--wce-line);
+  --ce-shadow-paper: 0 1px 2px rgb(15 23 42 / 0.1), 0 18px 40px -18px rgb(15 23 42 / 0.38);
+}
+
+.wce-root.wce-contract[data-theme='dark'] {
+  --ce-desk: #070a12;
+  --ce-shadow-paper: 0 1px 2px rgb(0 0 0 / 0.5), 0 18px 40px -18px rgb(0 0 0 / 0.85);
+}
+
+// The colour picker paints real colours: its white and black stay the same in every theme and contrast.
+.wce-root,
+.wce-root[data-theme='dark'] {
+  --wce-picker-white: #ffffff;
+  --wce-picker-black: #000000;
+}
+
+// The boxes drawn over the picture that was read, one per part found on it.
+.wce-root {
+  --ocr-region-outline: var(--wce-accent);
+  --ocr-region-surface: color-mix(in oklab, var(--wce-accent) 8%, transparent);
+  --ocr-region-surface-hover: color-mix(in oklab, var(--wce-accent) 20%, transparent);
+  --ocr-region-picked: var(--wce-ink);
+  --ocr-region-picked-surface: color-mix(in oklab, var(--wce-accent) 32%, transparent);
+  --ocr-region-excluded: var(--wce-muted);
+  --ocr-region-excluded-surface: color-mix(in oklab, var(--wce-muted) 14%, transparent);
+  --ocr-region-number-ink: var(--wce-on-accent);
+  --ocr-region-state-ink: var(--wce-panel);
+}

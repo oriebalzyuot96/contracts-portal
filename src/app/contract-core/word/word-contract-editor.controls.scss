@@ -1,0 +1,242 @@
+/* ---- controls ---- */
+/* Shared controls and overlay chrome, styled once for every component. */
+
+.wce-logo {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 10px;
+  color: var(--wce-on-solid);
+  background: linear-gradient(135deg, var(--wce-accent), var(--wce-accent-2));
+  box-shadow: 0 6px 14px -6px var(--wce-accent);
+}
+.wce-logo.wce-big {
+  width: 64px;
+  height: 64px;
+  border-radius: 20px;
+}
+.wce-avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--wce-accent);
+  color: var(--wce-on-solid);
+  font-size: var(--fs-12);
+  font-weight: 700;
+}
+.wce-avatar.wce-sm {
+  width: 20px;
+  height: 20px;
+  font-size: var(--fs-10);
+}
+
+.wce-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: var(--wce-surface);
+  color: var(--wce-ink);
+  font: 600 var(--fs-13) var(--wce-font-ui);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    transform var(--wce-dur-press) var(--wce-ease),
+    background-color var(--wce-dur-fast) var(--wce-ease),
+    box-shadow var(--wce-dur-fast) var(--wce-ease),
+    border-color var(--wce-dur-fast) var(--wce-ease);
+}
+.wce-btn:active:not(:disabled) {
+  transform: scale(calc(1 - 0.03 * var(--wce-motion-scale)));
+}
+.wce-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.wce-btn[aria-busy='true'] {
+  cursor: progress;
+}
+.wce-btn.wce-primary {
+  background: var(--wce-gradient);
+  color: var(--wce-on-accent);
+  box-shadow: 0 6px 16px -8px var(--wce-accent);
+}
+.wce-btn.wce-primary:hover:not(:disabled),
+.wce-btn.wce-primary:focus-visible {
+  filter: brightness(1.06) saturate(1.05);
+}
+.wce-btn.wce-ghost {
+  background: var(--wce-surface);
+  border-color: var(--wce-line);
+}
+.wce-btn.wce-ghost:hover:not(:disabled),
+.wce-btn.wce-ghost:focus-visible {
+  border-color: var(--wce-line-strong);
+}
+.wce-btn.wce-danger {
+  background: color-mix(in oklab, var(--wce-danger) 10%, var(--wce-surface));
+  color: var(--wce-danger);
+  border-color: color-mix(in oklab, var(--wce-danger) 30%, var(--wce-line));
+}
+.wce-btn.wce-small {
+  height: 30px;
+  padding: 0 10px;
+  font-size: var(--fs-12-5);
+  border-radius: 9px;
+}
+.wce-btn.wce-block {
+  width: 100%;
+}
+
+.wce-icon-btn {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: var(--wce-icon-btn-size, 36px);
+  height: var(--wce-icon-btn-size, 36px);
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--wce-ink);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    background-color var(--wce-dur-fast) var(--wce-ease),
+    color var(--wce-dur-fast) var(--wce-ease);
+}
+.wce-icon-btn:hover:not(:disabled),
+.wce-icon-btn:focus-visible {
+  background: var(--wce-chip);
+}
+.wce-icon-btn:active:not(:disabled) {
+  background: var(--wce-line);
+}
+.wce-icon-btn[aria-pressed='true'] {
+  background: var(--wce-accent-soft);
+  color: var(--wce-accent);
+}
+.wce-icon-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.wce-icon-btn.wce-sm {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+}
+.wce-icon-btn.wce-danger {
+  color: var(--wce-danger);
+}
+.wce-icon-btn.wce-ok {
+  color: var(--wce-success);
+}
+// Touch targets are at least 44 px.
+@media (pointer: coarse) {
+  .wce-icon-btn:not(.wce-sm) {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* Text fields. Components adjust them through the --control-* seams, never by out-specifying. */
+input[type='text'],
+input[type='search'],
+input[type='number'],
+input[type='url'],
+input[type='date'],
+input[type='email'],
+input[type='tel'],
+textarea {
+  width: 100%;
+  min-height: var(--wce-control-min-height, 36px);
+  padding: var(--wce-control-padding, 7px 10px);
+  border: 1px solid var(--wce-control-border, var(--wce-line));
+  border-radius: var(--wce-control-radius, 10px);
+  background: var(--wce-control-bg, var(--wce-surface));
+  color: var(--wce-ink);
+  font: var(--wce-control-font, 500 var(--fs-14) var(--wce-font-ui));
+  text-align: var(--wce-control-align, start);
+  outline: none;
+  transition:
+    border-color var(--wce-dur-fast) var(--wce-ease),
+    box-shadow var(--wce-dur-fast) var(--wce-ease);
+}
+input:focus,
+textarea:focus {
+  border-color: var(--wce-accent);
+  box-shadow: 0 0 0 3px var(--wce-focus);
+}
+input[aria-invalid='true'] {
+  border-color: var(--wce-danger);
+}
+textarea {
+  resize: vertical;
+}
+@media (pointer: coarse) {
+  input[type='text'],
+  textarea {
+    font-size: var(--fs-16);
+  }
+}
+
+kbd {
+  display: inline-block;
+  min-width: 22px;
+  padding: 1px 6px;
+  border: 1px solid var(--wce-line);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  background: var(--wce-surface);
+  font: 600 var(--fs-11)/1.6 var(--wce-font-mono);
+  text-align: center;
+}
+
+.wce-count {
+  display: inline-block;
+  min-width: 20px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--wce-chip);
+  color: var(--wce-muted);
+  font-size: var(--fs-11-5);
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+}
+.wce-hint {
+  margin: 6px 0;
+  font-size: var(--fs-12-5);
+  color: var(--wce-muted);
+}
+.wce-hint.wce-warn {
+  color: var(--wce-danger);
+}
+.wce-overline {
+  margin: 12px 0 6px;
+  font-size: var(--fs-11);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--wce-muted);
+}
+.wce-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--wce-chip);
+  color: var(--wce-muted);
+  font-size: var(--fs-11);
+  font-weight: 700;
+}

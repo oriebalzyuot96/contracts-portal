@@ -1,0 +1,7 @@
+<button #el [type]="type()" [class]="classes()" [disabled]="disabled()" [attr.data-testid]="testId()" [attr.aria-label]="label()" [attr.title]="title()"
+  [attr.role]="role()" [attr.aria-pressed]="pressed()" [attr.aria-checked]="checked()" [attr.aria-selected]="selected()" [attr.aria-expanded]="expanded()"
+  [attr.aria-current]="current() || null" [attr.aria-controls]="controls()" [attr.aria-busy]="busy() || null" [attr.tabindex]="tabIndex()">
+  @if (icon(); as name) { <dc-wce-icon [name]="name" [size]="iconSize()" /> }
+  <ng-content />
+  @if (iconEnd(); as name) { <dc-wce-icon class="wce-end" [name]="name" [size]="iconSize()" /> }
+</button>

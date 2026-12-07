@@ -1,0 +1,21 @@
+.cardWithShadow {
+  box-shadow:
+    var(--shadow-neutral-69-a30) 0px 0px 2px 0px,
+    var(--shadow-neutral-69-a12) 0px 12px 24px -4px !important;
+  background-color: var(--surface-neutral-99-6) !important;
+  border: 1px solid var(--light-primary-2) !important;
+}
+
+.b-t-1 {
+  border-top: 1px solid var(--border-indigo-71-a40-2) !important;
+}
+
+.theme-card.mat-mdc-card {
+  .mat-mdc-card-header {
+    padding: 16px 24px;
+  }
+
+  .mat-mdc-card-content {
+    padding: 24px;
+  }
+}

@@ -1,0 +1,23 @@
+<dc-wce-dialog [heading]="'WORD_EDITOR_STYLE_SET_GALLERY_TITLE' | translate" [closeLabel]="'WORD_EDITOR_CLOSE' | translate" testId="style-set-dialog" [width]="720" (closed)="closed.emit()">
+  <div class="wce-set-gallery" role="radiogroup" [attr.aria-label]="'WORD_EDITOR_STYLE_SETS' | translate">
+    @for (c of cards; track c.set) {
+      <button type="button" class="wce-set-card" role="radio" [attr.aria-checked]="current() === c.set" [attr.data-testid]="'style-set-card-' + c.set" (click)="pick(c.set)">
+        <span class="wce-set-page" aria-hidden="true" [class.wce-set-centered]="c.look.centered" [style.color]="c.look.bodyColor">
+          <span class="wce-set-title" [style.font-family]="c.heading" [style.color]="c.look.headingColor" [style.font-size.px]="c.look.titleSize * 0.62">{{ 'WORD_EDITOR_STYLE_SAMPLE_TITLE' | translate }}</span>
+          <span class="wce-set-heading" [class.wce-set-shaded]="c.look.shade" [style.font-family]="c.heading" [style.font-weight]="c.look.headingBold ? 700 : 400"
+            [style.color]="c.headingColor" [style.background]="c.look.shade" [style.border-block-end-color]="c.look.rule"
+            [class.wce-set-ruled]="c.look.rule" [style.font-size.px]="c.look.headingSize * 0.62">{{ 'WORD_EDITOR_STYLE_SAMPLE_HEADING' | translate }}</span>
+          <span class="wce-set-body" [style.font-family]="c.body" [style.font-size.px]="c.look.bodySize * 0.62">{{ 'WORD_EDITOR_STYLE_SAMPLE_BODY' | translate }}</span>
+        </span>
+        <span class="wce-set-name">{{ c.label }}</span>
+      </button>
+    }
+  </div>
+  <p class="wce-hint">{{ 'WORD_EDITOR_STYLE_SET_HINT' | translate }}</p>
+
+  <div dialog-footer class="wce-foot">
+    <dc-wce-button testId="style-set-reset" [disabled]="!canReset()" (click)="reset()">{{ 'WORD_EDITOR_STYLE_SET_RESET' | translate }}</dc-wce-button>
+    <span class="wce-spacer"></span>
+    <dc-wce-button variant="primary" testId="style-set-close" (click)="closed.emit()">{{ 'WORD_EDITOR_DONE' | translate }}</dc-wce-button>
+  </div>
+</dc-wce-dialog>

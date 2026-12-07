@@ -1,0 +1,141 @@
+@if (open()) {
+  <div
+    #panel
+    class="gif-panel"
+    role="dialog"
+    aria-modal="false"
+    [attr.aria-label]="'GIF_PICKER_TITLE' | translate"
+  >
+    <header class="gif-panel__head">
+      <span class="gif-panel__grip" aria-hidden="true"></span>
+      <div class="gif-panel__bar">
+        <h2 class="gif-panel__title">
+          <span class="gif-panel__badge" aria-hidden="true">GIF</span>
+          <span class="gif-panel__title-text">{{ 'GIF_PICKER_TITLE' | translate }}</span>
+        </h2>
+        <button
+          type="button"
+          class="gif-panel__icon-btn"
+          [attr.aria-label]="'CLOSE' | translate"
+          (click)="closed.emit()"
+        >
+          <dc-wce-icon [name]="icons.X" [size]="16" aria-hidden="true" />
+        </button>
+      </div>
+
+      <div class="gif-panel__search">
+        <dc-wce-icon
+          class="gif-panel__search-icon"
+          [name]="icons.Search"
+          [size]="15"
+          aria-hidden="true"
+        />
+        <input
+          #search
+          type="search"
+          class="gif-panel__input"
+          autocomplete="off"
+          spellcheck="false"
+          [placeholder]="'GIF_SEARCH' | translate"
+          [attr.aria-label]="'GIF_SEARCH' | translate"
+          (input)="onSearch($event)"
+          (keydown)="onSearchKey($event)"
+        />
+        @if (query()) {
+          <button
+            type="button"
+            class="gif-panel__icon-btn gif-panel__icon-btn--sm"
+            [attr.aria-label]="'CLEAR' | translate"
+            (click)="clearSearch()"
+          >
+            <dc-wce-icon [name]="icons.X" [size]="13" aria-hidden="true" />
+          </button>
+        }
+      </div>
+
+      @if (!searching()) {
+        <div
+          class="gif-panel__cats"
+          role="tablist"
+          [attr.aria-label]="'GIF_CATEGORIES' | translate"
+        >
+          @for (c of categories(); track c) {
+            <button
+              type="button"
+              class="gif-panel__cat"
+              role="tab"
+              [attr.data-cat]="c"
+              [class.is-on]="category() === c"
+              [attr.aria-selected]="category() === c"
+              [attr.tabindex]="category() === c ? 0 : -1"
+              (click)="selectCategory(c)"
+              (keydown)="onCategoryKey($event, c)"
+            >
+              <span class="gif-panel__cat-text">{{ labelKeys[c] | translate }}</span>
+            </button>
+          }
+        </div>
+      }
+    </header>
+
+    <div
+      #grid
+      class="gif-panel__body"
+      role="listbox"
+      [attr.aria-label]="'GIF_RESULTS' | translate"
+      (keydown)="onGridKey($event)"
+    >
+      @if (failed()) {
+        <div class="gif-panel__state" role="alert">
+          <span class="gif-panel__state-icon" aria-hidden="true">
+            <dc-wce-icon [name]="icons.Alert" [size]="20" />
+          </span>
+          <p class="gif-panel__state-text">{{ 'GIF_LOAD_ERROR' | translate }}</p>
+          <button type="button" class="gif-panel__retry" (click)="retry()">
+            <dc-wce-icon [name]="icons.RotateRight" [size]="14" aria-hidden="true" />
+            <span>{{ 'CHAT_RETRY' | translate }}</span>
+          </button>
+        </div>
+      } @else {
+        <div class="gif-panel__grid">
+          @for (item of filtered(); track item.id; let i = $index) {
+            <button
+              type="button"
+              class="gif-panel__item"
+              role="option"
+              aria-selected="false"
+              [class.is-loaded]="isLoaded(item.id)"
+              [style.--i]="i < 12 ? i : 12"
+              [attr.tabindex]="tabStopId() === item.id ? 0 : -1"
+              [attr.aria-label]="item.label"
+              (focus)="onTileFocus(item)"
+              (click)="pick(item)"
+            >
+              <img
+                class="gif-panel__img"
+                [src]="preview(item)"
+                alt=""
+                loading="lazy"
+                decoding="async"
+                (load)="markLoaded(item.id)"
+                (error)="markBroken(item.id)"
+              />
+              <span class="gif-panel__label" aria-hidden="true">{{ item.label }}</span>
+            </button>
+          } @empty {
+            <div class="gif-panel__state" role="status">
+              <span class="gif-panel__state-icon" aria-hidden="true">
+                <dc-wce-icon [name]="icons.Search" [size]="20" />
+              </span>
+              <p class="gif-panel__state-text">{{ 'GIF_EMPTY' | translate }}</p>
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <footer class="gif-panel__foot">
+      <span>{{ 'GIF_POWERED_BY' | translate }}</span>
+    </footer>
+  </div>
+}

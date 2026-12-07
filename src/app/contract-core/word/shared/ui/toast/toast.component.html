@@ -1,0 +1,21 @@
+<div
+  class="wce-toast"
+  [class.wce-error]="isError()"
+  [class.wce-success]="tone() === 'success'"
+  [attr.role]="isError() ? 'alert' : 'status'"
+  [attr.aria-live]="isError() ? null : 'polite'"
+  aria-atomic="true"
+  [attr.data-testid]="testId()"
+  (pointerenter)="hold.emit(true)"
+  (pointerleave)="hold.emit(false)"
+  (focusin)="hold.emit(true)"
+  (focusout)="hold.emit(false)"
+>
+  <dc-wce-icon class="wce-toast-icon" [name]="icon()" [size]="17" /><span>{{ text() }}</span>
+  @if (actionLabel(); as label) {
+    <dc-wce-button class="wce-toast-action" variant="plain" testId="toast-action" (click)="action.emit()">{{ label }}</dc-wce-button>
+  }
+  @if (closeLabel(); as label) {
+    <dc-wce-icon-button size="sm" icon="x" [iconSize]="15" [label]="label" (click)="closed.emit()" />
+  }
+</div>

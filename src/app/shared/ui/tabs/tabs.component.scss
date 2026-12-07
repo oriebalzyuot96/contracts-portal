@@ -9,7 +9,7 @@
   display: flex;
   gap: rem(4px);
   overflow-x: auto;
-  border-block-end: 1.5px solid var(--border);
+  border-block-end: 1.5px solid var(--cp-border);
   scrollbar-width: none;
 }
 
@@ -24,7 +24,7 @@
   border-block-end: 3px solid transparent;
   font-size: fs(15);
   font-weight: 600;
-  color: var(--text-muted);
+  color: var(--cp-text-muted);
   white-space: nowrap;
   transition: color var(--duration) var(--ease), border-color var(--duration) var(--ease);
 
@@ -54,14 +54,14 @@
 
   &[aria-selected='true'] {
     color: var(--primary-text);
-    border-block-end-color: var(--primary);
+    border-block-end-color: var(--cp-primary);
 
     .tab__icon {
       background: var(--primary-soft);
     }
 
     .tab__count {
-      background: var(--primary);
+      background: var(--cp-primary);
       color: var(--on-primary);
     }
   }

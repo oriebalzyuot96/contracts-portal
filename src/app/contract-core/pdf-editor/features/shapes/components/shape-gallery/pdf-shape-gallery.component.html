@@ -1,0 +1,46 @@
+<div
+  class="sg"
+  data-testid="pdf-shape-gallery"
+  (click)="$event.stopPropagation()"
+  (keydown)="$event.stopPropagation()"
+>
+  <input
+    #searchBox
+    type="search"
+    class="sg-search"
+    data-testid="pdf-shape-search"
+    [attr.aria-label]="'PDF_EDITOR_SHAPE_SEARCH' | translate"
+    [placeholder]="'PDF_EDITOR_SHAPE_SEARCH' | translate"
+    [value]="query()"
+    (input)="search($event)"
+  />
+  @for (g of groups(); track g.group) {
+    <div
+      class="sg-group"
+      role="group"
+      [attr.aria-label]="'PDF_EDITOR_SHAPE_GROUP_' + g.group | translate"
+    >
+      <div class="sg-title">{{ 'PDF_EDITOR_SHAPE_GROUP_' + g.group | translate }}</div>
+      <div class="sg-grid">
+        @for (item of g.items; track item.entry.id) {
+          <button
+            type="button"
+            class="sg-item"
+            [attr.data-testid]="'pdf-insert-shape-' + item.entry.id"
+            [attr.aria-label]="item.name"
+            [title]="item.name"
+            (click)="picked.emit(item.entry.id)"
+          >
+            <i
+              class="sg-thumb"
+              [style.mask-image]="item.thumb"
+              [style.-webkit-mask-image]="item.thumb"
+            ></i>
+          </button>
+        }
+      </div>
+    </div>
+  } @empty {
+    <p class="sg-empty">{{ 'PDF_EDITOR_SHAPE_NONE' | translate }}</p>
+  }
+</div>

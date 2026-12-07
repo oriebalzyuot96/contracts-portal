@@ -1,0 +1,4 @@
+@if (caption(); as c) { <label class="wce-cap" [for]="id">{{ c }}</label> }
+<textarea #el [id]="id" [rows]="rows()" [dir]="dir()" [value]="value()" [attr.placeholder]="placeholder() || null" [attr.aria-label]="caption() ? null : label()"
+  [attr.data-testid]="testId()" [disabled]="disabled()" [attr.maxlength]="maxLength()" [attr.aria-controls]="controls()" [attr.aria-expanded]="expanded()"
+  [attr.aria-autocomplete]="controls() ? 'list' : null" (input)="valueChange.emit(read($event))" (change)="committed.emit(read($event))"></textarea>

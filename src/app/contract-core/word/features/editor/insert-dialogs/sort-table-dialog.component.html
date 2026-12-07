@@ -1,0 +1,13 @@
+<dc-wce-dialog [heading]="'WORD_EDITOR_TABLE_SORT' | translate" [closeLabel]="'WORD_EDITOR_CLOSE' | translate" testId="sort-table-dialog" [width]="420" [full]="true" (closed)="closed.emit()">
+  <section class="wce-group">
+    <dc-wce-dropdown [label]="'WORD_EDITOR_TABLE_SORT_BY' | translate" testId="sort-column" [options]="columnOptions" [value]="column()" (changed)="column.set($event)" />
+    <dc-wce-segmented [label]="'WORD_EDITOR_TABLE_SORT_TYPE' | translate" [options]="kindOptions" [value]="kind()" (changed)="kind.set($event)" />
+    <dc-wce-segmented [label]="'WORD_EDITOR_TABLE_SORT_ORDER' | translate" [options]="orderOptions" [value]="ascending()" (changed)="ascending.set($event)" />
+    <dc-wce-checkbox testId="sort-header" [checked]="header()" (checkedChange)="header.set($event)">{{ 'WORD_EDITOR_TABLE_SORT_HEADER' | translate }}</dc-wce-checkbox>
+  </section>
+
+  <div dialog-footer class="wce-foot">
+    <dc-wce-button testId="sort-cancel" (click)="closed.emit()">{{ 'WORD_EDITOR_CANCEL' | translate }}</dc-wce-button>
+    <dc-wce-button variant="primary" testId="sort-apply" (click)="apply()">{{ 'WORD_EDITOR_TABLE_SORT_APPLY' | translate }}</dc-wce-button>
+  </div>
+</dc-wce-dialog>

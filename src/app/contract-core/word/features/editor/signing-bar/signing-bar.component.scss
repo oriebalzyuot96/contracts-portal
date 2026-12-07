@@ -1,0 +1,23 @@
+:host {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100vw - 24px);
+  padding-block: 8px;
+  padding-inline: 10px 8px;
+  border: 1px solid var(--wce-line);
+  border-radius: 18px;
+  /* No backdrop filter: it would trap the fixed dropdown list inside the bar. */
+  background: color-mix(in oklab, var(--wce-panel) 94%, transparent);
+  box-shadow: var(--wce-shadow-lg);
+  animation: wce-rise 260ms var(--wce-ease);
+}
+@keyframes wce-rise { from { transform: translateY(calc(14px * var(--wce-motion-scale))); opacity: 0; } }
+.wce-text { display: grid; min-width: 0; margin-inline-end: 6px; }
+strong { overflow: hidden; font-size: var(--fs-13); text-overflow: ellipsis; white-space: nowrap; }
+/* The signer reads as a quiet line under the progress, like a caption that opens a list. */
+.wce-signer { --wce-dd-height: 22px; --wce-dd-border: transparent; --wce-dd-bg: transparent; --wce-dd-color: var(--wce-muted); --wce-dd-font: 500 var(--fs-11-5) var(--wce-font-ui); max-width: 180px; margin-inline-start: -9px; }
+@media (max-width: 520px) {
+  :host { gap: 6px; }
+  .wce-signer { max-width: 120px; }
+}

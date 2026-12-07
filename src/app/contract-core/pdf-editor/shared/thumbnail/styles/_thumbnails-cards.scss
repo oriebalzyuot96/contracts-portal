@@ -1,0 +1,284 @@
+.thumbnail-section.pdf-document-card {
+  background: var(--surface);
+  border-radius: 0;
+  border: 1px solid transparent;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0;
+  padding: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  transition: border-color var(--dur-fast) ease-in-out;
+  box-sizing: border-box;
+}
+
+.thumbnail-section.pdf-document-card:not(.active)::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 5px;
+  height: 100%;
+  background-color: var(--brand);
+}
+
+.thumbnail-section.pdf-document-card.active {
+  border-top: 1px solid var(--dark-secondary);
+  border-right: 1px solid var(--dark-secondary);
+  border-bottom: 1px solid var(--dark-secondary);
+  border-left: 0;
+
+  .pdf-document-card__header {
+    padding-inline-end: 12px;
+  }
+}
+
+.pdf-document-card__header {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 14px 16px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  text-align: inherit;
+  font: inherit;
+  color: inherit;
+  box-sizing: border-box;
+  user-select: none;
+  flex-shrink: 0;
+
+  &:has(.doc-badge) {
+    padding-top: 2px;
+  }
+}
+
+.pdf-document-card__header:hover,
+.pdf-document-card__header:focus-visible {
+  background-color: var(--surface-neutral-99-8);
+}
+
+.pdf-document-card__title-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.pdf-document-card__title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  overflow: visible;
+  min-height: 20px;
+}
+
+.document-title.pdf-document-card__title {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-family: 'Almarai', sans-serif;
+  font-weight: bold;
+  font-size: var(--fs-14);
+  line-height: 1.25;
+  color: var(--text-indigo-22);
+  word-break: normal;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.page-count.pdf-document-card__subtitle {
+  display: block;
+  font-family: 'Almarai', sans-serif;
+  font-weight: 400;
+  font-size: var(--fs-10);
+  line-height: 12px;
+  color: var(--text-muted);
+  margin-top: 0;
+  text-transform: capitalize;
+}
+
+.arrow-icon.pdf-document-card__chevron {
+  // Width and height keep !important: they out-rank the large-text icon sizing (theme/_a11y.scss),
+  // which would otherwise resize this fixed icon box.
+  color: var(--text-muted);
+  font-size: var(--fs-20);
+  width: 20px !important;
+  height: 20px !important;
+  line-height: 20px;
+  flex: 0 0 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1px;
+  overflow: visible;
+}
+
+// A file's state as a small pill at the top of its card: what is left to fill, or that it is done.
+.doc-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: flex-start;
+  font-family: 'Almarai', sans-serif;
+  font-size: var(--fs-12);
+  font-weight: 700;
+  margin: 0 0 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  box-sizing: border-box;
+}
+
+.pdf-document-card__header:has(.doc-badge) .doc-badge {
+  margin-top: -2px;
+}
+
+.doc-badge-icon {
+  // Width and height keep !important: they out-rank the large-text icon sizing (theme/_a11y.scss),
+  // which would otherwise resize this fixed icon box.
+  font-size: var(--fs-14);
+  width: 14px !important;
+  height: 14px !important;
+  line-height: 14px;
+}
+
+.doc-badge-sign {
+  color: var(--text-strong);
+  background-color: var(--surface-amber-94-a10);
+  box-shadow: inset 0 0 0 1px var(--border-amber-83);
+
+  .doc-badge-icon {
+    color: var(--text-amber-83);
+  }
+}
+
+.doc-badge-done {
+  color: var(--text-green-54);
+  background-color: color-mix(in oklab, var(--text-green-54) 12%, var(--surface));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--text-green-54) 40%, transparent);
+
+  .doc-badge-icon {
+    color: var(--text-green-54);
+  }
+}
+
+.doc-badge-view {
+  color: var(--text-strong);
+  background-color: var(--surface-violet-57-a10);
+  box-shadow: inset 0 0 0 1px var(--border-violet-57);
+
+  .doc-badge-icon {
+    color: var(--text-violet-57);
+  }
+}
+
+.thumbnail-body.pdf-document-pages {
+  flex: 0 0 auto;
+  min-height: 0;
+  box-sizing: border-box;
+  padding: 4px 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--pdf-thumb-page-gap);
+  overflow: visible;
+}
+
+.thumbnail-body.pdf-document-pages.pdf-document-pages--scrollable,
+.thumbnail-body.pdf-document-pages.pdf-document-pages--capped {
+  flex: 0 0 auto;
+  max-height: none;
+  overflow: visible;
+}
+
+.thumbnail-body.pdf-document-pages.pdf-document-pages--few {
+  flex: 0 0 auto;
+  height: auto;
+  max-height: none;
+  overflow: visible;
+}
+
+.pdf-document-files-panel--drawer .thumbnail-body.pdf-document-pages.pdf-hover-scroll-y {
+  flex: 0 1 auto;
+  max-height: clamp(140px, 42vh, 440px);
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.thumbnail-body.pdf-document-pages > .pdf-document-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.thumbnail-body.pdf-document-pages > .pdf-document-page:hover .thumbnail-canvas,
+.thumbnail-body.pdf-document-pages > .pdf-document-page:focus-visible .thumbnail-canvas {
+  border-color: var(--border-neutral-84);
+}
+
+.thumbnail-canvas,
+.thumbnail-canvas-current {
+  // !important: the thumbnail service sizes the canvas with an inline width.
+  width: 100% !important;
+  max-width: 119px;
+  border-radius: 2px;
+  margin-top: 0;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background-color: var(--surface);
+  box-shadow: 1px 1px 10px var(--shadow-neutral-0-a10);
+  box-sizing: border-box;
+  transition:
+    border-color var(--dur-fast) ease-in-out,
+    box-shadow var(--dur-fast) ease-in-out;
+}
+
+.thumbnail-canvas-current {
+  border: 1px solid var(--border);
+  box-shadow: 1px 1px 10px var(--shadow-neutral-0-a12);
+}
+
+.thumbnail-number.pdf-document-page__number {
+  text-align: center;
+  font-family: 'Almarai', sans-serif;
+  font-size: var(--fs-10);
+  line-height: 12px;
+  font-weight: 700;
+  color: var(--text-strong);
+  margin-top: 8px;
+}
+
+.page-view-indicator.pdf-document-page {
+  position: relative;
+  width: 100%;
+  max-width: 119px;
+  margin: 0 auto;
+}
+
+.page-view-indicator .active-arrow-page.pdf-document-page__active-marker {
+  position: absolute;
+  top: 8px;
+  left: -16px;
+  right: unset;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 17px;
+  height: 10px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.pdf-documents-scroll--drawer {
+  max-height: 100%;
+}
+
+// Phones: the documents slide in over the page from the reading-start edge (left, or right in
+// Arabic), above a dimmed backdrop, and slide back out when closed.

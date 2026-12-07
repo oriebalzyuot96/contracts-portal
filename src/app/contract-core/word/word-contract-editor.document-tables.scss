@@ -1,0 +1,282 @@
+/* Table borders being dragged, the tools a table shows under the pointer, and a selection of whole cells. */
+.dx-grip {
+  position: absolute;
+  z-index: 2;
+  touch-action: none;
+}
+/* The grab zone keeps its size on screen at any zoom; the line it shows is the border being moved. */
+.dx-grip {
+  --grip: calc(5px / var(--zoom, 1));
+  --grip-line: calc(2px / var(--zoom, 1));
+}
+.dx-no-table-resize .dx-grip {
+  display: none;
+}
+.dx-grip-col {
+  width: var(--grip);
+  margin-left: calc(var(--grip) / -2);
+  cursor: col-resize;
+}
+.dx-grip-row {
+  height: var(--grip);
+  margin-top: calc(var(--grip) / -2);
+  cursor: row-resize;
+}
+.dx-grip-col:hover,
+.dx-grip-col:focus-visible {
+  background: linear-gradient(var(--wce-doc-accent), var(--wce-doc-accent)) center / var(--grip-line) 100% no-repeat;
+}
+.dx-grip-row:hover,
+.dx-grip-row:focus-visible {
+  background: linear-gradient(var(--wce-doc-accent), var(--wce-doc-accent)) center / 100% var(--grip-line) no-repeat;
+}
+@media (pointer: coarse) {
+  .dx-grip {
+    --grip: calc(24px / var(--zoom, 1));
+  }
+}
+/*
+ * While a border is dragged the resize cursor stays, whatever the pointer passes over. The :is()
+ * argument only lifts the rule above the cursors the page's own parts set, which take up to three classes.
+ */
+.dx-resizing-col,
+.dx-resizing-col :is(*, .dx-x.dx-x.dx-x) {
+  cursor: col-resize;
+}
+.dx-resizing-row,
+.dx-resizing-row :is(*, .dx-x.dx-x.dx-x) {
+  cursor: row-resize;
+}
+
+/*
+ * A table's tools, shown while the pointer is on the table: a bar at its starting corner, an arrow
+ * beside the row and above the column under the pointer, and a plus mark at their far edges.
+ */
+.dx-tbl-ui {
+  --tool: calc(24px / var(--zoom, 1));
+  --mark: calc(16px / var(--zoom, 1));
+  --gap: calc(4px / var(--zoom, 1));
+  --hair: calc(1px / var(--zoom, 1));
+  --move: calc(20px / var(--zoom, 1));
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 4;
+  width: 0;
+  height: 0;
+}
+.dx-tbl-tools {
+  position: absolute;
+  display: flex;
+  gap: calc(2px / var(--zoom, 1));
+  padding: calc(2px / var(--zoom, 1));
+  border: var(--hair) solid var(--wce-doc-accent);
+  border-radius: calc(6px / var(--zoom, 1));
+  background: var(--wce-paper);
+  box-shadow: var(--wce-shadow-handle);
+  transform: translate(0, calc(-100% - var(--move) - 2 * var(--gap)));
+}
+.dx-tbl-tools.dx-tbl-at-right {
+  transform: translate(-100%, calc(-100% - var(--move) - 2 * var(--gap)));
+}
+/* Word's move handle: outside the top starting corner, or just inside it when the page edge is too near. */
+.dx-tbl-move {
+  position: absolute;
+  width: var(--move);
+  height: var(--move);
+  padding: 0;
+  border: var(--hair) solid var(--wce-doc-accent);
+  border-radius: calc(4px / var(--zoom, 1));
+  background: var(--wce-paper);
+  color: var(--wce-doc-accent);
+  box-shadow: var(--wce-shadow-handle);
+  transform: translate(calc(-100% - var(--gap)), calc(-100% - var(--gap)));
+  cursor: move;
+  touch-action: none;
+}
+.dx-tbl-move.dx-tbl-at-right {
+  transform: translate(var(--gap), calc(-100% - var(--gap)));
+}
+.dx-tbl-move.dx-tbl-in {
+  transform: translate(0, calc(-100% - var(--gap)));
+}
+.dx-tbl-move.dx-tbl-at-right.dx-tbl-in {
+  transform: translate(-100%, calc(-100% - var(--gap)));
+}
+.dx-tbl-move::before {
+  content: '';
+  position: absolute;
+  inset: 15%;
+  background: currentColor;
+  -webkit-mask: url('/assets/images/icons/word-contract-editor/table-move.svg') center / contain no-repeat;
+  mask: url('/assets/images/icons/word-contract-editor/table-move.svg') center / contain no-repeat;
+}
+.dx-tbl-move:hover {
+  background: var(--wce-doc-accent);
+  color: var(--wce-paper);
+}
+.dx-tbl-mark {
+  position: absolute;
+  width: var(--mark);
+  height: var(--mark);
+  padding: 0;
+  border: var(--hair) solid var(--wce-doc-accent);
+  border-radius: 50%;
+  background: var(--wce-paper);
+  color: var(--wce-doc-accent);
+  box-shadow: var(--wce-shadow-handle);
+  cursor: pointer;
+}
+.dx-tbl-mark::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+}
+.dx-tbl-mark:hover {
+  background: var(--wce-doc-accent);
+  color: var(--wce-paper);
+}
+/* The arrows point at what they select: down at the column, across at the row. */
+.dx-tbl-col-pick {
+  transform: translate(-50%, calc(-100% - var(--gap)));
+}
+.dx-tbl-col-pick::before {
+  clip-path: polygon(25% 36%, 75% 36%, 50% 72%);
+}
+.dx-tbl-row-pick {
+  transform: translate(calc(-100% - var(--gap)), -50%);
+}
+.dx-tbl-row-pick::before {
+  clip-path: polygon(36% 25%, 72% 50%, 36% 75%);
+}
+.dx-tbl-rtl .dx-tbl-row-pick {
+  transform: translate(var(--gap), -50%);
+}
+.dx-tbl-rtl .dx-tbl-row-pick::before {
+  clip-path: polygon(64% 25%, 28% 50%, 64% 75%);
+}
+/* The plus marks stand in line with the arrows, on the border the new row or column goes after. */
+.dx-tbl-add::before {
+  clip-path: polygon(43% 22%, 57% 22%, 57% 43%, 78% 43%, 78% 57%, 57% 57%, 57% 78%, 43% 78%, 43% 57%, 22% 57%, 22% 43%, 43% 43%);
+}
+.dx-tbl-col-add {
+  transform: translate(-50%, calc(-100% - var(--gap)));
+}
+/* A row plus hangs mostly below its border, so it clears the arrow of a short row. */
+.dx-tbl-row-add {
+  transform: translate(calc(-100% - var(--gap)), -20%);
+}
+.dx-tbl-rtl .dx-tbl-row-add {
+  transform: translate(var(--gap), -20%);
+}
+.dx-tbl-add {
+  z-index: 1;
+}
+.dx-tbl-tool {
+  position: relative;
+  width: var(--tool);
+  height: var(--tool);
+  padding: 0;
+  border: 0;
+  border-radius: calc(4px / var(--zoom, 1));
+  background: none;
+  color: var(--wce-doc-accent);
+  cursor: pointer;
+}
+.dx-tbl-tool::before {
+  content: '';
+  position: absolute;
+  inset: 22%;
+  background: currentColor;
+}
+.dx-tbl-remove {
+  color: var(--wce-danger);
+}
+.dx-tbl-remove::before {
+  -webkit-mask: url('/assets/images/icons/word-contract-editor/trash.svg') center / contain no-repeat;
+  mask: url('/assets/images/icons/word-contract-editor/trash.svg') center / contain no-repeat;
+}
+.dx-tbl-tool:hover {
+  background: color-mix(in oklab, currentColor 14%, transparent);
+}
+.dx-tbl-tool:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.dx-tbl-tool:disabled:hover {
+  background: none;
+}
+.dx-tbl-copy::before {
+  -webkit-mask: url('/assets/images/icons/word-contract-editor/copy.svg') center / contain no-repeat;
+  mask: url('/assets/images/icons/word-contract-editor/copy.svg') center / contain no-repeat;
+}
+.dx-tbl-cut::before {
+  -webkit-mask: url('/assets/images/icons/word-contract-editor/cut.svg') center / contain no-repeat;
+  mask: url('/assets/images/icons/word-contract-editor/cut.svg') center / contain no-repeat;
+}
+.dx-tbl-paste::before {
+  -webkit-mask: url('/assets/images/icons/word-contract-editor/paste.svg') center / contain no-repeat;
+  mask: url('/assets/images/icons/word-contract-editor/paste.svg') center / contain no-repeat;
+}
+.dx-tbl-duplicate::before {
+  -webkit-mask: url('/assets/images/icons/word-contract-editor/table-duplicate.svg') center / contain no-repeat;
+  mask: url('/assets/images/icons/word-contract-editor/table-duplicate.svg') center / contain no-repeat;
+}
+/* The square at the bottom end corner resizes the table. */
+.dx-tbl-size {
+  position: absolute;
+  width: calc(14px / var(--zoom, 1));
+  height: calc(14px / var(--zoom, 1));
+  border: calc(2px / var(--zoom, 1)) solid var(--wce-doc-accent);
+  border-radius: calc(3px / var(--zoom, 1));
+  background: var(--wce-paper);
+  box-shadow: var(--wce-shadow-handle);
+  transform: translate(calc(var(--gap) / 2), calc(var(--gap) / 2));
+  cursor: nwse-resize;
+  touch-action: none;
+}
+// The square is small on purpose; the area that takes the press is a finger wide around it.
+.dx-tbl-size::after {
+  content: '';
+  position: absolute;
+  inset: calc(-12px / var(--zoom, 1));
+}
+.dx-tbl-size-left {
+  transform: translate(calc(-100% - var(--gap) / 2), calc(var(--gap) / 2));
+  cursor: nesw-resize;
+}
+.dx-tbl-size:hover {
+  background: var(--wce-doc-accent);
+}
+.dx-tbl-drop {
+  position: absolute;
+  height: calc(2px / var(--zoom, 1));
+  background: var(--wce-doc-accent);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.dx-tbl-outline {
+  position: absolute;
+  box-sizing: border-box;
+  border: calc(1px / var(--zoom, 1)) dashed var(--wce-doc-accent);
+  pointer-events: none;
+}
+/* Whole cells of a cell selection; the text marks give way to them. */
+.dx-cell-selecting .dx-caret {
+  visibility: hidden;
+}
+.dx-cell-selecting .dx-input {
+  caret-color: transparent;
+}
+.dx-cell-selecting .dx-sel {
+  display: none;
+}
+.dx-cellsel {
+  position: absolute;
+  z-index: 0;
+  background: color-mix(in oklab, var(--wce-doc-accent) 16%, transparent);
+  outline: calc(1.5px / var(--zoom, 1)) solid color-mix(in oklab, var(--wce-doc-accent) 70%, transparent);
+  outline-offset: calc(-1px / var(--zoom, 1));
+  pointer-events: none;
+}

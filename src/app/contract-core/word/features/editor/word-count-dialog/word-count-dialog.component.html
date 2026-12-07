@@ -1,0 +1,16 @@
+@let c = summary();
+<dc-wce-dialog [heading]="'WORD_EDITOR_WORD_COUNT' | translate" [closeLabel]="'WORD_EDITOR_CLOSE' | translate" testId="word-count-dialog" [width]="440" (closed)="closed.emit()">
+  <div class="wce-group wce-stats">
+    <table class="wce-stats-table">
+    <thead><tr><td></td><th scope="col">{{ 'WORD_EDITOR_DOCUMENT' | translate }}</th>@if (c.sel) {<th scope="col">{{ 'WORD_EDITOR_SELECTION' | translate }}</th>}</tr></thead>
+    <tbody>
+      <tr><th scope="row">{{ 'WORD_EDITOR_PAGES' | translate }}</th><td data-testid="count-pages">{{ c.pages }}</td>@if (c.sel) {<td>—</td>}</tr>
+      <tr><th scope="row">{{ 'WORD_EDITOR_WORDS' | translate }}</th><td data-testid="count-words">{{ c.doc.words }}</td>@if (c.sel) {<td data-testid="count-sel-words">{{ c.sel.words }}</td>}</tr>
+      <tr><th scope="row">{{ 'WORD_EDITOR_CHARS_WITH_SPACES' | translate }}</th><td data-testid="count-chars">{{ c.doc.chars }}</td>@if (c.sel) {<td data-testid="count-sel-chars">{{ c.sel.chars }}</td>}</tr>
+      <tr><th scope="row">{{ 'WORD_EDITOR_CHARS_NO_SPACES' | translate }}</th><td data-testid="count-chars-nospace">{{ c.doc.charsNoSpaces }}</td>@if (c.sel) {<td>{{ c.sel.charsNoSpaces }}</td>}</tr>
+      <tr><th scope="row">{{ 'WORD_EDITOR_PARAGRAPHS' | translate }}</th><td data-testid="count-paragraphs">{{ c.doc.paragraphs }}</td>@if (c.sel) {<td>{{ c.sel.paragraphs }}</td>}</tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="wce-hint">{{ 'WORD_EDITOR_COUNT_NOTE' | translate }}</p>
+</dc-wce-dialog>

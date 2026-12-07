@@ -1,0 +1,5 @@
+:host { display: block; border-block-start: 1px solid var(--wce-line); }
+.wce-sec { display: flex; align-items: center; gap: 8px; width: 100%; padding: 12px 0; border: 0; background: none; color: var(--wce-ink); font: 700 var(--fs-13) var(--wce-font-ui); cursor: pointer; }
+.wce-chev { margin-inline-start: auto; color: var(--wce-muted); transition: transform 180ms var(--wce-ease); }
+:host(.wce-open) .wce-chev { transform: rotate(180deg); }
+.wce-body { display: grid; gap: 12px; padding-block-end: 14px; }

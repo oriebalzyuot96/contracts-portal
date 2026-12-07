@@ -1,0 +1,44 @@
+Fonts bundled in this folder
+============================
+
+Every font here is licensed under the SIL Open Font License, Version 1.1. The full licence text of
+each family is in the file named <Family>-OFL.txt next to its font files. The fonts are used
+unmodified; the PDF export embeds the subset of a font that a document uses, which the licence allows.
+
+Amiri (Amiri-Regular.ttf, Amiri-Bold.ttf)
+  Copyright 2010-2022 The Amiri Project Authors (https://github.com/aliftype/amiri)
+  Licence: SIL Open Font License 1.1 (Amiri-OFL.txt)
+
+IBM Plex Sans Arabic (IBMPlexSansArabic-Regular.ttf, IBMPlexSansArabic-Bold.ttf)
+  Copyright 2017 IBM Corp. with Reserved Font Name "Plex"
+  Licence: SIL Open Font License 1.1 (IBMPlexSansArabic-OFL.txt)
+
+Arimo (Arimo-Regular.ttf, Arimo-Bold.ttf, Arimo-Italic.ttf, Arimo-BoldItalic.ttf)
+  Copyright 2026 The Arimo Project Authors (https://github.com/googlefonts/arimo)
+  Designer: Steve Matteson
+  Licence: SIL Open Font License 1.1 (Arimo-OFL.txt)
+  Source: https://github.com/googlefonts/Arimo, fonts/ttf
+
+Tinos (Tinos-Regular.ttf, Tinos-Bold.ttf, Tinos-Italic.ttf, Tinos-BoldItalic.ttf)
+  Copyright 2026 The Tinos Project Authors (https://github.com/googlefonts/tinos)
+  Designer: Steve Matteson
+  Licence: SIL Open Font License 1.1 (Tinos-OFL.txt)
+  Source: https://github.com/google/fonts, ofl/tinos; licence text from https://github.com/googlefonts/Tinos
+
+Cousine (Cousine-Regular.ttf, Cousine-Bold.ttf, Cousine-Italic.ttf, Cousine-BoldItalic.ttf)
+  Copyright 2026 The Cousine Project Authors (https://github.com/googlefonts/cousine)
+  Designer: Steve Matteson
+  Licence: SIL Open Font License 1.1 (Cousine-OFL.txt)
+  Source: https://github.com/google/fonts, ofl/cousine
+
+Carlito (Carlito-Regular.ttf, Carlito-Bold.ttf, Carlito-Italic.ttf, Carlito-BoldItalic.ttf)
+  Copyright 2013 The Carlito Project Authors (https://github.com/googlefonts/carlito), with Reserved Font Name "Carlito"
+  Designer: Lukasz Dziedzic
+  Licence: SIL Open Font License 1.1 (Carlito-OFL.txt)
+  Source: https://github.com/google/fonts, ofl/carlito
+
+Caladea (Caladea-Regular.ttf, Caladea-Bold.ttf, Caladea-Italic.ttf, Caladea-BoldItalic.ttf)
+  Copyright 2012 The Caladea Project Authors (https://github.com/huertatipografica/Caladea)
+  Designers: HT Fonts, Carolina Giovagnoli, Andres Torresi
+  Licence: SIL Open Font License 1.1 (Caladea-OFL.txt)
+  Source: https://github.com/google/fonts, ofl/caladea

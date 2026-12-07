@@ -1,0 +1,17 @@
+<dc-wce-icon-button
+  icon="search"
+  [label]="'WORD_EDITOR_FIND_REPLACE' | translate"
+  [tooltip]="findTip"
+  testId="ribbon-find"
+  [pressed]="session.side() === Panel.Find"
+  (click)="session.toggleSide(Panel.Find)"
+/>
+<dc-wce-dropdown
+  icon="pointer"
+  [label]="'WORD_EDITOR_SELECT_MENU' | translate"
+  testId="select-menu"
+  [options]="selectOptions()"
+  value=""
+  [disabled]="!session.ready()"
+  (changed)="selectSimilar($event)"
+/>

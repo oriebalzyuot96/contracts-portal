@@ -1,0 +1,22 @@
+:host { display: contents; }
+.wce-stats { padding: 6px 4px; }
+.wce-stats-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.wce-stats-table th,
+.wce-stats-table td { padding: 10px 12px; text-align: start; font-size: var(--fs-13); }
+.wce-stats-table tbody tr + tr > * { border-block-start: 1px dashed var(--wce-line); }
+.wce-stats-table thead th {
+  color: var(--wce-muted);
+  font-size: var(--fs-11);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.wce-stats-table tbody th { font-weight: 500; color: var(--wce-ink); }
+.wce-stats-table td {
+  font-size: var(--fs-15);
+  font-weight: 700;
+  color: var(--wce-ink);
+  text-align: end;
+}
+.wce-stats-table thead th:not(:first-child) { text-align: end; }
+.wce-stats-table tbody tr:first-child td { color: var(--wce-accent); }

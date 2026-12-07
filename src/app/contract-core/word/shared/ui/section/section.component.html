@@ -1,0 +1,8 @@
+<button type="button" class="wce-sec" [attr.aria-expanded]="open()" [attr.aria-controls]="id" [attr.data-testid]="testId()" (click)="open.set(!open())">
+  @if (icon(); as name) { <dc-wce-icon [name]="name" [size]="16" /> }
+  <span>{{ heading() }}</span>
+  <dc-wce-icon class="wce-chev" name="down" [size]="15" />
+</button>
+@if (open()) {
+  <div class="wce-body" [id]="id" role="group" [attr.aria-label]="heading()"><ng-content /></div>
+}

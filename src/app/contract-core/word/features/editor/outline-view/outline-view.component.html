@@ -1,0 +1,45 @@
+<section class="wce-ov" data-testid="outline-view" [attr.aria-label]="'WORD_EDITOR_VIEW_OUTLINE' | translate" (keydown.escape)="close()">
+  <header class="wce-ov-bar" role="toolbar" [attr.aria-label]="'WORD_EDITOR_OUTLINE_TOOLS' | translate">
+    <h2><dc-wce-icon name="outline" [size]="18" />{{ 'WORD_EDITOR_VIEW_OUTLINE' | translate }}</h2>
+    <span class="wce-ov-sep" aria-hidden="true"></span>
+    <dc-wce-icon-button size="sm" [icon]="rtl ? 'right' : 'left'" [iconSize]="16" testId="outline-promote" [label]="'WORD_EDITOR_OUTLINE_PROMOTE' | translate" [tooltip]="('WORD_EDITOR_OUTLINE_PROMOTE' | translate) + ' (Shift+Tab)'" [disabled]="!session.canEdit() || !current()" (click)="shift(-1)" />
+    <dc-wce-dropdown class="wce-ov-level" testId="outline-level" [label]="'WORD_EDITOR_OUTLINE_LEVEL' | translate" [options]="levelOptions" [value]="level()" [disabled]="!session.canEdit() || !current()" (changed)="setLevel($event)" />
+    <dc-wce-icon-button size="sm" [icon]="rtl ? 'left' : 'right'" [iconSize]="16" testId="outline-demote" [label]="'WORD_EDITOR_OUTLINE_DEMOTE' | translate" [tooltip]="('WORD_EDITOR_OUTLINE_DEMOTE' | translate) + ' (Tab)'" [disabled]="!session.canEdit() || !current()" (click)="shift(1)" />
+    <dc-wce-icon-button size="sm" icon="pilcrow" [iconSize]="16" testId="outline-body" [label]="'WORD_EDITOR_OUTLINE_TO_BODY' | translate" [disabled]="!session.canEdit() || current()?.level == null" (click)="setLevel(-1)" />
+    <span class="wce-ov-sep" aria-hidden="true"></span>
+    <dc-wce-icon-button size="sm" icon="up" [iconSize]="16" testId="outline-up" [label]="'WORD_EDITOR_OUTLINE_MOVE_UP' | translate" [tooltip]="('WORD_EDITOR_OUTLINE_MOVE_UP' | translate) + ' (Alt+Shift+↑)'" [disabled]="!session.canEdit() || !current()" (click)="move(-1)" />
+    <dc-wce-icon-button size="sm" icon="down" [iconSize]="16" testId="outline-down" [label]="'WORD_EDITOR_OUTLINE_MOVE_DOWN' | translate" [tooltip]="('WORD_EDITOR_OUTLINE_MOVE_DOWN' | translate) + ' (Alt+Shift+↓)'" [disabled]="!session.canEdit() || !current()" (click)="move(1)" />
+    <span class="wce-ov-sep" aria-hidden="true"></span>
+    <dc-wce-icon-button size="sm" icon="plus" [iconSize]="16" testId="outline-expand" [label]="'WORD_EDITOR_OUTLINE_EXPAND' | translate" [disabled]="!current()?.parent" (click)="fold(true)" />
+    <dc-wce-icon-button size="sm" icon="minus" [iconSize]="16" testId="outline-collapse" [label]="'WORD_EDITOR_OUTLINE_COLLAPSE' | translate" [disabled]="!current()?.parent" (click)="fold(false)" />
+    <dc-wce-dropdown class="wce-ov-show" testId="outline-show" [label]="'WORD_EDITOR_OUTLINE_SHOW_LEVEL' | translate" [options]="showOptions" [value]="upTo()" (changed)="showLevel($event)" />
+    <dc-wce-icon-button size="sm" icon="text" [iconSize]="16" testId="outline-first-line" [label]="'WORD_EDITOR_OUTLINE_FIRST_LINE' | translate" [pressed]="firstLine()" (click)="firstLine.set(!firstLine())" />
+    <span class="wce-ov-grow"></span>
+    <dc-wce-button size="sm" variant="primary" icon="x" testId="outline-close" (click)="close()">{{ 'WORD_EDITOR_OUTLINE_CLOSE' | translate }}</dc-wce-button>
+  </header>
+
+  <div class="wce-ov-body">
+    @if (rows().length) {
+      <div class="wce-ov-list" role="tree" data-testid="outline-rows" [class.wce-one-line]="firstLine()" [attr.aria-label]="'WORD_EDITOR_VIEW_OUTLINE' | translate">
+        @for (r of rows(); track r.pid) {
+          <div class="wce-ov-row" role="treeitem" [class.wce-on]="r.pid === selected()" [class.wce-body-text]="r.level === null" [style.--wce-ov-depth]="r.depth"
+            [attr.data-testid]="'outline-row-' + r.pid" [attr.data-level]="r.level === null ? 'body' : r.level + 1" [attr.aria-level]="r.depth + 1" [attr.aria-selected]="r.pid === selected()"
+            [attr.aria-expanded]="r.parent ? !collapsed().has(r.pid) : null" [attr.tabindex]="r.pid === selected() ? 0 : -1" (click)="select(r)" (keydown)="onKey($event, r)">
+            @if (r.parent) {
+              <button type="button" class="wce-ov-mark" tabindex="-1" [attr.data-testid]="'outline-fold-' + r.pid" [attr.aria-label]="(collapsed().has(r.pid) ? 'WORD_EDITOR_OUTLINE_EXPAND' : 'WORD_EDITOR_OUTLINE_COLLAPSE') | translate"
+                (click)="$event.stopPropagation(); toggle(r)"><dc-wce-icon [name]="collapsed().has(r.pid) ? 'plus' : 'minus'" [size]="12" /></button>
+            } @else {
+              <span class="wce-ov-mark" [class.wce-dot]="r.level === null" aria-hidden="true">@if (r.level !== null) {<dc-wce-icon name="minus" [size]="12" />}</span>
+            }
+            <span class="wce-ov-text" dir="auto">@if (r.table) {<em>{{ 'WORD_EDITOR_OUTLINE_TABLE' | translate }}</em> }{{ r.text || ' ' }}</span>
+          </div>
+        }
+      </div>
+      @if (more() > 0) {
+        <dc-wce-button class="wce-ov-more" testId="outline-more" (click)="limit.set(limit() + 400)">{{ 'WORD_EDITOR_OUTLINE_MORE' | translate: { n: more() } }}</dc-wce-button>
+      }
+    } @else {
+      <dc-wce-empty-state icon="outline" testId="outline-view-empty" [heading]="'WORD_EDITOR_OUTLINE_EMPTY' | translate" [hint]="'WORD_EDITOR_OUTLINE_EMPTY_HINT' | translate" />
+    }
+  </div>
+</section>

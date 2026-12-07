@@ -1,0 +1,63 @@
+<div #layer class="wce-balloon-layer">
+  <dc-wce-balloon-link />
+
+  @if (comments.quickAdd(); as q) {
+    <dc-wce-button class="wce-quick-add" variant="plain" icon="commentPlus" [iconSize]="16" testId="comment-quick-add" [label]="'WORD_EDITOR_COMMENT_ADD' | translate" [title]="'WORD_EDITOR_COMMENT_ADD_TITLE' | translate"
+      [style.left.px]="q.x - quickHalf" [style.top.px]="q.top" (mousedown)="keepFocus($event)" (click)="comments.start()" />
+  }
+
+  @if (!comments.narrow()) {
+    @if (comments.draft(); as d) {
+      <div class="wce-balloon wce-active wce-draft" [attr.data-id]="draftId" data-testid="comment-draft" [attr.data-top]="d.top" [attr.data-mid]="d.mid" [attr.data-x]="d.x" [attr.data-page]="d.pageLeft" [style.left.px]="left(d)">
+        <dc-wce-comment-draft [me]="session.author()" [users]="mentions.people()" (posted)="comments.post($event)" (cancelled)="comments.cancel()" />
+      </div>
+    }
+    @for (t of comments.threads(); track t.id) {
+      <article class="wce-balloon" data-testid="balloon" tabindex="-1" [class.wce-active]="t.id === session.activeComment()" [class.wce-linked]="t.id === comments.hovered()" [class.wce-done]="t.done"
+        [attr.data-id]="t.id" [attr.data-top]="t.top" [attr.data-mid]="t.mid" [attr.data-x]="t.x" [attr.data-page]="t.pageLeft" [style.left.px]="left(t)"
+        [attr.aria-label]="'WORD_EDITOR_COMMENT_FROM' | translate: { name: t.author }"
+        (click)="open(t.id)" (focusin)="comments.focus(t.id)" (mouseenter)="comments.hover(t.id)" (mouseleave)="comments.hover(null)">
+        <dc-wce-comment-card [thread]="t" [active]="t.id === session.activeComment()" [canComment]="session.canComment()" [me]="session.author()" [users]="mentions.people()"
+          (focused)="comments.focus($event)" (edited)="review.editComment($event.id, $event.text)" (replied)="review.reply($event.id, $event.text)"
+          (resolved)="review.resolveComment($event.id, $event.done)" (removed)="removed($event)" />
+      </article>
+    }
+  } @else {
+    @if (comments.draft(); as d) {
+      <span class="wce-marker wce-draft" [attr.data-id]="draftId" [attr.data-top]="d.top" [style.left.px]="left(d)" aria-hidden="true"><dc-wce-icon name="plus" [size]="14" /></span>
+    }
+    @for (t of comments.threads(); track t.id) {
+      <dc-wce-button class="wce-marker" variant="plain" testId="balloon-marker" [class.wce-active]="t.id === session.activeComment()" [class.wce-done]="t.done"
+        [attr.data-id]="t.id" [attr.data-top]="t.top" [style.left.px]="left(t)" [style.--wce-who]="color(t.author)"
+        [label]="'WORD_EDITOR_COMMENT_FROM' | translate: { name: t.author }" (click)="openSheet(t.id)">
+        <dc-wce-icon name="comment" [size]="14" />@if (t.replies.length) {<span>{{ t.replies.length + 1 }}</span>}
+      </dc-wce-button>
+    }
+  }
+</div>
+
+<ng-template #thread>
+    @if (comments.draft()) {
+      <div class="wce-balloon wce-active wce-draft wce-in-sheet" data-testid="comment-draft">
+        <dc-wce-comment-draft [me]="session.author()" [users]="mentions.people()" (posted)="comments.post($event)" (cancelled)="comments.cancel()" />
+      </div>
+    } @else if (sheetThread(); as t) {
+      <article class="wce-balloon wce-active wce-in-sheet" data-testid="balloon" [class.wce-done]="t.done">
+        <dc-wce-comment-card [thread]="t" [active]="true" [showQuote]="true" [pinReply]="true" [canComment]="session.canComment()" [me]="session.author()" [users]="mentions.people()"
+          (edited)="review.editComment($event.id, $event.text)" (replied)="review.reply($event.id, $event.text)"
+          (resolved)="review.resolveComment($event.id, $event.done)" (removed)="removed($event)" />
+      </article>
+    }
+</ng-template>
+
+@if (comments.narrow() && (comments.draft() || sheetThread())) {
+  @if (viewport.handheld()) {
+    <dc-wce-bottom-sheet [label]="'WORD_EDITOR_COMMENT' | translate" sheetClass="wce-comment-sheet" (closed)="closeSheet()">
+      <ng-container [ngTemplateOutlet]="thread" />
+    </dc-wce-bottom-sheet>
+  } @else {
+    <dc-wce-dialog class="wce-comment-dialog" [heading]="'WORD_EDITOR_COMMENT' | translate" [closeLabel]="'WORD_EDITOR_CLOSE' | translate" testId="comment-dialog" [width]="420" (closed)="closeSheet()">
+      <ng-container [ngTemplateOutlet]="thread" />
+    </dc-wce-dialog>
+  }
+}

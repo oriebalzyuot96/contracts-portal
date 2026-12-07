@@ -1,0 +1,527 @@
+@use 'pdf-tool-ui' as ui;
+
+:host {
+  --pdf-ribbon-btn: 32px;
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: 7;
+  display: block;
+}
+
+.tt {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  background: var(--surface-raised);
+  border-block-end: 1px solid var(--border);
+  box-shadow: 0 2px 8px var(--pdf-ribbon-shadow);
+}
+
+.tt-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding-inline: 8px;
+  border-block-end: 1px solid var(--border);
+}
+
+.tt-mode {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding-inline: 8px;
+  font-size: var(--fs-13);
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--pdf-ribbon-chip-text);
+  background: var(--pdf-ribbon-chip-surface);
+  border-radius: 999px;
+}
+.tt-mode mat-icon {
+  width: 18px;
+  height: 18px;
+  font-size: var(--fs-18);
+}
+.tt-pending {
+  min-width: 20px;
+  padding: 0 6px;
+  font-size: var(--fs-11);
+  line-height: 20px;
+  text-align: center;
+  color: var(--on-fill);
+  background: var(--brand);
+  border-radius: 999px;
+}
+
+.tt-tabs {
+  display: flex;
+  flex: 1 1 auto;
+  align-self: stretch;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tt-tabs::-webkit-scrollbar {
+  display: none;
+}
+.tt-tab {
+  flex-shrink: 0;
+  padding: 0 10px;
+  font-size: var(--fs-13);
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--text-secondary);
+  background: transparent;
+  border: 0;
+  border-block-end: 2px solid transparent;
+  cursor: pointer;
+  transition:
+    color var(--dur-fast),
+    border-color var(--dur-fast);
+}
+.tt-tab:hover {
+  color: var(--text-primary);
+}
+.tt-tab[aria-selected='true'] {
+  color: var(--brand-text);
+  border-block-end-color: var(--brand);
+}
+.tt-tab:focus-visible {
+  outline-offset: -2px;
+}
+
+.tt-end {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  margin-inline-start: auto;
+}
+.tt-ghost {
+  border-color: transparent;
+}
+.tt-ghost:hover {
+  border-color: var(--border);
+}
+.tt-ask {
+  font-size: var(--fs-12);
+  color: var(--text-secondary);
+}
+.tt-plain-danger {
+  color: var(--on-fill);
+  background: var(--pdf-danger-fill);
+  border-color: transparent;
+}
+.tt-plain-danger:hover {
+  background: var(--pdf-danger-fill-hover);
+}
+.tt-apply {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  font-size: var(--fs-13);
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--on-fill);
+  background: var(--brand);
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  transition:
+    box-shadow var(--dur-fast),
+    opacity var(--dur-fast);
+}
+.tt-apply mat-icon {
+  width: 18px;
+  height: 18px;
+  font-size: var(--fs-18);
+}
+.tt-apply:hover:not(:disabled) {
+  box-shadow: 0 4px 14px var(--pdf-ribbon-shadow);
+}
+.tt-apply-progress {
+  width: 6rem;
+  height: 4px;
+  margin-inline-start: 0.5rem;
+  vertical-align: middle;
+}
+
+.tt-apply:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.tt-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 40px;
+  padding-inline: 6px;
+}
+.tt-tools {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  overflow: hidden;
+}
+.tt-group {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  align-items: center;
+  padding-inline: 5px;
+  border-inline-end: 1px solid var(--border);
+}
+.tt-group:last-child {
+  border-inline-end: 0;
+}
+.tt-group-tools {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.tt-group-empty {
+  display: contents;
+}
+.tt-group-name {
+  display: none;
+  font-size: var(--fs-11);
+  line-height: 14px;
+  white-space: nowrap;
+  color: var(--text-muted);
+}
+.tt-group-empty .tt-group-name {
+  display: none !important;
+}
+.tt-tool {
+  flex-shrink: 0;
+}
+.tt-tool-hidden {
+  position: absolute;
+  inset-inline-start: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.tt-tool-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 7px;
+}
+.tt-tool-label {
+  display: inline-block;
+  max-width: 0;
+  overflow: hidden;
+  font-size: var(--fs-12);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.tt-labelled .tt-tool-label {
+  max-width: none;
+  margin-inline-start: 6px;
+}
+.tt-live-btn,
+.tt-live-btn:hover:not(:disabled) {
+  color: var(--on-fill);
+  background: var(--pdf-danger-fill);
+  animation: tt-pulse calc(1.4s * var(--motion-scale, 1)) ease-in-out infinite;
+}
+.tt-badge {
+  position: absolute;
+  inset-block-start: 1px;
+  inset-inline-end: 1px;
+  min-width: 16px;
+  padding: 0 4px;
+  font-size: var(--fs-10);
+  line-height: 16px;
+  text-align: center;
+  color: var(--on-fill);
+  background: var(--pdf-danger-fill);
+  border-radius: 999px;
+}
+.tt-badge-menu {
+  position: static;
+  margin-inline-start: auto;
+}
+.tt-more {
+  flex-shrink: 0;
+}
+
+.tt-live {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px;
+  font-size: var(--fs-13);
+  color: var(--text-primary);
+  background: var(--surface-page);
+  border-block-start: 1px solid var(--border);
+}
+.tt-live-dot {
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  background: var(--pdf-danger-fill);
+  border-radius: 50%;
+  animation: tt-pulse calc(1.2s * var(--motion-scale, 1)) ease-in-out infinite;
+}
+.tt-live-error {
+  color: var(--pdf-danger-text);
+}
+.tt-live-error mat-icon {
+  width: 18px;
+  height: 18px;
+  font-size: var(--fs-18);
+}
+
+.tt-file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+// Menus
+.tt-grid {
+  display: grid;
+  gap: 3px;
+  padding: 8px 10px 10px;
+}
+.tt-grid-label {
+  padding: 0 0 4px;
+  text-align: center;
+}
+.tt-grid-row {
+  display: flex;
+  gap: 3px;
+}
+.tt-grid-cell {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  cursor: pointer;
+}
+.tt-grid-on {
+  background: var(--surface-hover);
+  border-color: var(--brand);
+  box-shadow: inset 0 0 0 1px var(--brand);
+}
+.tt-pen {
+  display: grid;
+  gap: 8px;
+  min-width: 200px;
+  padding: 10px 12px;
+}
+.tt-pen .tt-menu-label {
+  padding: 0;
+}
+.tt-dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tt-dot {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  min-height: 24px;
+  padding: 0;
+  background: var(--tt-dot);
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--border);
+  cursor: pointer;
+  transition: transform var(--dur-fast);
+}
+.tt-dot:hover {
+  transform: scale(1.12);
+}
+.tt-dot-square {
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+  border-radius: 6px;
+}
+.tt-dot-on {
+  box-shadow: 0 0 0 2px var(--brand);
+}
+.tt-stamp-dot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-inline-end: 10px;
+  background: var(--tt-dot);
+  border-radius: 3px;
+  vertical-align: middle;
+}
+.tt-link-form {
+  display: grid;
+  gap: 8px;
+  min-width: 260px;
+  padding: 12px;
+}
+.tt-link-form .tt-menu-label {
+  padding: 0;
+}
+.tt-link-input {
+  height: 36px;
+  padding: 0 10px;
+  font-size: var(--fs-13);
+  color: var(--text-primary);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  outline: none;
+}
+.tt-link-input:focus {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+.tt-link-error {
+  font-size: var(--fs-12);
+  color: var(--pdf-danger-text);
+}
+.tt-link-page {
+  border-block-start: 1px solid var(--border);
+}
+.tt-symbols {
+  display: grid;
+  grid-template-columns: repeat(6, 36px);
+  gap: 4px;
+  padding: 8px;
+}
+.tt-symbol {
+  height: 36px;
+  font-size: var(--fs-18);
+  color: var(--text-primary);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  transition:
+    background var(--dur-fast),
+    transform var(--dur-fast);
+}
+.tt-symbol:hover {
+  background: var(--surface-hover);
+  transform: translateY(-1px);
+}
+.tt-count {
+  display: grid;
+  gap: 8px;
+  min-width: 220px;
+  padding: 12px 16px;
+  font-size: var(--fs-13);
+  color: var(--text-primary);
+}
+.tt-count-title {
+  font-size: var(--fs-14);
+  color: var(--text-strong);
+}
+.tt-count dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 16px;
+  margin: 0;
+}
+.tt-count dt {
+  color: var(--text-secondary);
+}
+.tt-count dd {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+.tt-count-wait {
+  color: var(--text-muted);
+}
+
+@include ui.buttons;
+
+@keyframes tt-pulse {
+  50% {
+    opacity: 0.6;
+  }
+}
+
+// Group names show when the column has room for the extra line.
+@container (min-width: 900px) {
+  .tt-group-name {
+    display: block;
+  }
+}
+
+// A narrow PDF column keeps the chip to its icon and count.
+@container (max-width: 560px) {
+  .tt-mode-name {
+    display: none;
+  }
+  .tt-tab {
+    padding: 0 8px;
+  }
+}
+
+// Phones: a bottom sheet with the actions on top, the tools, and the tabs under the thumb.
+:host(.tt-mobile) {
+  --pdf-ribbon-btn: 40px;
+  position: fixed;
+  inset-block: auto 0;
+  z-index: 1000;
+}
+:host(.tt-mobile) .tt {
+  grid-template-areas:
+    'mode end'
+    'row row'
+    'format format'
+    'tabs tabs';
+  grid-template-columns: auto minmax(0, 1fr);
+  padding-block-end: env(safe-area-inset-bottom, 0);
+  border-block: 1px solid var(--border) 0;
+  border-radius: 14px 14px 0 0;
+  box-shadow: 0 -6px 20px var(--pdf-ribbon-shadow);
+}
+:host(.tt-mobile) .tt-bar {
+  display: contents;
+}
+:host(.tt-mobile) .tt-mode {
+  grid-area: mode;
+  margin: 8px;
+}
+:host(.tt-mobile) .tt-end {
+  grid-area: end;
+  padding: 6px 8px;
+}
+:host(.tt-mobile) .tt-row {
+  grid-area: row;
+  min-height: 48px;
+  border-block: 1px solid var(--border);
+}
+:host(.tt-mobile) .tt-format {
+  grid-area: format;
+}
+:host(.tt-mobile) .tt-tabs {
+  grid-area: tabs;
+  justify-content: space-around;
+  min-height: 48px;
+}
+:host(.tt-mobile) .tt-tab[aria-selected='true'] {
+  border-block-end-color: transparent;
+  box-shadow: inset 0 2px 0 var(--brand);
+}
+:host(.tt-mobile) .tt-live {
+  grid-column: 1 / -1;
+}

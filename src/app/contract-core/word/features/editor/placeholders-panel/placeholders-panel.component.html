@@ -1,0 +1,163 @@
+<aside
+  class="wce-side"
+  data-testid="placeholders-panel"
+  [attr.aria-label]="'WORD_EDITOR_TEXT_FIELDS' | translate"
+>
+  <header class="wce-side-head">
+    <h2><dc-wce-icon name="braces" [size]="16" />{{ 'WORD_EDITOR_TEXT_FIELDS' | translate }}</h2>
+    <dc-wce-icon-button
+      size="sm"
+      icon="x"
+      [iconSize]="16"
+      [label]="'WORD_EDITOR_CLOSE' | translate"
+      (click)="session.toggleSide(Panel.Placeholders)"
+    />
+  </header>
+  <div class="wce-side-body">
+    @if (fieldsFirst()) {
+      <ng-container [ngTemplateOutlet]="inDocument" />
+      @if (insertable()) {
+        <ng-container [ngTemplateOutlet]="insertCard" />
+      }
+    } @else {
+      @if (insertable()) {
+        <ng-container [ngTemplateOutlet]="insertCard" />
+      }
+      <ng-container [ngTemplateOutlet]="inDocument" />
+    }
+  </div>
+</aside>
+
+<ng-template #insertCard>
+  <section class="wce-card">
+    <h3>{{ 'WORD_EDITOR_ADD_PLACEHOLDER' | translate }}</h3>
+    <div class="wce-pair">
+      <dc-wce-text-field
+        dir="ltr"
+        [label]="'WORD_EDITOR_FIELD_NAME' | translate"
+        placeholder="party.name"
+        testId="custom-placeholder"
+        [value]="customKey()"
+        (valueChange)="customKey.set($event)"
+      />
+      <dc-wce-button
+        size="sm"
+        testId="insert-placeholder"
+        (mousedown)="$event.preventDefault()"
+        (click)="addCustom()"
+        >{{ 'WORD_EDITOR_INSERT' | translate }}</dc-wce-button
+      >
+    </div>
+    @for (g of groups; track g.group) {
+      <p class="wce-overline">{{ g.group }}</p>
+      <div class="wce-grid">
+        @for (i of g.items; track i.value) {
+          <dc-wce-button
+            class="wce-biz"
+            variant="plain"
+            [testId]="'business-' + i.value"
+            (mousedown)="$event.preventDefault()"
+            (click)="addPlaceholder(i.value)"
+            >{{ i.label }}</dc-wce-button
+          >
+        }
+      </div>
+    }
+  </section>
+</ng-template>
+
+<ng-template #inDocument>
+  <h3>{{ 'WORD_EDITOR_FIELDS_IN_DOC' | translate }}</h3>
+  @if (!session.template().values.length && !session.template().repeats.length) {
+    <dc-wce-empty-state
+      icon="braces"
+      testId="placeholders-empty"
+      [heading]="'WORD_EDITOR_EMPTY_FIELDS_TITLE' | translate"
+      [hint]="('WORD_EDITOR_NO_FIELDS_HINT' | translate) + ' ' + example()"
+    />
+  }
+  <ul class="wce-plain-list">
+    @for (f of session.template().values; track f.key) {
+      <li class="wce-ph">
+        <dc-wce-button class="wce-key" variant="plain" testId="placeholder-item" (click)="go(f)">
+          <bdi dir="ltr">{{ f.key }}</bdi>
+          <span class="wce-count">{{ f.count }}</span>
+        </dc-wce-button>
+        <dc-wce-icon-button
+          size="sm"
+          icon="settings"
+          [iconSize]="14"
+          [testId]="'variable-settings-' + f.key"
+          [label]="'WORD_EDITOR_VAR_SETTINGS' | translate: { key: f.key }"
+          [pressed]="!!tools.spec(f.key)"
+          (click)="tools.openVariable(f.key)"
+        />
+        @if (fillable()) {
+          <dc-wce-text-field
+            [label]="f.key"
+            [testId]="'value-' + f.key"
+            [value]="session.placeholderValues()[f.key] ?? ''"
+            (valueChange)="setValue(f.key, $event)"
+          />
+        }
+      </li>
+    }
+  </ul>
+  @for (r of session.template().repeats; track r.key) {
+    <section class="wce-card" data-testid="repeat-section">
+      <dc-wce-button class="wce-key" variant="plain" (click)="go(r)">
+        <span>{{ 'WORD_EDITOR_REPEAT_SECTION' | translate }}</span>
+        <bdi dir="ltr">{{ r.key }}</bdi>
+      </dc-wce-button>
+      @if (!r.closed) {
+        <p class="wce-hint wce-warn">{{ 'WORD_EDITOR_REPEAT_UNCLOSED' | translate }}</p>
+      }
+      @if (fillable()) {
+        @for (row of session.placeholderRows()[r.key] ?? []; track $index; let i = $index) {
+          <div class="wce-row-card">
+            @for (f of r.fields; track f.key) {
+              <dc-wce-text-field
+                [caption]="f.key"
+                [label]="f.key"
+                [testId]="'row-' + r.key + '-' + i + '-' + f.key"
+                [value]="row[f.key] ?? ''"
+                (valueChange)="setRow(r, i, f.key, $event)"
+              />
+            }
+            <dc-wce-button class="wce-remove" variant="link" (click)="removeRow(r, i)">{{
+              'WORD_EDITOR_REMOVE_ITEM' | translate
+            }}</dc-wce-button>
+          </div>
+        }
+        <dc-wce-button size="sm" [testId]="'add-row-' + r.key" (click)="addRow(r)">{{
+          'WORD_EDITOR_ADD_ITEM' | translate
+        }}</dc-wce-button>
+      }
+    </section>
+  }
+  @if (fillable() && (session.template().values.length || session.template().repeats.length)) {
+    <dc-wce-button
+      class="wce-fill"
+      variant="primary"
+      [block]="true"
+      testId="fill"
+      (click)="fill()"
+      >{{ 'WORD_EDITOR_FILL_DOCUMENT' | translate }}</dc-wce-button
+    >
+  }
+  @if (session.template().values.length) {
+    <dc-wce-button
+      size="sm"
+      [block]="true"
+      testId="fill-preview"
+      [pressed]="tools.preview()?.kind === Preview.Fill"
+      (click)="tools.togglePreview(Preview.Fill)"
+      >{{
+        (tools.preview()?.kind === Preview.Fill
+          ? 'WORD_EDITOR_PREVIEW_CLOSE'
+          : 'WORD_EDITOR_FILL_PREVIEW'
+        ) | translate
+      }}</dc-wce-button
+    >
+  }
+</ng-template>

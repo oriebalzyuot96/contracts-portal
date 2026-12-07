@@ -1,0 +1,811 @@
+@if (layout() === 'large' && !isFullscreen()) {
+  <aside
+    class="thumbnails-container-large pdf-document-files-panel"
+    [class.thumbnails-container-small]="!showThumbnail()"
+    [class.is-approval-mode]="isApprovalMode()"
+    [attr.aria-hidden]="!showThumbnail()"
+  >
+    @if (showHorizontalRailResize()) {
+      <div
+        #documentsRailResizeHandle
+        class="pdf-rail-resize-edge"
+        role="separator"
+        tabindex="-1"
+        [attr.aria-label]="('PDF_EDITOR_RESIZE_DOCUMENTS_RAIL' | translate)"
+        (pointerdown)="onRailResizePointerDown($event)"
+      ></div>
+    }
+
+    <div
+      #documentsContainer
+      class="pdf-documents-container"
+      [class.pdf-documents-container--pane-split-active]="usesDefaultSplitLayout() && expandedPaneUserSized()"
+      [style.--pdf-collapsed-rows]="usesDefaultSplitLayout() ? collapsedDisplayRows() : null"
+      [style.--pdf-expanded-pane-h.px]="usesDefaultSplitLayout() && expandedPaneUserSized() ? getExpandedPaneTopHeightPx() : null"
+    >
+      @if (usesDefaultSplitLayout()) {
+        <div
+          class="pdf-documents-pane-top"
+          [class.pdf-documents-pane-top--page-scroll]="usesDefaultSplitLayout() && needsPageScrollInExpanded()"
+          [class.pdf-documents-pane-top--has-resize]="showExpandedPaneResize()"
+          [class.pdf-documents-pane-top--user-height]="expandedPaneUserSized()"
+        >
+          <section
+            class="thumbnail-section pdf-document-card pdf-document-card--uploaded active"
+          >
+            <button
+              type="button"
+              class="thumbnail-header pdf-document-card__header"
+              (click)="toggleDocument('uploaded')"
+            >
+              @if (isApprovalMode()) {
+                @if (pdfDocs().uploaded?.needsSignature) {
+                  @let progress = mainFieldsProgress();
+                  @if (progress && !progress.pending) {
+                    <span class="doc-badge doc-badge-done">
+                      <mat-icon class="doc-badge-icon">check_circle</mat-icon>
+                      {{ 'THUMBS_FIELDS_DONE' | translate }}
+                    </span>
+                  } @else if (progress) {
+                    <span class="doc-badge doc-badge-sign">
+                      <mat-icon class="doc-badge-icon">edit</mat-icon>
+                      {{ 'THUMBS_FIELDS_LEFT' | translate: { count: progress.pending } }}
+                    </span>
+                  } @else {
+                    <span class="doc-badge doc-badge-sign">
+                      <mat-icon class="doc-badge-icon">warning</mat-icon>
+                      {{ 'SIGNATURE_REQUIRED' | translate }}
+                    </span>
+                  }
+                } @else {
+                  <span class="doc-badge doc-badge-view">
+                    <mat-icon class="doc-badge-icon">visibility</mat-icon>
+                    {{ 'VIEW_ONLY' | translate }}
+                  </span>
+                }
+              }
+              <div class="pdf-document-card__title-stack">
+                <div class="pdf-document-card__title-row">
+                  <span class="document-title pdf-document-card__title">
+                    {{ getDocumentDisplayName({ kind: 'uploaded' }) }}
+                  </span>
+                  @if (showDocChevron({ kind: 'uploaded' })) {
+                    <mat-icon class="arrow-icon pdf-document-card__chevron" aria-hidden="true">
+                      expand_more
+                    </mat-icon>
+                  }
+                </div>
+                @if (isDocOpening({ kind: 'uploaded' })) {
+                  <span class="page-count pdf-document-card__subtitle pdf-document-card__subtitle--loading" role="status">
+                    <span class="pdf-document-card__spinner" aria-hidden="true"></span>
+                    {{ 'PDF_EDITOR_LOADING_PAGES' | translate }}
+                  </span>
+                } @else if (getDocPageCountLabel({ kind: 'uploaded' }) > 0) {
+                  <span class="page-count pdf-document-card__subtitle">
+                    {{ getDocPageCountLabel({ kind: 'uploaded' }) }} {{ 'PAGE' | translate }}
+                  </span>
+                }
+              </div>
+            </button>
+
+            <div
+              class="pdf-document-card__expanded-wrap"
+              [class.pdf-document-card__expanded-wrap--has-resize]="showExpandedPaneResize()"
+              [class.pdf-document-card__expanded-wrap--user-height]="expandedPaneUserSized()"
+              [style.height.px]="expandedPaneUserSized() ? expandedPaneHeightPx() : getDocExpandedBodySplitHeightPx({ kind: 'uploaded' })"
+            >
+              <div
+                class="thumbnail-body pdf-document-pages pdf-document-pages--uploaded"
+                [class.pdf-document-pages--virtual]="useVirtualRail()"
+                [class.pdf-document-pages--scrollable]="needsPageScrollInExpanded()"
+                [class.pdf-document-pages--capped]="expandedPageStackCapped()"
+                [class.pdf-document-pages--few]="expandedShowsFewPages()"
+                [class.pdf-hover-scroll-y]="usesDefaultSplitLayout() || expandedPanePageScroll()"
+              >
+                @if (railSpacerBeforePx({ kind: 'uploaded' }); as height) {
+                  <div class="pdf-rail-spacer" [style.height.px]="height"></div>
+                }
+                @for (i of railPages({ kind: 'uploaded' }); track i) {
+                  <div class="page-view-indicator pdf-document-page">
+                    <div
+                      class="active-arrow-page pdf-document-page__active-marker"
+                      [hidden]="activeDocument() !== 'uploaded' || i !== currentPage()"
+                    >
+                      <dc-inline-svg svgPath="/assets/images/azm/approval/active-page.svg"></dc-inline-svg>
+                    </div>
+                    <canvas
+                      [attr.id]="'thumbnail-canvas-uploaded-' + i"
+                      [class]="{
+                        'thumbnail-canvas-current':
+                          activeDocument() === 'uploaded' && i === currentPage(),
+                        'thumbnail-canvas':
+                          activeDocument() !== 'uploaded' || i !== currentPage(),
+                      }"
+                      [height]="140"
+                      [width]="100"
+                      role="button"
+                      tabindex="0"
+                      [attr.aria-label]="'PDF_EDITOR_FIELDS_PAGE' | translate: { n: i + 1 }"
+                      [attr.aria-current]="isCurrentThumb(i) ? 'page' : null"
+                      (click)="onThumbnailClick(i)"
+                      (keydown.enter)="onThumbnailClick(i)"
+                      (keydown.space)="onThumbnailClick(i); $event.preventDefault()"
+                      (contextmenu)="onThumbnailMenu($event, i)"
+                      (keydown)="onThumbnailMenuKey($event, i)"
+                    ></canvas>
+                    <div class="thumbnail-number pdf-document-page__number">{{ i + 1 }}</div>
+                  </div>
+                }
+                @if (railSpacerAfterPx({ kind: 'uploaded' }); as height) {
+                  <div class="pdf-rail-spacer" [style.height.px]="height"></div>
+                }
+              </div>
+              @if (showExpandedPaneResize()) {
+                <div
+                  class="pdf-documents-pane-split"
+                  [class.pdf-documents-pane-split--active]="paneSplitDragging"
+                  role="separator"
+                  tabindex="0"
+                  (pointerdown)="onDocPaneSplitPointerDown($event, { kind: 'uploaded' })"
+                >
+                  <span class="pdf-documents-pane-split__grip" aria-hidden="true">
+                    <dc-inline-svg
+                      svgPath="/assets/images/icons/resize-drag.svg"
+                      [fillColor]="getResizeHandleFillColor()"
+                    ></dc-inline-svg>
+                  </span>
+                </div>
+              }
+            </div>
+          </section>
+        </div>
+
+        @if (collapsedDocs().length > 0) {
+          <div
+            class="pdf-documents-pane-bottom"
+            [class.pdf-documents-pane-bottom--scroll]="needsCollapsedFilesScroll()"
+            [class.pdf-documents-pane-bottom--grown]="collapsedPaneLayoutGrown()"
+          >
+            <div
+              class="pdf-documents-collapsed-scroll"
+              [class.pdf-hover-scroll-y]="needsCollapsedFilesScroll()"
+            >
+              @for (doc of collapsedDocs(); track trackDocument($index, doc)) {
+                @if (doc.kind === 'attachment') {
+                  @let pdf = getAttachmentPdf(doc.index);
+                  <section
+                    class="thumbnail-section pdf-document-card pdf-document-card--attachment pdf-document-card--collapsed"
+                    [class.active]="isDocCardActive(doc)"
+                  >
+                    <button
+                      type="button"
+                      class="thumbnail-header pdf-document-card__header"
+                      (click)="toggleDocumentForRailDoc(doc)"
+                    >
+                      @if (isApprovalMode()) {
+                        @if (pdf?.needsSignature) {
+                          <span class="doc-badge doc-badge-sign">
+                            <mat-icon class="doc-badge-icon">warning</mat-icon>
+                            {{ 'SIGNATURE_REQUIRED' | translate }}
+                          </span>
+                        } @else {
+                          <span class="doc-badge doc-badge-view">
+                            <mat-icon class="doc-badge-icon">visibility</mat-icon>
+                            {{ 'VIEW_ONLY' | translate }}
+                          </span>
+                        }
+                      }
+                      <div class="pdf-document-card__title-stack">
+                        <div class="pdf-document-card__title-row">
+                          <span class="document-title pdf-document-card__title">
+                            {{ getDocumentDisplayName(doc) }}
+                          </span>
+                          @if (showDocChevron(doc)) {
+                            <mat-icon class="arrow-icon pdf-document-card__chevron" aria-hidden="true">
+                              chevron_right
+                            </mat-icon>
+                          }
+                        </div>
+                        @if (isDocOpening(doc)) {
+                          <span class="page-count pdf-document-card__subtitle pdf-document-card__subtitle--loading" role="status">
+                            <span class="pdf-document-card__spinner" aria-hidden="true"></span>
+                            {{ 'PDF_EDITOR_LOADING_PAGES' | translate }}
+                          </span>
+                        } @else if (getDocPageCountLabel(doc) > 0) {
+                          <span class="page-count pdf-document-card__subtitle">
+                            {{ getDocPageCountLabel(doc) }} {{ 'PAGE' | translate }}
+                          </span>
+                        }
+                      </div>
+                    </button>
+                  </section>
+                }
+              }
+            </div>
+          </div>
+        }
+      } @else {
+        <div class="pdf-documents-scroll pdf-hover-scroll-y">
+        @for (doc of allDocumentsInNaturalOrder(); track trackDocument($index, doc)) {
+          @if (doc.kind === 'uploaded') {
+            <section
+              class="thumbnail-section pdf-document-card pdf-document-card--uploaded"
+              [class.active]="isDocCardActive(doc)"
+            >
+              <button
+                type="button"
+                class="thumbnail-header pdf-document-card__header"
+                (click)="toggleDocumentForRailDoc(doc)"
+              >
+                @if (isApprovalMode()) {
+                  @if (pdfDocs().uploaded?.needsSignature) {
+                    @let progress = mainFieldsProgress();
+                    @if (progress && !progress.pending) {
+                      <span class="doc-badge doc-badge-done">
+                        <mat-icon class="doc-badge-icon">check_circle</mat-icon>
+                        {{ 'THUMBS_FIELDS_DONE' | translate }}
+                      </span>
+                    } @else if (progress) {
+                      <span class="doc-badge doc-badge-sign">
+                        <mat-icon class="doc-badge-icon">edit</mat-icon>
+                        {{ 'THUMBS_FIELDS_LEFT' | translate: { count: progress.pending } }}
+                      </span>
+                    } @else {
+                      <span class="doc-badge doc-badge-sign">
+                        <mat-icon class="doc-badge-icon">warning</mat-icon>
+                        {{ 'SIGNATURE_REQUIRED' | translate }}
+                      </span>
+                    }
+                  } @else {
+                    <span class="doc-badge doc-badge-view">
+                      <mat-icon class="doc-badge-icon">visibility</mat-icon>
+                      {{ 'VIEW_ONLY' | translate }}
+                    </span>
+                  }
+                }
+                <div class="pdf-document-card__title-stack">
+                  <div class="pdf-document-card__title-row">
+                    <span class="document-title pdf-document-card__title">
+                      {{ getDocumentDisplayName(doc) }}
+                    </span>
+                    @if (showDocChevron(doc)) {
+                      @if (isDocBodyExpanded(doc)) {
+                        <mat-icon class="arrow-icon pdf-document-card__chevron" aria-hidden="true">
+                          expand_more
+                        </mat-icon>
+                      } @else {
+                        <mat-icon class="arrow-icon pdf-document-card__chevron" aria-hidden="true">
+                          chevron_right
+                        </mat-icon>
+                      }
+                    }
+                  </div>
+                  @if (isDocOpening(doc)) {
+                    <span class="page-count pdf-document-card__subtitle pdf-document-card__subtitle--loading" role="status">
+                      <span class="pdf-document-card__spinner" aria-hidden="true"></span>
+                      {{ 'PDF_EDITOR_LOADING_PAGES' | translate }}
+                    </span>
+                  } @else if (getDocPageCountLabel(doc) > 0) {
+                    <span class="page-count pdf-document-card__subtitle">
+                      {{ getDocPageCountLabel(doc) }} {{ 'PAGE' | translate }}
+                    </span>
+                  }
+                </div>
+              </button>
+
+              @if (isDocBodyExpanded(doc)) {
+                <div
+                  class="pdf-document-card__expanded-wrap"
+                  [class.pdf-document-card__expanded-wrap--has-resize]="showDocPaneResize(doc)"
+                  [class.pdf-document-card__expanded-wrap--user-height]="isDocExpandedUserSized(doc)"
+                  [style.max-height.px]="getDocExpandedBodyMaxHeightPx(doc)"
+                  [style.height.px]="getDocExpandedBodyHeightPx(doc)"
+                >
+                  <div
+                    class="thumbnail-body pdf-document-pages pdf-document-pages--uploaded"
+                    [class.pdf-document-pages--virtual]="useVirtualRail()"
+                    [class.pdf-document-pages--scrollable]="needsPageScrollForDoc(doc)"
+                    [class.pdf-document-pages--capped]="docPageStackCapped(doc)"
+                    [class.pdf-document-pages--few]="docShowsFewPages(doc)"
+                    [class.pdf-hover-scroll-y]="docPanePageScroll(doc)"
+                  >
+                    @if (railSpacerBeforePx({ kind: 'uploaded' }); as height) {
+                      <div class="pdf-rail-spacer" [style.height.px]="height"></div>
+                    }
+                    @for (i of railPages({ kind: 'uploaded' }); track i) {
+                      <div class="page-view-indicator pdf-document-page">
+                        <div
+                          class="active-arrow-page pdf-document-page__active-marker"
+                          [hidden]="activeDocument() !== 'uploaded' || i !== currentPage()"
+                        >
+                          <dc-inline-svg svgPath="/assets/images/azm/approval/active-page.svg"></dc-inline-svg>
+                        </div>
+                        <canvas
+                          [attr.id]="'thumbnail-canvas-uploaded-' + i"
+                          [class]="{
+                            'thumbnail-canvas-current':
+                              activeDocument() === 'uploaded' && i === currentPage(),
+                            'thumbnail-canvas':
+                              activeDocument() !== 'uploaded' || i !== currentPage(),
+                          }"
+                          [height]="140"
+                          [width]="100"
+                          role="button"
+                          tabindex="0"
+                          [attr.aria-label]="'PDF_EDITOR_FIELDS_PAGE' | translate: { n: i + 1 }"
+                          [attr.aria-current]="isCurrentThumb(i) ? 'page' : null"
+                          (click)="onThumbnailClick(i)"
+                          (keydown.enter)="onThumbnailClick(i)"
+                          (keydown.space)="onThumbnailClick(i); $event.preventDefault()"
+                          (contextmenu)="onThumbnailMenu($event, i)"
+                          (keydown)="onThumbnailMenuKey($event, i)"
+                        ></canvas>
+                        <div class="thumbnail-number pdf-document-page__number">{{ i + 1 }}</div>
+                      </div>
+                    }
+                    @if (railSpacerAfterPx({ kind: 'uploaded' }); as height) {
+                      <div class="pdf-rail-spacer" [style.height.px]="height"></div>
+                    }
+                  </div>
+                  @if (showDocPaneResize(doc)) {
+                    <div
+                      class="pdf-documents-pane-split"
+                      [class.pdf-documents-pane-split--active]="paneSplitDragging"
+                      role="separator"
+                      tabindex="0"
+                      (pointerdown)="onDocPaneSplitPointerDown($event, doc)"
+                    >
+                      <span class="pdf-documents-pane-split__grip" aria-hidden="true">
+                        <dc-inline-svg
+                          svgPath="/assets/images/icons/resize-drag.svg"
+                          [fillColor]="getResizeHandleFillColor()"
+                        ></dc-inline-svg>
+                      </span>
+                    </div>
+                  }
+                </div>
+              }
+            </section>
+          } @else {
+            @let pdf = getAttachmentPdf(doc.index);
+            <section
+              class="thumbnail-section pdf-document-card pdf-document-card--attachment"
+              [class.active]="isDocCardActive(doc)"
+            >
+              <button
+                type="button"
+                class="thumbnail-header pdf-document-card__header"
+                (click)="toggleDocumentForRailDoc(doc)"
+              >
+                @if (isApprovalMode()) {
+                  @if (pdf?.needsSignature) {
+                    <span class="doc-badge doc-badge-sign">
+                      <mat-icon class="doc-badge-icon">warning</mat-icon>
+                      {{ 'SIGNATURE_REQUIRED' | translate }}
+                    </span>
+                  } @else {
+                    <span class="doc-badge doc-badge-view">
+                      <mat-icon class="doc-badge-icon">visibility</mat-icon>
+                      {{ 'VIEW_ONLY' | translate }}
+                    </span>
+                  }
+                }
+                <div class="pdf-document-card__title-stack">
+                  <div class="pdf-document-card__title-row">
+                    <span class="document-title pdf-document-card__title">
+                      {{ getDocumentDisplayName(doc) }}
+                    </span>
+                    @if (showDocChevron(doc)) {
+                      @if (isDocBodyExpanded(doc)) {
+                        <mat-icon class="arrow-icon pdf-document-card__chevron" aria-hidden="true">
+                          expand_more
+                        </mat-icon>
+                      } @else {
+                        <mat-icon class="arrow-icon pdf-document-card__chevron" aria-hidden="true">
+                          chevron_right
+                        </mat-icon>
+                      }
+                    }
+                  </div>
+                  @if (isDocOpening(doc)) {
+                    <span class="page-count pdf-document-card__subtitle pdf-document-card__subtitle--loading" role="status">
+                      <span class="pdf-document-card__spinner" aria-hidden="true"></span>
+                      {{ 'PDF_EDITOR_LOADING_PAGES' | translate }}
+                    </span>
+                  } @else if (getDocPageCountLabel(doc) > 0) {
+                    <span class="page-count pdf-document-card__subtitle">
+                      {{ getDocPageCountLabel(doc) }} {{ 'PAGE' | translate }}
+                    </span>
+                  }
+                </div>
+              </button>
+
+              @if (isDocBodyExpanded(doc)) {
+                <div
+                  class="pdf-document-card__expanded-wrap"
+                  [class.pdf-document-card__expanded-wrap--has-resize]="showDocPaneResize(doc)"
+                  [class.pdf-document-card__expanded-wrap--user-height]="isDocExpandedUserSized(doc)"
+                  [style.max-height.px]="getDocExpandedBodyMaxHeightPx(doc)"
+                  [style.height.px]="getDocExpandedBodyHeightPx(doc)"
+                >
+                  <div
+                    class="thumbnail-body pdf-document-pages pdf-document-pages--attachment"
+                    [class.pdf-document-pages--virtual]="useVirtualRail()"
+                    [class.pdf-document-pages--scrollable]="needsPageScrollForDoc(doc)"
+                    [class.pdf-document-pages--capped]="docPageStackCapped(doc)"
+                    [class.pdf-document-pages--few]="docShowsFewPages(doc)"
+                    [class.pdf-hover-scroll-y]="docPanePageScroll(doc)"
+                  >
+                    @if (railSpacerBeforePx(doc); as height) {
+                      <div class="pdf-rail-spacer" [style.height.px]="height"></div>
+                    }
+                    @for (i of railPages(doc); track i) {
+                      <div class="page-view-indicator pdf-document-page">
+                        @if (isActiveAttachment() && activeDocument() === doc.index && i === currentPage()) {
+                          <div class="active-arrow-page pdf-document-page__active-marker">
+                            <dc-inline-svg svgPath="/assets/images/azm/approval/active-page.svg"></dc-inline-svg>
+                          </div>
+                        }
+                        <canvas
+                          [attr.id]="'thumbnail-canvas-attachment-' + doc.index + '-' + i"
+                          [class]="{
+                            'thumbnail-canvas-current':
+                              activeDocument() === doc.index && i === currentPage(),
+                            'thumbnail-canvas':
+                              activeDocument() !== doc.index || i !== currentPage(),
+                          }"
+                          [height]="140"
+                          [width]="100"
+                          role="button"
+                          tabindex="0"
+                          [attr.aria-label]="'PDF_EDITOR_FIELDS_PAGE' | translate: { n: i + 1 }"
+                          [attr.aria-current]="isCurrentThumb(i, doc.index) ? 'page' : null"
+                          (click)="onThumbnailClick(i, doc.index)"
+                          (keydown.enter)="onThumbnailClick(i, doc.index)"
+                          (keydown.space)="onThumbnailClick(i, doc.index); $event.preventDefault()"
+                          (contextmenu)="onThumbnailMenu($event, i, doc.index)"
+                          (keydown)="onThumbnailMenuKey($event, i, doc.index)"
+                        ></canvas>
+                        <div class="thumbnail-number pdf-document-page__number">{{ i + 1 }}</div>
+                      </div>
+                    }
+                    @if (railSpacerAfterPx(doc); as height) {
+                      <div class="pdf-rail-spacer" [style.height.px]="height"></div>
+                    }
+                  </div>
+                  @if (showDocPaneResize(doc)) {
+                    <div
+                      class="pdf-documents-pane-split"
+                      [class.pdf-documents-pane-split--active]="paneSplitDragging"
+                      role="separator"
+                      tabindex="0"
+                      (pointerdown)="onDocPaneSplitPointerDown($event, doc)"
+                    >
+                      <span class="pdf-documents-pane-split__grip" aria-hidden="true">
+                        <dc-inline-svg
+                          svgPath="/assets/images/icons/resize-drag.svg"
+                          [fillColor]="getResizeHandleFillColor()"
+                        ></dc-inline-svg>
+                      </span>
+                    </div>
+                  }
+                </div>
+              }
+            </section>
+          }
+        }
+      </div>
+      }
+    </div>
+  </aside>
+}
+
+@if (layout() === 'small' && isSmallScreen()) {
+  <div
+    class="pdf-document-files-panel pdf-document-files-panel--drawer"
+    [class.is-approval-mode]="isApprovalMode()"
+    [ngClass]="{
+      'thumbnails-container-showing': showThumbnail(),
+      'thumbnails-container': !showThumbnail(),
+    }"
+    role="dialog"
+    data-testid="pdf-pages-sheet"
+    [attr.aria-hidden]="!showThumbnail()"
+    [attr.aria-label]="'DOCUMENTS' | translate"
+  >
+    <header class="pdf-sheet-head">
+      <span class="pdf-sheet-grip" aria-hidden="true"></span>
+      <h2 class="pdf-sheet-title">{{ 'DOCUMENTS' | translate }}</h2>
+      <button type="button" class="pdf-sheet-close" data-testid="pdf-pages-sheet-close" [attr.aria-label]="'CLOSE' | translate" (click)="closeRequest.emit()">×</button>
+    </header>
+    <div #documentsContainer class="pdf-documents-container pdf-documents-container--drawer">
+      <div class="pdf-documents-scroll pdf-documents-scroll--drawer pdf-hover-scroll-y">
+        @for (doc of allDocumentsInNaturalOrder(); track trackDocument($index, doc)) {
+          @if (doc.kind === 'uploaded') {
+            <section
+              class="thumbnail-section pdf-document-card pdf-document-card--uploaded"
+              [class.active]="isDocCardActive(doc)"
+            >
+              <button
+                type="button"
+                class="thumbnail-header pdf-document-card__header"
+                (click)="toggleDocumentForRailDoc(doc)"
+              >
+                @if (isApprovalMode()) {
+                  @if (pdfDocs().uploaded?.needsSignature) {
+                    @let progress = mainFieldsProgress();
+                    @if (progress && !progress.pending) {
+                      <span class="doc-badge doc-badge-done">
+                        <mat-icon class="doc-badge-icon">check_circle</mat-icon>
+                        {{ 'THUMBS_FIELDS_DONE' | translate }}
+                      </span>
+                    } @else if (progress) {
+                      <span class="doc-badge doc-badge-sign">
+                        <mat-icon class="doc-badge-icon">edit</mat-icon>
+                        {{ 'THUMBS_FIELDS_LEFT' | translate: { count: progress.pending } }}
+                      </span>
+                    } @else {
+                      <span class="doc-badge doc-badge-sign">
+                        <mat-icon class="doc-badge-icon">warning</mat-icon>
+                        {{ 'SIGNATURE_REQUIRED' | translate }}
+                      </span>
+                    }
+                  } @else {
+                    <span class="doc-badge doc-badge-view">
+                      <mat-icon class="doc-badge-icon">visibility</mat-icon>
+                      {{ 'VIEW_ONLY' | translate }}
+                    </span>
+                  }
+                }
+                <div class="pdf-document-card__title-stack">
+                  <div class="pdf-document-card__title-row">
+                    <span class="document-title pdf-document-card__title">
+                      {{ getDocumentDisplayName(doc) || ('PDF_THUMB_DOCUMENT' | translate) }}
+                    </span>
+                    @if (showDocChevron(doc)) {
+                      @if (isDocBodyExpanded(doc)) {
+                        <mat-icon class="arrow-icon pdf-document-card__chevron" aria-hidden="true">
+                          expand_more
+                        </mat-icon>
+                      } @else {
+                        <mat-icon class="arrow-icon pdf-document-card__chevron" aria-hidden="true">
+                          chevron_right
+                        </mat-icon>
+                      }
+                    }
+                  </div>
+                  @if (isDocOpening(doc)) {
+                    <span class="page-count pdf-document-card__subtitle pdf-document-card__subtitle--loading" role="status">
+                      <span class="pdf-document-card__spinner" aria-hidden="true"></span>
+                      {{ 'PDF_EDITOR_LOADING_PAGES' | translate }}
+                    </span>
+                  } @else if (getDocPageCountLabel(doc) > 0) {
+                    <span class="page-count pdf-document-card__subtitle">
+                      {{ getDocPageCountLabel(doc) }} {{ 'PAGE' | translate }}
+                    </span>
+                  }
+                </div>
+              </button>
+
+              @if (isDocBodyExpanded(doc)) {
+                <div
+                  class="pdf-document-card__expanded-wrap"
+                  [class.pdf-document-card__expanded-wrap--has-resize]="showDocPaneResize(doc)"
+                  [class.pdf-document-card__expanded-wrap--user-height]="isDocExpandedUserSized(doc)"
+                  [style.max-height.px]="getDocExpandedBodyMaxHeightPx(doc)"
+                  [style.height.px]="getDocExpandedBodyHeightPx(doc)"
+                >
+                  <div
+                    class="thumbnail-body pdf-document-pages"
+                    [class.pdf-document-pages--virtual]="useVirtualRail()"
+                    [class.pdf-document-pages--scrollable]="needsPageScrollForDoc(doc)"
+                    [class.pdf-document-pages--capped]="docPageStackCapped(doc)"
+                    [class.pdf-document-pages--few]="docShowsFewPages(doc)"
+                    [class.pdf-hover-scroll-y]="docPanePageScroll(doc)"
+                  >
+                    @if (railSpacerBeforePx({ kind: 'uploaded' }); as height) {
+                      <div class="pdf-rail-spacer" [style.height.px]="height"></div>
+                    }
+                    @for (i of railPages({ kind: 'uploaded' }); track i) {
+                      @let status = statusOf(i);
+                      <button
+                        type="button"
+                        class="page-view-indicator pdf-document-page pdf-page-tile"
+                        [class.is-current]="isCurrentThumb(i)"
+                        [attr.aria-current]="isCurrentThumb(i) ? 'page' : null"
+                        [attr.aria-label]="
+                          ('PDF_THUMB_PAGE_OF' | translate: { page: i + 1, total: getUploadedTotalPageCount() }) +
+                          (status
+                            ? ', ' +
+                              (status.pending
+                                ? ('PDF_THUMB_FIELDS_LEFT' | translate: { count: status.pending })
+                                : ('PDF_THUMB_FIELDS_DONE' | translate))
+                            : '')
+                        "
+                        (click)="onThumbnailClick(i)"
+                      >
+                        <span class="pdf-page-tile__frame">
+                          <canvas
+                            [attr.id]="'thumbnail-canvas-uploaded-' + i"
+                            [class]="isCurrentThumb(i) ? 'thumbnail-canvas-current' : 'thumbnail-canvas'"
+                            [height]="140"
+                            [width]="100"
+                            aria-hidden="true"
+                          ></canvas>
+                          @if (status) {
+                            @if (status.pending) {
+                              <span class="pdf-page-status pdf-page-status--pending" aria-hidden="true">{{ status.pending }}</span>
+                            } @else {
+                              <span class="pdf-page-status pdf-page-status--done" aria-hidden="true">
+                                <mat-icon class="pdf-page-status__icon">check</mat-icon>
+                              </span>
+                            }
+                          }
+                        </span>
+                        <span class="thumbnail-number pdf-document-page__number pdf-page-tile__number" aria-hidden="true">{{ i + 1 }}</span>
+                      </button>
+                    }
+                    @if (railSpacerAfterPx({ kind: 'uploaded' }); as height) {
+                      <div class="pdf-rail-spacer" [style.height.px]="height"></div>
+                    }
+                  </div>
+                  @if (showDocPaneResize(doc)) {
+                    <div
+                      class="pdf-documents-pane-split"
+                      [class.pdf-documents-pane-split--active]="paneSplitDragging"
+                      role="separator"
+                      tabindex="0"
+                      (pointerdown)="onDocPaneSplitPointerDown($event, doc)"
+                    >
+                      <span class="pdf-documents-pane-split__grip" aria-hidden="true">
+                        <dc-inline-svg
+                          svgPath="/assets/images/icons/resize-drag.svg"
+                          [fillColor]="getResizeHandleFillColor()"
+                        ></dc-inline-svg>
+                      </span>
+                    </div>
+                  }
+                </div>
+              }
+            </section>
+          } @else {
+            @let pdf = getAttachmentPdf(doc.index);
+            <section
+              class="thumbnail-section pdf-document-card pdf-document-card--attachment"
+              [class.active]="isDocCardActive(doc)"
+            >
+              <button
+                type="button"
+                class="thumbnail-header pdf-document-card__header"
+                (click)="toggleDocumentForRailDoc(doc)"
+              >
+                @if (isApprovalMode()) {
+                  @if (pdf?.needsSignature) {
+                    <span class="doc-badge doc-badge-sign">
+                      <mat-icon class="doc-badge-icon">warning</mat-icon>
+                      {{ 'SIGNATURE_REQUIRED' | translate }}
+                    </span>
+                  } @else {
+                    <span class="doc-badge doc-badge-view">
+                      <mat-icon class="doc-badge-icon">visibility</mat-icon>
+                      {{ 'VIEW_ONLY' | translate }}
+                    </span>
+                  }
+                }
+                <div class="pdf-document-card__title-stack">
+                  <div class="pdf-document-card__title-row">
+                    <span class="document-title pdf-document-card__title">
+                      {{ getDocumentDisplayName(doc) || ('PDF_THUMB_DOCUMENT' | translate) }}
+                    </span>
+                    @if (showDocChevron(doc)) {
+                      @if (isDocBodyExpanded(doc)) {
+                        <mat-icon class="arrow-icon pdf-document-card__chevron" aria-hidden="true">
+                          expand_more
+                        </mat-icon>
+                      } @else {
+                        <mat-icon class="arrow-icon pdf-document-card__chevron" aria-hidden="true">
+                          chevron_right
+                        </mat-icon>
+                      }
+                    }
+                  </div>
+                  @if (isDocOpening(doc)) {
+                    <span class="page-count pdf-document-card__subtitle pdf-document-card__subtitle--loading" role="status">
+                      <span class="pdf-document-card__spinner" aria-hidden="true"></span>
+                      {{ 'PDF_EDITOR_LOADING_PAGES' | translate }}
+                    </span>
+                  } @else if (getDocPageCountLabel(doc) > 0) {
+                    <span class="page-count pdf-document-card__subtitle">
+                      {{ getDocPageCountLabel(doc) }} {{ 'PAGE' | translate }}
+                    </span>
+                  }
+                </div>
+              </button>
+
+              @if (isDocBodyExpanded(doc)) {
+                <div
+                  class="pdf-document-card__expanded-wrap"
+                  [class.pdf-document-card__expanded-wrap--has-resize]="showDocPaneResize(doc)"
+                  [class.pdf-document-card__expanded-wrap--user-height]="isDocExpandedUserSized(doc)"
+                  [style.max-height.px]="getDocExpandedBodyMaxHeightPx(doc)"
+                  [style.height.px]="getDocExpandedBodyHeightPx(doc)"
+                >
+                  <div
+                    class="thumbnail-body pdf-document-pages"
+                    [class.pdf-document-pages--virtual]="useVirtualRail()"
+                    [class.pdf-document-pages--scrollable]="needsPageScrollForDoc(doc)"
+                    [class.pdf-document-pages--capped]="docPageStackCapped(doc)"
+                    [class.pdf-document-pages--few]="docShowsFewPages(doc)"
+                    [class.pdf-hover-scroll-y]="docPanePageScroll(doc)"
+                  >
+                    @if (railSpacerBeforePx(doc); as height) {
+                      <div class="pdf-rail-spacer" [style.height.px]="height"></div>
+                    }
+                    @for (i of railPages(doc); track i) {
+                      @let status = statusOf(i, doc.index);
+                      <button
+                        type="button"
+                        class="page-view-indicator pdf-document-page pdf-page-tile"
+                        [class.is-current]="isCurrentThumb(i, doc.index)"
+                        [attr.aria-current]="isCurrentThumb(i, doc.index) ? 'page' : null"
+                        [attr.aria-label]="
+                          ('PDF_THUMB_PAGE_OF' | translate: { page: i + 1, total: getPageCountForDoc(doc) }) +
+                          (status
+                            ? ', ' +
+                              (status.pending
+                                ? ('PDF_THUMB_FIELDS_LEFT' | translate: { count: status.pending })
+                                : ('PDF_THUMB_FIELDS_DONE' | translate))
+                            : '')
+                        "
+                        (click)="onThumbnailClick(i, doc.index)"
+                      >
+                        <span class="pdf-page-tile__frame">
+                          <canvas
+                            [attr.id]="'thumbnail-canvas-attachment-' + doc.index + '-' + i"
+                            [class]="isCurrentThumb(i, doc.index) ? 'thumbnail-canvas-current' : 'thumbnail-canvas'"
+                            [height]="140"
+                            [width]="100"
+                            aria-hidden="true"
+                          ></canvas>
+                          @if (status) {
+                            @if (status.pending) {
+                              <span class="pdf-page-status pdf-page-status--pending" aria-hidden="true">{{ status.pending }}</span>
+                            } @else {
+                              <span class="pdf-page-status pdf-page-status--done" aria-hidden="true">
+                                <mat-icon class="pdf-page-status__icon">check</mat-icon>
+                              </span>
+                            }
+                          }
+                        </span>
+                        <span class="thumbnail-number pdf-document-page__number pdf-page-tile__number" aria-hidden="true">{{ i + 1 }}</span>
+                      </button>
+                    }
+                    @if (railSpacerAfterPx(doc); as height) {
+                      <div class="pdf-rail-spacer" [style.height.px]="height"></div>
+                    }
+                  </div>
+                  @if (showDocPaneResize(doc)) {
+                    <div
+                      class="pdf-documents-pane-split"
+                      [class.pdf-documents-pane-split--active]="paneSplitDragging"
+                      role="separator"
+                      tabindex="0"
+                      (pointerdown)="onDocPaneSplitPointerDown($event, doc)"
+                    >
+                      <span class="pdf-documents-pane-split__grip" aria-hidden="true">
+                        <dc-inline-svg
+                          svgPath="/assets/images/icons/resize-drag.svg"
+                          [fillColor]="getResizeHandleFillColor()"
+                        ></dc-inline-svg>
+                      </span>
+                    </div>
+                  }
+                </div>
+              }
+            </section>
+          }
+        }
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,22 @@
+<dc-wce-dialog [heading]="'WORD_EDITOR_FORMULA_TITLE' | translate" [closeLabel]="'WORD_EDITOR_CLOSE' | translate" testId="formula-dialog" icon="formula" [width]="460" (closed)="closed.emit()">
+  <section class="wce-group" aria-labelledby="formula-head">
+    <h3 id="formula-head">{{ 'WORD_EDITOR_FORMULA' | translate }}</h3>
+    <dc-wce-text-field dir="ltr" [label]="'WORD_EDITOR_FORMULA' | translate" testId="formula-input" [value]="expr()" [invalid]="failed()"
+      [describedBy]="'formula-result'" (valueChange)="expr.set($event)" (entered)="apply()" />
+    <div class="wce-grid2">
+      <dc-wce-dropdown [label]="'WORD_EDITOR_FORMULA_FORMAT' | translate" testId="formula-format" [options]="pictures" [value]="picture()" (changed)="picture.set($event)" />
+      <dc-wce-dropdown [label]="'WORD_EDITOR_FORMULA_PASTE' | translate" [placeholder]="'WORD_EDITOR_FORMULA_PASTE' | translate" testId="formula-paste"
+        [options]="functions" [value]="''" (changed)="paste($event)" />
+    </div>
+    <p class="wce-formula-result" [class.wce-formula-error]="failed()" id="formula-result" aria-live="polite" data-testid="formula-result">
+      <span>{{ 'WORD_EDITOR_FORMULA_RESULT' | translate }}</span>
+      <output dir="ltr">{{ result() ?? '—' }}</output>
+    </p>
+    <p class="wce-hint">{{ 'WORD_EDITOR_FORMULA_HINT' | translate }}</p>
+  </section>
+
+  <div dialog-footer class="wce-foot">
+    <dc-wce-button testId="formula-cancel" (click)="closed.emit()">{{ 'WORD_EDITOR_CANCEL' | translate }}</dc-wce-button>
+    <dc-wce-button variant="primary" testId="formula-apply" [disabled]="failed() || !expr().trim()" (click)="apply()">{{ 'WORD_EDITOR_INSERT' | translate }}</dc-wce-button>
+  </div>
+</dc-wce-dialog>

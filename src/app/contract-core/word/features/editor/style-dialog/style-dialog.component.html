@@ -1,0 +1,70 @@
+@let s = spec();
+@let v = shown();
+<dc-wce-dialog [heading]="(isNew() ? 'WORD_EDITOR_STYLE_NEW_TITLE' : 'WORD_EDITOR_STYLE_MODIFY_TITLE') | translate" [closeLabel]="'WORD_EDITOR_CLOSE' | translate" testId="style-dialog" [width]="560" [full]="true" (closed)="closed.emit()">
+  <section class="wce-group" aria-labelledby="sd-props">
+    <h3 id="sd-props">{{ 'WORD_EDITOR_STYLE_PROPERTIES' | translate }}</h3>
+    <div class="wce-grid2">
+      <dc-wce-text-field [caption]="'WORD_EDITOR_NAME' | translate" [label]="'WORD_EDITOR_NAME' | translate" testId="style-name" [value]="s.name" [invalid]="!!error()" (valueChange)="set('name', $event)" />
+      <dc-wce-dropdown [label]="'WORD_EDITOR_STYLE_TYPE' | translate" testId="style-kind" [options]="kindOptions" [value]="s.kind" [disabled]="!isNew()" (changed)="setKind($event)" />
+      <dc-wce-dropdown [label]="'WORD_EDITOR_STYLE_BASED_ON' | translate" testId="style-based-on" [options]="basedOnOptions()" [value]="s.basedOn ?? ''" (changed)="set('basedOn', $event)" />
+      @if (s.kind === 'paragraph' || s.kind === 'linked') {
+        <dc-wce-dropdown [label]="'WORD_EDITOR_STYLE_NEXT' | translate" testId="style-next" [options]="nextOptions()" [value]="s.next ?? ''" (changed)="set('next', $event)" />
+      }
+    </div>
+  </section>
+
+  <section class="wce-group" aria-labelledby="sd-font">
+    <h3 id="sd-font">{{ 'WORD_EDITOR_FONT' | translate }}</h3>
+    <div class="wce-row">
+      <dc-wce-dropdown class="wce-grow" [label]="'WORD_EDITOR_FONT' | translate" testId="style-font" [options]="fontOptions()" [value]="s.font" (changed)="set('font', $event)" />
+      <dc-wce-text-field class="wce-num" type="number" dir="ltr" [step]="0.5" inputMode="decimal" [label]="'WORD_EDITOR_SIZE' | translate" testId="style-size" [value]="v.size" (committed)="setNumber(Field.Size, $event)" />
+      <dc-wce-icon-button icon="bold" [label]="'WORD_EDITOR_BOLD' | translate" testId="style-bold" [pressed]="s.bold" (click)="set('bold', !s.bold)" />
+      <dc-wce-icon-button icon="italic" [label]="'WORD_EDITOR_ITALIC' | translate" testId="style-italic" [pressed]="s.italic" (click)="set('italic', !s.italic)" />
+      <dc-wce-icon-button icon="underline" [label]="'WORD_EDITOR_UNDERLINE' | translate" testId="style-underline" [pressed]="s.underline" (click)="set('underline', !s.underline)" />
+    </div>
+    <dc-wce-color-field [label]="'WORD_EDITOR_FONT_COLOR' | translate" testId="style-color" [value]="'#' + (s.color ?? '000000')" (changed)="set('color', color($event))" />
+  </section>
+
+  @if (paragraphLike()) {
+    <section class="wce-group" aria-labelledby="sd-para">
+      <h3 id="sd-para">{{ 'WORD_EDITOR_STYLE_KIND_PARAGRAPH' | translate }}</h3>
+      <dc-wce-segmented [label]="'WORD_EDITOR_ALIGNMENT' | translate" [options]="alignOptions" [value]="s.align" (changed)="set('align', $event)" />
+      <dc-wce-segmented [label]="'WORD_EDITOR_DIRECTION' | translate" [options]="dirOptions" [value]="s.rtl" (changed)="set('rtl', $event)" />
+      <div class="wce-grid3">
+        <dc-wce-text-field type="number" dir="ltr" inputMode="decimal" [caption]="'WORD_EDITOR_SPACING_BEFORE' | translate" [label]="'WORD_EDITOR_SPACING_BEFORE' | translate" testId="style-before" [value]="v.before" (committed)="setNumber(Field.Before, $event)" />
+        <dc-wce-text-field type="number" dir="ltr" inputMode="decimal" [caption]="'WORD_EDITOR_SPACING_AFTER' | translate" [label]="'WORD_EDITOR_SPACING_AFTER' | translate" testId="style-after" [value]="v.after" (committed)="setNumber(Field.After, $event)" />
+        @if (s.line !== null) {
+          <dc-wce-dropdown [label]="'WORD_EDITOR_LINE_SPACING' | translate" testId="style-line" [options]="lineOptions" [value]="s.line" [placeholder]="'' + s.line / 240" (changed)="set('line', $event)" />
+        }
+        <dc-wce-text-field type="number" dir="ltr" inputMode="decimal" [step]="0.01" [caption]="'WORD_EDITOR_INDENT_START' | translate" [label]="'WORD_EDITOR_INDENT_START' | translate" testId="style-indent-start" [value]="v.start" (committed)="setNumber(Field.Start, $event)" />
+        <dc-wce-text-field type="number" dir="ltr" inputMode="decimal" [step]="0.01" [caption]="'WORD_EDITOR_INDENT_END' | translate" [label]="'WORD_EDITOR_INDENT_END' | translate" testId="style-indent-end" [value]="v.end" (committed)="setNumber(Field.End, $event)" />
+        <dc-wce-text-field type="number" dir="ltr" inputMode="decimal" [step]="0.01" [caption]="'WORD_EDITOR_INDENT_FIRST' | translate" [label]="'WORD_EDITOR_INDENT_FIRST' | translate" testId="style-indent-first" [value]="v.first" (committed)="setNumber(Field.First, $event)" />
+      </div>
+      <div class="wce-row">
+        <dc-wce-checkbox testId="style-border" [checked]="!!s.border" (checkedChange)="set('border', $event ? '000000' : null)">{{ 'WORD_EDITOR_STYLE_BORDER' | translate }}</dc-wce-checkbox>
+        @if (s.border) { <dc-wce-color-field [label]="'WORD_EDITOR_STYLE_BORDER' | translate" testId="style-border-color" [value]="'#' + s.border" (changed)="set('border', color($event))" /> }
+      </div>
+      <div class="wce-row">
+        <dc-wce-checkbox testId="style-shading" [checked]="!!s.shading" (checkedChange)="set('shading', $event ? 'F2F2F2' : null)">{{ 'WORD_EDITOR_STYLE_SHADING' | translate }}</dc-wce-checkbox>
+        @if (s.shading) { <dc-wce-color-field [label]="'WORD_EDITOR_STYLE_SHADING' | translate" testId="style-shading-color" [value]="'#' + s.shading" (changed)="set('shading', color($event))" /> }
+      </div>
+      @if (s.kind !== 'table') {
+        <div class="wce-row">
+          <dc-wce-checkbox testId="style-keep-next" [checked]="s.keepNext" (checkedChange)="set('keepNext', $event)">{{ 'WORD_EDITOR_KEEP_WITH_NEXT' | translate }}</dc-wce-checkbox>
+          <dc-wce-dropdown class="wce-grow" [label]="'WORD_EDITOR_OUTLINE_LEVEL' | translate" testId="style-outline" [options]="outlineOptions" [value]="s.outline ?? -1" (changed)="set('outline', $event < 0 ? null : $event)" />
+        </div>
+      }
+    </section>
+  }
+
+  <p class="wce-preview" data-testid="style-preview" [attr.dir]="s.rtl ? 'rtl' : 'ltr'" [style]="look()">{{ 'WORD_EDITOR_STYLE_PREVIEW_TEXT' | translate }}</p>
+
+  @if (error(); as e) {
+    <p class="wce-alert wce-error" role="alert" data-testid="style-error">{{ e | translate }}</p>
+  }
+
+  <div dialog-footer class="wce-foot">
+    <dc-wce-button testId="style-cancel" (click)="closed.emit()">{{ 'WORD_EDITOR_CANCEL' | translate }}</dc-wce-button>
+    <dc-wce-button variant="primary" testId="style-save" [disabled]="!!error()" (click)="save()">{{ 'WORD_EDITOR_APPLY' | translate }}</dc-wce-button>
+  </div>
+</dc-wce-dialog>

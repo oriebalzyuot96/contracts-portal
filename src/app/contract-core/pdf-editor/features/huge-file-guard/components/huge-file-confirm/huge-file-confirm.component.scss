@@ -1,0 +1,33 @@
+@use '../../../editor-port/feature-panel' as panel;
+
+.hf-scrim {
+  @include panel.scrim;
+}
+
+.hf-dialog {
+  @include panel.dialog(480px);
+}
+
+.hf-head {
+  @include panel.head;
+}
+
+.hf-title {
+  @include panel.title;
+}
+
+.hf-text {
+  @include panel.body-text;
+}
+
+.hf-footer {
+  @include panel.footer;
+}
+
+.hf-btn {
+  @include panel.button;
+}
+
+.hf-btn-primary {
+  @include panel.button-primary;
+}

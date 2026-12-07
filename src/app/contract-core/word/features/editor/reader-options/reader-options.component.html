@@ -1,0 +1,7 @@
+<div class="wce-reader" role="group" data-testid="reader-options" [attr.aria-label]="'WORD_EDITOR_READER_OPTIONS' | translate">
+  <dc-wce-dropdown class="wce-reader-pick" icon="fitWidth" testId="reader-column" [label]="'WORD_EDITOR_READER_COLUMN' | translate" [options]="columnOptions" [value]="reader().column" (changed)="set({ column: $event })" />
+  <dc-wce-dropdown class="wce-reader-pick" icon="pageColor" testId="reader-color" [label]="'WORD_EDITOR_READER_COLOR' | translate" [options]="colorOptions" [value]="reader().color" (changed)="set({ color: $event })" />
+  <dc-wce-dropdown class="wce-reader-pick" icon="alignMiddle" testId="reader-focus" [label]="'WORD_EDITOR_READER_FOCUS' | translate" [options]="focusOptions" [value]="reader().focus" (changed)="set({ focus: $event })" />
+  <dc-wce-icon-button size="sm" icon="lineSpacing" [iconSize]="16" testId="reader-spacing" [label]="'WORD_EDITOR_READER_SPACING' | translate" [tooltip]="'WORD_EDITOR_READER_SPACING_TITLE' | translate" [pressed]="reader().spacing" (click)="set({ spacing: !reader().spacing })" />
+  <dc-wce-icon-button size="sm" icon="hyphenation" [iconSize]="16" testId="reader-syllables" [label]="'WORD_EDITOR_READER_SYLLABLES' | translate" [tooltip]="'WORD_EDITOR_READER_SYLLABLES_TITLE' | translate" [pressed]="reader().syllables" (click)="set({ syllables: !reader().syllables })" />
+</div>

@@ -1,0 +1,63 @@
+@if (frame(); as f) {
+  @if (current(); as step) {
+    <div class="wce-tour" data-testid="tour">
+      <span
+        class="wce-tour-spot"
+        aria-hidden="true"
+        [style.top.px]="f.spot.top"
+        [style.left.px]="f.spot.left"
+        [style.width.px]="f.spot.width"
+        [style.height.px]="f.spot.height"
+      ></span>
+      <section
+        #card
+        class="wce-tour-card"
+        role="dialog"
+        aria-modal="true"
+        data-testid="tour-card"
+        [attr.aria-labelledby]="titleId"
+        [attr.aria-describedby]="textId"
+        [style]="f.card"
+      >
+        <p class="wce-tour-count" role="status" data-testid="tour-count">
+          {{ 'WORD_EDITOR_TOUR_STEP_OF' | translate: { index: index() + 1, total: stops().length } }}
+        </p>
+        <h2 class="wce-tour-title" [id]="titleId" data-testid="tour-title">
+          {{ step.title | translate }}
+        </h2>
+        <p class="wce-tour-text" [id]="textId">{{ step.text | translate }}</p>
+        <div class="wce-tour-dots" aria-hidden="true">
+          @for (stop of stops(); track $index) {
+            <i [class.wce-tour-dot-on]="$index === index()"></i>
+          }
+        </div>
+        <footer class="wce-tour-actions">
+          @if (!last()) {
+            <button
+              type="button"
+              class="wce-tour-btn wce-tour-btn-quiet"
+              data-testid="tour-skip"
+              (click)="end(End.Skipped)"
+            >
+              {{ 'WORD_EDITOR_TOUR_SKIP' | translate }}
+            </button>
+          }
+          <span class="wce-tour-gap"></span>
+          @if (index() > 0) {
+            <button type="button" class="wce-tour-btn" data-testid="tour-back" (click)="back()">
+              {{ 'WORD_EDITOR_TOUR_BACK' | translate }}
+            </button>
+          }
+          <button
+            type="button"
+            class="wce-tour-btn wce-tour-btn-primary"
+            data-testid="tour-next"
+            (click)="next()"
+          >
+            {{ (last() ? 'WORD_EDITOR_TOUR_DONE' : 'WORD_EDITOR_TOUR_NEXT') | translate }}
+          </button>
+        </footer>
+      </section>
+    </div>
+  }
+}

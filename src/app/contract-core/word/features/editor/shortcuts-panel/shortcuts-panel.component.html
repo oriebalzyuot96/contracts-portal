@@ -1,0 +1,28 @@
+<aside class="wce-side" data-testid="shortcuts-panel" [attr.aria-label]="'WORD_EDITOR_SHORTCUTS_TITLE' | translate">
+  <header class="wce-side-head">
+    <h2><dc-wce-icon name="keyboard" [size]="16" />{{ 'WORD_EDITOR_SHORTCUTS_TITLE' | translate }}</h2>
+    <dc-wce-icon-button size="sm" icon="x" [iconSize]="16" [label]="'WORD_EDITOR_CLOSE' | translate" (click)="session.toggleSide(Panel.Shortcuts)" />
+  </header>
+  <div class="wce-side-body">
+    <dc-wce-text-field type="search" icon="search" [compact]="true" [label]="'WORD_EDITOR_SHORTCUT_FILTER' | translate" [placeholder]="'WORD_EDITOR_SHORTCUT_FILTER' | translate"
+      testId="shortcut-filter" [value]="query()" (valueChange)="query.set($event)" />
+    @for (g of groups(); track g.group) {
+      <section class="wce-keys-group" [attr.data-testid]="'keys-group-' + g.group">
+        <h3>{{ labels[g.group] | translate }}</h3>
+        <ul class="wce-keys-list">
+          @for (s of g.items; track s.id) {
+            <li>
+              <button type="button" class="wce-keys-item" data-testid="shortcut" [attr.data-command]="s.id" [disabled]="!runnable(s)" (click)="run(s)">
+                <span class="wce-keys-label">{{ s.label }}</span>
+                <span class="wce-keycaps" dir="ltr">@for (alt of alternatives(s.keys); track $index) {@if ($index) {<span class="wce-or" aria-hidden="true">/</span>}<kbd dir="ltr">{{ alt }}</kbd>}</span>
+              </button>
+            </li>
+          }
+        </ul>
+      </section>
+    } @empty {
+      <dc-wce-empty-state icon="keyboard" testId="shortcuts-empty" [heading]="'WORD_EDITOR_FIND_NONE' | translate" [hint]="'WORD_EDITOR_EMPTY_SEARCH_HINT' | translate" />
+    }
+    <p class="wce-hint">{{ (mac ? 'WORD_EDITOR_SHORTCUTS_NOTE_MAC' : 'WORD_EDITOR_SHORTCUTS_NOTE_PC') | translate }}</p>
+  </div>
+</aside>

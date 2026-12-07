@@ -1,0 +1,42 @@
+<aside class="wce-side" data-testid="comments-panel" [attr.aria-label]="'WORD_EDITOR_COMMENTS' | translate">
+  <header class="wce-side-head">
+    <h2><dc-wce-icon name="comment" [size]="16" />{{ 'WORD_EDITOR_COMMENTS' | translate }} <span class="wce-count" data-testid="comments-count">{{ session.comments().length }}</span></h2>
+    <dc-wce-icon-button size="sm" icon="x" [iconSize]="16" [label]="'WORD_EDITOR_CLOSE' | translate" (click)="session.toggleSide(Panel.Comments)" />
+  </header>
+  <div class="wce-side-body">
+    <section class="wce-card wce-tools">
+      <dc-wce-button [block]="true" variant="primary" icon="commentPlus" [iconSize]="15" testId="panel-new-comment" [disabled]="!session.canComment()"
+        (mousedown)="$event.preventDefault()" (click)="comments.start()">{{ 'WORD_EDITOR_COMMENT_ADD' | translate }}</dc-wce-button>
+      <dc-wce-text-field type="search" icon="search" [compact]="true" [label]="'WORD_EDITOR_COMMENT_SEARCH' | translate" [placeholder]="'WORD_EDITOR_COMMENT_SEARCH' | translate" testId="comment-search"
+        [value]="search()" (valueChange)="search.set($event)" />
+      <div class="wce-chips" role="group" [attr.aria-label]="'WORD_EDITOR_COMMENT_FILTER' | translate">
+        @for (f of filters; track f.value) {
+          <dc-wce-chip [pressed]="filter() === f.value" [testId]="'comment-filter-' + f.value" (click)="setFilter(f.value)">{{ f.label | translate }}</dc-wce-chip>
+        }
+      </div>
+      <dc-wce-segmented [label]="'WORD_EDITOR_COMMENT_SORT' | translate" [options]="sortOptions" [value]="sort()" (changed)="sort.set($event)" />
+      <dc-wce-switch testId="show-resolved" [checked]="session.showResolved()" (checkedChange)="session.setShowResolved($event)">{{ 'WORD_EDITOR_COMMENT_SHOW_RESOLVED' | translate }}</dc-wce-switch>
+      <dc-wce-button size="sm" icon="trash" [iconSize]="15" testId="panel-delete-mine" [disabled]="!session.canComment() || !session.comments().length" (click)="review.deleteMyComments()">{{ 'WORD_EDITOR_COMMENTS_DELETE_MINE' | translate }}</dc-wce-button>
+      <div class="wce-pair wce-nav">
+        <dc-wce-button size="sm" icon="up" [iconSize]="15" testId="panel-prev-comment" [title]="'WORD_EDITOR_PREV_COMMENT' | translate" (click)="comments.step(Step.Back)">{{ 'WORD_EDITOR_PREVIOUS' | translate }}</dc-wce-button>
+        <dc-wce-button size="sm" icon="down" [iconSize]="15" testId="panel-next-comment" [title]="'WORD_EDITOR_NEXT_COMMENT' | translate" (click)="comments.step(Step.Forward)">{{ 'WORD_EDITOR_NEXT' | translate }}</dc-wce-button>
+      </div>
+    </section>
+
+    <ul class="wce-plain-list">
+      @for (c of list(); track c.id) {
+        <li class="wce-card wce-item" data-testid="comment" [attr.data-comment]="c.id" [class.wce-done]="c.done" [class.wce-active]="c.id === session.activeComment()" (focusin)="open(c.id)">
+          <dc-wce-button class="wce-jump" variant="plain" testId="comment-jump" [title]="'WORD_EDITOR_COMMENT_GO_TO_TEXT' | translate" (click)="comments.goTo(c.id)">
+            <span class="wce-quote" dir="auto">{{ c.quote || ('WORD_EDITOR_COMMENT_AT_CARET' | translate) }}</span>
+          </dc-wce-button>
+          <dc-wce-comment-card [thread]="c" [active]="c.id === session.activeComment()" [canComment]="session.canComment()" [me]="session.author()"
+            [users]="people.people()" (focused)="open($event)" (edited)="review.editComment($event.id, $event.text)" (replied)="review.reply($event.id, $event.text)"
+            (resolved)="review.resolveComment($event.id, $event.done)" (removed)="review.deleteComment($event)" />
+        </li>
+      } @empty {
+        <li><dc-wce-empty-state [icon]="session.comments().length ? 'search' : 'comment'" testId="comments-empty" [heading]="(session.comments().length ? 'WORD_EDITOR_COMMENT_NO_MATCH' : 'WORD_EDITOR_COMMENT_NONE') | translate"
+          [hint]="(session.comments().length ? 'WORD_EDITOR_EMPTY_SEARCH_HINT' : 'WORD_EDITOR_EMPTY_COMMENTS_HINT') | translate" /></li>
+      }
+    </ul>
+  </div>
+</aside>

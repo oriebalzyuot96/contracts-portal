@@ -1,0 +1,208 @@
+/*
+ * The Advanced design: motion that plays only on `.wce-root[data-look='advanced']`, never under the
+ * operating system's reduced motion (unless the display panel says Full) nor the editor's own
+ * data-motion='reduce'. Everything moves with transform and opacity only. The Simple design is
+ * untouched, apart from the thumbnail skeletons at the top, which both designs show.
+ */
+
+/* ---- Skeletons for page thumbnails (both designs; the shimmer is Advanced only) ---- */
+:where(.wce-root) {
+  .dx-thumb-paper:empty {
+    background:
+      linear-gradient(var(--wce-skeleton-base), var(--wce-skeleton-base)) 14% 12% / 50% 6% no-repeat,
+      repeating-linear-gradient(var(--wce-skeleton-base) 0 4px, transparent 4px 12px) 14% 28% / 72%
+        58% no-repeat,
+      var(--wce-paper);
+  }
+
+  .wce-rail:empty::before {
+    content: '';
+    display: block;
+    width: 96px;
+    height: 420px;
+    margin-inline: auto;
+    background:
+      linear-gradient(var(--wce-skeleton-base), var(--wce-skeleton-base)) 0 0 / 96px 136px no-repeat,
+      linear-gradient(var(--wce-skeleton-base), var(--wce-skeleton-base)) 0 150px / 96px 136px
+        no-repeat,
+      linear-gradient(var(--wce-skeleton-base), var(--wce-skeleton-base)) 0 300px / 96px 120px
+        no-repeat;
+    border-radius: 4px;
+  }
+}
+
+@mixin wce-advanced-motion {
+  /* Shimmer on the thumbnail skeletons. */
+  .dx-thumb-paper:empty,
+  .wce-rail:empty::before {
+    animation: wce-adv-glimmer 1.6s ease-in-out infinite;
+  }
+
+  /* Menus, dropdown lists and the context menu scale and fade from where they open. */
+  /* No fill after the pop: a held transform would make the menu the containing block of its fixed submenus and clip them. */
+  .wce-context-menu:not(.wce-in-sheet) {
+    transform-origin: top left;
+    animation: wce-adv-pop var(--wce-dur-slow) var(--wce-ease-out-expo) backwards;
+  }
+  .wce-dd-list:not(.wce-in-sheet) {
+    transform-origin: top center;
+    animation: wce-adv-pop var(--wce-dur-slow) var(--wce-ease-out-expo) both;
+  }
+  &[dir='rtl'] .wce-context-menu:not(.wce-in-sheet) {
+    transform-origin: top right;
+  }
+
+  /* Side panels slide in from their edge; dialogs rise and settle over a fading backdrop. */
+  .wce-side {
+    animation: wce-adv-slide var(--wce-dur-sheet) var(--wce-ease-out-expo) both;
+  }
+  .wce-dialog:not(.wce-sheet) {
+    animation: wce-adv-rise var(--wce-dur-sheet) var(--wce-ease-out-expo) both;
+  }
+  .wce-backdrop,
+  .wce-sheet-backdrop,
+  .wce-drawer-backdrop {
+    animation: wce-adv-fade var(--wce-dur-sheet) var(--wce-ease) both;
+  }
+
+  /* Bottom sheets come up on a spring. */
+  .wce-bottom-sheet {
+    animation: wce-adv-spring-up calc(var(--wce-dur-sheet) * 2) var(--wce-spring) both;
+  }
+
+  /* Buttons give under the pointer. */
+  :is(
+      .wce-toolbar,
+      .wce-topbar,
+      .wce-contract-header,
+      .wce-contract-footer,
+      .wce-activity,
+      .wce-status,
+      .wce-contract-tabs
+    )
+    button {
+    transition: transform var(--wce-dur-press) var(--wce-ease);
+    &:active:not(:disabled) {
+      transform: scale(0.94);
+    }
+  }
+
+  /* The selected tab's highlight glides in. */
+  .wce-contract-tab[aria-selected='true'],
+  .wce-tab[aria-selected='true'] {
+    animation: wce-adv-tab var(--wce-dur-slow) var(--wce-ease-out-expo) both;
+  }
+
+  /* People in the contract header slide in. */
+  .wce-contract-person {
+    animation: wce-adv-chip var(--wce-dur-sheet) var(--wce-ease-out-expo) both;
+  }
+
+  /* The boxes marking blocks others are editing breathe a few times, then rest. */
+  .dx-lock {
+    animation: wce-adv-breathe 2.4s ease-in-out 3;
+  }
+
+  /* Toasts slide up on a spring. */
+  .wce-toast {
+    animation: wce-adv-spring-up calc(var(--wce-dur-sheet) * 2) var(--wce-spring) both;
+  }
+
+  /* Page thumbnails come in one after another. */
+  .dx-thumb {
+    animation: wce-adv-thumb var(--wce-dur-sheet) var(--wce-ease-out-expo) both;
+  }
+  @for $i from 1 through 8 {
+    .dx-thumb:nth-child(#{$i}) {
+      animation-delay: calc(#{$i - 1} * 45ms);
+    }
+  }
+
+  /* Focus rings draw in from a wider ring. */
+  :focus-visible {
+    animation: wce-adv-focus var(--wce-dur-slow) var(--wce-ease-out-expo);
+  }
+}
+
+.wce-root[data-look='advanced'][data-motion='full'] {
+  @include wce-advanced-motion;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wce-root[data-look='advanced']:not([data-motion='reduce']) {
+    @include wce-advanced-motion;
+  }
+}
+
+@keyframes wce-adv-glimmer {
+  50% {
+    opacity: 0.55;
+  }
+}
+@keyframes wce-adv-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+@keyframes wce-adv-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes wce-adv-slide {
+  from {
+    opacity: 0;
+    transform: translateX(calc(18px * var(--wce-adv-dir, 1)));
+  }
+}
+@keyframes wce-adv-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+}
+@keyframes wce-adv-spring-up {
+  from {
+    opacity: 0;
+    transform: translateY(48px);
+  }
+}
+@keyframes wce-adv-tab {
+  from {
+    opacity: 0.4;
+    transform: scaleX(0.82);
+  }
+}
+@keyframes wce-adv-chip {
+  from {
+    opacity: 0;
+    transform: translateX(calc(-10px * var(--wce-adv-dir, 1))) scale(0.9);
+  }
+}
+@keyframes wce-adv-breathe {
+  50% {
+    opacity: 0.72;
+  }
+}
+@keyframes wce-adv-thumb {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes wce-adv-focus {
+  from {
+    outline-offset: 6px;
+  }
+}
+
+.wce-root[dir='rtl'] {
+  --wce-adv-dir: -1;
+}
+
+/* The 3D backdrop sits behind the empty state's own content. */
+.wce-root[data-look='advanced'] .wce-shell-empty > :not(dc-wce-look-scene) {
+  position: relative;
+  z-index: 1;
+}

@@ -1,0 +1,122 @@
+<div class="psb-bar">
+  <dc-inline-svg class="psb-lead" svgPath="/assets/images/icons/search.svg" [svgOptions]="{ width: '16', height: '16' }" [fillColor]="'currentColor'"></dc-inline-svg>
+  <input
+    #input
+    type="search"
+    class="psb-input"
+    data-testid="pdf-search-input"
+    [value]="engine.find().query"
+    [placeholder]="'PDF_EDITOR_SEARCH_PLACEHOLDER' | translate"
+    [attr.aria-label]="'PDF_EDITOR_SEARCH' | translate"
+    aria-describedby="pdf-search-count"
+    (input)="onInput($event)"
+    (keydown)="onKeydown($event)"
+    (focus)="showRecent.set(true)"
+  />
+  <span class="psb-count" id="pdf-search-count" data-testid="pdf-search-count" aria-live="polite">
+    @switch (engine.find().state) {
+      @case (State.NotFound) { {{ 'PDF_EDITOR_SEARCH_NONE' | translate }} }
+      @case (State.Pending) { {{ 'PDF_EDITOR_SEARCH_PENDING' | translate }} }
+      @default {
+        @if (engine.find().total) {
+          {{ 'PDF_EDITOR_SEARCH_COUNT' | translate: { current: engine.find().current, total: engine.find().total } }}
+        }
+      }
+    }
+  </span>
+  <button type="button" class="psb-icon" data-testid="pdf-search-prev" [disabled]="!engine.find().total" [attr.aria-label]="'PDF_EDITOR_SEARCH_PREV' | translate"
+    [title]="('PDF_EDITOR_SEARCH_PREV' | translate) + ' (Shift+Enter)'" (click)="step(true)">
+    <dc-inline-svg class="psb-up" svgPath="/assets/images/icons/chevron_left.svg" [svgOptions]="{ width: '16', height: '16' }" [fillColor]="'currentColor'"></dc-inline-svg>
+  </button>
+  <button type="button" class="psb-icon" data-testid="pdf-search-next" [disabled]="!engine.find().total" [attr.aria-label]="'PDF_EDITOR_SEARCH_NEXT' | translate"
+    [title]="('PDF_EDITOR_SEARCH_NEXT' | translate) + ' (Enter)'" (click)="step(false)">
+    <dc-inline-svg class="psb-down" svgPath="/assets/images/icons/chevron_left.svg" [svgOptions]="{ width: '16', height: '16' }" [fillColor]="'currentColor'"></dc-inline-svg>
+  </button>
+  <button type="button" class="psb-icon" data-testid="pdf-search-close" [attr.aria-label]="'CLOSE' | translate" [title]="('CLOSE' | translate) + ' (Esc)'" (click)="close()">
+    <span class="psb-x" aria-hidden="true">×</span>
+  </button>
+  @if (searching()) {
+    <span class="psb-progress" [style.width.%]="engine.findProgress() * 100" aria-hidden="true"></span>
+  }
+</div>
+
+<div class="psb-options" role="group" [attr.aria-label]="'PDF_EDITOR_SEARCH_OPTIONS' | translate">
+  <button type="button" class="psb-opt" data-testid="pdf-search-case" [attr.aria-pressed]="engine.findOptions().caseSensitive" (click)="toggle('caseSensitive')">
+    <span class="psb-glyph" aria-hidden="true">Aa</span>{{ 'PDF_EDITOR_SEARCH_MATCH_CASE' | translate }}
+  </button>
+  <button type="button" class="psb-opt" data-testid="pdf-search-word" [attr.aria-pressed]="engine.findOptions().entireWord" (click)="toggle('entireWord')">
+    <span class="psb-glyph" aria-hidden="true"><u>ab</u></span>{{ 'PDF_EDITOR_SEARCH_WHOLE_WORD' | translate }}
+  </button>
+  <button type="button" class="psb-opt" data-testid="pdf-search-diacritics" [attr.aria-pressed]="engine.findOptions().matchDiacritics" (click)="toggle('matchDiacritics')">
+    <span class="psb-glyph" aria-hidden="true">عَ</span>{{ 'PDF_EDITOR_SEARCH_DIACRITICS' | translate }}
+  </button>
+  @if (replaceOffered() && replace) {
+    <button type="button" class="psb-opt" data-testid="pdf-replace-toggle" aria-controls="pdf-replace-row" [attr.aria-expanded]="replaceShown()" (click)="toggleReplace()">
+      {{ 'PDF_EDITOR_FIND_REPLACE_SHORT' | translate }}
+    </button>
+  }
+</div>
+
+@if (replaceShown()) {
+  <div class="psb-replace" id="pdf-replace-row" role="group" [attr.aria-label]="'PDF_EDITOR_FIND_REPLACE' | translate" [attr.aria-busy]="replaceBusy()">
+    <div class="psb-bar">
+      <input
+        #replaceInput
+        type="text"
+        class="psb-input"
+        data-testid="pdf-replace-input"
+        [value]="replacement()"
+        [placeholder]="'PDF_EDITOR_REPLACE_WITH' | translate"
+        [attr.aria-label]="'PDF_EDITOR_REPLACE_WITH' | translate"
+        aria-describedby="pdf-replace-status"
+        [disabled]="!!replace?.blocked()"
+        (input)="replacement.set($any($event.target).value)"
+        (keydown)="onReplaceKeydown($event)"
+      />
+    </div>
+    <div class="psb-replace-actions">
+      <button type="button" class="psb-action" data-testid="pdf-replace-one" [disabled]="!replace?.canReplace()" (click)="replaceNext()">
+        {{ 'PDF_EDITOR_REPLACE' | translate }}
+      </button>
+      <button type="button" class="psb-action" data-testid="pdf-replace-all" [disabled]="!replace?.canReplace()" (click)="replaceAll()">
+        {{ 'PDF_EDITOR_REPLACE_ALL' | translate: { n: replace?.count() ?? 0 } }}
+      </button>
+    </div>
+    <p class="psb-replace-status" id="pdf-replace-status" data-testid="pdf-replace-status" role="status" aria-live="polite">
+      @if (replaceStatus(); as status) {
+        {{ status.key | translate: status.params }}
+      }
+    </p>
+    @if (replaceBusy() && replace && replace.progress() > 0 && replace.progress() < 1) {
+      <span class="psb-progress" [style.width.%]="replace.progress() * 100" aria-hidden="true"></span>
+    }
+  </div>
+}
+
+@if (showRecent() && !engine.find().query && recent().length) {
+  <div class="psb-panel" data-testid="pdf-search-recent">
+    <h4>{{ 'PDF_EDITOR_SEARCH_RECENT' | translate }}</h4>
+    <div class="psb-chips">
+      @for (r of recent(); track r) {
+        <button type="button" class="psb-chip" (click)="useRecent(r)">{{ r }}</button>
+      }
+    </div>
+  </div>
+}
+
+@if (engine.pageMatches().length) {
+  <div class="psb-panel" data-testid="pdf-search-pages">
+    <h4>{{ 'PDF_EDITOR_SEARCH_IN_PAGES_COUNT' | translate: { pages: engine.pageMatches().length | pdfPages } }}</h4>
+    <div class="psb-pages">
+      @for (m of shownPages(); track m.page) {
+        <button type="button" class="psb-page" [class.is-on]="m.page === engine.currentPage()" [attr.data-testid]="'pdf-search-page-' + (m.page + 1)"
+          [attr.aria-label]="('PDF_EDITOR_SEARCH_PAGE_HITS' | translate: { page: m.page + 1, n: m.count })" (click)="goToPage(m.page)">
+          <span>{{ m.page + 1 }}</span><b>{{ m.count }}</b>
+        </button>
+      }
+      @if (hiddenPages() > 0) {
+        <button type="button" class="psb-page psb-more" data-testid="pdf-search-more" (click)="showAll.set(true)">+{{ hiddenPages() }}</button>
+      }
+    </div>
+  </div>
+}

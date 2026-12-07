@@ -1,0 +1,96 @@
+/* Panel chrome lives in the global panels sheet. */
+:host {
+  display: contents;
+}
+
+.wce-gap {
+  margin-top: 14px;
+}
+
+.wce-find-options {
+  display: grid;
+  gap: 6px;
+  margin-block: 10px 4px;
+}
+
+.wce-find-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.wce-find-position {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--wce-accent-soft);
+  color: var(--wce-accent);
+  font-size: var(--fs-12);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.wce-find-results {
+  display: grid;
+  gap: 2px;
+  max-height: min(40vh, 320px);
+  margin: 10px 0 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid var(--wce-line);
+  border-radius: 8px;
+}
+.wce-find-result {
+  display: block;
+  width: 100%;
+  padding: 7px 10px;
+  border: 0;
+  border-inline-start: 3px solid transparent;
+  background: none;
+  color: var(--wce-ink);
+  font: inherit;
+  font-size: var(--fs-12-5);
+  line-height: 1.5;
+  text-align: start;
+  cursor: pointer;
+}
+.wce-find-result:hover,
+.wce-find-result:focus-visible {
+  background: var(--wce-hover);
+}
+.wce-find-result:focus-visible {
+  outline: 2px solid var(--wce-focus-ring);
+  outline-offset: -2px;
+}
+.wce-find-result.wce-current {
+  border-inline-start-color: var(--wce-accent);
+  background: var(--wce-accent-soft);
+}
+.wce-find-result mark {
+  padding: 0 1px;
+  border-radius: 3px;
+  background: var(--wce-doc-placeholder);
+  color: var(--wce-paper-ink);
+  font-weight: 600;
+}
+
+.wce-bad {
+  color: var(--wce-danger);
+}
+
+.wce-tidy {
+  display: grid;
+  gap: 6px;
+  margin-block-start: 16px;
+  padding-block-start: 12px;
+  border-block-start: 1px solid var(--wce-line);
+}
+.wce-tidy h3 {
+  margin: 0;
+  font-size: var(--fs-13);
+}
+.wce-tidy-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}

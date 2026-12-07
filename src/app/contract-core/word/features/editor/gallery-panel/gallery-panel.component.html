@@ -1,0 +1,215 @@
+<aside class="wce-side" data-testid="gallery-panel" [attr.aria-label]="'WORD_EDITOR_GALLERY' | translate">
+  <header class="wce-side-head">
+    <h2><dc-wce-icon name="quickParts" [size]="16" />{{ 'WORD_EDITOR_GALLERY' | translate }}</h2>
+    <dc-wce-icon-button size="sm" icon="x" [iconSize]="16" [label]="'WORD_EDITOR_CLOSE' | translate" (click)="session.toggleSide(Panel.Gallery)" />
+  </header>
+  <div class="wce-side-body">
+    <dc-wce-segmented [label]="'WORD_EDITOR_GALLERY' | translate" [options]="tabs" [columns]="3" [value]="gallery.tab()" (changed)="gallery.pickTab($event)" />
+
+    @if (gallery.tab() !== Tab.Company) {
+      <dc-wce-text-field type="search" icon="search" [compact]="true" testId="gallery-search" [label]="'WORD_EDITOR_GALLERY_SEARCH' | translate"
+        [placeholder]="'WORD_EDITOR_GALLERY_SEARCH' | translate" [value]="gallery.query()" (valueChange)="gallery.query.set($event)" />
+    }
+    @if (gallery.tab() === Tab.Clauses || gallery.tab() === Tab.Pages || gallery.tab() === Tab.Designed || gallery.tab() === Tab.Tables) {
+      <dc-wce-segmented [label]="'WORD_EDITOR_GALLERY_LANG' | translate" [options]="langs" [value]="gallery.langChoice()" (changed)="gallery.langChoice.set($event)" />
+    }
+
+    @switch (gallery.tab()) {
+      @case (Tab.Clauses) {
+        <p class="wce-gallery-note" role="note" data-testid="gallery-legal-note"><dc-wce-icon name="alert" [size]="15" /><span>{{ 'WORD_EDITOR_GALLERY_LEGAL_NOTE' | translate }}</span></p>
+        <ul class="wce-gallery-list">
+          @for (c of gallery.clauses(); track c.id) {
+            @let pv = clausePreview(c);
+            <li class="wce-gallery-item" data-testid="gallery-clause" [attr.data-id]="c.id">
+              <span class="wce-gallery-name" dir="auto">{{ c[uiLang].title }}</span>
+              <div class="wce-gallery-preview" [attr.dir]="previewDir()" [attr.lang]="gallery.lang()" aria-hidden="true">
+                <strong>{{ pv.title }}</strong>
+                <span>{{ pv.text }}</span>
+              </div>
+              <dc-wce-button size="sm" variant="primary" icon="plus" [iconSize]="14" testId="gallery-insert-clause" [disabled]="!session.canEdit()" (click)="gallery.insertClause(c.id)">
+                {{ (gallery.lang() === 'ar' ? 'WORD_EDITOR_GALLERY_INSERT_AR' : 'WORD_EDITOR_GALLERY_INSERT_EN') | translate }}
+              </dc-wce-button>
+            </li>
+          } @empty {
+            @if (gallery.contentReady()) { <li class="wce-gallery-empty"><dc-wce-empty-state icon="search" testId="gallery-none" [heading]="'WORD_EDITOR_GALLERY_NONE' | translate" /></li> }
+          }
+        </ul>
+      }
+      @case (Tab.Pages) {
+        <ul class="wce-gallery-list">
+          @for (pg of gallery.pages(); track pg.id) {
+            <li class="wce-gallery-item" data-testid="gallery-page" [attr.data-id]="pg.id">
+              <span class="wce-gallery-name" dir="auto">{{ pg.name[uiLang] }}</span>
+              <div class="wce-gallery-thumb" [attr.dir]="previewDir()" [attr.lang]="gallery.lang()" aria-hidden="true">
+                @for (line of pageThumb(pg); track $index) {
+                  @switch (line.kind) {
+                    @case ('signatures') { <i class="wce-thumb-table"><b></b><b></b><b></b><b></b><b></b><b></b></i> }
+                    @case ('toc') { <i class="wce-thumb-toc"></i><i class="wce-thumb-toc"></i><i class="wce-thumb-toc"></i> }
+                    @case ('gap') { <i class="wce-thumb-gap"></i> }
+                    @default { <span [attr.data-kind]="line.kind">{{ line.text }}</span> }
+                  }
+                }
+              </div>
+              <span class="wce-gallery-desc" dir="auto">{{ pg.description[uiLang] }}</span>
+              <dc-wce-button size="sm" variant="primary" icon="breakPage" [iconSize]="14" testId="gallery-insert-page" [disabled]="!session.canEdit()" (click)="gallery.insertPage(pg.id)">
+                {{ 'WORD_EDITOR_GALLERY_INSERT_PAGE' | translate }}
+              </dc-wce-button>
+            </li>
+          } @empty {
+            @if (gallery.contentReady()) { <li class="wce-gallery-empty"><dc-wce-empty-state icon="search" testId="gallery-none" [heading]="'WORD_EDITOR_GALLERY_NONE' | translate" /></li> }
+          }
+        </ul>
+      }
+      @case (Tab.Mine) {
+        @if (gallery.draft(); as d) {
+          <form class="wce-gallery-form" data-testid="gallery-save-form" (submit)="$event.preventDefault(); save()">
+            <p class="wce-gallery-quote" dir="auto">{{ d.text }}</p>
+            <dc-wce-text-field testId="gallery-save-name" [label]="'WORD_EDITOR_GALLERY_NAME' | translate" [maxLength]="nameMax" [autofocus]="true"
+              [invalid]="!!gallery.saveError()" [value]="draftName()" (valueChange)="draftName.set($event)" (entered)="save()" />
+            <dc-wce-segmented [label]="'WORD_EDITOR_GALLERY_CATEGORY' | translate" [options]="categories" [value]="draftCategory()" (changed)="draftCategory.set($event)" />
+            @if (gallery.saveError(); as err) { <p class="wce-error" role="alert" data-testid="gallery-save-error">{{ err | translate }}</p> }
+            <div class="wce-gallery-row">
+              <dc-wce-button size="sm" variant="primary" type="submit" testId="gallery-save-confirm">{{ 'WORD_EDITOR_SAVE' | translate }}</dc-wce-button>
+              <dc-wce-button size="sm" testId="gallery-save-cancel" (click)="gallery.cancelSave()">{{ 'WORD_EDITOR_CANCEL' | translate }}</dc-wce-button>
+            </div>
+          </form>
+        } @else {
+          <dc-wce-button size="sm" icon="save" [iconSize]="15" testId="gallery-save-selection" (click)="gallery.beginSave()">{{ 'WORD_EDITOR_GALLERY_SAVE_SELECTION' | translate }}</dc-wce-button>
+          <p class="wce-hint">{{ 'WORD_EDITOR_GALLERY_MINE_HINT' | translate: { name: session.author() } }}</p>
+          @if (gallery.saveError(); as err) { <p class="wce-error" role="alert" data-testid="gallery-error">{{ err | translate }}</p> }
+        }
+        <ul class="wce-gallery-list">
+          @for (part of gallery.mineFound(); track part.id) {
+            <li class="wce-gallery-item" data-testid="gallery-saved" [attr.data-id]="part.id">
+              @if (renaming() === part.id) {
+                <dc-wce-text-field [compact]="true" testId="gallery-rename-field" [label]="'WORD_EDITOR_GALLERY_NAME' | translate" [maxLength]="nameMax" [autofocus]="true"
+                  [value]="renameText()" (valueChange)="renameText.set($event)" (entered)="commitRename(part.id)" (escaped)="renaming.set(null)" />
+              } @else {
+                <span class="wce-gallery-name" dir="auto">{{ part.name }} <em class="wce-gallery-tag">{{ categoryLabels[part.category] | translate }}</em></span>
+              }
+              <div class="wce-gallery-preview" dir="auto" aria-hidden="true"><span>{{ part.text }}</span></div>
+              <div class="wce-gallery-row">
+                <dc-wce-button size="sm" variant="primary" icon="plus" [iconSize]="14" testId="gallery-insert-saved" [disabled]="!session.canEdit()" (click)="gallery.insertSaved(part.id)">{{ 'WORD_EDITOR_GALLERY_INSERT' | translate }}</dc-wce-button>
+                @if (renaming() === part.id) {
+                  <dc-wce-icon-button size="sm" icon="check" [iconSize]="14" testId="gallery-rename-save" [label]="'WORD_EDITOR_SAVE' | translate" (click)="commitRename(part.id)" />
+                } @else {
+                  <dc-wce-icon-button size="sm" icon="pen" [iconSize]="14" testId="gallery-rename" [label]="'WORD_EDITOR_GALLERY_RENAME' | translate" [tooltip]="'WORD_EDITOR_GALLERY_RENAME' | translate" (click)="startRename(part)" />
+                }
+                <dc-wce-icon-button size="sm" icon="building" [iconSize]="14" testId="gallery-share" [label]="'WORD_EDITOR_GALLERY_SHARE' | translate" [tooltip]="'WORD_EDITOR_GALLERY_SHARE' | translate" (click)="gallery.share(part.id)" />
+                <dc-wce-icon-button size="sm" icon="trash" tone="danger" [iconSize]="14" testId="gallery-delete" [label]="'WORD_EDITOR_DELETE' | translate" [tooltip]="'WORD_EDITOR_DELETE' | translate" (click)="gallery.remove(part.id)" />
+              </div>
+            </li>
+          } @empty {
+            @if (!gallery.draft()) {
+              <li class="wce-gallery-empty"><dc-wce-empty-state icon="quickParts" testId="gallery-mine-empty" [heading]="'WORD_EDITOR_GALLERY_MINE_EMPTY' | translate" [hint]="'WORD_EDITOR_GALLERY_MINE_EMPTY_HINT' | translate" /></li>
+            }
+          }
+        </ul>
+      }
+      @case (Tab.Designed) {
+        <p class="wce-gallery-note" role="note" data-testid="gallery-legal-note"><dc-wce-icon name="alert" [size]="15" /><span>{{ 'WORD_EDITOR_GALLERY_LEGAL_NOTE' | translate }}</span></p>
+        <dc-wce-segmented [label]="'WORD_EDITOR_GALLERY_THEME' | translate" [options]="themeOptions" [columns]="2" [value]="gallery.themeId()" (changed)="gallery.themeId.set($event)" />
+        <div class="wce-design-scope" [style]="themeStyle()">
+          <h3 class="wce-gallery-heading">{{ 'WORD_EDITOR_GALLERY_TEMPLATES' | translate }}</h3>
+          @if (gallery.pendingTemplate(); as pending) {
+            <div class="wce-gallery-confirm" role="alertdialog" data-testid="gallery-replace-confirm" [attr.aria-label]="'WORD_EDITOR_GALLERY_REPLACE_TITLE' | translate">
+              <p>{{ 'WORD_EDITOR_GALLERY_REPLACE_TEXT' | translate }}</p>
+              <div class="wce-gallery-row">
+                <dc-wce-button size="sm" variant="primary" testId="gallery-replace-yes" (click)="gallery.confirmTemplate()">{{ 'WORD_EDITOR_GALLERY_REPLACE' | translate }}</dc-wce-button>
+                <dc-wce-button size="sm" testId="gallery-replace-no" (click)="gallery.cancelTemplate()">{{ 'WORD_EDITOR_CANCEL' | translate }}</dc-wce-button>
+              </div>
+            </div>
+          }
+          <ul class="wce-gallery-list">
+            @for (tpl of gallery.designedTemplates(); track tpl.id) {
+              <li class="wce-gallery-item" data-testid="gallery-template" [attr.data-id]="tpl.id">
+                <span class="wce-gallery-name" dir="auto">{{ tpl.name[uiLang] }}</span>
+                <div class="wce-gallery-thumb wce-design-thumb" [attr.dir]="previewDir()" [attr.lang]="gallery.lang()" aria-hidden="true">
+                  <ng-container [ngTemplateOutlet]="thumbLines" [ngTemplateOutletContext]="{ $implicit: designThumb(tpl.cover) }" />
+                </div>
+                <span class="wce-gallery-desc" dir="auto">{{ tpl.description[uiLang] }}</span>
+                <dc-wce-button size="sm" variant="primary" icon="filePlus" [iconSize]="14" testId="gallery-insert-template" [disabled]="!session.canEdit()" (click)="gallery.requestTemplate(tpl.id)">
+                  {{ 'WORD_EDITOR_GALLERY_USE_TEMPLATE' | translate }}
+                </dc-wce-button>
+              </li>
+            }
+          </ul>
+          <h3 class="wce-gallery-heading">{{ 'WORD_EDITOR_GALLERY_DESIGNED_PAGES' | translate }}</h3>
+          <ul class="wce-gallery-list">
+            @for (pg of gallery.designedPages(); track pg.id) {
+              <li class="wce-gallery-item" data-testid="gallery-designed-page" [attr.data-id]="pg.id">
+                <span class="wce-gallery-name" dir="auto">{{ pg.name[uiLang] }}</span>
+                <div class="wce-gallery-thumb wce-design-thumb" [attr.dir]="previewDir()" [attr.lang]="gallery.lang()" aria-hidden="true">
+                  <ng-container [ngTemplateOutlet]="thumbLines" [ngTemplateOutletContext]="{ $implicit: designThumb(pg) }" />
+                </div>
+                <span class="wce-gallery-desc" dir="auto">{{ pg.description[uiLang] }}</span>
+                <dc-wce-button size="sm" variant="primary" icon="breakPage" [iconSize]="14" testId="gallery-insert-designed" [disabled]="!session.canEdit()" (click)="gallery.insertDesignedPage(pg.id)">
+                  {{ 'WORD_EDITOR_GALLERY_INSERT_PAGE' | translate }}
+                </dc-wce-button>
+              </li>
+            } @empty {
+              <li class="wce-gallery-empty"><dc-wce-empty-state icon="search" testId="gallery-none" [heading]="'WORD_EDITOR_GALLERY_NONE' | translate" /></li>
+            }
+          </ul>
+        </div>
+      }
+      @case (Tab.Tables) {
+        <dc-wce-segmented [label]="'WORD_EDITOR_GALLERY_THEME' | translate" [options]="themeOptions" [columns]="2" [value]="gallery.themeId()" (changed)="gallery.themeId.set($event)" />
+        <dc-wce-segmented [label]="'WORD_EDITOR_GALLERY_TABLE_LOOK' | translate" [options]="lookOptions" [columns]="3" [value]="gallery.tableLook()" (changed)="gallery.tableLook.set($event)" />
+        <div class="wce-design-scope" [style]="themeStyle()">
+          @if (gallery.inTable()) {
+            <div class="wce-gallery-restyle" data-testid="gallery-restyle">
+              <i class="wce-design-table wce-design-look" [attr.data-look]="gallery.tableLook()" [style.--wce-design-cols]="3" aria-hidden="true">
+                @for (c of cells(12); track c) { <b [class]="cellClass(c, restyleThumb)"></b> }
+              </i>
+              <dc-wce-button size="sm" variant="primary" icon="table" [iconSize]="14" testId="gallery-restyle-table" [disabled]="!session.canEdit()" (click)="gallery.restyleTable()">
+                {{ 'WORD_EDITOR_GALLERY_RESTYLE_TABLE' | translate }}
+              </dc-wce-button>
+            </div>
+          }
+          <ul class="wce-gallery-list">
+            @for (tb of gallery.designedTables(); track tb.id) {
+              @let th = tableThumb(tb);
+              <li class="wce-gallery-item" data-testid="gallery-table" [attr.data-id]="tb.id">
+                <span class="wce-gallery-name" dir="auto">{{ tb.name[uiLang] }}</span>
+                <div class="wce-gallery-thumb wce-design-thumb" [attr.dir]="previewDir()" aria-hidden="true">
+                  <i class="wce-design-table wce-design-look" [attr.data-look]="gallery.tableLook()" [style.--wce-design-cols]="th.cols">
+                    @for (c of cells(th.cols * th.rows); track c) {
+                      <b [class]="cellClass(c, th)"></b>
+                    }
+                  </i>
+                </div>
+                <span class="wce-gallery-desc" dir="auto">{{ tb.description[uiLang] }}</span>
+                <dc-wce-button size="sm" variant="primary" icon="plus" [iconSize]="14" testId="gallery-insert-table" [disabled]="!session.canEdit() || gallery.inTable()" (click)="gallery.insertDesignedTable(tb.id)">
+                  {{ 'WORD_EDITOR_GALLERY_INSERT_TABLE' | translate }}
+                </dc-wce-button>
+              </li>
+            } @empty {
+              <li class="wce-gallery-empty"><dc-wce-empty-state icon="search" testId="gallery-none" [heading]="'WORD_EDITOR_GALLERY_NONE' | translate" /></li>
+            }
+          </ul>
+        </div>
+      }
+      @case (Tab.Company) {
+        <dc-wce-empty-state icon="building" testId="gallery-company-soon" [heading]="'WORD_EDITOR_GALLERY_COMING_SOON' | translate" [hint]="'WORD_EDITOR_GALLERY_COMPANY_HINT' | translate" />
+      }
+    }
+  </div>
+</aside>
+
+<ng-template #thumbLines let-lines>
+  @for (line of lines; track $index) {
+    @switch (line.kind) {
+      @case ('frame') { <div class="wce-design-frame"><ng-container [ngTemplateOutlet]="thumbLines" [ngTemplateOutletContext]="{ $implicit: line.inner }" /></div> }
+      @case ('table') {
+        <i class="wce-design-table" [style.--wce-design-cols]="line.cols">
+          @for (c of cells(line.cols * line.rows); track c) { <b [class.wce-design-head]="c < line.cols"></b> }
+        </i>
+      }
+      @case ('toc') { <i class="wce-thumb-toc"></i><i class="wce-thumb-toc"></i><i class="wce-thumb-toc"></i> }
+      @case ('gap') { <i class="wce-thumb-gap"></i> }
+      @case ('rule') { <i class="wce-design-rule"></i> }
+      @default { <span [attr.data-kind]="line.kind">{{ line.text }}</span> }
+    }
+  }
+</ng-template>

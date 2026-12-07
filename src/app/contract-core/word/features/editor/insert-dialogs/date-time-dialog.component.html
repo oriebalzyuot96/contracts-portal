@@ -1,0 +1,24 @@
+<dc-wce-dialog [heading]="'WORD_EDITOR_DATE_TIME_TITLE' | translate" [closeLabel]="'WORD_EDITOR_CLOSE' | translate" testId="date-time-dialog" [width]="460" [full]="true" (closed)="closed.emit()">
+  <section class="wce-group">
+    <div class="wce-grid2">
+      <dc-wce-segmented [label]="'WORD_EDITOR_DATE_CALENDAR' | translate" [options]="calendarOptions" [value]="calendar()" (changed)="calendar.set($event)" />
+      <dc-wce-segmented [label]="'WORD_EDITOR_DATE_LANGUAGE' | translate" [options]="langOptions" [value]="lang()" (changed)="lang.set($event)" />
+    </div>
+    <ul class="wce-formats" role="listbox" [attr.aria-label]="'WORD_EDITOR_DATE_FORMATS' | translate" data-testid="date-formats" (keydown)="move($event)">
+      @for (f of formats(); track f.picture) {
+        <li role="presentation">
+          <button type="button" class="wce-format" role="option" [attr.data-picture]="f.picture" [attr.data-testid]="'date-format-' + $index" [attr.aria-selected]="f.picture === picture()"
+            [attr.tabindex]="f.picture === picture() ? 0 : -1" [attr.dir]="lang() === 'ar' ? 'rtl' : 'ltr'" (click)="picture.set(f.picture)" (dblclick)="picture.set(f.picture); apply()">{{ f.text }}</button>
+        </li>
+      }
+    </ul>
+    <dc-wce-checkbox testId="date-arabic-digits" [checked]="arabicDigits()" (checkedChange)="arabicDigits.set($event)">{{ 'WORD_EDITOR_DATE_ARABIC_DIGITS' | translate }}</dc-wce-checkbox>
+    <dc-wce-checkbox testId="date-automatic" [checked]="automatic()" (checkedChange)="automatic.set($event)">{{ 'WORD_EDITOR_DATE_UPDATE_AUTO' | translate }}</dc-wce-checkbox>
+    <p class="wce-hint">{{ (automatic() ? 'WORD_EDITOR_DATE_AUTO_HINT' : 'WORD_EDITOR_DATE_FIXED_HINT') | translate }}</p>
+  </section>
+
+  <div dialog-footer class="wce-foot">
+    <dc-wce-button testId="date-cancel" (click)="closed.emit()">{{ 'WORD_EDITOR_CANCEL' | translate }}</dc-wce-button>
+    <dc-wce-button variant="primary" testId="date-apply" (click)="apply()">{{ 'WORD_EDITOR_INSERT' | translate }}</dc-wce-button>
+  </div>
+</dc-wce-dialog>

@@ -1,0 +1,66 @@
+@use '../../../editor-port/feature-panel' as panel;
+
+.bg-live {
+  @include panel.visually-hidden;
+}
+
+.bg-job {
+  position: fixed;
+  inset-block-end: 16px;
+  inset-inline-start: 16px;
+  z-index: 1100;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  box-sizing: border-box;
+  width: min(440px, calc(100vw - 32px));
+  padding-block: 12px;
+  padding-inline: 16px;
+  color: var(--text-primary);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 12px 32px var(--shadow-neutral-0-a15);
+}
+
+.bg-job-failed {
+  @include panel.tone-danger;
+}
+
+.bg-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.bg-title {
+  flex: 1;
+  margin: 0;
+  font-size: var(--fs-14);
+  font-weight: 600;
+}
+
+.bg-meta {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  font-size: var(--fs-13);
+  color: var(--text-secondary);
+}
+
+.bg-progress {
+  flex-basis: 100%;
+  order: 3;
+  height: 6px;
+  accent-color: var(--brand);
+}
+
+.bg-btn {
+  @include panel.button;
+  min-height: 36px;
+  padding-inline: 12px;
+}
+
+.bg-close {
+  @include panel.icon-button;
+}

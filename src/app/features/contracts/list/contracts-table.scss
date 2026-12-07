@@ -13,12 +13,12 @@
   }
 
   .row--mine td:first-child {
-    box-shadow: inset 3px 0 0 var(--primary);
+    box-shadow: inset 3px 0 0 var(--cp-primary);
   }
 }
 
 [dir='rtl'] .contracts-table .row--mine td:first-child {
-  box-shadow: inset -3px 0 0 var(--primary);
+  box-shadow: inset -3px 0 0 var(--cp-primary);
 }
 
 .cell__title--regular {
@@ -63,7 +63,7 @@
   display: flex;
 
   .avatar {
-    border: 2px solid var(--surface);
+    border: 2px solid var(--cp-surface);
 
     & + .avatar {
       margin-inline-start: rem(-8px);
@@ -75,7 +75,7 @@
     }
 
     &[data-state='current'] {
-      background: var(--primary);
+      background: var(--cp-primary);
       color: var(--on-primary);
     }
 
@@ -92,7 +92,7 @@
 
   &__label {
     font-size: fs(13);
-    color: var(--text-secondary);
+    color: var(--cp-text-secondary);
   }
 
   &__bar {
@@ -127,6 +127,6 @@
 
 .card-row {
   &.row--mine {
-    border-inline-start: 3px solid var(--primary);
+    border-inline-start: 3px solid var(--cp-primary);
   }
 }

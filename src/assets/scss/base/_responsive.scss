@@ -1,0 +1,59 @@
+@media (max-width: 500px) {
+  .mat-mdc-radio-button .mdc-label,
+  .mat-expansion-panel-header-title,
+  .mat-mdc-checkbox .mdc-label,
+  .mat-mdc-tab .mdc-tab__text-label,
+  .mat-mdc-input-element:disabled,
+  .mdc-text-field__input:disabled,
+  .mat-mdc-form-field input:disabled {
+    font-size: var(--fs-14);
+  }
+
+  .mat-mdc-form-field .mdc-floating-label,
+  .mat-mdc-form-field .mat-mdc-form-field-label {
+    font-size: var(--fs-12) !important;
+  }
+
+  .header-title,
+  .upsert-page-header-text {
+    font-size: var(--fs-16);
+  }
+
+  .dc-label,
+  .form-toast,
+  .data-grid-action {
+    font-size: var(--fs-14);
+  }
+
+  .mat-mdc-tooltip .mdc-tooltip__surface,
+  .mat-tooltip {
+    font-size: var(--fs-12);
+  }
+
+  .mat-mdc-select,
+  .mat-select {
+    font-size: var(--fs-12);
+  }
+}
+
+@media (max-width: 991px) {
+  .title-page {
+    margin-bottom: 10px !important;
+    font-size: var(--fs-20) !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .mat-mdc-dialog-container .mat-mdc-dialog-content,
+  .mat-mdc-dialog-container .mdc-dialog__content {
+    padding: 10px !important;
+  }
+  .getting-actions,
+  .otp-actions {
+    .btn,
+    .dc-button,
+    .primary {
+      width: 100% !important;
+    }
+  }
+}

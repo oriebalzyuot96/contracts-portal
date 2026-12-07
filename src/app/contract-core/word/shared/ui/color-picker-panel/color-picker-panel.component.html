@@ -1,0 +1,237 @@
+@if (empty(); as kind) {
+  <button
+    type="button"
+    class="wce-cp-empty"
+    data-testid="color-empty"
+    [attr.aria-pressed]="isEmpty()"
+    (click)="pickEmpty()"
+  >
+    <span
+      class="wce-cp-chip"
+      [class.wce-cp-none]="kind === Empty.None"
+      [class.wce-cp-auto]="kind === Empty.Automatic"
+      aria-hidden="true"
+    ></span>
+    {{
+      (kind === Empty.None ? 'WORD_EDITOR_COLOR_NO_COLOR' : 'WORD_EDITOR_COLOR_AUTOMATIC')
+        | translate
+    }}
+  </button>
+}
+
+@for (s of sections(); track s.id) {
+  <h4 class="wce-cp-title" [id]="s.id">{{ s.titleKey | translate }}</h4>
+  <div
+    class="wce-cp-grid"
+    role="grid"
+    [attr.aria-labelledby]="s.id"
+    [attr.data-testid]="s.key + '-colors'"
+    [class.wce-cp-spaced]="s.rows.length > 1"
+  >
+    @for (r of s.rows; track $index) {
+      <div class="wce-cp-row" role="row">
+        @for (c of r; track c.col) {
+          <button
+            type="button"
+            role="gridcell"
+            class="wce-cp-swatch"
+            [class.wce-cp-ink-light]="c.ink === Ink.Light"
+            [style.--wce-cp-swatch]="c.hex"
+            [attr.data-row]="c.row"
+            [attr.data-col]="c.col"
+            [attr.tabindex]="tabStop(c)"
+            [attr.aria-selected]="isSelected(c.hex)"
+            [attr.aria-label]="c.name"
+            [title]="c.name + ' · ' + c.hex.toUpperCase()"
+            (click)="pick(c.hex)"
+            (focus)="active.set({ row: c.row, col: c.col })"
+            (keydown)="onGridKey($event, c)"
+          >
+            @if (isSelected(c.hex)) {
+              <dc-wce-icon name="check" [size]="12" />
+            }
+          </button>
+        }
+      </div>
+    }
+  </div>
+}
+
+<button
+  type="button"
+  class="wce-cp-more"
+  data-testid="color-more"
+  [attr.aria-expanded]="customOpen()"
+  [attr.aria-controls]="id + '-custom'"
+  (click)="toggleCustom()"
+>
+  <dc-wce-icon name="palette" [size]="16" />
+  <span>{{ 'WORD_EDITOR_COLOR_MORE' | translate }}</span>
+  <dc-wce-icon class="wce-cp-caret" name="chevron" [size]="10" />
+</button>
+
+@if (customOpen()) {
+  <div
+    class="wce-cp-custom"
+    [id]="id + '-custom'"
+    role="group"
+    [attr.aria-label]="'WORD_EDITOR_COLOR_CUSTOM' | translate"
+    (keydown)="onCustomKey($event)"
+  >
+    <div
+      class="wce-cp-pad"
+      dir="ltr"
+      role="slider"
+      tabindex="0"
+      data-testid="color-pad"
+      [class.wce-cp-ink-light]="thumbInk() === Ink.Light"
+      [style.--wce-cp-hue]="hueHex()"
+      [style.--wce-cp-x.%]="satPct()"
+      [style.--wce-cp-y.%]="100 - valPct()"
+      [style.--wce-cp-thumb]="draftHex()"
+      [attr.aria-label]="'WORD_EDITOR_COLOR_SV' | translate"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      [attr.aria-valuenow]="satPct()"
+      [attr.aria-valuetext]="'WORD_EDITOR_COLOR_SV_VALUE' | translate: { s: satPct(), v: valPct() }"
+      (pointerdown)="onPadDown($event)"
+      (keydown)="onPadKey($event)"
+    ></div>
+
+    <div
+      class="wce-cp-track wce-cp-hue"
+      dir="ltr"
+      role="slider"
+      tabindex="0"
+      data-testid="color-hue"
+      [style.--wce-cp-track]="hueTrack"
+      [style.--wce-cp-x.%]="hueDeg() / 3.6"
+      [style.--wce-cp-thumb]="hueHex()"
+      [attr.aria-label]="'WORD_EDITOR_COLOR_HUE' | translate"
+      aria-valuemin="0"
+      aria-valuemax="360"
+      [attr.aria-valuenow]="hueDeg()"
+      [attr.aria-valuetext]="'WORD_EDITOR_COLOR_HUE_VALUE' | translate: { n: hueDeg() }"
+      (pointerdown)="onHueDown($event)"
+      (keydown)="onHueKey($event)"
+    ></div>
+
+    @if (alpha()) {
+      <div
+        class="wce-cp-track wce-cp-alpha"
+        dir="ltr"
+        role="slider"
+        tabindex="0"
+        data-testid="color-alpha"
+        [style.--wce-cp-solid]="draftHex()"
+        [style.--wce-cp-x.%]="opacityPct()"
+        [style.--wce-cp-thumb]="draftColor()"
+        [attr.aria-label]="'WORD_EDITOR_COLOR_OPACITY' | translate"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        [attr.aria-valuenow]="opacityPct()"
+        [attr.aria-valuetext]="'WORD_EDITOR_COLOR_OPACITY_VALUE' | translate: { n: opacityPct() }"
+        (pointerdown)="onAlphaDown($event)"
+        (keydown)="onAlphaKey($event)"
+      ></div>
+    }
+
+    <div class="wce-cp-fields">
+      <label class="wce-cp-field wce-cp-field-hex">
+        <span>{{ 'WORD_EDITOR_COLOR_HEX' | translate }}</span>
+        <input
+          class="wce-cp-hex"
+          type="text"
+          dir="ltr"
+          maxlength="7"
+          spellcheck="false"
+          autocomplete="off"
+          data-testid="color-hex"
+          [value]="hexDraft()"
+          [attr.aria-invalid]="hexInvalid()"
+          [attr.aria-describedby]="hexInvalid() ? id + '-hex-error' : null"
+          (input)="onHexInput($event)"
+          (change)="commitHex()"
+        />
+      </label>
+      @for (ch of channels; track ch.id) {
+        <label class="wce-cp-field">
+          <span>{{ ch.id.toUpperCase() }}</span>
+          <input
+            type="number"
+            dir="ltr"
+            min="0"
+            max="255"
+            inputmode="numeric"
+            [attr.data-testid]="'color-' + ch.id"
+            [attr.aria-label]="ch.label | translate"
+            [value]="rgb()[ch.id]"
+            (input)="onRgbInput(ch.id, $event)"
+          />
+        </label>
+      }
+      @if (eyeDropper) {
+        <button
+          type="button"
+          class="wce-icon-btn wce-sm wce-cp-dropper"
+          data-testid="color-eyedropper"
+          [attr.aria-label]="'WORD_EDITOR_COLOR_EYEDROPPER' | translate"
+          [title]="'WORD_EDITOR_COLOR_EYEDROPPER' | translate"
+          (click)="useEyeDropper()"
+        >
+          <dc-wce-icon name="eyedropper" [size]="16" />
+        </button>
+      }
+    </div>
+    @if (hexInvalid()) {
+      <p class="wce-cp-error" role="alert" [id]="id + '-hex-error'">
+        {{ 'WORD_EDITOR_COLOR_HEX_INVALID' | translate }}
+      </p>
+    }
+
+    <div
+      class="wce-cp-preview"
+      role="img"
+      [attr.aria-label]="
+        'WORD_EDITOR_COLOR_PREVIEW'
+          | translate
+            : { next: draftColor().toUpperCase(), current: (currentHex() ?? '—').toUpperCase() }
+      "
+    >
+      <span
+        class="wce-cp-new"
+        [class.wce-cp-ink-light]="inkOf(draftHex()) === Ink.Light"
+        [style.--wce-cp-swatch]="draftColor()"
+        data-testid="color-preview-new"
+        >{{ 'WORD_EDITOR_COLOR_NEW' | translate }}</span
+      >
+      <span
+        class="wce-cp-current"
+        [class.wce-cp-ink-light]="!!currentHex() && inkOf(currentHex()!) === Ink.Light"
+        [class.wce-cp-none]="!currentHex()"
+        [style.--wce-cp-swatch]="currentHex()"
+        data-testid="color-preview-current"
+        >{{ 'WORD_EDITOR_COLOR_CURRENT' | translate }}</span
+      >
+    </div>
+
+    <div class="wce-cp-actions">
+      <button
+        type="button"
+        class="wce-btn wce-ghost wce-small"
+        data-testid="color-cancel"
+        (click)="cancelCustom()"
+      >
+        {{ 'WORD_EDITOR_CANCEL' | translate }}
+      </button>
+      <button
+        type="button"
+        class="wce-btn wce-primary wce-small"
+        data-testid="color-apply"
+        (click)="apply()"
+      >
+        {{ 'WORD_EDITOR_APPLY' | translate }}
+      </button>
+    </div>
+  </div>
+}

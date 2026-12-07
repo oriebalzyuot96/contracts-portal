@@ -1,0 +1,60 @@
+:host-context(body.lang-ar) {
+  .toolbar-editor {
+    flex-direction: row-reverse !important;
+
+    // This bar orders its own groups from the start edge, so the Documents header leads from the
+    // same edge and sits beside the page grid button, above the Documents column.
+    &.toolbar-editor--approval {
+      flex-direction: row !important;
+    }
+
+    .thumbnails-view {
+      justify-content: flex-end !important;
+    }
+
+    .actions-bar-editor {
+      flex-direction: row-reverse !important;
+    }
+
+    .actions-view-pdf-primary {
+      flex-direction: row-reverse !important;
+    }
+  }
+
+  .editor-page-action-small,
+  .editor-page-action {
+    direction: rtl !important;
+
+    svg {
+      transform: rotate(180deg);
+    }
+  }
+
+  .rtl-flip-icon {
+    display: inline-flex;
+    transform: scaleX(-1);
+    transform-origin: center;
+  }
+
+  .canvas-container-1,
+  .canvas-container-2,
+  .canvas-container-3,
+  .canvas-container-4,
+  .canvas-container-5,
+  .canvas-container-6,
+  .canvas-container-6-zoom-1 {
+    direction: ltr !important;
+  }
+
+  [id^='pdf-page-'] {
+    direction: ltr !important;
+  }
+
+  canvas,
+  [id^='pdf-canvas-'] {
+    direction: ltr !important;
+    left: 0 !important;
+    right: auto !important;
+    top: 0 !important;
+  }
+}

@@ -1,0 +1,26 @@
+:host {
+  display: contents;
+}
+
+.wce-reader {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-inline-start: 8px;
+  border-inline-start: 1px solid var(--wce-line);
+}
+
+.wce-reader-pick {
+  width: 132px;
+}
+
+@media (max-width: 760px) {
+  .wce-reader {
+    flex-wrap: wrap;
+    padding-inline-start: 0;
+    border-inline-start: 0;
+  }
+  .wce-reader-pick {
+    width: 104px;
+  }
+}

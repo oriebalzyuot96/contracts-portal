@@ -1,0 +1,17 @@
+// The footer logos are dark ink (DGA, Azm Digital) and a PNG on an opaque white square (Saudi Tech).
+// On a dark ground the ink sinks into it and the square stands out. Invert plus a half turn of hue
+// lifts the ink and keeps each logo's colours; `screen` lets the inverted (now black) square
+// vanish into the page.
+html:is([data-theme='dark'], [data-contrast='yellow']) {
+  .footer-approval,
+  .footer-approval-small {
+    dc-inline-svg {
+      filter: invert(1) hue-rotate(180deg) brightness(1.6) contrast(0.9);
+    }
+
+    .saudi_based_logo {
+      filter: invert(1) hue-rotate(180deg);
+      mix-blend-mode: screen;
+    }
+  }
+}

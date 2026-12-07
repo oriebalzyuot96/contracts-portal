@@ -1,0 +1,129 @@
+:host {
+  display: contents;
+}
+
+.wce-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 6px 14px;
+  border-block-end: 1px solid var(--wce-line);
+  background: var(--wce-accent-soft);
+  color: var(--wce-ink);
+  font-size: var(--fs-13);
+}
+.wce-banner-title {
+  font-weight: 600;
+}
+.wce-banner-gap {
+  flex: 1;
+}
+.wce-banner-note {
+  color: var(--wce-muted);
+  font-size: var(--fs-12);
+}
+
+.wce-ct-problems {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0;
+  padding: 0;
+  color: var(--wce-danger);
+  font-size: var(--fs-12);
+  list-style: none;
+}
+
+.wce-ghost {
+  position: fixed;
+  z-index: var(--wce-z-floating);
+  color: var(--wce-muted);
+  white-space: pre;
+  pointer-events: none;
+  opacity: 0.75;
+}
+
+.wce-ct-list,
+.wce-ct-chip {
+  position: fixed;
+  z-index: var(--wce-z-menu);
+  border: 1px solid var(--wce-line);
+  border-radius: 8px;
+  background: var(--wce-surface);
+  color: var(--wce-ink);
+  box-shadow: var(--wce-shadow-md);
+  font-size: var(--fs-13);
+  animation: wce-ct-in var(--wce-dur-fast) var(--wce-ease);
+}
+
+.wce-ct-list {
+  min-width: 160px;
+  max-width: 320px;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+
+  li {
+    padding: 4px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  li:hover,
+  .wce-active,
+  li:focus-visible {
+    background: var(--wce-hover);
+  }
+  .wce-active {
+    color: var(--wce-accent);
+  }
+}
+
+.wce-ct-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 4px 2px 8px;
+  border-color: var(--wce-accent-soft);
+}
+
+.wce-ct-chip-act {
+  padding: 2px 4px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--wce-accent);
+  font: inherit;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--wce-hover);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--wce-focus);
+  }
+}
+
+.wce-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@keyframes wce-ct-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wce-ct-list,
+  .wce-ct-chip {
+    animation: none;
+  }
+}

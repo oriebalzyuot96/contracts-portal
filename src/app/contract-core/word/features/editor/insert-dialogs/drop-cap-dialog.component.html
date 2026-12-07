@@ -1,0 +1,23 @@
+<dc-wce-dialog [heading]="'WORD_EDITOR_DROP_CAP_TITLE' | translate" [closeLabel]="'WORD_EDITOR_CLOSE' | translate" testId="drop-cap-dialog" [width]="420" [full]="true" (closed)="closed.emit()">
+  <section class="wce-group">
+    <dc-wce-segmented [label]="'WORD_EDITOR_DROP_CAP_POSITION' | translate" [options]="modeOptions" [value]="mode()" (changed)="mode.set($event)" />
+    @if (mode() !== 'none') {
+      <div class="wce-grid2">
+        <dc-wce-text-field type="number" dir="ltr" inputMode="numeric" [min]="1" [max]="maxLines" [step]="1" [caption]="'WORD_EDITOR_DROP_CAP_LINES' | translate"
+          [label]="'WORD_EDITOR_DROP_CAP_LINES' | translate" testId="drop-cap-lines" [value]="lines()" (committed)="setLines($event)" (valueChange)="setLines($event)" />
+        <dc-wce-text-field type="number" dir="ltr" inputMode="decimal" [min]="0" [max]="maxDistance" [step]="0.1" [caption]="'WORD_EDITOR_DROP_CAP_DISTANCE' | translate"
+          [label]="'WORD_EDITOR_DROP_CAP_DISTANCE' | translate" testId="drop-cap-distance" [value]="distance()" (committed)="setDistance($event)" (valueChange)="setDistance($event)" />
+      </div>
+    }
+    <p class="wce-cap-sample" aria-hidden="true" data-testid="drop-cap-sample" [attr.data-mode]="mode()">
+      @if (mode() !== 'none') { <b>{{ 'WORD_EDITOR_DROP_CAP_SAMPLE_LETTER' | translate }}</b> }
+      {{ 'WORD_EDITOR_DROP_CAP_SAMPLE' | translate }}
+    </p>
+    <p class="wce-hint">{{ 'WORD_EDITOR_DROP_CAP_HINT' | translate }}</p>
+  </section>
+
+  <div dialog-footer class="wce-foot">
+    <dc-wce-button testId="drop-cap-cancel" (click)="closed.emit()">{{ 'WORD_EDITOR_CANCEL' | translate }}</dc-wce-button>
+    <dc-wce-button variant="primary" testId="drop-cap-apply" (click)="apply()">{{ 'WORD_EDITOR_APPLY' | translate }}</dc-wce-button>
+  </div>
+</dc-wce-dialog>

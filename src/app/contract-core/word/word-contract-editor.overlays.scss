@@ -1,0 +1,151 @@
+/* ---- toasts and pills: centred with logical insets, so no direction-dependent transform ---- */
+.wce-toast,
+.wce-painter-pill {
+  position: fixed;
+  inset-inline: 0;
+  width: fit-content;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  box-shadow: var(--wce-shadow-lg);
+  font-size: var(--fs-13);
+  font-weight: 600;
+  animation: wce-toast 240ms var(--wce-ease);
+}
+.wce-toast {
+  inset-block-end: 108px;
+  z-index: var(--wce-z-toast);
+  gap: 8px;
+  max-width: calc(100vw - 32px);
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: var(--wce-ink);
+  color: var(--wce-bg);
+}
+.wce-toast.wce-error {
+  inset-block-end: auto;
+  inset-block-start: 70px;
+  background: var(--wce-danger);
+  color: var(--wce-on-solid);
+  padding-inline-end: 6px;
+}
+.wce-toast.wce-error .wce-icon-btn {
+  color: var(--wce-on-solid);
+}
+.wce-toast-icon {
+  flex: none;
+  opacity: 0.85;
+}
+.wce-toast.wce-success .wce-toast-icon {
+  color: var(--wce-success);
+  opacity: 1;
+}
+.wce-painter-pill {
+  inset-block-start: 112px;
+  z-index: var(--wce-z-pill);
+  gap: 10px;
+  padding-block: 6px;
+  padding-inline: 14px 6px;
+  border-radius: 999px;
+  background: var(--wce-accent);
+  color: var(--wce-on-accent);
+  white-space: nowrap;
+}
+.wce-painter-pill button {
+  padding: 5px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--wce-on-accent);
+  color: var(--wce-accent);
+  font: 700 var(--fs-12) var(--wce-font-ui);
+  cursor: pointer;
+}
+
+@media (max-width: 900px) {
+  .wce-side {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 54px;
+    z-index: var(--wce-z-panel);
+    width: auto;
+    max-height: 60%;
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--wce-line);
+    border-start-start-radius: 20px;
+    border-start-end-radius: 20px;
+    box-shadow: var(--wce-shadow-lg);
+  }
+  .wce-toast {
+    inset-block-end: 120px;
+  }
+  .wce-painter-pill {
+    inset-block-start: auto;
+    inset-block-end: 170px;
+  }
+}
+
+/* ---- inside a phone bottom sheet: panels and menus lose their own floating chrome ---- */
+.wce-bottom-sheet .wce-side {
+  position: static;
+  width: auto;
+  max-height: none;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: none;
+  margin-inline: -14px;
+}
+.wce-bottom-sheet .wce-side-head {
+  padding-block-start: 0;
+}
+/* Phones: a titled sheet already shows the panel's name and a close button above its content. */
+@media (max-width: 767.98px) {
+  .wce-bottom-sheet.wce-titled .wce-side-head {
+    display: none;
+  }
+}
+.wce-context-menu.wce-in-sheet {
+  position: static;
+  width: auto;
+  max-width: none;
+  max-height: none;
+  padding: 0 0 6px;
+  border: 0;
+  box-shadow: none;
+  background: none;
+  animation: none;
+}
+.wce-context-menu.wce-in-sheet > button {
+  min-height: 44px;
+}
+.wce-dd-list.wce-in-sheet {
+  position: static;
+  max-height: none;
+  margin: 0;
+  padding: 0 0 6px;
+  border: 0;
+  box-shadow: none;
+  background: none;
+  animation: none;
+}
+.wce-dd-list.wce-in-sheet li {
+  padding: 12px 10px;
+}
+
+/* A file-level notice (macros kept but not run), in one of the shell's banner rows. */
+.wce-file-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px;
+  font-size: var(--fs-13);
+  color: var(--wce-ink);
+  background: color-mix(in oklab, var(--wce-warning) 14%, var(--wce-panel));
+  border-block-end: 1px solid var(--wce-line);
+}
+.wce-file-note span {
+  flex: 1;
+  min-width: 12em;
+}

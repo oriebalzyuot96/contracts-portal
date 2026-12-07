@@ -1,0 +1,48 @@
+@if (state(); as s) {
+  <form
+    #panel
+    class="pdf-size"
+    role="dialog"
+    aria-modal="false"
+    [attr.aria-label]="'PDF_EDITOR_MENU_SIZE_POSITION' | translate"
+    [style.left.px]="position().left"
+    [style.top.px]="position().top"
+    (submit)="$event.preventDefault(); apply()"
+    (keydown.escape)="close()"
+  >
+    <h3>{{ 'PDF_EDITOR_SIZE_TITLE' | translate }}</h3>
+    <div class="pdf-size-grid">
+      @for (key of keys; track key) {
+        <label>
+          <span>{{ labels[key] | translate }}</span>
+          <input
+            type="number"
+            inputmode="decimal"
+            step="any"
+            dir="ltr"
+            [attr.data-testid]="'pdf-size-' + key"
+            [value]="box()[key]"
+            (input)="set(key, $any($event.target).value)"
+          />
+        </label>
+      }
+    </div>
+    <p class="pdf-size-unit">{{ 'PDF_EDITOR_SIZE_UNIT' | translate }}</p>
+    @if (error(); as e) {
+      <p class="pdf-size-error" role="alert" data-testid="pdf-size-error">{{ e | translate }}</p>
+    }
+    <div class="pdf-size-foot">
+      <button type="button" class="pdf-size-btn" (click)="close()">
+        {{ 'PDF_EDITOR_SIZE_CANCEL' | translate }}
+      </button>
+      <button
+        type="submit"
+        class="pdf-size-btn pdf-size-primary"
+        data-testid="pdf-size-apply"
+        [disabled]="!!error()"
+      >
+        {{ 'PDF_EDITOR_SIZE_APPLY' | translate }}
+      </button>
+    </div>
+  </form>
+}

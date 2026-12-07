@@ -1,0 +1,67 @@
+@use '../../../editor-port/feature-panel' as panel;
+
+:host {
+  display: block;
+}
+
+.ll {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ll-head {
+  @include panel.head;
+}
+
+.ll-title {
+  flex: 1;
+  margin: 0;
+  font-size: var(--fs-14);
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.ll-refresh {
+  @include panel.icon-button;
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+}
+
+.ll-status,
+.ll-error {
+  @include panel.notice;
+}
+
+.ll-status {
+  @include panel.tone-info;
+}
+
+.ll-error {
+  @include panel.tone-danger;
+}
+
+.ll-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ll-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ll-name {
+  font-size: var(--fs-13);
+  font-weight: 600;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}

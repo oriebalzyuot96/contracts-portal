@@ -1,0 +1,586 @@
+<div
+  class="wce-toolbar"
+  role="toolbar"
+  [attr.aria-label]="'WORD_EDITOR_TOOLBAR_LABEL' | translate"
+  [class.wce-off]="!session.ready()"
+  [class.wce-expanded]="more() || !!phoneSection()" [attr.data-phone-section]="phoneSection()"
+  [attr.data-tab]="activeTab()"
+  (mousedown)="keepFocus($event)"
+>
+  @if (!phoneSection() && !more() && visibleTabs().length > 1) {
+    <div class="wce-tb-tabs" role="group" [attr.aria-label]="'WORD_EDITOR_TB_TABS' | translate">
+      @for (t of visibleTabs(); track t.tab) {
+        <button
+          type="button"
+          class="wce-tb-tab"
+          [attr.data-testid]="'toolbar-tab-' + t.tab"
+          [attr.aria-pressed]="activeTab() === t.tab"
+          (click)="pickTab(t.tab)"
+        >
+          {{ t.label | translate }}
+        </button>
+      }
+    </div>
+  }
+  <div #groups class="wce-tb-groups" [id]="groupsId" (focusin)="reveal($event)">
+    @if (!session.locked()) {
+    <div
+      class="wce-group wce-tb-history"
+      role="group"
+      [attr.aria-label]="'WORD_EDITOR_TB_GROUP_HISTORY' | translate"
+    >
+      <span class="wce-group-label" aria-hidden="true">{{ 'WORD_EDITOR_TB_GROUP_HISTORY' | translate }}</span>
+      <dc-wce-icon-button
+        class="wce-tb-undo"
+        icon="undo"
+        [label]="'WORD_EDITOR_UNDO' | translate"
+        [tooltip]="'WORD_EDITOR_UNDO_TITLE' | translate"
+        testId="undo"
+        [disabled]="!session.canUndo() || !session.canEdit()"
+        (click)="commands.undo()"
+      />
+      <dc-wce-icon-button
+        class="wce-tb-undo"
+        icon="redo"
+        [label]="'WORD_EDITOR_REDO' | translate"
+        [tooltip]="'WORD_EDITOR_REDO_TITLE' | translate"
+        testId="redo"
+        [disabled]="!session.canRedo() || !session.canEdit()"
+        (click)="commands.redo()"
+      />
+      <dc-wce-icon-button
+        icon="brush"
+        [label]="'WORD_EDITOR_PAINTER' | translate"
+        [tooltip]="'WORD_EDITOR_PAINTER_TITLE' | translate"
+        testId="format-painter"
+        [disabled]="!session.canEdit()"
+        [pressed]="!!session.painter()"
+        [class.wce-sticky]="session.painter()?.sticky"
+        (click)="session.togglePainter(false)"
+        (dblclick)="session.togglePainter(true)"
+      />
+    </div>
+    <div
+      class="wce-group wce-tb-text"
+      data-tab="home"
+      role="group"
+      [attr.aria-label]="'WORD_EDITOR_TB_GROUP_TEXT' | translate"
+      [class.wce-locked]="!session.canEdit()"
+    >
+      <span class="wce-group-label" aria-hidden="true">{{ 'WORD_EDITOR_TB_GROUP_TEXT' | translate }}</span>
+      <dc-wce-icon-button
+        icon="bold"
+        [label]="'WORD_EDITOR_BOLD' | translate"
+        [tooltip]="'WORD_EDITOR_BOLD_TITLE' | translate"
+        testId="bold"
+        [pressed]="caret.bold()"
+        (click)="commands.bold()"
+      />
+      <dc-wce-icon-button
+        icon="italic"
+        [label]="'WORD_EDITOR_ITALIC' | translate"
+        [tooltip]="'WORD_EDITOR_ITALIC_TITLE' | translate"
+        testId="italic"
+        [pressed]="caret.italic()"
+        (click)="commands.italic()"
+      />
+      <dc-wce-icon-button
+        icon="underline"
+        [label]="'WORD_EDITOR_UNDERLINE' | translate"
+        [tooltip]="'WORD_EDITOR_UNDERLINE_TITLE' | translate"
+        testId="underline"
+        [pressed]="caret.underline()"
+        (click)="commands.underline()"
+      />
+      <dc-wce-dropdown
+        class="wce-split"
+        [caretOnly]="true"
+        [label]="'WORD_EDITOR_UNDERLINE_MENU' | translate"
+        testId="underline-menu"
+        [options]="underlineOptions"
+        value=""
+        (changed)="commands.underlineStyle($event)"
+      />
+      <dc-wce-icon-button
+        icon="strike"
+        [label]="'WORD_EDITOR_STRIKE' | translate"
+        [tooltip]="'WORD_EDITOR_STRIKE' | translate"
+        testId="strike"
+        [pressed]="caret.strike()"
+        (click)="commands.strike()"
+      />
+      <dc-wce-color-button
+        icon="color"
+        empty="automatic"
+        [label]="'WORD_EDITOR_FONT_COLOR' | translate"
+        testId="color"
+        [value]="caret.color()"
+        (changed)="commands.setColor($event)"
+      />
+      <dc-wce-icon-button
+        icon="highlight"
+        [label]="'WORD_EDITOR_HIGHLIGHT' | translate"
+        [tooltip]="'WORD_EDITOR_HIGHLIGHT' | translate"
+        testId="highlight"
+        [pressed]="!!caret.highlight()"
+        (click)="commands.highlight(caret.highlight() ? null : lastHighlight())"
+      />
+      <dc-wce-dropdown
+        class="wce-split"
+        [caretOnly]="true"
+        [label]="'WORD_EDITOR_HIGHLIGHT_MENU' | translate"
+        testId="highlight-menu"
+        [options]="highlightOptions"
+        [value]="caret.highlight() ?? ''"
+        (changed)="pickHighlight($event)"
+      />
+    </div>
+    <div
+      class="wce-group wce-tb-font"
+      data-tab="home"
+      role="group"
+      [attr.aria-label]="'WORD_EDITOR_FONT' | translate"
+      [class.wce-locked]="!session.canEdit()"
+    >
+      <span class="wce-group-label" aria-hidden="true">{{ 'WORD_EDITOR_FONT' | translate }}</span>
+      <dc-wce-dropdown
+        class="wce-w-mid"
+        [label]="'WORD_EDITOR_STYLE' | translate"
+        testId="style"
+        [options]="styleOptions()"
+        [value]="caret.style()"
+        [placeholder]="'WORD_EDITOR_STYLE' | translate"
+        (changed)="commands.setStyle($event)"
+      />
+      <dc-wce-dropdown
+        class="wce-w-font"
+        [label]="'WORD_EDITOR_FONT' | translate"
+        testId="font"
+        [options]="session.fontOptions()"
+        [value]="caret.font()"
+        [placeholder]="caret.font()"
+        (changed)="commands.setFont($event)"
+      />
+      <dc-wce-dropdown
+        class="wce-w-size"
+        [label]="'WORD_EDITOR_SIZE' | translate"
+        testId="size"
+        shortcut="Ctrl+] / Ctrl+["
+        [options]="sizeOptions"
+        [value]="caret.size()"
+        [placeholder]="'' + caret.size()"
+        (changed)="commands.setSize($event)"
+      />
+    </div>
+    <div
+      class="wce-group wce-tb-paragraph"
+      data-tab="home"
+      role="group"
+      [attr.aria-label]="'WORD_EDITOR_TB_GROUP_PARAGRAPH' | translate"
+      [class.wce-locked]="!session.canEdit()"
+    >
+      <span class="wce-group-label" aria-hidden="true">{{ 'WORD_EDITOR_TB_GROUP_PARAGRAPH' | translate }}</span>
+      <dc-wce-toolbar-paragraph-tools />
+    </div>
+    <div
+      class="wce-group wce-tb-insert"
+      data-tab="insert"
+      role="group"
+      [attr.aria-label]="'WORD_EDITOR_INSERT_MENU' | translate"
+      [class.wce-locked]="!session.canEdit()"
+    >
+      <span class="wce-group-label" aria-hidden="true">{{ 'WORD_EDITOR_INSERT_MENU' | translate }}</span>
+      <dc-wce-toolbar-insert-tools [part]="InsertPart.Main" />
+    </div>
+    <div
+      class="wce-group wce-tb-insert"
+      data-tab="insert"
+      role="group"
+      [attr.aria-label]="'WORD_EDITOR_TB_GROUP_INSERT_MORE' | translate"
+      [class.wce-locked]="!session.canEdit()"
+    >
+      <span class="wce-group-label" aria-hidden="true">{{ 'WORD_EDITOR_TB_GROUP_INSERT_MORE' | translate }}</span>
+      <dc-wce-toolbar-insert-tools [part]="InsertPart.Rest" />
+    </div>
+    <div
+      class="wce-group wce-tb-font"
+      data-tab="home"
+      role="group"
+      [attr.aria-label]="'WORD_EDITOR_TB_GROUP_FONT_MORE' | translate"
+      [class.wce-locked]="!session.canEdit()"
+    >
+      <span class="wce-group-label" aria-hidden="true">{{ 'WORD_EDITOR_TB_GROUP_FONT_MORE' | translate }}</span>
+      <dc-wce-dropdown
+        icon="textEffects"
+        [label]="'WORD_EDITOR_TEXT_EFFECTS' | translate"
+        testId="text-effects"
+        [options]="textEffectOptions"
+        value=""
+        (changed)="commands.textEffect($event)"
+      />
+      <dc-wce-icon-button
+        icon="fontGrow"
+        [label]="'WORD_EDITOR_FONT_GROW' | translate"
+        [tooltip]="fontGrowTip"
+        testId="font-grow"
+        (click)="commands.growFont(true)"
+      />
+      <dc-wce-icon-button
+        icon="fontShrink"
+        [label]="'WORD_EDITOR_FONT_SHRINK' | translate"
+        [tooltip]="fontShrinkTip"
+        testId="font-shrink"
+        (click)="commands.growFont(false)"
+      />
+      @if (session.features.characterDialog()) {
+        <dc-wce-icon-button
+          icon="text"
+          [label]="'WORD_EDITOR_CHAR_MORE' | translate"
+          [tooltip]="registry.tip('character-dialog', 'WORD_EDITOR_CHAR_MORE' | translate)"
+          testId="font-more"
+          (click)="commands.openCharacter()"
+        />
+      }
+    </div>
+    <div
+      class="wce-group wce-tb-design wce-tb-layout"
+      data-tab="layout"
+      role="group"
+      [attr.aria-label]="'WORD_EDITOR_LAYOUT_GROUP' | translate"
+      [class.wce-locked]="!session.canEdit()"
+    >
+      <span class="wce-group-label" aria-hidden="true">{{ 'WORD_EDITOR_LAYOUT_GROUP' | translate }}</span>
+      <dc-wce-toolbar-layout-tools />
+    </div>
+    <div
+      class="wce-group wce-tb-design"
+      data-tab="layout"
+      role="group"
+      [attr.aria-label]="'WORD_EDITOR_TB_GROUP_DESIGN' | translate"
+      [class.wce-locked]="!session.canEdit()"
+    >
+      <span class="wce-group-label" aria-hidden="true">{{ 'WORD_EDITOR_TB_GROUP_DESIGN' | translate }}</span>
+      <dc-wce-dropdown
+        icon="styleSet"
+        [label]="'WORD_EDITOR_STYLE_SETS' | translate"
+        testId="style-sets"
+        [options]="styleSetOptions"
+        value=""
+        (changed)="styles.styleSet($event)"
+      />
+      <dc-wce-dropdown
+        icon="pilcrow"
+        [label]="'WORD_EDITOR_PARAGRAPH_SPACING' | translate"
+        testId="paragraph-spacing"
+        [options]="spacingOptions"
+        value=""
+        (changed)="styles.paragraphSpacing($event)"
+      />
+      <dc-wce-dropdown
+        icon="pageColor"
+        [label]="'WORD_EDITOR_PAGE_COLOR' | translate"
+        testId="page-color"
+        [options]="pageColorOptions"
+        [value]="design().pageColor"
+        (changed)="commands.pageColor($event)"
+      />
+      <dc-wce-color-button
+        class="wce-split"
+        icon="palette"
+        [label]="'WORD_EDITOR_PAGE_COLOR_MORE' | translate"
+        testId="page-color-custom"
+        empty="none"
+        [value]="'#' + (design().pageColor || 'FFFFFF')"
+        (changed)="commands.pageColor($event)"
+      />
+      <dc-wce-dropdown
+        icon="hyphenation"
+        [label]="'WORD_EDITOR_HYPHENATION' | translate"
+        testId="hyphenation"
+        [options]="hyphenationOptions"
+        [value]="design().hyphenation"
+        (changed)="pickHyphenation($event)"
+      />
+    </div>
+    }
+    <div
+      class="wce-group wce-tb-editing"
+      data-tab="tools"
+      role="group"
+      [attr.aria-label]="'WORD_EDITOR_EDITING' | translate"
+    >
+      <span class="wce-group-label" aria-hidden="true">{{ 'WORD_EDITOR_EDITING' | translate }}</span>
+      <dc-wce-toolbar-editing-tools />
+    </div>
+    <div
+      class="wce-group wce-tb-tools"
+      data-tab="tools"
+      role="group"
+      [attr.aria-label]="'WORD_EDITOR_TB_GROUP_TOOLS' | translate"
+    >
+      <span class="wce-group-label" aria-hidden="true">{{ 'WORD_EDITOR_TB_GROUP_TOOLS' | translate }}</span>
+      @if (!session.locked()) {
+      <dc-wce-icon-button
+        icon="commentPlus"
+        [label]="'WORD_EDITOR_COMMENT_ADD' | translate"
+        [tooltip]="'WORD_EDITOR_COMMENT_ADD_TITLE' | translate"
+        testId="comment-add"
+        [disabled]="!session.canComment()"
+        (click)="commentRequested.emit()"
+      />
+      }
+      <dc-wce-icon-button
+        icon="accessibility"
+        [label]="'WORD_EDITOR_ACCESSIBILITY' | translate"
+        [tooltip]="'WORD_EDITOR_ACCESSIBILITY_TITLE' | translate"
+        testId="accessibility-toggle"
+        [pressed]="session.side() === Panel.Accessibility"
+        (click)="session.toggleSide(Panel.Accessibility)"
+      />
+      @if (!session.locked()) {
+      <dc-wce-file-button
+        icon="filePlus"
+        look="icon"
+        [label]="'WORD_EDITOR_COMBINE' | translate"
+        [title]="'WORD_EDITOR_COMBINE_TITLE' | translate"
+        [accept]="docxAccept"
+        testId="combine"
+        [disabled]="!session.canEdit()"
+        (fileChosen)="references.combine($event)"
+      />
+      }
+      <dc-wce-icon-button
+        icon="search"
+        [label]="'WORD_EDITOR_PALETTE_TITLE' | translate"
+        [tooltip]="paletteTip"
+        testId="command-palette"
+        [pressed]="registry.paletteOpen()"
+        (click)="registry.paletteOpen.set(true)"
+      />
+      @if (!session.locked()) {
+      <dc-wce-icon-button
+        icon="lock"
+        [label]="
+          (clauseLocked() ? 'WORD_EDITOR_CLAUSE_UNLOCK' : 'WORD_EDITOR_CLAUSE_LOCK') | translate
+        "
+        [tooltip]="
+          (clauseLocked() ? 'WORD_EDITOR_CLAUSE_UNLOCK_TITLE' : 'WORD_EDITOR_CLAUSE_LOCK_TITLE')
+            | translate
+        "
+        testId="clause-lock"
+        [pressed]="clauseLocked()"
+        [disabled]="
+          !session.ready() || session.story() !== null || (!clauseLocked() && !session.canEdit())
+        "
+        (click)="toggleClauseLock()"
+      />
+      <dc-wce-icon-button
+        icon="spell"
+        [label]="'WORD_EDITOR_SPELL' | translate"
+        [tooltip]="'WORD_EDITOR_SPELL_TITLE' | translate"
+        testId="spell-toggle"
+        [pressed]="session.spellOn()"
+        (click)="session.toggleSpell()"
+      />
+      }
+      <dc-wce-toolbar-view-tools />
+      @if (dictation.supported() && !session.locked()) {
+        <dc-wce-icon-button
+          icon="mic"
+          [class.wce-listening]="dictation.listening()"
+          [label]="'WORD_EDITOR_DICTATE' | translate"
+          [tooltip]="
+            (dictation.listening() ? 'WORD_EDITOR_DICTATE_STOP' : 'WORD_EDITOR_DICTATE_TITLE')
+              | translate
+          "
+          testId="dictate"
+          [pressed]="dictation.listening()"
+          [disabled]="!session.canEdit()"
+          (click)="dictation.toggle()"
+        />
+        <dc-wce-dropdown
+          class="wce-split"
+          [caretOnly]="true"
+          [label]="'WORD_EDITOR_DICTATE_LANG' | translate"
+          testId="dictate-lang"
+          [options]="dictationLangs"
+          [value]="dictation.choice()"
+          [disabled]="!session.canEdit()"
+          (changed)="dictation.start($event)"
+        />
+      }
+      @if (reader.supported) {
+        <dc-wce-icon-button
+          icon="volume"
+          [label]="'WORD_EDITOR_READ_ALOUD' | translate"
+          [tooltip]="
+            ((reader.status() === ReadStatus.Idle
+              ? 'WORD_EDITOR_READ_ALOUD_TITLE'
+              : 'WORD_EDITOR_READ_STOP'
+            ) | translate) + ' (Ctrl+Alt+Space)'
+          "
+          testId="read-aloud"
+          [pressed]="reader.status() !== ReadStatus.Idle"
+          (click)="reader.toggle()"
+        />
+        <dc-wce-dropdown
+          class="wce-split"
+          [caretOnly]="true"
+          [label]="'WORD_EDITOR_READ_MENU' | translate"
+          testId="read-aloud-menu"
+          [options]="readOptions"
+          [value]="readNone"
+          (changed)="readPart($event)"
+        />
+      }
+    </div>
+  </div>
+  @if (!phoneSection() && (overflowing() || more())) {
+    <dc-wce-button
+      class="wce-more"
+      size="sm"
+      icon="more"
+      testId="toolbar-more"
+      [pressed]="more()"
+      [controls]="groupsId"
+      [title]="'WORD_EDITOR_TOOLBAR_MORE_TITLE' | translate"
+      (click)="toggleMore()"
+      >{{ (more() ? 'WORD_EDITOR_TB_LESS' : 'WORD_EDITOR_TB_MORE') | translate }}</dc-wce-button
+    >
+  }
+</div>
+@if (!phoneSection()) {
+@if (session.reading()) {
+  <div
+    class="wce-read-bar"
+    role="toolbar"
+    data-testid="read-bar"
+    [attr.aria-label]="'WORD_EDITOR_VIEW_READ' | translate"
+  >
+    <dc-wce-icon-button
+      size="sm"
+      [icon]="readRtl() ? 'right' : 'left'"
+      [iconSize]="16"
+      testId="read-prev"
+      [label]="'WORD_EDITOR_VIEW_READ_PREV' | translate"
+      (click)="turn(-1)"
+    />
+    <span class="wce-read-page" role="status" data-testid="read-page">{{
+      'WORD_EDITOR_CONTRACT_PAGE_OF'
+        | translate: { i: session.currentPage(), n: session.pageCount() }
+    }}</span>
+    <dc-wce-icon-button
+      size="sm"
+      [icon]="readRtl() ? 'left' : 'right'"
+      [iconSize]="16"
+      testId="read-next"
+      [label]="'WORD_EDITOR_VIEW_READ_NEXT' | translate"
+      (click)="turn(1)"
+    />
+    <dc-wce-segmented
+      class="wce-read-paging"
+      [label]="'WORD_EDITOR_VIEW_READ_PAGING' | translate"
+      [options]="pagingOptions"
+      [value]="session.viewPrefs().readPaged ? 'paged' : 'scroll'"
+      (changed)="session.setReadPaged($event === 'paged')"
+    />
+    <dc-wce-reader-options />
+    <dc-wce-button
+      size="sm"
+      variant="primary"
+      icon="x"
+      testId="read-exit"
+      [title]="'WORD_EDITOR_VIEW_READ_EXIT_TITLE' | translate"
+      (click)="session.exitReading()"
+      >{{ 'WORD_EDITOR_VIEW_READ_EXIT' | translate }}</dc-wce-button
+    >
+  </div>
+}
+@if (linkOpen()) {
+  <div class="wce-banner">
+    <dc-wce-icon name="link" [size]="16" />
+    <dc-wce-text-field
+      class="wce-link-input"
+      type="url"
+      dir="ltr"
+      [label]="'WORD_EDITOR_LINK_URL' | translate"
+      testId="link-url"
+      placeholder="https://"
+      [value]="linkUrl()"
+      (valueChange)="linkUrl.set($event)"
+      (entered)="applyLink()"
+      (escaped)="closeLink()"
+    />
+    <dc-wce-button size="sm" variant="primary" testId="link-apply" (click)="applyLink()">{{
+      'WORD_EDITOR_APPLY' | translate
+    }}</dc-wce-button>
+    <dc-wce-button size="sm" testId="link-remove" (click)="removeLink()">{{
+      'WORD_EDITOR_REMOVE' | translate
+    }}</dc-wce-button>
+    <dc-wce-button size="sm" testId="link-more" (click)="linkOptions()">{{
+      'WORD_EDITOR_LINK_MORE' | translate
+    }}</dc-wce-button>
+    <dc-wce-icon-button
+      size="sm"
+      icon="x"
+      [iconSize]="16"
+      testId="link-close"
+      [label]="'WORD_EDITOR_CLOSE' | translate"
+      (click)="closeLink()"
+    />
+  </div>
+}
+<dc-wce-layout-dialogs />
+@if (dictation.listening()) {
+  @defer (on immediate) {
+    <dc-wce-dictation-banner />
+  }
+}
+@if (reader.status() !== ReadStatus.Idle) {
+  @defer (on immediate) {
+    <dc-wce-read-aloud-bar />
+  }
+}
+@if (voiceDictionary.dialogOpen()) {
+  @defer (on immediate) {
+    <dc-wce-voice-dictionary-dialog (closed)="voiceDictionary.dialogOpen.set(false)" />
+  }
+}
+@if (session.story()) {
+  <div class="wce-banner" role="status" data-testid="story-banner">
+    <dc-wce-icon name="header" [size]="16" />
+    <span class="wce-banner-title">{{
+      part()?.label ?? 'WORD_EDITOR_STORY_BANNER' | translate
+    }}</span>
+    @if (part(); as p) {
+      <dc-wce-checkbox
+        testId="part-first-page"
+        [checked]="p.firstPage"
+        (checkedChange)="commands.setHeaderOptions({ firstPage: $event })"
+        >{{ 'WORD_EDITOR_PART_DIFFERENT_FIRST' | translate }}</dc-wce-checkbox
+      >
+      <dc-wce-checkbox
+        testId="part-even-odd"
+        [checked]="p.evenOdd"
+        (checkedChange)="commands.setHeaderOptions({ evenOdd: $event })"
+        >{{ 'WORD_EDITOR_PART_DIFFERENT_EVEN' | translate }}</dc-wce-checkbox
+      >
+      <span class="wce-banner-gap"></span>
+    }
+    <dc-wce-button
+      size="sm"
+      testId="insert-page-number"
+      (mousedown)="keepFocus($event)"
+      (click)="commands.pageNumber()"
+      >{{ 'WORD_EDITOR_PAGE_NUMBER' | translate }}</dc-wce-button
+    >
+    <dc-wce-button
+      size="sm"
+      testId="exit-story"
+      (mousedown)="keepFocus($event)"
+      (click)="commands.exitStory()"
+      >{{ 'WORD_EDITOR_CLOSE' | translate }}</dc-wce-button
+    >
+  </div>
+}
+}

@@ -1,0 +1,174 @@
+@if (part() === Part.Main) {
+  <dc-wce-dropdown
+    [label]="'WORD_EDITOR_TABLE' | translate"
+    icon="table"
+    testId="table"
+    [options]="host.tableOptions"
+    value=""
+    (changed)="host.commands.tableAction($event)"
+  />
+  <dc-wce-dropdown
+    [label]="'WORD_EDITOR_INSERT_MENU' | translate"
+    icon="plus"
+    testId="insert-menu"
+    [options]="host.insertMenu()"
+    value=""
+    (changed)="host.commands.insertAction($event)"
+  />
+  <dc-wce-file-button
+    icon="image"
+    look="icon"
+    [label]="'WORD_EDITOR_INSERT_IMAGE' | translate"
+    [accept]="host.pictureAccept"
+    testId="insert-image"
+    (fileChosen)="host.commands.openInsertPicture($event)"
+  />
+  <dc-wce-icon-button
+    icon="link"
+    [label]="'WORD_EDITOR_LINK' | translate"
+    [tooltip]="host.registry.tip(host.Cmd.Link, 'WORD_EDITOR_LINK' | translate)"
+    testId="link"
+    [pressed]="host.linkOpen()"
+    (click)="host.linkOpen.set(!host.linkOpen())"
+  />
+} @else {
+  <dc-wce-dropdown
+    [label]="'WORD_EDITOR_SHAPE' | translate"
+    icon="shape"
+    testId="shape"
+    [options]="host.shapeOptions"
+    value=""
+    (changed)="host.commands.insertShape($event)"
+  />
+  <dc-wce-icon-button
+    icon="pointer"
+    [label]="'WORD_EDITOR_SELECT_OBJECTS' | translate"
+    testId="select-objects"
+    [pressed]="host.session.selectingObjects()"
+    (click)="host.commands.toggleSelectObjects()"
+  />
+  @if (host.session.objectSelected()) {
+    <dc-wce-dropdown
+      class="wce-w-mid"
+      [label]="'WORD_EDITOR_WRAP' | translate"
+      testId="wrap"
+      [options]="host.wrapOptions"
+      [value]="host.session.wrapValue()"
+      [placeholder]="'WORD_EDITOR_WRAP_PLACEHOLDER' | translate"
+      (changed)="host.commands.setWrap($event)"
+    />
+    @if (host.arrangeOptions().length) {
+      <dc-wce-dropdown
+        [label]="'WORD_EDITOR_ARRANGE' | translate"
+        icon="rotateRight"
+        testId="arrange"
+        [options]="host.arrangeOptions()"
+        value=""
+        (changed)="host.commands.objectAction($event)"
+      />
+    }
+    <dc-wce-icon-button
+      icon="trash"
+      tone="danger"
+      [label]="'WORD_EDITOR_REMOVE_OBJECT' | translate"
+      testId="remove-object"
+      (click)="host.commands.removeSelected()"
+    />
+  }
+  <dc-wce-dropdown
+    [label]="'WORD_EDITOR_REFERENCES' | translate"
+    icon="bookmark"
+    testId="references"
+    [options]="host.referenceOptions"
+    value=""
+    (changed)="host.commands.referenceAction($event)"
+  />
+  <dc-wce-dropdown
+    [label]="'WORD_EDITOR_CONTRACT_TOOLS_MENU' | translate"
+    icon="briefcase"
+    testId="contract-tools"
+    [options]="host.contractOptions()"
+    value=""
+    (changed)="host.contractAction($event)"
+  />
+  <dc-wce-dropdown
+    [label]="'WORD_EDITOR_SYMBOL' | translate"
+    icon="symbol"
+    testId="symbol"
+    [options]="host.symbolOptions"
+    value=""
+    (changed)="host.commands.insertSymbol($event)"
+  />
+  <!-- While an object is selected its wrap and arrange tools take the room of these, so the bar keeps its height. -->
+  @if (!host.session.objectSelected()) {
+    <dc-wce-icon-button
+      icon="footnote"
+      [label]="'WORD_EDITOR_FOOTNOTE' | translate"
+      [tooltip]="'WORD_EDITOR_FOOTNOTE_TITLE' | translate"
+      testId="footnote"
+      (click)="host.commands.note(host.NoteKind.Footnote)"
+    />
+    <dc-wce-icon-button
+      icon="endnote"
+      [label]="'WORD_EDITOR_ENDNOTE' | translate"
+      testId="endnote"
+      (click)="host.commands.note(host.NoteKind.Endnote)"
+    />
+  }
+  <dc-wce-dropdown
+    [label]="'WORD_EDITOR_PAGE' | translate"
+    icon="page"
+    testId="page-actions"
+    [options]="host.pageOptions"
+    value=""
+    (changed)="host.commands.pageAction($event)"
+  />
+  <dc-wce-icon-button
+    icon="quickParts"
+    [label]="'WORD_EDITOR_GALLERY_INSERT_MENU' | translate"
+    [tooltip]="'WORD_EDITOR_GALLERY_INSERT_MENU' | translate"
+    testId="insert-ready-made"
+    [pressed]="host.session.side() === host.Panel.Gallery"
+    (click)="host.gallery.open()"
+  />
+  @if (!host.session.objectSelected()) {
+    <dc-wce-dropdown
+      [label]="'WORD_EDITOR_TOC' | translate"
+      icon="toc"
+      testId="toc"
+      [options]="host.tocOptions"
+      value=""
+      (changed)="host.commands.tocAction($event)"
+    />
+    <dc-wce-icon-button
+      icon="header"
+      [label]="'WORD_EDITOR_HEADER' | translate"
+      [tooltip]="'WORD_EDITOR_EDIT_HEADER_TITLE' | translate"
+      testId="edit-header"
+      (click)="host.commands.editPart(host.PagePart.Header)"
+    />
+    <dc-wce-icon-button
+      icon="footer"
+      [label]="'WORD_EDITOR_FOOTER' | translate"
+      [tooltip]="'WORD_EDITOR_EDIT_FOOTER_TITLE' | translate"
+      testId="edit-footer"
+      (click)="host.commands.editPart(host.PagePart.Footer)"
+    />
+    <dc-wce-dropdown
+      [label]="'WORD_EDITOR_FORM_FIELD' | translate"
+      icon="checkBox"
+      testId="form-field"
+      [options]="host.formControlOptions"
+      value=""
+      (changed)="host.formControls.insert($event)"
+    />
+    <dc-wce-dropdown
+      [label]="'WORD_EDITOR_ADD_PLACEHOLDER' | translate"
+      icon="braces"
+      testId="add-placeholder"
+      [options]="host.placeholderOptions"
+      value=""
+      (changed)="host.commands.addPlaceholder($event)"
+    />
+  }
+}

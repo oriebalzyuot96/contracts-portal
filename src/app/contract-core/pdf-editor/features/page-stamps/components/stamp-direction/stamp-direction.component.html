@@ -1,0 +1,23 @@
+@if (tab() === Tab.PageNumbers) {
+  <div class="sd-row" data-testid="pdf-stamps-number-presets">
+    @for (preset of presets; track preset) {
+      <button
+        type="button"
+        class="sd-pill"
+        [attr.data-testid]="'pdf-stamps-preset-' + preset"
+        (click)="usePreset(preset)"
+      >
+        {{ presetKeys[preset] | translate }}
+      </button>
+    }
+  </div>
+}
+<label class="sd-option">
+  <input
+    type="checkbox"
+    data-testid="pdf-stamps-mirror"
+    [checked]="mirrored()"
+    (change)="onMirror($event)"
+  />
+  {{ 'PDF_EDITOR_STAMPS_MIRROR' | translate }}
+</label>

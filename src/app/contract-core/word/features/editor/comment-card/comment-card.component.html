@@ -1,0 +1,152 @@
+<ng-template #head let-c="c" let-reply="reply">
+  <header class="wce-who" [class.wce-sm]="reply">
+    <dc-wce-avatar [name]="c.author" [color]="color(c.author)" [size]="reply ? 22 : 28" />
+    <div class="wce-meta">
+      <strong>{{ c.author }}</strong>
+      <small>
+        <time [attr.datetime]="c.date" [title]="exact(c.date)" data-testid="comment-time">{{
+          ago(c.date)
+        }}</time>
+        @if (c.edited) {
+          <span class="wce-edited" data-testid="comment-edited"
+            >· {{ 'WORD_EDITOR_COMMENT_EDITED' | translate }}</span
+          >
+        }
+      </small>
+    </div>
+    @if (canComment()) {
+      <div
+        class="wce-tools"
+        role="group"
+        [attr.aria-label]="'WORD_EDITOR_COMMENT_ACTIONS' | translate"
+        (click)="$event.stopPropagation()"
+      >
+        @if (!reply) {
+          <dc-wce-icon-button
+            size="sm"
+            [icon]="thread().done ? 'reopen' : 'check'"
+            [iconSize]="15"
+            testId="balloon-resolve"
+            [pressed]="thread().done"
+            [label]="(thread().done ? 'WORD_EDITOR_REOPEN' : 'WORD_EDITOR_RESOLVE') | translate"
+            (click)="resolved.emit({ id: thread().id, done: !thread().done })"
+          />
+        }
+        @if (mine(c)) {
+          <dc-wce-icon-button
+            size="sm"
+            icon="pen"
+            [iconSize]="15"
+            [testId]="reply ? 'reply-edit' : 'balloon-edit'"
+            [label]="'WORD_EDITOR_EDIT' | translate"
+            (click)="startEdit(c)"
+          />
+          <dc-wce-icon-button
+            size="sm"
+            icon="trash"
+            [iconSize]="15"
+            tone="danger"
+            [testId]="reply ? 'reply-delete' : 'balloon-delete'"
+            [label]="'WORD_EDITOR_DELETE' | translate"
+            (click)="removed.emit(c.id)"
+          />
+        }
+      </div>
+    }
+  </header>
+  @if (editing() === c.id) {
+    <div
+      class="wce-edit"
+      role="group"
+      [attr.aria-label]="'WORD_EDITOR_EDIT_COMMENT' | translate"
+      (click)="$event.stopPropagation()"
+    >
+      <dc-wce-mention-input
+        [label]="'WORD_EDITOR_EDIT_COMMENT' | translate"
+        [testId]="reply ? 'reply-edit-text' : 'balloon-edit-text'"
+        [value]="editText()"
+        [users]="users()"
+        [maxLength]="maxLength"
+        (valueChange)="editText.set($event)"
+        (submitted)="save()"
+        (escaped)="editing.set(null)"
+      />
+      <div class="wce-row-actions">
+        <dc-wce-button size="sm" (click)="editing.set(null)">{{
+          'WORD_EDITOR_CANCEL' | translate
+        }}</dc-wce-button>
+        <dc-wce-button
+          size="sm"
+          variant="primary"
+          testId="balloon-save"
+          [disabled]="!editText().trim()"
+          (click)="save()"
+          >{{ 'WORD_EDITOR_SAVE' | translate }}</dc-wce-button
+        >
+      </div>
+    </div>
+  } @else {
+    <dc-wce-comment-text
+      class="wce-text"
+      dir="auto"
+      [attr.data-testid]="reply ? 'balloon-reply-item' : 'balloon-text'"
+      [text]="c.text"
+      [names]="names()"
+    />
+  }
+</ng-template>
+
+@if (showQuote() && thread().quote) {
+  <p class="wce-quote" dir="auto">{{ thread().quote }}</p>
+}
+<ng-container [ngTemplateOutlet]="head" [ngTemplateOutletContext]="{ c: thread(), reply: false }" />
+@if (thread().done) {
+  <span class="wce-pill" data-testid="comment-resolved">{{
+    'WORD_EDITOR_CLOSED' | translate
+  }}</span>
+}
+@if (hiddenReplies()) {
+  <dc-wce-button
+    class="wce-more"
+    variant="link"
+    testId="comment-more-replies"
+    (click)="expand($event)"
+    >{{ 'WORD_EDITOR_COMMENT_MORE_REPLIES' | translate: { n: hiddenReplies() } }}</dc-wce-button
+  >
+}
+@for (r of shownReplies(); track r.id) {
+  <div class="wce-reply-item" data-testid="comment-reply">
+    <ng-container [ngTemplateOutlet]="head" [ngTemplateOutletContext]="{ c: r, reply: true }" />
+  </div>
+}
+@if (active() && canComment() && !editing()) {
+  <div
+    class="wce-reply-row"
+    role="group"
+    [attr.aria-label]="'WORD_EDITOR_REPLY' | translate"
+    (click)="$event.stopPropagation()"
+  >
+    <dc-wce-mention-input
+      class="wce-reply-box"
+      [rows]="1"
+      [label]="'WORD_EDITOR_REPLY' | translate"
+      [placeholder]="'WORD_EDITOR_REPLY_PLACEHOLDER' | translate"
+      testId="balloon-reply-text"
+      [value]="replyText()"
+      [users]="users()"
+      [maxLength]="maxLength"
+      [enterSubmits]="true"
+      (valueChange)="replyText.set($event)"
+      (submitted)="reply()"
+    />
+    <dc-wce-icon-button
+      size="sm"
+      icon="reply"
+      [iconSize]="15"
+      testId="balloon-reply"
+      [label]="'WORD_EDITOR_SEND_REPLY' | translate"
+      [disabled]="!replyText().trim()"
+      (click)="reply()"
+    />
+  </div>
+}

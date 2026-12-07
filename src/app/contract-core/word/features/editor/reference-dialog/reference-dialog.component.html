@@ -1,0 +1,143 @@
+<dc-wce-dialog
+  [heading]="
+    (mode() === Mode.Bookmark ? 'WORD_EDITOR_BOOKMARK_TITLE' : 'WORD_EDITOR_CROSSREF_TITLE')
+      | translate
+  "
+  [closeLabel]="'WORD_EDITOR_CLOSE' | translate"
+  testId="reference-dialog"
+  [width]="520"
+  [full]="true"
+  (closed)="closed.emit()"
+>
+  @if (mode() === Mode.Bookmark) {
+    <section class="wce-group">
+      <div class="wce-add">
+        <dc-wce-text-field
+          class="wce-grow"
+          dir="auto"
+          [caption]="'WORD_EDITOR_BOOKMARK_NAME' | translate"
+          [label]="'WORD_EDITOR_BOOKMARK_NAME' | translate"
+          testId="bookmark-name"
+          [value]="name()"
+          [invalid]="!!name() && !nameValid()"
+          [maxLength]="40"
+          [autofocus]="true"
+          (valueChange)="name.set($event)"
+        />
+        <dc-wce-button
+          variant="primary"
+          icon="bookmark"
+          testId="bookmark-add"
+          [disabled]="!nameValid()"
+          (click)="add()"
+        >
+          {{ (nameTaken() ? 'WORD_EDITOR_BOOKMARK_MOVE' : 'WORD_EDITOR_BOOKMARK_ADD') | translate }}
+        </dc-wce-button>
+      </div>
+      <p class="wce-hint" [class.wce-bad]="!!name() && !nameValid()" data-testid="bookmark-rule">
+        {{ 'WORD_EDITOR_BOOKMARK_RULE' | translate }}
+      </p>
+    </section>
+    <section class="wce-group" aria-labelledby="rd-list">
+      <h3 id="rd-list">{{ 'WORD_EDITOR_BOOKMARK_LIST' | translate }}</h3>
+      @if (bookmarks().length) {
+        <ul class="wce-list" data-testid="bookmark-list">
+          @for (b of bookmarks(); track b.name) {
+            <li>
+              <button
+                type="button"
+                class="wce-item"
+                [attr.data-testid]="'bookmark-go-' + b.name"
+                [title]="'WORD_EDITOR_BOOKMARK_GO' | translate"
+                (click)="goTo(b.name)"
+              >
+                <strong dir="auto">{{ b.name }}</strong>
+                @if (b.text) {
+                  <span dir="auto">{{ b.text }}</span>
+                }
+              </button>
+              <dc-wce-icon-button
+                size="sm"
+                icon="trash"
+                [iconSize]="15"
+                tone="danger"
+                [label]="'WORD_EDITOR_BOOKMARK_DELETE' | translate"
+                [testId]="'bookmark-delete-' + b.name"
+                (click)="remove(b.name)"
+              />
+            </li>
+          }
+        </ul>
+      } @else {
+        <dc-wce-empty-state
+          icon="bookmark"
+          testId="bookmark-empty"
+          [heading]="'WORD_EDITOR_BOOKMARK_NONE' | translate"
+          [hint]="'WORD_EDITOR_BOOKMARK_HINT' | translate"
+        />
+      }
+    </section>
+  } @else {
+    <section class="wce-group">
+      <dc-wce-segmented
+        [label]="'WORD_EDITOR_REF_TO' | translate"
+        [options]="sourceOptions"
+        [value]="source()"
+        (changed)="setSource($event)"
+      />
+      @if (targets().length) {
+        <ul
+          class="wce-list wce-pick"
+          role="listbox"
+          [attr.aria-label]="'WORD_EDITOR_REF_TO' | translate"
+          data-testid="ref-targets"
+        >
+          @for (x of targets(); track x.key) {
+            <li role="option" [attr.aria-selected]="picked() === x.key">
+              <button
+                type="button"
+                class="wce-item"
+                [class.wce-picked]="picked() === x.key"
+                [style.--wce-level]="x.level"
+                [attr.data-testid]="'ref-' + x.key"
+                (click)="picked.set(x.key)"
+                (dblclick)="picked.set(x.key); insert()"
+              >
+                <span dir="auto">{{ x.label }}</span>
+              </button>
+            </li>
+          }
+        </ul>
+      } @else {
+        <dc-wce-empty-state
+          [icon]="empty().icon"
+          testId="ref-empty"
+          [heading]="empty().heading | translate"
+          [hint]="empty().hint | translate"
+        />
+      }
+      <dc-wce-segmented
+        [label]="'WORD_EDITOR_REF_SHOW' | translate"
+        [options]="showOptions"
+        [value]="show()"
+        (changed)="show.set($event)"
+      />
+      <p class="wce-hint">{{ 'WORD_EDITOR_REF_UPDATE_HINT' | translate }}</p>
+    </section>
+  }
+
+  <div dialog-footer class="wce-foot">
+    <dc-wce-button testId="reference-cancel" (click)="closed.emit()">{{
+      'WORD_EDITOR_CLOSE' | translate
+    }}</dc-wce-button>
+    @if (mode() === Mode.Crossref) {
+      <dc-wce-button
+        variant="primary"
+        testId="crossref-insert"
+        [disabled]="!picked()"
+        (click)="insert()"
+        >{{ 'WORD_EDITOR_INSERT' | translate }}</dc-wce-button
+      >
+    }
+  </div>
+</dc-wce-dialog>

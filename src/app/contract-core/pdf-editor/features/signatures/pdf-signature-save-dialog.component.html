@@ -1,0 +1,64 @@
+@if (request(); as ask) {
+  <div class="sv-scrim" aria-hidden="true" (click)="answer(Decision.Cancel)"></div>
+  <section
+    class="sv"
+    role="alertdialog"
+    aria-modal="true"
+    aria-labelledby="sv-title"
+    aria-describedby="sv-text"
+    data-testid="pdf-signature-save-dialog"
+    cdkTrapFocus
+    cdkTrapFocusAutoCapture
+    [class.is-rtl]="rtl()"
+    [attr.dir]="rtl() ? 'rtl' : 'ltr'"
+    (keydown.escape)="answer(Decision.Cancel)"
+  >
+    <header class="sv-head">
+      <div class="sv-titles">
+        <h3 id="sv-title" class="sv-title">{{ 'PDF_EDITOR_SIG_SAVE_TITLE' | translate }}</h3>
+        <p id="sv-text" class="sv-text">{{ 'PDF_EDITOR_SIG_SAVE_TEXT' | translate }}</p>
+      </div>
+    </header>
+    <p class="sv-note" role="note" data-testid="pdf-signature-save-note">
+      <mat-icon aria-hidden="true">info_outline</mat-icon>
+      <span>
+        {{
+          (ask.incrementalOffered
+            ? 'PDF_EDITOR_SIG_SAVE_INCREMENTAL_HINT'
+            : 'PDF_EDITOR_SIG_SAVE_NO_INCREMENTAL'
+          ) | translate
+        }}
+      </span>
+    </p>
+    <footer class="sv-foot">
+      <button
+        type="button"
+        class="sv-btn sv-ghost"
+        cdkFocusInitial
+        data-testid="pdf-signature-save-cancel"
+        (click)="answer(Decision.Cancel)"
+      >
+        {{ 'PDF_EDITOR_SIZE_CANCEL' | translate }}
+      </button>
+      <button
+        type="button"
+        class="sv-btn sv-danger"
+        data-testid="pdf-signature-save-full"
+        (click)="answer(Decision.Proceed)"
+      >
+        {{ 'PDF_EDITOR_SIG_SAVE_FULL' | translate }}
+      </button>
+      @if (ask.incrementalOffered) {
+        <button
+          type="button"
+          class="sv-btn sv-primary"
+          data-testid="pdf-signature-save-incremental"
+          (click)="answer(Decision.Incremental)"
+        >
+          <mat-icon aria-hidden="true">verified_user</mat-icon>
+          {{ 'PDF_EDITOR_SIG_SAVE_INCREMENTAL' | translate }}
+        </button>
+      }
+    </footer>
+  </section>
+}

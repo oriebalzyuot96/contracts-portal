@@ -1,0 +1,148 @@
+<dc-pdf-page-frames
+  [frames]="frames()"
+  [selected]="service.selectedId()"
+  [active]="service.active()"
+  (picked)="pick($event)"
+  (changed)="place($event)"
+/>
+
+<section
+  class="ob-bar"
+  role="region"
+  aria-labelledby="pdf-page-images-title"
+  data-testid="pdf-page-images"
+  [attr.aria-busy]="working()"
+>
+  <header class="ob-head">
+    <h2 id="pdf-page-images-title" class="ob-title" tabindex="-1" data-dialog-title>
+      {{ 'PDF_EDITOR_PAGE_IMAGES_TITLE' | translate }}
+    </h2>
+    <button
+      type="button"
+      class="ob-icon"
+      data-testid="pdf-page-images-close"
+      [attr.aria-label]="'PDF_EDITOR_FEATURE_CLOSE' | translate"
+      [attr.title]="'PDF_EDITOR_FEATURE_CLOSE' | translate"
+      (click)="close()"
+    >
+      <mat-icon aria-hidden="true">close</mat-icon>
+    </button>
+  </header>
+
+  @if (service.selected(); as image) {
+    <p class="ob-text" data-testid="pdf-page-image-selected">
+      {{
+        'PDF_EDITOR_PAGE_IMAGE_SELECTED'
+          | translate: { page: image.page + 1, width: image.pixelWidth, height: image.pixelHeight }
+      }}
+    </p>
+    @if (service.cropping()) {
+      <p class="ob-text">{{ 'PDF_EDITOR_PAGE_IMAGE_CROP_HINT' | translate }}</p>
+    } @else {
+      <div
+        class="ob-choices"
+        role="group"
+        [attr.aria-label]="'PDF_EDITOR_PAGE_IMAGE_FIT_LABEL' | translate"
+      >
+        @for (item of fits; track item.fit) {
+          <button
+            type="button"
+            class="ob-choice"
+            [attr.data-testid]="'pdf-page-image-fit-' + item.fit"
+            [attr.aria-pressed]="service.fit() === item.fit"
+            (click)="service.fit.set(item.fit)"
+          >
+            {{ item.key | translate }}
+          </button>
+        }
+      </div>
+    }
+    <div class="ob-actions">
+      @if (!service.cropping()) {
+        <label class="ob-button ob-file" [class.is-disabled]="working() || !service.canEdit()">
+          <mat-icon aria-hidden="true">image</mat-icon>
+          <span>{{ 'PDF_EDITOR_PAGE_IMAGE_REPLACE' | translate }}</span>
+          <input
+            type="file"
+            class="ob-file-input"
+            accept="image/png,image/jpeg,.png,.jpg,.jpeg"
+            data-testid="pdf-page-image-replace"
+            [disabled]="working() || !service.canEdit()"
+            (change)="chooseFile($event)"
+          />
+        </label>
+      }
+      <button
+        type="button"
+        class="ob-button"
+        data-testid="pdf-page-image-crop"
+        [class.ob-primary]="service.cropping()"
+        [disabled]="working() || !image.croppable || !service.canEdit()"
+        (click)="crop()"
+      >
+        <mat-icon aria-hidden="true">crop</mat-icon>
+        {{
+          (service.cropping() ? 'PDF_EDITOR_PAGE_IMAGE_CROP_APPLY' : 'PDF_EDITOR_PAGE_IMAGE_CROP')
+            | translate
+        }}
+      </button>
+      @if (service.moved()) {
+        <button
+          type="button"
+          class="ob-button ob-primary"
+          data-testid="pdf-page-image-move-apply"
+          [disabled]="working()"
+          (click)="applyMove()"
+        >
+          <mat-icon aria-hidden="true">open_with</mat-icon>
+          {{ 'PDF_EDITOR_PAGE_IMAGE_MOVE_APPLY' | translate }}
+        </button>
+      }
+      @if (service.moved() || service.cropping()) {
+        <button
+          type="button"
+          class="ob-button"
+          data-testid="pdf-page-image-cancel"
+          (click)="service.cancel()"
+        >
+          {{ 'PDF_EDITOR_PAGE_IMAGE_CANCEL' | translate }}
+        </button>
+      } @else {
+        <button
+          type="button"
+          class="ob-button ob-danger"
+          data-testid="pdf-page-image-delete"
+          [disabled]="working() || !service.canEdit()"
+          (click)="remove()"
+        >
+          <mat-icon aria-hidden="true">delete</mat-icon>
+          {{ 'PDF_EDITOR_PAGE_IMAGE_DELETE' | translate }}
+        </button>
+      }
+    </div>
+  } @else if (service.unreadable()) {
+    <p class="ob-text" role="status" data-testid="pdf-page-images-unreadable">
+      {{ 'PDF_EDITOR_PAGE_IMAGES_UNREADABLE' | translate }}
+    </p>
+  } @else if (!service.images().length) {
+    <p class="ob-text" role="status" data-testid="pdf-page-images-none">
+      {{ 'PDF_EDITOR_PAGE_IMAGES_NONE' | translate }}
+    </p>
+  } @else {
+    <p class="ob-text" data-testid="pdf-page-images-intro">
+      {{ 'PDF_EDITOR_PAGE_IMAGES_INTRO' | translate }}
+    </p>
+  }
+
+  <p
+    class="ob-status"
+    role="status"
+    aria-live="polite"
+    data-testid="pdf-page-images-status"
+    [class.is-error]="failed()"
+  >
+    @if (messageKey(); as key) {
+      {{ key | translate }}
+    }
+  </p>
+</section>

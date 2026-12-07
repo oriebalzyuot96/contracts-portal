@@ -1,0 +1,10 @@
+:host { display: contents; }
+/* The action sits on the toast's own colours; the button seams give it room and a focus border. */
+.wce-toast-action {
+  --wce-btn-padding: 2px 8px;
+  --wce-btn-radius: 6px;
+  --wce-btn-border: 1px solid transparent;
+  --wce-btn-color: inherit;
+  margin-inline-start: 4px;
+  font-weight: 700;
+}

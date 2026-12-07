@@ -1,0 +1,54 @@
+<div class="wce-banner wce-dictating" data-testid="dictation-banner" (keydown.escape)="helpOpen.set(false)">
+  <span class="wce-rec-dot" aria-hidden="true"></span>
+  <span class="wce-banner-title" role="status">{{ title() | translate }}</span>
+  @if (mic.active()) {
+    <span class="wce-meter" role="meter" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="levelPercent()" [attr.aria-label]="'WORD_EDITOR_DICTATE_LEVEL' | translate"
+      [style.--wce-mic-level]="mic.level()" data-testid="dictation-meter"><span class="wce-meter-bar"></span></span>
+  }
+  <span class="wce-heard" dir="auto" aria-live="polite" data-testid="dictation-heard">{{ dictation.interim() || ('WORD_EDITOR_DICTATE_SPEAK' | translate) }}</span>
+  @if (edits.lastPhrase(); as last) {
+    <span class="wce-last" aria-live="polite" data-testid="dictation-last"><span class="wce-last-label">{{ 'WORD_EDITOR_DICTATE_LAST' | translate }}</span> <bdi>{{ last }}</bdi></span>
+    <dc-wce-button size="sm" icon="undo" testId="dictation-undo-phrase" (mousedown)="keepFocus($event)" (click)="dictation.undoPhrase()">{{ 'WORD_EDITOR_DICTATE_UNDO_PHRASE' | translate }}</dc-wce-button>
+  }
+  @if (voice.chip(); as chip) {
+    <span class="wce-voice-chip" role="status" aria-live="polite" data-testid="voice-chip"><bdi>{{ chipText() }}</bdi></span>
+    @if (chip.ask) {
+      <dc-wce-button size="sm" variant="primary" icon="check" testId="voice-chip-yes" (mousedown)="keepFocus($event)" (click)="voice.confirmReplace()">{{ 'WORD_EDITOR_VOICE_YES' | translate }}</dc-wce-button>
+      <dc-wce-button size="sm" icon="x" testId="voice-chip-no" (mousedown)="keepFocus($event)" (click)="voice.cancelReplace()">{{ 'WORD_EDITOR_VOICE_NO' | translate }}</dc-wce-button>
+    } @else if (chip.undoAt !== undefined) {
+      <dc-wce-button size="sm" icon="undo" testId="voice-chip-undo" (mousedown)="keepFocus($event)" (click)="voice.undoChip()">{{ 'WORD_EDITOR_UNDO' | translate }}</dc-wce-button>
+    }
+  }
+  <span class="wce-banner-gap"></span>
+  <span class="wce-banner-note" [title]="'WORD_EDITOR_DICTATE_PRIVACY' | translate">{{ (dictation.mixed() ? 'WORD_EDITOR_DICTATE_HINT_MIXED' : 'WORD_EDITOR_DICTATE_HINT') | translate }}</span>
+  <dc-wce-switch testId="dictation-punctuation-only" [checked]="dictation.punctuationOnly()" (checkedChange)="dictation.punctuationOnly.set($event)">{{ 'WORD_EDITOR_DICTATE_PUNCTUATION_ONLY' | translate }}</dc-wce-switch>
+  <dc-wce-dropdown class="wce-silence" [label]="'WORD_EDITOR_DICTATE_SILENCE' | translate" testId="dictation-silence" [options]="silenceOptions" [value]="dictation.silenceSeconds()"
+    (changed)="dictation.setSilence($event)" />
+  <dc-wce-button size="sm" icon="help" testId="dictation-help" [label]="'WORD_EDITOR_DICTATE_HELP' | translate" [title]="'WORD_EDITOR_DICTATE_HELP' | translate" [expanded]="helpOpen()"
+    controls="wce-dictation-help" (mousedown)="keepFocus($event)" (click)="helpOpen.set(!helpOpen())" />
+  <dc-wce-button size="sm" icon="spell" testId="dictation-dictionary" [label]="'WORD_EDITOR_VOICE_DICTIONARY' | translate" [title]="'WORD_EDITOR_VOICE_DICTIONARY' | translate"
+    (mousedown)="keepFocus($event)" (click)="openDictionary()" />
+  <dc-wce-button size="sm" testId="dictation-switch" (mousedown)="keepFocus($event)" (click)="switchLang()">
+    {{ (dictation.lang() === 'ar-SA' ? 'WORD_EDITOR_DICTATE_TO_EN' : 'WORD_EDITOR_DICTATE_TO_AR') | translate }}
+  </dc-wce-button>
+  <dc-wce-button size="sm" variant="primary" testId="dictation-stop" (mousedown)="keepFocus($event)" (click)="dictation.stop()">{{ 'WORD_EDITOR_DICTATE_STOP' | translate }}</dc-wce-button>
+</div>
+@if (helpOpen()) {
+  <section id="wce-dictation-help" class="wce-help" data-testid="dictation-help-panel" [attr.aria-label]="'WORD_EDITOR_DICTATE_HELP' | translate" (keydown.escape)="helpOpen.set(false)">
+    <h3 class="wce-help-title">{{ (dictation.lang() === 'ar-SA' ? 'WORD_EDITOR_DICTATE_HELP_AR' : 'WORD_EDITOR_DICTATE_HELP_EN') | translate }}</h3>
+    @for (g of groups(); track g.heading) {
+      <h4 class="wce-help-group">{{ g.heading | translate }}</h4>
+      <dl class="wce-help-list" [attr.dir]="dictation.lang() === 'ar-SA' ? 'rtl' : 'ltr'" [attr.lang]="dictation.lang()">
+        @for (c of g.commands; track c.say) {
+          <div class="wce-help-row" [title]="c.also"><dt>«{{ c.say }}»</dt><dd>{{ c.label | translate }}</dd></div>
+        }
+      </dl>
+    }
+    <h3 class="wce-help-title">{{ 'WORD_EDITOR_DICTATE_HELP_MARKS' | translate }}</h3>
+    <dl class="wce-help-list wce-help-marks" [attr.dir]="dictation.lang() === 'ar-SA' ? 'rtl' : 'ltr'" [attr.lang]="dictation.lang()">
+      @for (m of marks(); track m.say) {
+        <div class="wce-help-row"><dt>«{{ m.say }}»</dt><dd>@if (m.label) { {{ m.label | translate }} } @else { <span class="wce-help-mark">{{ m.mark }}</span> }</dd></div>
+      }
+    </dl>
+  </section>
+}

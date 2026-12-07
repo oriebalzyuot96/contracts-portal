@@ -1,0 +1,237 @@
+.thumbnail-body.pdf-document-pages.pdf-document-pages--virtual > .pdf-document-page {
+  flex: 0 0 188px;
+  height: 188px;
+}
+
+.pdf-rail-spacer {
+  flex: 0 0 auto;
+}
+
+.thumbnail-canvas:not([data-thumb='ready']),
+.thumbnail-canvas-current:not([data-thumb='ready']) {
+  background: var(--surface-muted, var(--surface));
+  background-image: none;
+  animation: none;
+}
+
+.page-count.pdf-document-card__subtitle--loading {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pdf-document-card__spinner {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: pdf-thumb-spin calc(0.8s * var(--motion-scale, 1)) linear infinite;
+}
+
+@keyframes pdf-thumb-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+@keyframes pdf-thumb-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pdf-document-card__spinner {
+    animation: none;
+  }
+}
+
+// Phone drawer page tiles: each page is a button with a clear current state and, in approval, a
+// badge for the required fields still to fill on that page. Sized to stay inside the virtual
+// rail's fixed row height.
+.pdf-document-files-panel--drawer {
+  .pdf-page-tile {
+    appearance: none;
+    color: inherit;
+    font: inherit;
+    padding: 6px 6px 5px;
+    width: 100%;
+    max-width: 120px;
+    min-height: 44px;
+    margin: 0 auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: 0 1px 2px var(--shadow-neutral-0-a12);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    border-radius: 12px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color var(--dur-fast) ease,
+      border-color var(--dur-fast) ease,
+      box-shadow var(--dur-fast) ease;
+
+    &:hover {
+      background-color: var(--surface-hover);
+    }
+
+    &:active {
+      transform: scale(0.97);
+    }
+
+    &:focus-visible {
+      outline: var(--focus-ring-width) solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+  }
+
+  .pdf-page-tile__frame {
+    position: relative;
+    display: block;
+    width: 100%;
+    max-width: 96px;
+    line-height: 0;
+  }
+
+  .pdf-page-tile .thumbnail-canvas,
+  .pdf-page-tile .thumbnail-canvas-current {
+    max-width: none;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    cursor: inherit;
+  }
+
+  // The page being read: a brand ring around the whole card so it is found at a glance.
+  .pdf-page-tile.is-current {
+    border-color: var(--brand);
+    background-color: color-mix(in srgb, var(--brand) 8%, var(--surface));
+    box-shadow:
+      0 0 0 2px var(--brand),
+      0 6px 16px var(--shadow-neutral-0-a12);
+  }
+
+  .pdf-page-tile.is-current .thumbnail-canvas-current {
+    border-color: var(--brand);
+  }
+
+  .pdf-page-tile__number.pdf-document-page__number {
+    margin: 0;
+    min-width: 24px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: var(--fs-12);
+    line-height: 1.2;
+    color: var(--text-secondary);
+    transition:
+      background-color var(--dur-fast) ease,
+      color var(--dur-fast) ease;
+  }
+
+  .pdf-page-tile.is-current .pdf-page-tile__number {
+    background-color: var(--brand);
+    color: var(--on-fill);
+  }
+
+  .pdf-page-status {
+    position: absolute;
+    top: -8px;
+    inset-inline-end: -8px;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 6px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--fs-12);
+    font-weight: 700;
+    line-height: 1;
+    box-shadow:
+      0 0 0 2px var(--surface),
+      0 2px 6px var(--shadow-neutral-0-a12);
+  }
+
+  .pdf-page-status--pending {
+    background-color: var(--page-status-pending-surface);
+    color: var(--page-status-pending-text);
+  }
+
+  .pdf-page-status--done {
+    padding: 0;
+    background-color: var(--page-status-done-surface);
+    color: var(--page-status-done-text);
+  }
+
+  .pdf-page-status__icon {
+    // Width and height keep !important: they out-rank the large-text icon sizing (theme/_a11y.scss),
+    // which would otherwise resize this fixed icon box.
+    font-size: var(--fs-14);
+    width: 1em !important;
+    height: 1em !important;
+    line-height: 1;
+  }
+}
+
+// Accessibility themes and forced colours: the current page and the fields-left badge must stay
+// obvious without colour, so they get a thick outline and a shape (number, check) instead of a tint.
+:host-context(html[data-contrast]) .pdf-document-files-panel--drawer {
+  .pdf-page-tile {
+    border-width: 2px;
+    border-color: var(--border-strong, var(--border));
+    box-shadow: none;
+  }
+
+  .pdf-page-tile.is-current {
+    background-color: var(--surface);
+    border-color: var(--text-primary);
+    box-shadow: 0 0 0 3px var(--text-primary);
+  }
+
+  .pdf-page-tile.is-current .pdf-page-tile__number {
+    background-color: var(--text-primary);
+    color: var(--surface);
+  }
+
+  .pdf-page-status {
+    border: 2px solid var(--border-strong, var(--border));
+  }
+}
+
+@media (forced-colors: active) {
+  .pdf-document-files-panel--drawer {
+    .pdf-page-tile {
+      border: 2px solid CanvasText;
+      box-shadow: none;
+    }
+
+    .pdf-page-tile.is-current {
+      border-color: Highlight;
+      box-shadow: 0 0 0 3px Highlight;
+    }
+
+    .pdf-page-status {
+      border: 2px solid CanvasText;
+      forced-color-adjust: none;
+      background: Canvas;
+      color: CanvasText;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pdf-document-files-panel--drawer .pdf-page-tile {
+    transition: none;
+
+    &:active {
+      transform: none;
+    }
+  }
+}

@@ -1,0 +1,19 @@
+@if (feedback.error()) {
+  <dc-wce-toast
+    tone="error"
+    testId="error"
+    [text]="feedback.error()"
+    [closeLabel]="'WORD_EDITOR_CLOSE' | translate"
+    (closed)="feedback.clearError()"
+  />
+}
+@if (feedback.notice()) {
+  <dc-wce-toast
+    testId="notice"
+    [tone]="feedback.noticeSuccess() ? 'success' : 'info'"
+    [text]="feedback.notice()"
+    [actionLabel]="feedback.action() ? (feedback.action()!.label | translate) : null"
+    (action)="feedback.act()"
+    (hold)="feedback.hold($event)"
+  />
+}

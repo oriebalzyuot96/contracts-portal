@@ -1,0 +1,125 @@
+:host {
+  display: contents;
+}
+.wce-set-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+  gap: 8px;
+}
+.wce-set-card,
+.wce-design-tile {
+  display: grid;
+  gap: 6px;
+  padding: 6px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--wce-hover);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--wce-accent);
+    outline-offset: 1px;
+  }
+  &[aria-checked='true'],
+  &[aria-pressed='true'] {
+    border-color: var(--wce-accent);
+    background: color-mix(in oklab, var(--wce-accent) 10%, transparent);
+  }
+}
+.wce-set-page {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  min-height: 104px;
+  padding: 10px;
+  overflow: hidden;
+  border: 1px solid var(--wce-line);
+  border-radius: 6px;
+  background: var(--wce-paper);
+  color: var(--wce-paper-ink);
+  line-height: 1.25;
+}
+.wce-set-centered .wce-set-title,
+.wce-set-centered .wce-set-heading {
+  text-align: center;
+}
+.wce-set-ruled {
+  border-block-end: 1px solid;
+}
+.wce-set-shaded {
+  padding-inline: 4px;
+}
+.wce-set-name,
+.wce-design-tile-name {
+  font-size: var(--fs-13);
+  font-weight: 600;
+}
+.wce-design-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+}
+.wce-design-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.wce-design-layout {
+  display: grid;
+  gap: 14px;
+}
+@media (min-width: 640px) {
+  .wce-design-layout {
+    grid-template-columns: minmax(0, 1fr) 200px;
+    align-items: start;
+  }
+}
+.wce-design-main {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  min-width: 0;
+}
+.wce-design-spaced {
+  margin-block-start: 12px;
+}
+.wce-design-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 6px;
+}
+.wce-design-patterns {
+  grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+}
+.wce-design-swatch {
+  display: block;
+  height: 40px;
+  border: 1px solid var(--wce-line);
+  border-radius: 6px;
+}
+.wce-design-pattern {
+  height: 36px;
+  image-rendering: pixelated;
+}
+.wce-design-page {
+  justify-self: center;
+  width: min(100%, 180px);
+  aspect-ratio: 210 / 297;
+  border: 1px solid var(--wce-line);
+  border-radius: 4px;
+  background: var(--wce-paper);
+}
+.wce-spacing-preview {
+  padding: 10px 12px;
+  font-size: var(--fs-11);
+
+  p {
+    margin-inline: 0;
+  }
+}

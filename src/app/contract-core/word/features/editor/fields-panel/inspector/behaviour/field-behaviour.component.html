@@ -1,0 +1,64 @@
+<dc-wce-section
+  [heading]="'WORD_EDITOR_BEHAVIOUR' | translate"
+  icon="settings"
+  testId="sec-behaviour"
+  [open]="host.open(host.Section.Behaviour)"
+  (openChange)="host.setOpen(host.Section.Behaviour, $event)"
+>
+  <div class="wce-toggles">
+    @if (host.forceable(f())) {
+      <dc-wce-switch
+        testId="field-force"
+        [checked]="host.forceShown()"
+        [hint]="'WORD_EDITOR_FORCE_APPLY_HINT' | translate"
+        (checkedChange)="host.askForce($event)"
+        >{{ 'WORD_EDITOR_FORCE_APPLY' | translate }}</dc-wce-switch
+      >
+      @if (host.confirmForce() !== null) {
+        <div
+          class="wce-confirm"
+          role="alertdialog"
+          aria-labelledby="force-title"
+          aria-describedby="force-body"
+        >
+          <strong id="force-title">{{
+            (host.confirmForce() ? 'WORD_EDITOR_FORCE_ON_TITLE' : 'WORD_EDITOR_FORCE_OFF_TITLE')
+              | translate
+          }}</strong>
+          <p id="force-body">
+            {{
+              (host.confirmForce() ? 'WORD_EDITOR_FORCE_ON_BODY' : 'WORD_EDITOR_FORCE_OFF_BODY')
+                | translate
+            }}
+          </p>
+          <div class="wce-confirm-actions">
+            <dc-wce-button size="sm" (click)="host.confirmForce.set(null)">{{
+              'WORD_EDITOR_CANCEL' | translate
+            }}</dc-wce-button>
+            <dc-wce-button
+              size="sm"
+              variant="primary"
+              testId="force-confirm"
+              (click)="host.applyForce()"
+              >{{ 'WORD_EDITOR_CONFIRM' | translate }}</dc-wce-button
+            >
+          </div>
+        </div>
+      }
+    }
+    <dc-wce-switch
+      testId="field-locked"
+      [checked]="host.all('locked')"
+      [hint]="'WORD_EDITOR_LOCK_POSITION_HINT' | translate"
+      (checkedChange)="host.set({ locked: $event })"
+      >{{ 'WORD_EDITOR_LOCK_POSITION' | translate }}</dc-wce-switch
+    >
+    <dc-wce-switch
+      testId="field-fixed"
+      [checked]="host.all('fixedSize')"
+      [hint]="'WORD_EDITOR_LOCK_SIZE_HINT' | translate"
+      (checkedChange)="host.set({ fixedSize: $event })"
+      >{{ 'WORD_EDITOR_LOCK_SIZE' | translate }}</dc-wce-switch
+    >
+  </div>
+</dc-wce-section>

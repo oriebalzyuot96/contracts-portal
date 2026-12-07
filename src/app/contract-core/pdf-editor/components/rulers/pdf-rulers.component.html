@@ -1,0 +1,16 @@
+<canvas
+  #top
+  class="ruler ruler-top"
+  aria-hidden="true"
+  data-testid="pdf-ruler-top"
+  [title]="'PDF_EDITOR_GUIDE_FROM_RULER' | translate"
+  (pointerdown)="startGuide('y', $event)"
+></canvas>
+<canvas
+  #side
+  class="ruler ruler-side"
+  aria-hidden="true"
+  data-testid="pdf-ruler-side"
+  [title]="'PDF_EDITOR_GUIDE_FROM_RULER' | translate"
+  (pointerdown)="startGuide('x', $event)"
+></canvas>

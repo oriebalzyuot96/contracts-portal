@@ -1,0 +1,58 @@
+<div
+  class="sp-paper"
+  role="img"
+  dir="ltr"
+  data-testid="pdf-stamps-preview"
+  [style.aspect-ratio]="ratio()"
+  [attr.aria-label]="'PDF_EDITOR_STAMPS_PREVIEW_LABEL' | translate: { n: host.currentPage() + 1 }"
+>
+  @if (pageImage(); as page) {
+    <img class="sp-page" alt="" data-testid="pdf-stamps-preview-page" [src]="page" />
+  }
+  @for (stamp of service.preview(); track $index) {
+    @if (stamp.strip; as strip) {
+      <span
+        class="sp-strip"
+        data-testid="pdf-stamps-preview-strip"
+        [style]="stripStyle(strip, stamp.opacity)"
+      >
+        <img alt="" [src]="stamp.image!.url" [style]="stripImageStyle(strip)" />
+      </span>
+    } @else if (stamp.image; as image) {
+      <img
+        class="sp-stamp"
+        alt=""
+        data-testid="pdf-stamps-preview-image"
+        [src]="image.url"
+        [style]="styleOf(stamp)"
+      />
+    } @else if (stamp.rule) {
+      <span
+        class="sp-stamp sp-rule"
+        data-testid="pdf-stamps-preview-rule"
+        [style]="styleOf(stamp)"
+      ></span>
+    } @else {
+      <span
+        class="sp-stamp"
+        dir="auto"
+        data-testid="pdf-stamps-preview-text"
+        [style]="styleOf(stamp)"
+      >
+        {{ stamp.text }}
+      </span>
+    }
+  }
+</div>
+<p
+  class="sp-note"
+  role="status"
+  data-testid="pdf-stamps-preview-note"
+  [class.sp-note-out]="service.previewOutOfRange()"
+>
+  @if (service.previewOutOfRange()) {
+    {{ 'PDF_EDITOR_STAMPS_PREVIEW_OUT_OF_RANGE' | translate: { n: host.currentPage() + 1 } }}
+  } @else {
+    {{ 'PDF_EDITOR_STAMPS_PREVIEW_NOTE' | translate: { n: host.currentPage() + 1 } }}
+  }
+</p>

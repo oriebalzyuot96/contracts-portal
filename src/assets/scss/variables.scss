@@ -1,0 +1,37 @@
+// Design tokens. Components never hard-code a colour or a font size: they reference a token
+// declared in one of these partials.
+//
+//   theme/palette     the brand and neutral palette, and feature tokens named by role
+//   theme/roles       semantic role tokens (surface, text, border, brand, focus)
+//   theme/tones       generated role tones, one per colour a component needs
+//   theme/typography  --fs-* sizes, scaled by the text size choice
+//   theme/dark        html[data-theme='dark'] values for all of the above
+//   theme/dark-surfaces-generated  the graphite and black backgrounds of the dark theme
+//   theme/dark-graphite  the grey dark theme's hand-set greys, blue actions and orange highlights
+//   theme/icons       per-mode tokens for colours drawn in the SVG icons
+//   theme/a11y        text size, contrast, readable font and link underlines
+//   theme/sheet       the per-contract page look (tints of the page images)
+//   theme/read-aloud  read-aloud marks, the reader view, the reading ruler and contract links
+//   theme/motion      reduced motion
+//   theme/pdf-editor  the PDF editor toolbar, search panel and sheet tokens
+//   theme/editor      the Word contract editor's own tokens, scoped to .wce-root
+//   theme/approval-fill  the approval page's phone fill dock, field sheet and stepper summary
+//   theme/approval-modern  the redesigned approval route (/public/approval)
+//   theme/toast       the system toast card, per theme and contrast mode
+@use 'theme/palette';
+@use 'theme/roles';
+@use 'theme/tones';
+@use 'theme/typography';
+@use 'theme/dark';
+@use 'theme/dark-surfaces-generated';
+@use 'theme/dark-graphite';
+@use 'theme/icons';
+@use 'theme/a11y';
+@use 'theme/sheet';
+@use 'theme/read-aloud';
+@use 'theme/motion';
+@use 'theme/editor';
+@use 'theme/pdf-editor';
+@use 'theme/approval-fill';
+@use 'theme/approval-modern';
+@use 'theme/toast';

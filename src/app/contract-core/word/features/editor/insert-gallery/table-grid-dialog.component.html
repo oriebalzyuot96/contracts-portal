@@ -1,0 +1,16 @@
+<dc-wce-dialog [heading]="'WORD_EDITOR_TABLE_GRID_TITLE' | translate" [closeLabel]="'WORD_EDITOR_CLOSE' | translate" testId="table-grid-dialog" icon="table" [width]="360" (closed)="closed.emit()">
+  <p class="wce-tg-size" data-testid="table-grid-size" aria-live="polite">{{ 'WORD_EDITOR_TABLE_GRID_SIZE' | translate: { cols: size().cols, rows: size().rows } }}</p>
+  <div class="wce-tg" role="group" data-testid="table-grid" [attr.aria-label]="'WORD_EDITOR_TABLE_GRID_TITLE' | translate" [style.--wce-tg-cols]="cols" (keydown)="key($event)">
+    @for (cell of cells; track $index) {
+      <button type="button" class="wce-tg-cell" data-testid="table-grid-cell" [attr.data-row]="cell.row" [attr.data-col]="cell.col"
+        [class.wce-tg-on]="cell.row <= size().rows && cell.col <= size().cols" [attr.tabindex]="cell.row === size().rows && cell.col === size().cols ? 0 : -1"
+        [attr.aria-label]="'WORD_EDITOR_TABLE_GRID_SIZE' | translate: { cols: cell.col, rows: cell.row }"
+        (pointerenter)="hover(cell.row, cell.col)" (focus)="hover(cell.row, cell.col)" (click)="insert(cell.row, cell.col)"></button>
+    }
+  </div>
+  <p class="wce-hint">{{ 'WORD_EDITOR_TABLE_GRID_HINT' | translate }}</p>
+  <div dialog-footer class="wce-foot">
+    <dc-wce-button testId="table-grid-more" (click)="more()">{{ 'WORD_EDITOR_TABLE_INSERT_CUSTOM' | translate }}</dc-wce-button>
+    <dc-wce-button testId="table-grid-cancel" (click)="closed.emit()">{{ 'WORD_EDITOR_CANCEL' | translate }}</dc-wce-button>
+  </div>
+</dc-wce-dialog>

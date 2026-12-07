@@ -1,0 +1,288 @@
+$icon-size: 16px; // All icons are 16px
+$icon-base-path: '/assets/images/table/';
+
+@mixin icon-base {
+  display: block;
+  width: $icon-size;
+  min-height: $icon-size;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+%table-icon-base {
+}
+
+@mixin icon-background($icon-name) {
+  background-image: url('#{$icon-base-path}#{$icon-name}');
+}
+
+.icon-table {
+  @include icon-base;
+  margin: 0 !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+
+.dots-table {
+  @include icon-base;
+  @include icon-background('dots.svg');
+}
+
+.visibility-table {
+  @include icon-base;
+  @include icon-background('visibility.svg');
+}
+
+.document-table {
+  @include icon-base;
+  @include icon-background('contract.svg');
+}
+
+.history-table {
+  @include icon-base;
+  @include icon-background('schedule.svg');
+}
+
+.draw-table {
+  @include icon-base;
+  @include icon-background('draw-small.svg');
+}
+
+.upload-table {
+  @include icon-base;
+  @include icon-background('upload-grey-small.svg');
+}
+
+.contracts-view-table {
+  @include icon-base;
+  @include icon-background('contract-grey.svg');
+}
+
+.revoke-certificate-table {
+  @include icon-base;
+  @include icon-background('scan-delete.svg');
+}
+
+.assignment-table {
+  @include icon-base;
+  @include icon-background('assignment.svg');
+}
+
+.notifications-table {
+  @include icon-base;
+  @include icon-background('bell.svg');
+}
+
+.copy-table {
+  @include icon-base;
+  @include icon-background('content-copy.svg');
+}
+
+.send-table {
+  @include icon-base;
+  @include icon-background('send.svg');
+}
+
+.close-table {
+  @include icon-base;
+  @include icon-background('done-all.svg');
+}
+
+.cancel-table {
+  @include icon-base;
+  @include icon-background('tab-close.svg');
+}
+
+.cancel-circle-table {
+  @include icon-base;
+  background-image: url('/assets/images/icons/cancel-circle.svg');
+}
+
+.forward-to-inbox-table {
+  @include icon-base;
+  @include icon-background('forward-to-inbox.svg');
+}
+
+.prompt-suggestion-table {
+  @include icon-base;
+  @include icon-background('prompt-suggestion.svg');
+}
+
+.schedule-fill-table {
+  @include icon-base;
+  @include icon-background('schedule-light-fill.svg');
+}
+
+.edit-table,
+.light-visibility,
+.edit-square-table,
+.edit-table-light,
+.schedule-table,
+.use-table,
+.deactivate-visibility,
+.activate-visibility,
+.delete-visibility,
+.document-file-table,
+.description-icon {
+  @include icon-base;
+}
+
+.edit-table {
+  @include icon-background('edit-fill.svg');
+}
+
+.light-visibility {
+  @include icon-background('visibility-light.svg');
+}
+
+.edit-square-table {
+  @include icon-background('edit-square.svg');
+}
+
+.edit-table-light {
+  @include icon-background('description1.svg');
+}
+
+.schedule-table {
+  @include icon-background('schedule-light.svg');
+}
+
+.use-table {
+  @include icon-background('left-click.svg');
+}
+
+.deactivate-visibility {
+  @include icon-background('toggle-off.svg');
+}
+
+.activate-visibility {
+  @include icon-background('toggle-on.svg');
+}
+
+.delete-visibility {
+  @include icon-background('delete-fill.svg');
+}
+
+.document-file-table {
+  @include icon-background('receipt.svg');
+}
+
+.description-icon {
+  @include icon-background('description.svg');
+}
+
+.edit {
+  @include icon-base;
+  @include icon-background('edit-fill.svg');
+}
+
+.delete-outline {
+  @include icon-base;
+  @include icon-background('delete.svg');
+}
+
+.remove-red-eye {
+  @include icon-base;
+  @include icon-background('visibility.svg');
+}
+
+.visibility {
+  @include icon-base;
+  @include icon-background('visibility.svg');
+}
+
+.assignment {
+  @include icon-base;
+  @include icon-background('description.svg');
+}
+
+.person {
+  @include icon-base;
+  @include icon-background('person.svg');
+}
+
+.insert-drive-file {
+  @include icon-base;
+  @include icon-background('contract.svg');
+}
+
+.apartment {
+  @include icon-base;
+  @include icon-background('apartment.svg');
+}
+
+.restart-alt {
+  @include icon-base;
+  @include icon-background('refresh.svg');
+}
+
+.check-circle {
+  @include icon-base;
+  @include icon-background('check-circle.svg');
+}
+
+.check-circle-outline {
+  @include icon-base;
+  @include icon-background('check-circle2.svg');
+}
+
+.toggle-on {
+  @include icon-base;
+  @include icon-background('toggle-on.svg');
+}
+
+.toggle-off {
+  @include icon-base;
+  @include icon-background('toggle-off.svg');
+}
+
+.login {
+  @include icon-base;
+  @include icon-background('login.svg');
+}
+
+.logout {
+  @include icon-base;
+  @include icon-background('logout.svg');
+}
+
+.Bookmark {
+  @include icon-base;
+  @include icon-background('bookmark.svg');
+}
+
+.security {
+  @include icon-base;
+  @include icon-background('vpn-key.svg');
+}
+
+.subdirectory-arrow-right {
+  @include icon-base;
+  @include icon-background('arrow-right-primary.svg');
+}
+
+.subdirectory-arrow-left {
+  @include icon-base;
+  @include icon-background('back-primary.svg');
+}
+
+.list-alt {
+  @include icon-base;
+  @include icon-background('receipt.svg');
+}
+
+.description {
+  @include icon-base;
+  @include icon-background('description.svg');
+}
+
+.work {
+  @include icon-base;
+  @include icon-background('work.svg');
+}
+
+.draw {
+  @include icon-base;
+  @include icon-background('draw-small.svg');
+}

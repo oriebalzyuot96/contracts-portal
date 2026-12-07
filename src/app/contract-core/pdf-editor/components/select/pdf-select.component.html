@@ -1,0 +1,62 @@
+<button
+  #trigger
+  type="button"
+  class="pns-trigger"
+  cdkOverlayOrigin
+  #origin="cdkOverlayOrigin"
+  role="combobox"
+  aria-haspopup="listbox"
+  [attr.aria-expanded]="open()"
+  [attr.aria-controls]="open() ? id : null"
+  [attr.aria-activedescendant]="open() ? optionId(active()) : null"
+  [attr.aria-label]="label()"
+  [attr.data-testid]="testId()"
+  [disabled]="disabled()"
+  (mousedown)="press($event)"
+  (click)="toggle()"
+  (keydown)="onKey($event)"
+>
+  @if (!caretOnly()) {
+    <span class="pns-value" [style.font-family]="currentFont()">{{ current() }}</span>
+  }
+  <mat-icon class="pns-chevron" aria-hidden="true">expand_more</mat-icon>
+</button>
+<ng-template
+  cdkConnectedOverlay
+  [cdkConnectedOverlayOrigin]="origin"
+  [cdkConnectedOverlayOpen]="open()"
+  [cdkConnectedOverlayPositions]="positions()"
+  [cdkConnectedOverlayMinWidth]="caretOnly() ? 96 : width()"
+  [cdkConnectedOverlayPush]="true"
+  (overlayOutsideClick)="outside($event)"
+  (detach)="open.set(false)"
+>
+  <ul
+    class="pns-list dc-plain-list"
+    role="listbox"
+    [id]="id"
+    [attr.dir]="dir()"
+    [attr.aria-label]="label()"
+    [attr.data-testid]="testId() ? testId() + '-list' : null"
+  >
+    @for (o of options(); track o.value; let i = $index) {
+      <li
+        role="option"
+        class="pns-option"
+        [id]="optionId(i)"
+        [attr.aria-selected]="o.value === value()"
+        [class.pns-active]="i === active()"
+        [class.pns-selected]="o.value === value()"
+        [style.font-family]="o.font ?? null"
+        (mousedown)="$event.preventDefault()"
+        (mouseenter)="active.set(i)"
+        (click)="choose(o.value)"
+      >
+        <mat-icon class="pns-check" aria-hidden="true">{{
+          o.value === value() ? 'check' : ''
+        }}</mat-icon>
+        <span>{{ o.label }}</span>
+      </li>
+    }
+  </ul>
+</ng-template>

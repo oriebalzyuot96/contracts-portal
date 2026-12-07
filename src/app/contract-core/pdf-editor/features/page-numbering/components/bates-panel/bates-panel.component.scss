@@ -1,0 +1,60 @@
+@use '../../../editor-port/feature-panel' as panel;
+
+:host {
+  --dialog-icon: 'pin';
+}
+
+.bp-scrim {
+  @include panel.scrim;
+}
+
+.bp-dialog {
+  @include panel.dialog(860px);
+}
+
+.bp-head {
+  @include panel.head;
+}
+
+.bp-title {
+  @include panel.title;
+}
+
+.bp-close {
+  @include panel.icon-button;
+}
+
+.bp-tabs {
+  @include panel.tabs;
+}
+
+.bp-tab {
+  @include panel.tab;
+}
+
+.bp-panel {
+  display: grid;
+  min-width: 0;
+}
+
+.bp-notice {
+  @include panel.notice;
+  @include panel.tone-success;
+}
+
+.bp-error {
+  @include panel.tone-danger;
+}
+
+.bp-status {
+  @include panel.body-text;
+  font-size: var(--fs-13);
+}
+
+.bp-footer {
+  @include panel.footer;
+}
+
+.bp-button {
+  @include panel.button;
+}

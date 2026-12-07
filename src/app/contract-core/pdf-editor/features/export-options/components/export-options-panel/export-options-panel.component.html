@@ -1,0 +1,144 @@
+<div class="fx-scrim" data-testid="pdf-export-scrim" (click)="close()"></div>
+<section
+  class="fx-dialog"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="pdf-export-title"
+  data-testid="pdf-export-panel"
+  (keydown)="onKeydown($event)"
+>
+  <header class="fx-head">
+    <h2 id="pdf-export-title" class="fx-title" tabindex="-1" data-dialog-title>
+      {{ 'PDF_EDITOR_EXPORT_TITLE' | translate }}
+    </h2>
+    <button
+      type="button"
+      class="fx-close"
+      data-testid="pdf-export-close"
+      [attr.aria-label]="'PDF_EDITOR_FEATURE_CLOSE' | translate"
+      (click)="close()"
+    >
+      <mat-icon aria-hidden="true">close</mat-icon>
+    </button>
+  </header>
+
+  <p class="fx-text">{{ 'PDF_EDITOR_EXPORT_INTRO' | translate }}</p>
+
+  @if (service.blocked(); as reason) {
+    <p class="fx-notice fx-notice-warning" role="status" data-testid="pdf-export-blocked">
+      {{ blockedKeys[reason] | translate }}
+    </p>
+  }
+
+  <fieldset class="fx-options" [disabled]="!!service.blocked()">
+    <legend class="fx-legend">{{ 'PDF_EDITOR_EXPORT_CHOOSE' | translate }}</legend>
+    @for (option of service.supported; track option) {
+      <div class="fx-option" [class.is-on]="service.selected().has(option)">
+        <span class="fx-option-icon" aria-hidden="true">
+          <mat-icon>{{ icons[option] }}</mat-icon>
+        </span>
+        <div class="fx-option-copy">
+          <label class="fx-option-label" [for]="'pdf-export-' + option">
+            {{ labels[option] | translate }}
+          </label>
+          <p class="fx-hint" [id]="'pdf-export-hint-' + option">{{ hints[option] | translate }}</p>
+        </div>
+        <input
+          type="checkbox"
+          class="fx-check"
+          [id]="'pdf-export-' + option"
+          [checked]="service.selected().has(option)"
+          [attr.aria-describedby]="'pdf-export-hint-' + option"
+          [attr.data-testid]="'pdf-export-option-' + option"
+          (change)="onToggle(option, $event)"
+        />
+
+        @if (option === Option.Accessible && service.accessibleOn()) {
+          <div class="fx-fields">
+            <div class="fx-field">
+              <label class="fx-label" for="pdf-export-language">
+                {{ 'PDF_EDITOR_EXPORT_LANGUAGE' | translate }}
+              </label>
+              <dc-pdf-feature-select
+                inputId="pdf-export-language"
+                data-testid="pdf-export-language"
+                [disabled]="!!service.blocked()"
+                [options]="languageOptions"
+                [value]="service.language()"
+                (picked)="onLanguage($event)"
+              />
+            </div>
+            <div class="fx-field">
+              <label class="fx-label" for="pdf-export-doc-title">
+                {{ 'PDF_EDITOR_EXPORT_DOC_TITLE' | translate }}
+              </label>
+              <input
+                id="pdf-export-doc-title"
+                class="fx-input"
+                type="text"
+                dir="auto"
+                required
+                data-testid="pdf-export-doc-title"
+                [value]="service.title()"
+                [attr.aria-invalid]="service.titleMissing()"
+                [attr.aria-describedby]="service.titleMissing() ? 'pdf-export-title-error' : null"
+                (input)="onTitle($event)"
+              />
+              @if (service.titleMissing()) {
+                <p
+                  id="pdf-export-title-error"
+                  class="fx-error"
+                  role="alert"
+                  data-testid="pdf-export-title-error"
+                >
+                  {{ 'PDF_EDITOR_EXPORT_TITLE_REQUIRED' | translate }}
+                </p>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </fieldset>
+
+  <p
+    class="fx-result"
+    role="status"
+    aria-live="polite"
+    data-testid="pdf-export-result"
+    [class.fx-result-failed]="service.status() === Status.Failed"
+    [class.fx-result-done]="service.status() !== Status.Failed && !!service.result()"
+  >
+    @if (service.status() === Status.Working) {
+      {{ 'PDF_EDITOR_EXPORT_WORKING' | translate }}
+    } @else if (service.status() === Status.Failed) {
+      {{ 'PDF_EDITOR_EXPORT_FAILED' | translate }}
+    } @else if (service.result(); as result) {
+      @if (saved() > 0) {
+        {{
+          'PDF_EDITOR_EXPORT_RESULT'
+            | translate
+              : { before: sizeText(result.before), after: sizeText(result.after), percent: saved() }
+        }}
+      } @else {
+        {{ 'PDF_EDITOR_EXPORT_RESULT_SAME' | translate: { after: sizeText(result.after) } }}
+      }
+    }
+  </p>
+
+  <footer class="fx-footer">
+    <button type="button" class="fx-btn" data-testid="pdf-export-cancel" (click)="close()">
+      {{ 'PDF_EDITOR_FEATURE_CANCEL' | translate }}
+    </button>
+    <button
+      type="button"
+      class="fx-btn fx-btn-primary"
+      data-testid="pdf-export-download"
+      [disabled]="!service.canExport()"
+      (click)="download()"
+    >
+      <mat-icon aria-hidden="true">file_download</mat-icon>
+      {{ 'PDF_EDITOR_EXPORT_DOWNLOAD' | translate }}
+    </button>
+  </footer>
+</section>

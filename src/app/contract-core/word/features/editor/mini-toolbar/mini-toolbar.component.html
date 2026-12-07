@@ -1,0 +1,207 @@
+@if (at()) {
+  <div
+    #bar
+    class="wce-mini"
+    role="toolbar"
+    data-testid="mini-toolbar"
+    [attr.aria-label]="'WORD_EDITOR_MINI_TOOLBAR' | translate"
+    [style.opacity]="fade()"
+    (mousedown)="keepFocus($event)"
+  >
+    <div class="wce-mini-row">
+      <dc-wce-dropdown
+        class="wce-mini-font"
+        [label]="'WORD_EDITOR_FONT' | translate"
+        testId="mini-font"
+        [options]="session.fontOptions()"
+        [value]="caret.font()"
+        [placeholder]="caret.font()"
+        (changed)="commands.setFont($event)"
+      />
+      <dc-wce-dropdown
+        class="wce-mini-size"
+        [label]="'WORD_EDITOR_SIZE' | translate"
+        testId="mini-size"
+        [options]="sizeOptions"
+        [value]="caret.size()"
+        [placeholder]="'' + caret.size()"
+        (changed)="commands.setSize($event)"
+      />
+      <dc-wce-icon-button
+        icon="fontGrow"
+        [label]="'WORD_EDITOR_FONT_GROW' | translate"
+        testId="mini-font-grow"
+        (click)="commands.growFont(true)"
+      />
+      <dc-wce-icon-button
+        icon="fontShrink"
+        [label]="'WORD_EDITOR_FONT_SHRINK' | translate"
+        testId="mini-font-shrink"
+        (click)="commands.growFont(false)"
+      />
+      <span class="wce-mini-sep"></span>
+      <dc-wce-icon-button
+        icon="listBullet"
+        [label]="'WORD_EDITOR_BULLETS' | translate"
+        testId="mini-bullets"
+        [pressed]="caret.bullet()"
+        (click)="commands.list(ListKind.Bullet)"
+      />
+      <dc-wce-dropdown
+        class="wce-split"
+        [caretOnly]="true"
+        [label]="'WORD_EDITOR_BULLETS_MENU' | translate"
+        testId="mini-bullets-menu"
+        [options]="bulletOptions()"
+        value=""
+        (changed)="lists.pick(Gallery.Bullet, $event)"
+      />
+      <dc-wce-icon-button
+        icon="listNumber"
+        [label]="'WORD_EDITOR_NUMBERS' | translate"
+        testId="mini-numbers"
+        [pressed]="caret.number()"
+        (click)="commands.list(ListKind.Number)"
+      />
+      <dc-wce-dropdown
+        class="wce-split"
+        [caretOnly]="true"
+        [label]="'WORD_EDITOR_NUMBERS_MENU' | translate"
+        testId="mini-numbers-menu"
+        [options]="numberOptions()"
+        value=""
+        (changed)="lists.pick(Gallery.Number, $event)"
+      />
+      @if (inTable()) {
+        <span class="wce-mini-sep"></span>
+        <dc-wce-dropdown
+          icon="tableInsert"
+          [label]="'WORD_EDITOR_INSERT' | translate"
+          testId="mini-table-insert"
+          [options]="insertOptions()"
+          value=""
+          (changed)="commands.tableAction($event)"
+        />
+        <dc-wce-dropdown
+          icon="tableRemove"
+          [label]="'WORD_EDITOR_DELETE' | translate"
+          testId="mini-table-delete"
+          [options]="deleteOptions()"
+          value=""
+          (changed)="commands.tableAction($event)"
+        />
+      }
+    </div>
+    <div class="wce-mini-row">
+      <dc-wce-icon-button
+        icon="bold"
+        [label]="'WORD_EDITOR_BOLD' | translate"
+        testId="mini-bold"
+        [pressed]="caret.bold()"
+        (click)="commands.bold()"
+      />
+      <dc-wce-icon-button
+        icon="italic"
+        [label]="'WORD_EDITOR_ITALIC' | translate"
+        testId="mini-italic"
+        [pressed]="caret.italic()"
+        (click)="commands.italic()"
+      />
+      <dc-wce-icon-button
+        icon="underline"
+        [label]="'WORD_EDITOR_UNDERLINE' | translate"
+        testId="mini-underline"
+        [pressed]="caret.underline()"
+        (click)="commands.underline()"
+      />
+      <dc-wce-dropdown
+        icon="alignStart"
+        [label]="'WORD_EDITOR_ALIGNMENT' | translate"
+        testId="mini-align"
+        [options]="alignOptions()"
+        [value]="caret.align()"
+        (changed)="commands.setAlign($event)"
+      />
+      <dc-wce-icon-button
+        icon="highlight"
+        [label]="'WORD_EDITOR_HIGHLIGHT' | translate"
+        testId="mini-highlight"
+        [pressed]="!!caret.highlight()"
+        (click)="toggleHighlight()"
+      />
+      <dc-wce-dropdown
+        class="wce-split"
+        [caretOnly]="true"
+        [label]="'WORD_EDITOR_HIGHLIGHT_MENU' | translate"
+        testId="mini-highlight-menu"
+        [options]="highlightOptions"
+        [value]="caret.highlight() ?? ''"
+        (changed)="pickHighlight($event)"
+      />
+      <dc-wce-color-button
+        icon="color"
+        empty="automatic"
+        [label]="'WORD_EDITOR_FONT_COLOR' | translate"
+        testId="mini-color"
+        [value]="caret.color()"
+        (changed)="commands.setColor($event)"
+      />
+      @if (inTable()) {
+        <dc-wce-color-button
+          icon="shading"
+          empty="none"
+          [label]="'WORD_EDITOR_CELL_SHADING' | translate"
+          testId="mini-shading"
+          value=""
+          (changed)="shade($event)"
+        />
+        <dc-wce-dropdown
+          icon="bordersAll"
+          [label]="'WORD_EDITOR_TABLE_BORDERS_HEADING' | translate"
+          testId="mini-borders"
+          [options]="borderOptions()"
+          value=""
+          (changed)="commands.tableAction($event)"
+        />
+        @if (cells()) {
+          <dc-wce-icon-button
+            icon="mergeCells"
+            [label]="'WORD_EDITOR_TABLE_MERGE' | translate"
+            testId="mini-merge"
+            (click)="commands.tableAction(TableAction.Merge)"
+          />
+        }
+      }
+      <span class="wce-mini-sep"></span>
+      <dc-wce-icon-button
+        icon="brush"
+        [label]="'WORD_EDITOR_PAINTER' | translate"
+        testId="mini-painter"
+        [pressed]="!!session.painter()"
+        (click)="session.togglePainter(false)"
+        (dblclick)="session.togglePainter(true)"
+      />
+      <dc-wce-dropdown
+        icon="pointer"
+        [label]="'WORD_EDITOR_SELECT_MENU' | translate"
+        testId="mini-select"
+        [options]="selectOptions()"
+        value=""
+        (changed)="selectSimilar($event)"
+      />
+      @if (session.canComment()) {
+        <dc-wce-icon-button
+          icon="commentPlus"
+          [label]="'WORD_EDITOR_COMMENT_ADD' | translate"
+          testId="mini-comment"
+          (click)="hide(); commentRequested.emit()"
+        />
+      }
+      @if (selectedCount()) {
+        <span class="wce-mini-count" role="status" data-testid="mini-selected-count">{{
+          'WORD_EDITOR_SELECTED_PARTS' | translate: { n: selectedCount() }
+        }}</span>
+      }
+    </div>
+  </div>
+}

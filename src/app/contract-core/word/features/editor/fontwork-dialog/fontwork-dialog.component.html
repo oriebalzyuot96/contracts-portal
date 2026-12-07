@@ -1,0 +1,47 @@
+<dc-wce-dialog [heading]="(editing() ? 'WORD_EDITOR_FONTWORK_EDIT_TITLE' : 'WORD_EDITOR_FONTWORK_TITLE') | translate" [closeLabel]="'WORD_EDITOR_CLOSE' | translate"
+  testId="fontwork-dialog" icon="fontwork" [width]="640" (closed)="closed.emit()">
+  <div class="wce-fw">
+    <figure class="wce-fw-preview" data-testid="fontwork-preview">
+      <img [src]="preview()" [alt]="text()" />
+    </figure>
+
+    <dc-wce-textarea [label]="'WORD_EDITOR_FONTWORK_TEXT' | translate" testId="fontwork-text" [rows]="2" [maxLength]="400" [value]="text()"
+      (valueChange)="text.set($event)" />
+
+    <section aria-labelledby="fw-gallery-head">
+      <h3 id="fw-gallery-head">{{ 'WORD_EDITOR_FONTWORK_GALLERY' | translate }}</h3>
+      <div class="wce-fw-gallery" role="listbox" [attr.aria-labelledby]="'fw-gallery-head'">
+        @for (tile of tiles(); track $index) {
+          <button type="button" class="wce-fw-tile" role="option" [attr.aria-selected]="tile.selected" [class.wce-fw-on]="tile.selected"
+            [attr.aria-label]="tile.label" [attr.data-testid]="'fontwork-style-' + $index" (click)="pick(tile.style)">
+            <img [src]="tile.src" alt="" />
+          </button>
+        }
+      </div>
+    </section>
+
+    <section class="wce-fw-props" aria-labelledby="fw-look-head">
+      <h3 id="fw-look-head">{{ 'WORD_EDITOR_FONTWORK_LOOK' | translate }}</h3>
+      <div class="wce-grid2">
+        <dc-wce-dropdown [label]="'WORD_EDITOR_FONTWORK_SHAPE' | translate" testId="fontwork-warp" [options]="warps" [value]="look().warp" (changed)="set({ warp: $event })" />
+        <dc-wce-dropdown [label]="'WORD_EDITOR_FONTWORK_FONT' | translate" testId="fontwork-font" [options]="fonts" [value]="look().font" (changed)="set({ font: $event })" />
+      </div>
+      <div class="wce-fw-colors">
+        <dc-wce-color-field [label]="'WORD_EDITOR_FONTWORK_FILL' | translate" testId="fontwork-fill" [value]="css(look().fill)" (changed)="setColor('fill', $event)" />
+        <dc-wce-color-field [label]="'WORD_EDITOR_FONTWORK_FILL2' | translate" testId="fontwork-fill2" empty="none" [value]="css(look().fill2)" (changed)="setColor('fill2', $event)" />
+        <dc-wce-color-field [label]="'WORD_EDITOR_FONTWORK_OUTLINE' | translate" testId="fontwork-outline" empty="none" [value]="css(look().outline)" (changed)="setColor('outline', $event)" />
+      </div>
+      <div class="wce-fw-switches">
+        <dc-wce-switch testId="fontwork-shadow" [checked]="look().shadow" (checkedChange)="set({ shadow: $event })">{{ 'WORD_EDITOR_FONTWORK_SHADOW' | translate }}</dc-wce-switch>
+        <dc-wce-switch testId="fontwork-bold" [checked]="look().bold" (checkedChange)="set({ bold: $event })">{{ 'WORD_EDITOR_FONTWORK_BOLD' | translate }}</dc-wce-switch>
+        <dc-wce-switch testId="fontwork-italic" [checked]="look().italic" (checkedChange)="set({ italic: $event })">{{ 'WORD_EDITOR_FONTWORK_ITALIC' | translate }}</dc-wce-switch>
+      </div>
+    </section>
+  </div>
+
+  <div dialog-footer class="wce-foot">
+    <dc-wce-button testId="fontwork-cancel" (click)="closed.emit()">{{ 'WORD_EDITOR_CANCEL' | translate }}</dc-wce-button>
+    <dc-wce-button variant="primary" icon="fontwork" testId="fontwork-apply" [disabled]="!text().trim()" (click)="apply()">{{
+      (editing() ? 'WORD_EDITOR_APPLY' : 'WORD_EDITOR_INSERT') | translate }}</dc-wce-button>
+  </div>
+</dc-wce-dialog>

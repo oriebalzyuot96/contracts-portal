@@ -1,0 +1,37 @@
+:host { display: contents; }
+.wce-ctl-options { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; max-height: 320px; overflow: auto; }
+.wce-ctl-options li { display: block; list-style: none; }
+.wce-ctl-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 14px;
+  border: 1px solid var(--wce-line);
+  border-radius: 12px;
+  background: var(--wce-surface);
+  color: var(--wce-ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    border-color var(--wce-dur-fast) var(--wce-ease),
+    background-color var(--wce-dur-fast) var(--wce-ease);
+}
+.wce-ctl-option::before {
+  content: '';
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid var(--wce-line-strong);
+  border-radius: 50%;
+}
+.wce-ctl-option:hover, .wce-ctl-option:focus-visible { border-color: var(--wce-accent); outline: none; }
+.wce-ctl-option.wce-current {
+  border-color: var(--wce-accent);
+  background: var(--wce-accent-soft);
+  font-weight: 600;
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--wce-accent) 14%, transparent);
+}
+.wce-ctl-option.wce-current::before { border: 5px solid var(--wce-accent); }

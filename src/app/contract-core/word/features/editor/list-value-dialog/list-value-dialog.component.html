@@ -1,0 +1,8 @@
+<dc-wce-dialog [heading]="'WORD_EDITOR_LIST_SET_VALUE_TITLE' | translate" [closeLabel]="'WORD_EDITOR_CLOSE' | translate" testId="list-value-dialog" [width]="360" (closed)="closed.emit()">
+  <dc-wce-text-field type="number" dir="ltr" inputMode="numeric" [min]="0" [caption]="'WORD_EDITOR_LIST_VALUE' | translate" [label]="'WORD_EDITOR_LIST_VALUE' | translate" testId="list-value"
+    [value]="value()" (valueChange)="read($event)" (entered)="apply()" />
+  <div dialog-footer class="wce-foot">
+    <dc-wce-button testId="list-value-cancel" (click)="closed.emit()">{{ 'WORD_EDITOR_CANCEL' | translate }}</dc-wce-button>
+    <dc-wce-button variant="primary" testId="list-value-apply" (click)="apply()">{{ 'WORD_EDITOR_APPLY' | translate }}</dc-wce-button>
+  </div>
+</dc-wce-dialog>

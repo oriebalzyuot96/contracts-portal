@@ -1,0 +1,5 @@
+/* Panel chrome lives in the global panels sheet. */
+:host { display: contents; }
+
+.wce-version-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+li.wce-hint { list-style: none; }

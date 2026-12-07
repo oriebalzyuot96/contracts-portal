@@ -1,0 +1,55 @@
+<dc-wce-dialog
+  [heading]="'WORD_EDITOR_CITATION_TITLE' | translate"
+  [closeLabel]="'WORD_EDITOR_CLOSE' | translate"
+  testId="citation-dialog"
+  [width]="480"
+  [full]="true"
+  (closed)="closed.emit()"
+>
+  <section class="wce-group">
+    <dc-wce-segmented
+      [label]="'WORD_EDITOR_CITATION_STYLE' | translate"
+      [options]="styleOptions"
+      [value]="style()"
+      (changed)="style.set($event)"
+    />
+    <ul
+      class="wce-formats"
+      role="listbox"
+      [attr.aria-label]="'WORD_EDITOR_SOURCES' | translate"
+      data-testid="citation-sources"
+    >
+      @for (s of sources; track s.tag) {
+        <li role="presentation">
+          <button
+            type="button"
+            class="wce-format"
+            role="option"
+            dir="auto"
+            [attr.data-testid]="'citation-source-' + $index"
+            [attr.aria-selected]="s.tag === tag()"
+            (click)="tag.set(s.tag)"
+            (dblclick)="tag.set(s.tag); apply()"
+          >
+            {{ s.title || s.tag }} — {{ preview(s) }}
+          </button>
+        </li>
+      }
+    </ul>
+    <dc-wce-button size="sm" icon="settings" testId="citation-manage" (click)="manage()">{{
+      'WORD_EDITOR_SOURCES_MANAGE' | translate
+    }}</dc-wce-button>
+  </section>
+  <div dialog-footer class="wce-foot">
+    <dc-wce-button testId="citation-cancel" (click)="closed.emit()">{{
+      'WORD_EDITOR_CANCEL' | translate
+    }}</dc-wce-button>
+    <dc-wce-button
+      variant="primary"
+      testId="citation-apply"
+      [disabled]="!tag()"
+      (click)="apply()"
+      >{{ 'WORD_EDITOR_INSERT' | translate }}</dc-wce-button
+    >
+  </div>
+</dc-wce-dialog>

@@ -1,0 +1,144 @@
+@use '../../page-cleanup-panel' as pc;
+
+:host {
+  --dialog-icon: 'crop';
+}
+
+@include pc.shell(800px);
+
+.pc-unit {
+  display: grid;
+  grid-template-columns: auto minmax(0, 200px);
+  align-items: center;
+  gap: 12px;
+}
+
+// The four margins sit round a page, each on its own side. The page's sides are physical, so the
+// box keeps its left-to-right layout in Arabic too.
+.pc-margins {
+  display: grid;
+  grid-template-areas:
+    '. top .'
+    'left page right'
+    '. bottom .';
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  align-items: center;
+  padding: 12px;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.pc-side {
+  gap: 4px;
+
+  .pc-label {
+    font-size: var(--fs-12);
+    color: var(--text-secondary);
+    text-align: center;
+  }
+
+  .pc-input {
+    text-align: center;
+  }
+}
+
+.pc-side[data-side='top'] {
+  grid-area: top;
+}
+
+.pc-side[data-side='right'] {
+  grid-area: right;
+}
+
+.pc-side[data-side='bottom'] {
+  grid-area: bottom;
+}
+
+.pc-side[data-side='left'] {
+  grid-area: left;
+}
+
+.pc-margins-page {
+  display: grid;
+  grid-area: page;
+  place-items: center;
+  justify-self: center;
+  inline-size: 56px;
+  aspect-ratio: 210 / 297;
+  color: var(--brand-text);
+  background: var(--pdf-paper);
+  border: 2px dashed color-mix(in oklab, var(--brand) 55%, var(--border));
+  border-radius: 6px;
+
+  mat-icon {
+    width: 22px;
+    height: 22px;
+    font-size: var(--fs-22);
+  }
+}
+
+.pc-auto {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  padding-block-start: 12px;
+  border-block-start: 1px dashed var(--border);
+}
+
+.pc-check-on {
+  background: var(--surface-amber-95);
+  border-color: var(--border-amber-83);
+}
+
+.pc-page {
+  position: relative;
+  width: 100%;
+  max-width: 320px;
+  max-height: 52vh;
+  margin-inline: auto;
+  overflow: hidden;
+  border-radius: 4px;
+  box-shadow:
+    0 12px 28px var(--shadow-neutral-0-a10),
+    0 0 0 1px var(--border);
+}
+
+.pc-thumb {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+.pc-shade {
+  position: absolute;
+  background: var(--scrim);
+  pointer-events: none;
+}
+
+.pc-shade-top {
+  inset-block-start: 0;
+  inset-inline: 0;
+}
+
+.pc-shade-bottom {
+  inset-block-end: 0;
+  inset-inline: 0;
+}
+
+.pc-shade-left {
+  inset-inline-start: 0;
+}
+
+.pc-shade-right {
+  inset-inline-end: 0;
+}
+
+.pc-frame {
+  position: absolute;
+  pointer-events: none;
+  border: 2px dashed var(--brand);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--on-fill) 60%, transparent);
+}

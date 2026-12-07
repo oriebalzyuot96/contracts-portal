@@ -1,0 +1,54 @@
+<dc-wce-dialog
+  [heading]="'WORD_EDITOR_MARK_CITATION_TITLE' | translate"
+  [closeLabel]="'WORD_EDITOR_CLOSE' | translate"
+  testId="mark-citation-dialog"
+  [width]="460"
+  [full]="true"
+  (closed)="closed.emit()"
+>
+  <section class="wce-group">
+    <dc-wce-text-field
+      dir="auto"
+      [caption]="'WORD_EDITOR_AUTHORITY_LONG' | translate"
+      [label]="'WORD_EDITOR_AUTHORITY_LONG' | translate"
+      testId="mark-citation-long"
+      [maxLength]="max"
+      [value]="long()"
+      [autofocus]="true"
+      (valueChange)="long.set($event)"
+      (entered)="mark(false)"
+    />
+    <dc-wce-text-field
+      dir="auto"
+      [caption]="'WORD_EDITOR_AUTHORITY_SHORT' | translate"
+      [label]="'WORD_EDITOR_AUTHORITY_SHORT' | translate"
+      testId="mark-citation-short"
+      [maxLength]="max"
+      [value]="short()"
+      (valueChange)="short.set($event)"
+    />
+    <dc-wce-dropdown
+      [label]="'WORD_EDITOR_AUTHORITY_CATEGORY' | translate"
+      testId="mark-citation-category"
+      [options]="categories"
+      [value]="category()"
+      (changed)="category.set($event)"
+    />
+    <p class="wce-hint">{{ 'WORD_EDITOR_MARK_CITATION_HINT' | translate }}</p>
+  </section>
+  <div dialog-footer class="wce-foot">
+    <dc-wce-button testId="mark-citation-cancel" (click)="closed.emit()">{{
+      'WORD_EDITOR_CLOSE' | translate
+    }}</dc-wce-button>
+    <dc-wce-button testId="mark-citation-all" [disabled]="!long().trim()" (click)="mark(true)">{{
+      'WORD_EDITOR_INDEX_MARK_ALL' | translate
+    }}</dc-wce-button>
+    <dc-wce-button
+      variant="primary"
+      testId="mark-citation-apply"
+      [disabled]="!long().trim()"
+      (click)="mark(false)"
+      >{{ 'WORD_EDITOR_INDEX_MARK' | translate }}</dc-wce-button
+    >
+  </div>
+</dc-wce-dialog>

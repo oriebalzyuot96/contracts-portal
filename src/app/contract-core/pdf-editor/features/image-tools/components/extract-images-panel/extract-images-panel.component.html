@@ -1,0 +1,219 @@
+<div class="it-scrim" (click)="close()"></div>
+<section
+  class="it-dialog"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="pdf-extimg-title"
+  aria-describedby="pdf-extimg-intro"
+  data-testid="pdf-extimg-panel"
+  [attr.aria-busy]="service.busy()"
+  (keydown)="onKeydown($event)"
+>
+  <header class="it-head">
+    <h2 id="pdf-extimg-title" class="it-title" tabindex="-1" data-dialog-title>
+      {{ 'PDF_EDITOR_EXTRACT_IMG_TITLE' | translate }}
+    </h2>
+    <button
+      type="button"
+      class="it-close"
+      data-testid="pdf-extimg-close"
+      [attr.aria-label]="'PDF_EDITOR_FEATURE_CLOSE' | translate"
+      (click)="close()"
+    >
+      <mat-icon aria-hidden="true">close</mat-icon>
+    </button>
+  </header>
+
+  <p id="pdf-extimg-intro" class="it-hint">{{ 'PDF_EDITOR_EXTRACT_IMG_INTRO' | translate }}</p>
+
+  @if (service.blocked(); as reason) {
+    <p class="it-notice it-notice-warning" data-testid="pdf-extimg-blocked">
+      <mat-icon aria-hidden="true">block</mat-icon>
+      <span>{{ blockKeys[reason] | translate }}</span>
+    </p>
+  } @else if (service.stage() === Stage.Preparing) {
+    <div class="it-progress it-progress-card">
+      <label class="it-label" for="pdf-extimg-reading">{{
+        'PDF_EDITOR_EXTRACT_IMG_READING' | translate
+      }}</label>
+      <progress id="pdf-extimg-reading" data-testid="pdf-extimg-reading"></progress>
+    </div>
+  } @else if (!service.images().length) {
+    <div class="it-card it-empty" data-testid="pdf-extimg-none">
+      <mat-icon aria-hidden="true">hide_image</mat-icon>
+      <span>{{ 'PDF_EDITOR_EXTRACT_IMG_NONE' | translate }}</span>
+    </div>
+  } @else {
+    <section class="it-card" aria-labelledby="pdf-extimg-list-title">
+      <div class="it-card-head">
+        <h3 id="pdf-extimg-list-title" class="it-card-title">
+          {{
+            'PDF_EDITOR_EXTRACT_IMG_FOUND'
+              | translate: { n: service.images().length, chosen: service.chosen().length }
+          }}
+        </h3>
+        <div class="it-toolbar">
+          <button
+            type="button"
+            class="it-btn it-btn-small"
+            data-testid="pdf-extimg-all"
+            (click)="service.selectAll()"
+          >
+            {{ 'PDF_EDITOR_EXTRACT_IMG_SELECT_ALL' | translate }}
+          </button>
+          <button
+            type="button"
+            class="it-btn it-btn-small"
+            data-testid="pdf-extimg-none-button"
+            (click)="service.selectNone()"
+          >
+            {{ 'PDF_EDITOR_EXTRACT_IMG_SELECT_NONE' | translate }}
+          </button>
+        </div>
+      </div>
+      <ul class="it-gallery dc-plain-list" data-testid="pdf-extimg-list">
+        @for (item of service.images(); track item.image.id) {
+          <li class="it-tile" data-testid="pdf-extimg-row">
+            <span class="it-tile-check">
+              <input
+                type="checkbox"
+                class="it-check"
+                [attr.data-testid]="'pdf-extimg-check-' + item.image.id"
+                [id]="'pdf-extimg-check-' + item.image.id"
+                [checked]="service.selected().has(item.image.id)"
+                [attr.aria-label]="'PDF_EDITOR_EXTRACT_IMG_CHOOSE' | translate: { n: item.label }"
+                (change)="service.toggle(item.image.id)"
+              />
+            </span>
+            <label
+              class="it-tile-thumb"
+              aria-hidden="true"
+              [for]="'pdf-extimg-check-' + item.image.id"
+            >
+              @if (item.thumbnail && !broken().has(item.image.id)) {
+                <img [src]="item.thumbnail" alt="" (error)="markBroken(item.image.id)" />
+              } @else {
+                <mat-icon>image</mat-icon>
+              }
+            </label>
+            <span class="it-tile-text">
+              <span class="it-file" data-testid="pdf-extimg-title">{{
+                'PDF_EDITOR_EXTRACT_IMG_ITEM' | translate: { n: item.label }
+              }}</span>
+              <span class="it-meta" data-testid="pdf-extimg-meta">
+                {{
+                  'PDF_EDITOR_EXTRACT_IMG_META'
+                    | translate
+                      : {
+                          width: item.image.width,
+                          height: item.image.height,
+                          size: size(item.image.storedBytes),
+                          unit: '',
+                        }
+                }}
+                <span class="it-tag">{{
+                  (item.image.kind === Kind.Jpeg
+                    ? 'PDF_EDITOR_EXTRACT_IMG_FORMAT_JPEG'
+                    : 'PDF_EDITOR_EXTRACT_IMG_FORMAT_PNG'
+                  ) | translate
+                }}</span>
+              </span>
+              <span class="it-meta" data-testid="pdf-extimg-pages">
+                {{
+                  'PDF_EDITOR_EXTRACT_IMG_PAGES'
+                    | translate: { pages: pagesLabel(item.image.pages), n: item.image.pages.length }
+                }}
+              </span>
+            </span>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  @if (service.skipped()) {
+    <p class="it-notice it-notice-info" data-testid="pdf-extimg-skipped">
+      <mat-icon aria-hidden="true">info</mat-icon>
+      <span>{{ 'PDF_EDITOR_EXTRACT_IMG_SKIPPED' | translate: { n: service.skipped() } }}</span>
+    </p>
+  }
+  @if (service.truncated()) {
+    <p class="it-notice it-notice-warning" data-testid="pdf-extimg-truncated">
+      <mat-icon aria-hidden="true">warning</mat-icon>
+      <span>{{ 'PDF_EDITOR_EXTRACT_IMG_TRUNCATED' | translate }}</span>
+    </p>
+  }
+  @if (service.failed()) {
+    <p class="it-notice it-notice-warning" data-testid="pdf-extimg-failed-some">
+      <mat-icon aria-hidden="true">warning</mat-icon>
+      <span>{{ 'PDF_EDITOR_EXTRACT_IMG_FAILED_SOME' | translate: { n: service.failed() } }}</span>
+    </p>
+  }
+
+  @if (service.progress(); as progress) {
+    <div class="it-progress it-progress-card">
+      <label class="it-label" for="pdf-extimg-progress">{{
+        'PDF_EDITOR_EXTRACT_IMG_PROGRESS' | translate
+      }}</label>
+      <progress
+        id="pdf-extimg-progress"
+        data-testid="pdf-extimg-progress"
+        [value]="progress.value"
+        [max]="progress.max"
+      ></progress>
+    </div>
+  }
+
+  <p
+    class="it-status"
+    role="status"
+    aria-live="polite"
+    data-testid="pdf-extimg-status"
+    [class.it-status-done]="service.stage() === Stage.Done"
+    [class.it-status-failed]="service.stage() === Stage.Failed"
+  >
+    @switch (service.stage()) {
+      @case (Stage.Working) {
+        {{ 'PDF_EDITOR_EXTRACT_IMG_WORKING' | translate }}
+      }
+      @case (Stage.Zipping) {
+        {{
+          'PDF_EDITOR_EXTRACT_IMG_ZIPPING' | translate: { percent: service.progress()?.value ?? 0 }
+        }}
+      }
+      @case (Stage.Done) {
+        {{ 'PDF_EDITOR_EXTRACT_IMG_DONE' | translate }}
+      }
+      @case (Stage.Cancelled) {
+        {{ 'PDF_EDITOR_EXTRACT_IMG_CANCELLED' | translate }}
+      }
+      @case (Stage.Failed) {
+        {{ 'PDF_EDITOR_EXTRACT_IMG_FAILED' | translate }}
+      }
+    }
+  </p>
+
+  <footer class="it-footer">
+    @if (stoppable()) {
+      <button type="button" class="it-btn" data-testid="pdf-extimg-stop" (click)="stop()">
+        <mat-icon aria-hidden="true">stop_circle</mat-icon>
+        {{ 'PDF_EDITOR_EXTRACT_IMG_STOP' | translate }}
+      </button>
+    }
+    <button type="button" class="it-btn" data-testid="pdf-extimg-cancel" (click)="close()">
+      {{ 'PDF_EDITOR_FEATURE_CLOSE' | translate }}
+    </button>
+    @if (service.images().length) {
+      <button
+        type="button"
+        class="it-btn it-btn-primary"
+        data-testid="pdf-extimg-save"
+        [attr.aria-disabled]="!service.canSave()"
+        (click)="save()"
+      >
+        <mat-icon aria-hidden="true">folder_zip</mat-icon>
+        {{ 'PDF_EDITOR_EXTRACT_IMG_SAVE' | translate: { n: service.chosen().length } }}
+      </button>
+    }
+  </footer>
+</section>

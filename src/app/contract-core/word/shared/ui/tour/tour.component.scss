@@ -1,0 +1,135 @@
+/*
+ * Colours come from the --wce-tour-* properties, which default to the Word editor's tokens; a page
+ * outside the editor root sets them on the element from its own tokens.
+ */
+:host {
+  --wce-tour-surface: var(--wce-panel);
+  --wce-tour-ink: var(--wce-ink);
+  --wce-tour-muted: var(--wce-muted);
+  --wce-tour-line: var(--wce-line);
+  --wce-tour-accent: var(--wce-accent);
+  --wce-tour-on-accent: var(--wce-on-solid);
+  --wce-tour-hover: var(--wce-hover);
+  --wce-tour-scrim: var(--wce-scrim);
+  --wce-tour-ring: var(--wce-focus-ring);
+  --wce-tour-shadow: var(--wce-shadow-lg);
+  --wce-tour-z: calc(var(--wce-z-toast, 1000) + 1);
+}
+
+.wce-tour {
+  position: fixed;
+  inset: 0;
+  z-index: var(--wce-tour-z);
+}
+.wce-tour-spot {
+  position: fixed;
+  border-radius: 10px;
+  box-shadow:
+    0 0 0 2px var(--wce-tour-accent),
+    0 0 0 100vmax var(--wce-tour-scrim);
+  pointer-events: none;
+}
+.wce-tour-card {
+  position: fixed;
+  box-sizing: border-box;
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid var(--wce-tour-line);
+  border-radius: 14px;
+  background: var(--wce-tour-surface);
+  color: var(--wce-tour-ink);
+  box-shadow: var(--wce-tour-shadow);
+  text-align: start;
+}
+.wce-tour-count {
+  margin: 0;
+  font-size: var(--fs-12);
+  font-weight: 600;
+  color: var(--wce-tour-accent);
+}
+.wce-tour-title {
+  margin: 0;
+  font-size: var(--fs-16);
+  font-weight: 700;
+  line-height: 1.35;
+}
+.wce-tour-text {
+  margin: 0;
+  font-size: var(--fs-14);
+  line-height: 1.6;
+  color: var(--wce-tour-muted);
+}
+.wce-tour-dots {
+  display: flex;
+  gap: 6px;
+  padding-block: 4px;
+}
+.wce-tour-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--wce-tour-line);
+}
+.wce-tour-dots i.wce-tour-dot-on {
+  width: 18px;
+  border-radius: 3px;
+  background: var(--wce-tour-accent);
+}
+.wce-tour-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.wce-tour-gap {
+  flex: 1;
+}
+.wce-tour-btn {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--wce-tour-line);
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--fs-14);
+  font-weight: 600;
+  cursor: pointer;
+}
+.wce-tour-btn:hover {
+  background: var(--wce-tour-hover);
+}
+.wce-tour-btn:focus-visible {
+  outline: 2px solid var(--wce-tour-ring);
+  outline-offset: 2px;
+}
+.wce-tour-btn-quiet {
+  padding-inline: 8px;
+  border-color: transparent;
+  color: var(--wce-tour-muted);
+}
+.wce-tour-btn-primary {
+  border-color: var(--wce-tour-accent);
+  background: var(--wce-tour-accent);
+  color: var(--wce-tour-on-accent);
+}
+.wce-tour-btn-primary:hover {
+  background: var(--wce-tour-accent);
+  filter: brightness(1.08);
+}
+
+@media (pointer: coarse) {
+  .wce-tour-btn {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wce-tour-spot {
+    transition:
+      top 0.2s ease,
+      left 0.2s ease,
+      width 0.2s ease,
+      height 0.2s ease;
+  }
+}

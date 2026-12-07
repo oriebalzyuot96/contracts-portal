@@ -1,0 +1,235 @@
+@use '../../../editor-port/feature-panel' as panel;
+@use '../../../editor-port/dialog-content' as content;
+
+:host {
+  --dialog-icon: 'compare';
+}
+
+.cs-scrim {
+  @include panel.scrim;
+}
+
+.cs {
+  @include panel.dialog(1180px);
+}
+
+.cs-head {
+  @include panel.head;
+}
+
+.cs-title {
+  @include panel.title;
+}
+
+.cs-icon {
+  @include panel.icon-button;
+}
+
+.cs-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+  align-self: center;
+  inline-size: min(100%, 560px);
+  padding: 6px;
+  background: var(--surface-page);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.cs-button {
+  @include panel.button;
+  min-height: 36px;
+  background: var(--surface-raised);
+}
+
+.cs-position {
+  display: inline-flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  min-width: 160px;
+  font-size: var(--fs-14);
+  font-weight: 700;
+  text-align: center;
+  color: var(--text-strong);
+}
+
+.cs-kind {
+  padding-block: 2px;
+  padding-inline: 10px;
+  font-size: var(--fs-12);
+  font-weight: 700;
+  border-radius: 999px;
+
+  &[data-kind='added'] {
+    color: var(--pdf-diff-add-text);
+    background: var(--pdf-diff-add-surface);
+  }
+
+  &[data-kind='removed'] {
+    color: var(--pdf-danger-text);
+    background: var(--pdf-danger-surface);
+  }
+
+  &[data-kind='changed'] {
+    color: var(--text-amber-46);
+    background: var(--surface-amber-95);
+  }
+}
+
+.cs-panes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 16px;
+}
+
+.cs-pane {
+  @include content.preview-frame;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.cs-pane-title {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  padding-block-end: 10px;
+  border-block-end: 1px solid var(--border);
+  font-size: var(--fs-14);
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.cs-tag {
+  padding-inline: 8px;
+  font-size: var(--fs-12);
+  font-weight: 600;
+  color: var(--brand-text);
+  border: 1px solid var(--brand);
+  border-radius: 999px;
+}
+
+.cs-pane-icon {
+  width: 20px;
+  height: 20px;
+  font-size: var(--fs-20);
+  color: var(--brand-text);
+}
+
+.cs-pane-page {
+  margin-inline-start: auto;
+  padding-block: 1px;
+  padding-inline: 8px;
+  font-size: var(--fs-12);
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.cs-paper {
+  @include panel.paper;
+  width: 100%;
+  box-shadow: 0 8px 22px var(--shadow-neutral-0-a10);
+}
+
+.cs-empty {
+  @include content.empty-state;
+  flex: 1;
+  align-content: center;
+  min-block-size: 200px;
+}
+
+.cs-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.cs-mark {
+  position: absolute;
+  border-radius: 2px;
+  opacity: 0.35;
+  pointer-events: none;
+
+  &[data-kind='added'] {
+    background: var(--pdf-diff-add-text);
+  }
+
+  &[data-kind='removed'] {
+    background: var(--pdf-danger-fill);
+  }
+
+  &[data-kind='changed'] {
+    background: var(--border-amber-83);
+  }
+}
+
+.cs-mark-caret {
+  opacity: 0.9;
+}
+
+.cs-mark-active {
+  outline: 2px solid var(--brand);
+  outline-offset: 1px;
+  opacity: 0.55;
+}
+
+.cs-missing {
+  @include panel.notice;
+  @include panel.tone-info;
+}
+
+.cs-words {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 16px;
+}
+
+.cs-word {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding-block: 10px;
+  padding-inline: 12px;
+  font-size: var(--fs-14);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  border: 1px solid currentColor;
+  border-inline-start-width: 4px;
+  border-radius: 12px;
+}
+
+.cs-word-icon {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin-block-start: 3px;
+  font-size: var(--fs-18);
+}
+
+.cs-word-removed {
+  color: var(--pdf-danger-text);
+  text-decoration: line-through;
+  background: var(--pdf-danger-surface);
+}
+
+.cs-word-added {
+  color: var(--pdf-diff-add-text);
+  background: var(--pdf-diff-add-surface);
+}
+
+.cs-sr {
+  @include panel.visually-hidden;
+}

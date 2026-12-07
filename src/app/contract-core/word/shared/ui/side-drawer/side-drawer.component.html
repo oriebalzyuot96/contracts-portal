@@ -1,0 +1,5 @@
+<div class="wce-drawer-backdrop" aria-hidden="true" (click)="closed.emit()"></div>
+<div #box class="wce-side-drawer" role="dialog" aria-modal="true" tabindex="-1" [attr.aria-label]="label()" [attr.data-testid]="testId()"
+  [style.--wce-drawer-width.px]="width()" (keydown)="onKey($event)">
+  <ng-content />
+</div>

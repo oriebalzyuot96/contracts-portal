@@ -1,0 +1,243 @@
+@use 'contrast-generated' as contrast;
+@use 'greyscale-borders' as grey;
+
+// Accessibility choices from the header panel, written as data attributes on <html> by
+// AppDisplayService. The Word editor keeps its own panel and tokens on .wce-root.
+
+// rem-based text (Bootstrap, ng-bootstrap, toasts) follows the same scale through the root size.
+html[data-text-size] {
+  font-size: calc(100% * var(--text-scale));
+}
+
+html[data-text-size='s'] { --text-scale: 0.92; }
+html[data-text-size='l'] { --text-scale: 1.12; }
+html[data-text-size='xl'] { --text-scale: 1.25; }
+
+// Icon fonts take their size from the font-size tokens, which scale, while many boxes are fixed in px;
+// at larger text the box follows the glyph so the icon is not clipped.
+html:is([data-text-size='l'], [data-text-size='xl']) :is(.mat-icon, .material-icons, .material-symbols-outlined) {
+  width: 1em !important;
+  height: 1em !important;
+  flex-shrink: 0;
+}
+
+html[data-readable-font='on'] {
+  --font-ui: var(--font-readable);
+
+  body,
+  body *:not(.mat-icon):not(.material-icons):not([class*='icon-']):not(.wce-root *):not(.reader__text, .reader__text *) {
+    font-family: var(--font-ui) !important;
+  }
+}
+
+// The Cairo typeface, chosen in the accessibility panel. With the easy-to-read font also on, Latin
+// text keeps that font's letters and Arabic takes Cairo.
+html[data-cairo-font='on'] {
+  --font-ui: var(--font-cairo);
+
+  body,
+  body *:not(.mat-icon):not(.material-icons):not([class*='icon-']):not(.wce-root *):not(.reader__text, .reader__text *) {
+    font-family: var(--font-ui) !important;
+  }
+}
+
+html[data-cairo-font='on'][data-readable-font='on'] {
+  --font-ui: 'Atkinson Hyperlegible', 'Lexend', 'Cairo', 'Almarai', sans-serif;
+}
+
+html[data-underline-links='on'] a:not(.btn):not([class*='btn']):not(.nav-link) {
+  text-decoration: underline !important;
+  text-underline-offset: 2px;
+}
+
+// High contrast: stronger ink and lines on the same surfaces.
+html[data-contrast='high'] {
+  @include contrast.high-light;
+
+  --text-primary: #000000;
+  --text-secondary: #1f2937;
+  --text-muted: #374151;
+  --border: #4b5563;
+  --border-strong: #000000;
+  --focus-ring: #000000;
+  --focus-ring-width: 3px;
+}
+html[data-theme='dark'][data-contrast='high'] {
+  @include contrast.high-dark;
+
+  --surface: #000000;
+  --surface-page: #000000;
+  --surface-raised: #0a0a0a;
+  --text-strong: #ffffff;
+  --text-primary: #ffffff;
+  --text-secondary: #e5e7eb;
+  --text-muted: #d1d5db;
+  --border: #d1d5db;
+  --border-strong: #ffffff;
+  --focus-ring: #ffffff;
+}
+
+// Yellow on black, in either theme. Text and lines turn yellow; brand fills keep their white text.
+html[data-contrast='yellow'] {
+  @include contrast.yellow;
+
+  color-scheme: dark;
+  --surface: #000000;
+  --surface-page: #000000;
+  --surface-raised: #000000;
+  --surface-hover: #1a1a00;
+  --text-strong: #ffea00;
+  --text-primary: #ffea00;
+  --text-secondary: #fff59d;
+  --text-muted: #fff59d;
+  --border: #ffea00;
+  --border-strong: #ffea00;
+  --brand-text: #ffea00;
+  --link: #ffea00;
+  --pdf-ribbon-on-surface: #333300;
+  --pdf-ribbon-chip-surface: #000000;
+  --pdf-ribbon-chip-text: #ffea00;
+  --focus-ring: #ffffff;
+  --focus-ring-width: 3px;
+}
+
+// Yellow on black: the brand indigo edge of an outlined button is too dark to see, so it takes the strong border colour.
+html[data-contrast='yellow'] .dc-button :is(.outline-secondary, .outline-primary, .clear) {
+  border-color: var(--border-strong);
+}
+// Greyscale removes hue from the page, so the faint tinted lines of cards, search boxes and row buttons vanish:
+// every line takes the stronger border set.
+html[data-contrast='greyscale'] {
+  @include grey.light;
+
+  --border: #6b7280;
+  --border-strong: #4b5563;
+}
+html[data-theme='dark'][data-contrast='greyscale'] {
+  @include grey.dark;
+
+  --border: #9ca3af;
+  --border-strong: #d1d5db;
+}
+
+html[data-contrast='greyscale'] body {
+  filter: grayscale(1);
+}
+
+html[data-contrast] {
+  :focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring) !important;
+    outline-offset: 2px;
+    box-shadow: none !important;
+  }
+
+  // A field already draws its own border, so the ring sits on that border instead of a second line outside it.
+  :is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color']), textarea, select, .mat-mdc-select.dc-input, .multi-select .dropdown-header):not(.ng-invalid.ng-touched):focus-visible {
+    outline-offset: 0;
+    border-color: var(--focus-ring) !important;
+  }
+
+  :is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color']), textarea, select, .mat-mdc-select.dc-input).ng-invalid.ng-touched:focus-visible {
+    border-color: var(--error-red--secondary) !important;
+  }
+
+  // A widget that draws the border on a wrapper gets one ring on that wrapper, not another on its inner input.
+  .ng-select.ng-select-focused > .ng-select-container {
+    outline: var(--focus-ring-width) solid var(--focus-ring) !important;
+    outline-offset: 0;
+  }
+
+  .ng-select.ng-select-focused:not(.ng-invalid.ng-touched) > .ng-select-container {
+    border-color: var(--focus-ring) !important;
+  }
+
+  .dc-input-suffix-group:has(.dc-input:focus-visible) {
+    outline: var(--focus-ring-width) solid var(--focus-ring);
+    outline-offset: 0;
+    border-radius: 5px;
+
+    .dc-input-suffix-group__suffix {
+      border-color: var(--focus-ring);
+    }
+
+    &.is-invalid {
+      outline-offset: 2px;
+    }
+  }
+
+  .dc-input-suffix-group .dc-input:focus-visible {
+    outline: none !important;
+  }
+
+  .container-input.container-input:has(:focus-visible) {
+    outline: var(--focus-ring-width) solid var(--focus-ring) !important;
+    outline-offset: 0;
+    border-color: var(--focus-ring) !important;
+  }
+
+  .container-input :focus-visible {
+    outline: none !important;
+  }
+
+  :is(.ng-select, .mat-mdc-form-field) :is(input, textarea, .mat-mdc-select):focus-visible {
+    outline: none !important;
+  }
+
+  // Controls whose native input is invisible show the ring on the box the user sees.
+  .mat-mdc-checkbox:has(.mdc-checkbox__native-control:focus-visible) .mdc-checkbox__background,
+  .mat-mdc-radio-button:has(.mdc-radio__native-control:focus-visible) .mdc-radio__background,
+  .toggle-btn:has(input:focus-visible) .toggle-button-text {
+    outline: var(--focus-ring-width) solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  :is(.mat-mdc-checkbox, .mat-mdc-radio-button, .toggle-btn) input:focus-visible {
+    outline: none !important;
+  }
+
+  // Inside a scrolling or clipping container an outer ring is cut off, so the ring is drawn inward.
+  :is(.mat-mdc-tab, .mat-mdc-menu-item, .mat-mdc-option, .ng-option, .dropdown-item, .nav-link, .ngb-dp-day, .ngb-dp-navigation-chevron):focus-visible {
+    outline-offset: calc(var(--focus-ring-width) * -1);
+  }
+}
+
+// Relaxed reading: taller lines and a little letter and word spacing, for dyslexia and low vision.
+html[data-spacing='relaxed'] body {
+  line-height: 1.9;
+  letter-spacing: 0.012em !important;
+  word-spacing: 0.08em;
+
+  p,
+  li {
+    max-inline-size: 75ch;
+  }
+
+  // Relaxed spacing is for running text; titles, buttons and status pills stay compact when they wrap.
+  :is(h1, h2, h3, h4, h5, h6, button, .btn, .title, .page-title, .card-title, .status-general, .badge) {
+    line-height: 1.35;
+  }
+}
+
+// Bigger cursors: a dark arrow with a white outline everywhere, a brand arrow on anything clickable.
+@mixin cursor-size($px, $x, $y) {
+  &,
+  * {
+    cursor: url('/assets/images/cursors/cursor-pointer-#{$px}.svg') $x $y, auto;
+  }
+
+  :is(a, button, [role='button'], [role='tab'], [role='radio'], [role='switch'], summary, label, select) {
+    cursor: url('/assets/images/cursors/cursor-link-#{$px}.svg') $x $y, pointer;
+  }
+
+  :is(input:not([type='checkbox'], [type='radio'], [type='range']), textarea, [contenteditable='true']) {
+    cursor: text;
+  }
+}
+
+html[data-cursor='large'] {
+  @include cursor-size(36, 5, 4);
+}
+
+html[data-cursor='xl'] {
+  @include cursor-size(52, 8, 5);
+}

@@ -1,0 +1,13 @@
+/* Panel chrome lives in the global panels sheet. */
+:host {
+  display: contents;
+}
+
+.wce-props {
+  display: grid;
+  gap: 8px;
+}
+.wce-props-row {
+  display: flex;
+  gap: 4px;
+}

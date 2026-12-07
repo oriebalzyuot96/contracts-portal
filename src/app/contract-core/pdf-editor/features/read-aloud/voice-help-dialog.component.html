@@ -1,0 +1,140 @@
+@if (data.sheet) {
+  <span class="voice-help__grabber" aria-hidden="true"></span>
+}
+<header class="voice-help__head">
+  <span class="voice-help__tile" aria-hidden="true">
+    <dc-inline-svg
+      [svgPath]="'/assets/images/icons/mra-speaker.svg'"
+      [svgOptions]="{ width: '22', height: '22' }"
+    ></dc-inline-svg>
+  </span>
+  <div class="voice-help__heading">
+    <h2 id="voice-help-title" class="voice-help__title">{{ titleKey | translate }}</h2>
+    <p id="voice-help-lead" class="voice-help__lead">{{ leadKey | translate }}</p>
+  </div>
+  <button
+    type="button"
+    class="voice-help__icon-btn"
+    data-testid="voice-help-close-x"
+    [attr.aria-label]="'MRA_VOICE_HELP_CLOSE' | translate"
+    [title]="'MRA_VOICE_HELP_CLOSE' | translate"
+    (click)="close()"
+  >
+    <dc-inline-svg
+      [svgPath]="'/assets/images/icons/mra-close.svg'"
+      [svgOptions]="{ width: '20', height: '20' }"
+    ></dc-inline-svg>
+  </button>
+</header>
+
+@if (data.reason !== 'unsupported') {
+  <div
+    class="voice-help__tabs"
+    role="tablist"
+    [attr.aria-label]="'MRA_VOICE_HELP_DEVICE' | translate"
+    (keydown)="onTabKey($event)"
+  >
+    @for (item of platforms; track item) {
+      <button
+        #tab
+        type="button"
+        role="tab"
+        class="voice-help__tab"
+        [class.is-on]="item === platform()"
+        [id]="'voice-help-tab-' + item"
+        [attr.data-testid]="'voice-help-tab-' + item"
+        [attr.aria-selected]="item === platform()"
+        aria-controls="voice-help-panel"
+        [tabIndex]="item === platform() ? 0 : -1"
+        (click)="select(item)"
+      >
+        <bdi>{{ names[item] }}</bdi>
+        @if (item === detected) {
+          <span class="voice-help__this">{{ 'MRA_VOICE_HELP_THIS_DEVICE' | translate }}</span>
+        }
+      </button>
+    }
+  </div>
+
+  <div
+    id="voice-help-panel"
+    class="voice-help__panel"
+    role="tabpanel"
+    tabindex="0"
+    [attr.aria-labelledby]="'voice-help-tab-' + platform()"
+  >
+    <ol class="voice-help__steps">
+      @for (step of steps(); track step; let i = $index) {
+        <li class="voice-help__step">
+          <span class="voice-help__num" aria-hidden="true">{{ i + 1 }}</span>
+          <span>{{ step | translate: params() }}</span>
+        </li>
+      }
+    </ol>
+    @if (note(); as noteKey) {
+      <p class="voice-help__note">{{ noteKey | translate }}</p>
+    }
+  </div>
+}
+
+<p class="voice-help__status" role="status" aria-live="polite">
+  @if (stillMissing()) {
+    {{ 'MRA_VOICE_HELP_STILL_MISSING' | translate }}
+  }
+</p>
+
+<footer class="voice-help__actions">
+  @if (data.reason !== 'unsupported') {
+    <button
+      type="button"
+      class="voice-help__btn voice-help__btn--primary"
+      data-testid="voice-help-check"
+      [disabled]="checking()"
+      [attr.aria-busy]="checking()"
+      (click)="checkAgain()"
+    >
+      <dc-inline-svg
+        [svgPath]="'/assets/images/icons/mra-refresh.svg'"
+        [svgOptions]="{ width: '18', height: '18' }"
+      ></dc-inline-svg>
+      {{ (checking() ? 'MRA_VOICE_HELP_CHECKING' : 'MRA_VOICE_HELP_CHECK') | translate }}
+    </button>
+  }
+  @if (data.alternativeVoice; as voice) {
+    <button
+      type="button"
+      class="voice-help__btn"
+      data-testid="voice-help-alternative"
+      (click)="useAlternative()"
+    >
+      <dc-inline-svg
+        [svgPath]="'/assets/images/icons/mra-speaker.svg'"
+        [svgOptions]="{ width: '18', height: '18' }"
+      ></dc-inline-svg>
+      {{ 'MRA_VOICE_HELP_OTHER_VOICE' | translate: { voice } }}
+    </button>
+  }
+  @if (data.readerView) {
+    <button
+      type="button"
+      class="voice-help__btn"
+      [class.voice-help__btn--primary]="data.reason === 'unsupported'"
+      data-testid="voice-help-reader-view"
+      (click)="useReaderView()"
+    >
+      <dc-inline-svg
+        [svgPath]="'/assets/images/icons/mra-reader.svg'"
+        [svgOptions]="{ width: '18', height: '18' }"
+      ></dc-inline-svg>
+      {{ 'MRA_VOICE_HELP_READER_VIEW' | translate }}
+    </button>
+  }
+  <button
+    type="button"
+    class="voice-help__btn voice-help__btn--quiet"
+    data-testid="voice-help-close"
+    (click)="close()"
+  >
+    {{ 'MRA_VOICE_HELP_CLOSE' | translate }}
+  </button>
+</footer>

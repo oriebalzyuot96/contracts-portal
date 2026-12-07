@@ -1,0 +1,168 @@
+@use '../../../editor-port/feature-panel' as panel;
+@use '../../../editor-port/dialog-content' as content;
+
+:host {
+  display: grid;
+  gap: 16px;
+}
+
+.lt-text,
+.lt-hint {
+  @include panel.body-text;
+}
+
+.lt-hint {
+  font-size: var(--fs-13);
+}
+
+.lt-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+
+  @media (max-width: 760px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.lt-card {
+  @include content.section-card;
+}
+
+.lt-subtitle {
+  @include content.section-title;
+}
+
+.lt-rows {
+  display: grid;
+  gap: 8px;
+}
+
+.lt-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 12px;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.lt-index {
+  display: grid;
+  place-items: center;
+  inline-size: 28px;
+  block-size: 28px;
+  font-size: var(--fs-13);
+  font-weight: 700;
+  color: var(--brand-text);
+  background: var(--icon-tile-surface);
+  border-radius: 8px;
+}
+
+.lt-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 0.8fr);
+  gap: 10px;
+  min-width: 0;
+
+  @media (max-width: 640px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.lt-field {
+  min-width: 0;
+}
+
+.lt-label {
+  @include panel.label;
+}
+
+.lt-input {
+  @include panel.input;
+}
+
+.lt-icon {
+  @include panel.icon-button;
+
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      color: var(--pdf-danger-text);
+      background: var(--pdf-danger-surface);
+    }
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.35;
+  }
+}
+
+.lt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.lt-end {
+  justify-content: flex-end;
+}
+
+.lt-button {
+  @include panel.button;
+}
+
+.lt-primary {
+  @include panel.button-primary;
+}
+
+.lt-notice {
+  @include panel.notice;
+}
+
+.lt-error {
+  @include panel.tone-danger;
+}
+
+.lt-chips {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+  gap: 8px;
+  max-height: 260px;
+  margin: 0;
+  padding: 2px;
+  overflow: auto;
+  list-style: none;
+}
+
+.lt-chip {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  justify-items: center;
+  aspect-ratio: 3 / 4;
+  padding-block: 8px 4px;
+  padding-inline: 4px;
+  color: var(--pdf-paper-ink);
+  background: var(--pdf-paper);
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  box-shadow: 0 2px 6px var(--shadow-neutral-0-a10);
+}
+
+.lt-chip-label {
+  align-self: center;
+  max-inline-size: 100%;
+  overflow: hidden;
+  font-size: var(--fs-14);
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lt-chip-page {
+  font-size: var(--fs-10);
+  color: var(--text-muted);
+}

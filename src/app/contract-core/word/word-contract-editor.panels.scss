@@ -1,0 +1,336 @@
+/* ---- panels ---- */
+/* Side panel chrome shared by every panel component, plus dialogs, toasts and pills. */
+
+.wce-side {
+  width: 320px;
+  flex: none;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 0;
+  background: var(--wce-panel);
+  border-inline-start: 1px solid var(--wce-line);
+}
+.wce-side-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 14px 8px;
+}
+.wce-side-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-14-5);
+}
+.wce-side-body {
+  overflow: auto;
+  padding: 4px 14px 16px;
+}
+.wce-side h3 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 16px 0 8px;
+  font-size: var(--fs-13);
+}
+.wce-card {
+  margin: 8px 0;
+  padding: 10px 12px;
+  border: 1px solid var(--wce-line);
+  border-radius: 14px;
+  background: var(--wce-surface);
+}
+.wce-card h3 {
+  margin-top: 0;
+}
+.wce-ph-key {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 0 4px;
+  border: 0;
+  background: none;
+  color: var(--wce-accent);
+  font: 600 var(--fs-13) var(--wce-font-ui);
+  cursor: pointer;
+}
+.wce-ph-key:hover,
+.wce-ph-key:focus-visible {
+  text-decoration: underline;
+}
+.wce-palette {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.wce-palette .wce-item {
+  min-height: 34px;
+  padding: 2px 6px;
+  border: 1px solid var(--wce-line);
+  border-radius: 10px;
+  background: var(--wce-surface);
+  color: var(--wce-ink);
+  font: 500 var(--fs-12-5) var(--wce-font-ui);
+  cursor: pointer;
+}
+.wce-palette .wce-item:hover,
+.wce-palette .wce-item:focus-visible {
+  border-color: var(--wce-accent);
+  color: var(--wce-accent);
+}
+.wce-link {
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--wce-danger);
+  font: inherit;
+  font-size: var(--fs-12-5);
+  cursor: pointer;
+}
+.wce-link:hover,
+.wce-link:focus-visible {
+  text-decoration: underline;
+}
+pre {
+  overflow: auto;
+  font-size: var(--fs-12);
+}
+.wce-stack {
+  display: block;
+  margin-bottom: 8px;
+  font-size: var(--fs-12-5);
+  color: var(--wce-muted);
+}
+.wce-stack input {
+  margin-top: 4px;
+}
+.wce-pair {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+  align-items: center;
+}
+.wce-pair > * {
+  flex: 1;
+  min-width: 0;
+}
+.wce-pair > .wce-icon-btn {
+  flex: none;
+}
+.wce-quote {
+  margin: 4px 0;
+  padding-inline-start: 8px;
+  border-inline-start: 3px solid var(--wce-line-strong);
+  font-size: var(--fs-12-5);
+  color: var(--wce-muted);
+  overflow-wrap: anywhere;
+}
+
+/* ---- dialogs ---- */
+.wce-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--wce-z-modal);
+  background: var(--wce-scrim);
+  backdrop-filter: blur(3px);
+}
+.wce-dialog {
+  position: fixed;
+  z-index: var(--wce-z-modal);
+  inset-inline: 16px;
+  inset-block-start: 12vh;
+  margin: auto;
+  border: 1px solid var(--wce-line);
+  border-radius: 20px;
+  background: var(--wce-panel);
+  color: var(--wce-ink);
+  box-shadow: var(--wce-shadow-lg);
+  animation: wce-menu-in 160ms var(--wce-ease);
+}
+
+/*
+ * ---- dialog content ----
+ * The body of every dc-wce-dialog lays out the same way: settings grouped into section cards
+ * (.wce-group, titled by its h3 or .wce-section-title), fields in .wce-grid2/.wce-grid3 columns that
+ * fold to one on narrow widths, previews framed as paper, notes and alerts as tinted strips.
+ * Everything sits behind :where() so a dialog's own stylesheet still overrides any of it.
+ */
+:where(.wce-dialog > .wce-body, .wce-in-sheet > .wce-body) {
+  .wce-group,
+  .wce-card-group {
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+    margin: 0;
+    padding: 14px 16px 16px;
+    border: 1px solid var(--wce-line);
+    border-radius: 14px;
+    background: color-mix(in oklab, var(--wce-chip) 45%, var(--wce-panel));
+  }
+  fieldset.wce-group {
+    min-inline-size: 0;
+  }
+  .wce-field-name {
+    margin-block-end: -6px;
+    color: var(--wce-ink);
+    font-size: var(--fs-12);
+    font-weight: 600;
+  }
+  .wce-group > h3,
+  .wce-group > .wce-head > h3,
+  .wce-group > legend,
+  .wce-section-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    font-size: var(--fs-13);
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    color: var(--wce-ink);
+  }
+  .wce-group > h3::before,
+  .wce-group > .wce-head > h3::before,
+  .wce-group > legend::before,
+  .wce-section-title::before {
+    content: '';
+    flex: none;
+    inline-size: 4px;
+    block-size: 14px;
+    border-radius: 2px;
+    background: var(--wce-accent);
+  }
+  /* A floated legend lays out inside the card instead of on its border. */
+  .wce-group > legend {
+    float: inline-start;
+    inline-size: 100%;
+  }
+  .wce-group > legend + * {
+    clear: both;
+  }
+  .wce-grid2,
+  .wce-grid3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+    gap: 12px;
+    align-items: end;
+    min-width: 0;
+  }
+  .wce-grid3 {
+    grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr));
+  }
+  .wce-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .wce-grow {
+    flex: 1 1 140px;
+    min-width: 0;
+  }
+  .wce-hint {
+    margin: 0;
+    font-size: var(--fs-12-5);
+    line-height: 1.5;
+    color: var(--wce-muted);
+  }
+  .wce-intro {
+    margin: 0;
+    font-size: var(--fs-13);
+    line-height: 1.55;
+    color: var(--wce-muted);
+  }
+  .wce-alert,
+  .wce-note {
+    margin: 0;
+    padding: 10px 12px;
+    border: 1px solid color-mix(in oklab, var(--wce-warning) 40%, var(--wce-line));
+    border-inline-start-width: 4px;
+    border-radius: 12px;
+    background: color-mix(in oklab, var(--wce-warning) 12%, var(--wce-panel));
+    color: var(--wce-ink);
+    font-size: var(--fs-12-5);
+    line-height: 1.5;
+  }
+  .wce-note {
+    border-color: color-mix(in oklab, var(--wce-accent) 35%, var(--wce-line));
+    background: var(--wce-accent-soft);
+  }
+  .wce-alert.wce-error {
+    border-color: color-mix(in oklab, var(--wce-danger) 45%, var(--wce-line));
+    background: color-mix(in oklab, var(--wce-danger) 10%, var(--wce-panel));
+  }
+  /* A sample of the result, shown as a piece of paper on a framed stage. */
+  .wce-preview,
+  .wce-cap-sample,
+  .wce-sign-sample {
+    margin: 0;
+    border: 1px solid var(--wce-line);
+    border-radius: 12px;
+    background: var(--wce-paper, var(--wce-surface));
+    color: var(--wce-paper-ink, var(--wce-ink));
+    box-shadow:
+      var(--wce-shadow-sm),
+      0 0 0 4px color-mix(in oklab, var(--wce-chip) 70%, transparent);
+  }
+  .wce-formats {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    padding: 4px;
+    overflow-y: auto;
+    list-style: none;
+    border: 1px solid var(--wce-line);
+    border-radius: 12px;
+    background: var(--wce-surface);
+  }
+  .wce-format {
+    width: 100%;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--wce-ink);
+    font: inherit;
+    font-size: var(--fs-13);
+    text-align: start;
+    cursor: pointer;
+    transition: background-color var(--wce-dur-fast) var(--wce-ease);
+  }
+  .wce-format:hover,
+  .wce-format:focus-visible {
+    background: var(--wce-accent-soft);
+  }
+  .wce-format:focus-visible {
+    outline: 2px solid var(--wce-accent);
+    outline-offset: -2px;
+  }
+  .wce-format[aria-selected='true'] {
+    background: var(--wce-gradient);
+    color: var(--wce-on-accent);
+    box-shadow: 0 4px 12px -6px var(--wce-accent);
+  }
+}
+:where(.wce-dialog, .wce-in-sheet) {
+  .wce-foot {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+  .wce-spacer {
+    flex: 1;
+  }
+}
+@media (max-width: 520px) {
+  :where(.wce-dialog > .wce-body, .wce-in-sheet > .wce-body) .wce-group {
+    padding: 12px;
+  }
+}

@@ -1,0 +1,33 @@
+<dc-wce-dialog [heading]="'WORD_EDITOR_TABLE_STYLE_TITLE' | translate" [closeLabel]="'WORD_EDITOR_CLOSE' | translate" testId="table-style-dialog" [width]="560" (closed)="closed.emit()">
+  <section class="wce-group" aria-labelledby="table-style-gallery">
+    <h3 id="table-style-gallery">{{ 'WORD_EDITOR_TABLE_STYLE_GALLERY' | translate }}</h3>
+    <div class="wce-table-style-list" role="radiogroup" aria-labelledby="table-style-gallery" data-testid="table-style-list">
+      @for (g of groups; track g.id) {
+        <h4 class="wce-table-style-group" [attr.data-testid]="'table-style-group-' + g.id">{{ g.key | translate }}</h4>
+        @for (s of g.choices; track s.id) {
+          <label class="wce-theme-choice" [attr.data-testid]="'table-style-tile-' + s.id"
+            (mouseenter)="hover(s.id)" (mouseleave)="pointerLeave()" (focusin)="hover(s.id)" (focusout)="hover(null)" (pointerdown)="pointerDown()">
+            <input type="radio" name="table-style" [attr.data-testid]="'table-style-' + s.id" [checked]="style() === s.id" (click)="pick(s.id)" />
+            <span class="wce-theme-swatches" aria-hidden="true">
+              <span class="wce-theme-swatch" [style.background]="'#' + s.head"></span>
+              <span class="wce-theme-swatch" [style.background]="'#' + s.band"></span>
+            </span>
+            <span class="wce-theme-name">{{ s.key | translate }}</span>
+          </label>
+        }
+      }
+    </div>
+  </section>
+  <section class="wce-group" aria-labelledby="table-style-options">
+    <h3 id="table-style-options">{{ 'WORD_EDITOR_TABLE_STYLE_OPTIONS' | translate }}</h3>
+    <div class="wce-grid2">
+      @for (c of lookChoices; track c.key) {
+        <dc-wce-checkbox [testId]="'table-look-' + c.key" [checked]="look()[c.key]" (checkedChange)="setLook(c.key, $event)">{{ c.label | translate }}</dc-wce-checkbox>
+      }
+    </div>
+  </section>
+  <div dialog-footer class="wce-foot">
+    <dc-wce-button testId="table-style-cancel" (click)="closed.emit()">{{ 'WORD_EDITOR_CANCEL' | translate }}</dc-wce-button>
+    <dc-wce-button variant="primary" testId="table-style-apply" (click)="apply()">{{ 'WORD_EDITOR_APPLY' | translate }}</dc-wce-button>
+  </div>
+</dc-wce-dialog>

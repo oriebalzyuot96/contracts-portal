@@ -1,0 +1,55 @@
+// SVG icons drawn with background-image cannot be recoloured either, so on dark grounds they take the
+// same lift as the <img> icons in _icon-images-theme.scss: grey ink turns light, brand ink brightens.
+html:is([data-theme='dark'], [data-contrast='yellow']) {
+  .container-card .card :is(.icon-ref-number, .icon-status, .icon-company-table),
+  .container-card .card .icon-contract-type,
+  .dots-table,
+  .visibility-table,
+  .ng-arrow-wrapper::after,
+  .dc-matp__arrow-wrapper::after,
+  .row-banner-text::before,
+  .row-banner-trailing::before {
+    filter: invert(0.88);
+  }
+
+  // The card menu button draws a white dots icon on a filled square.
+  .container-card .card .drop-action .dots-table {
+    filter: none;
+  }
+
+  :is(.mdc-tab-indicator--active, .mat-mdc-tab:hover, .nav-link.active, .nav-link:hover, .nav-link:focus) .icon-con > *,
+  :is(.outline-secondary, .next-btn, .prev-btn) .icon-btn,
+  .dc-settings-alert-modal .icon-info,
+  .button-box .icon-login,
+  .dc-button .btn-white-upload:hover .icon-attachment {
+    filter: brightness(1.7) saturate(0.9);
+  }
+
+  // At rest the attachment icon is greyed out.
+  .dc-button .btn-white-upload .icon-attachment {
+    filter: grayscale(1) brightness(2.4);
+  }
+}
+
+// On light grounds the pale grey ink of these icons reads below 3:1, so it is darkened to the muted
+// text tone. Active and hovered states keep their own brand filters.
+html:not([data-theme='dark']):not([data-contrast='yellow']) {
+  .dc-main-sidebar .dc-main-sidebar-menu-item:not(.active):not(:hover) .dc-icon .svg-icon,
+  .dc-main-sidebar .dc-main-sidebar-menu-item.has-children.active .dc-icon .svg-icon,
+  .dc-nav-small .list-item:not(.active):not(:hover) .dc-icon .svg-icon,
+  .sidebar-arrow-container .arrow-svg,
+  .container-card .card .icon-date-table,
+  .mat-mdc-tab:not(.mdc-tab--active):not(:hover) .icon-con > *,
+  .nav-link:not(.active):not(:hover):not(:focus) .icon-con > * {
+    filter: brightness(0) invert(0.42);
+  }
+}
+
+// Inline SVG icons drawn in pale grey: in plain light their ink takes the muted text tone.
+// Contrast modes set their own values in theme/_icons.scss.
+html:not([data-theme='dark']):not([data-contrast]) {
+  --svg-99a1b7: var(--text-muted);
+  --svg-9da4ae: var(--text-muted);
+  --svg-949494: var(--text-muted);
+  --svg-82899c: var(--text-muted);
+}

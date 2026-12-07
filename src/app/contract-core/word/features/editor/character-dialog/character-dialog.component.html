@@ -1,0 +1,276 @@
+@let c = f();
+<dc-wce-dialog
+  [heading]="'WORD_EDITOR_CHAR_TITLE' | translate"
+  [closeLabel]="'WORD_EDITOR_CLOSE' | translate"
+  testId="character-dialog"
+  [width]="560"
+  [full]="true"
+  (closed)="closed.emit()"
+>
+  <dc-wce-segmented
+    class="wce-char-tabs"
+    [label]="'WORD_EDITOR_CHAR_TITLE' | translate"
+    [options]="tabOptions"
+    [value]="tab()"
+    (changed)="tab.set($event)"
+  />
+
+  @switch (tab()) {
+    @case (Tab.Font) {
+      <section class="wce-group" aria-labelledby="cd-latin">
+        <h3 id="cd-latin">{{ 'WORD_EDITOR_CHAR_LATIN' | translate }}</h3>
+        <div class="wce-char-font">
+          <dc-wce-dropdown
+            [label]="'WORD_EDITOR_FONT' | translate"
+            testId="char-font"
+            [options]="fonts()"
+            [value]="c.font"
+            [placeholder]="c.font"
+            (changed)="set('font', $event)"
+          />
+          <dc-wce-text-field
+            type="number"
+            dir="ltr"
+            inputMode="decimal"
+            [step]="0.5"
+            [min]="1"
+            [caption]="'WORD_EDITOR_SIZE' | translate"
+            [label]="'WORD_EDITOR_SIZE' | translate"
+            testId="char-size"
+            [value]="c.size"
+            (committed)="setNumber(Num.Size, $event)"
+          />
+        </div>
+        <div class="wce-row">
+          <dc-wce-checkbox testId="char-bold" [checked]="c.bold" (checkedChange)="set('bold', $event)">{{
+            'WORD_EDITOR_BOLD' | translate
+          }}</dc-wce-checkbox>
+          <dc-wce-checkbox testId="char-italic" [checked]="c.italic" (checkedChange)="set('italic', $event)">{{
+            'WORD_EDITOR_ITALIC' | translate
+          }}</dc-wce-checkbox>
+        </div>
+      </section>
+      <section class="wce-group" aria-labelledby="cd-complex">
+        <h3 id="cd-complex">{{ 'WORD_EDITOR_CHAR_COMPLEX' | translate }}</h3>
+        <div class="wce-char-font">
+          <dc-wce-dropdown
+            [label]="'WORD_EDITOR_CHAR_COMPLEX_FONT' | translate"
+            testId="char-font-cs"
+            [options]="fonts()"
+            [value]="c.fontCs"
+            [placeholder]="c.fontCs"
+            (changed)="set('fontCs', $event)"
+          />
+          <dc-wce-text-field
+            type="number"
+            dir="ltr"
+            inputMode="decimal"
+            [step]="0.5"
+            [min]="1"
+            [caption]="'WORD_EDITOR_SIZE' | translate"
+            [label]="'WORD_EDITOR_CHAR_COMPLEX_SIZE' | translate"
+            testId="char-size-cs"
+            [value]="c.sizeCs"
+            (committed)="setNumber(Num.SizeCs, $event)"
+          />
+        </div>
+        <div class="wce-row">
+          <dc-wce-checkbox testId="char-bold-cs" [checked]="c.boldCs" (checkedChange)="set('boldCs', $event)">{{
+            'WORD_EDITOR_BOLD' | translate
+          }}</dc-wce-checkbox>
+          <dc-wce-checkbox testId="char-italic-cs" [checked]="c.italicCs" (checkedChange)="set('italicCs', $event)">{{
+            'WORD_EDITOR_ITALIC' | translate
+          }}</dc-wce-checkbox>
+        </div>
+      </section>
+    }
+    @case (Tab.Effects) {
+      <section class="wce-group" aria-labelledby="cd-colour">
+        <h3 id="cd-colour">{{ 'WORD_EDITOR_FONT_COLOR' | translate }}</h3>
+        <div class="wce-grid2">
+          <dc-wce-color-field
+            empty="automatic"
+            [label]="'WORD_EDITOR_FONT_COLOR' | translate"
+            testId="char-color"
+            [value]="c.color ? '#' + c.color : ''"
+            (changed)="set('color', hex($event))"
+          />
+          <dc-wce-slider
+            [label]="'WORD_EDITOR_CHAR_TRANSPARENCY' | translate"
+            unit="%"
+            testId="char-transparency"
+            [value]="c.transparency"
+            [min]="0"
+            [max]="100"
+            [step]="5"
+            (valueChange)="set('transparency', $event)"
+          />
+        </div>
+      </section>
+      <section class="wce-group" aria-labelledby="cd-effects">
+        <h3 id="cd-effects">{{ 'WORD_EDITOR_CHAR_EFFECTS' | translate }}</h3>
+        <dc-wce-segmented
+          [label]="'WORD_EDITOR_STRIKE' | translate"
+          [options]="strikeOptions"
+          [value]="c.strike"
+          (changed)="set('strike', $event)"
+        />
+        <dc-wce-segmented
+          [label]="'WORD_EDITOR_CHAR_CASE' | translate"
+          [options]="caseOptions"
+          [value]="c.caps"
+          (changed)="set('caps', $event)"
+        />
+        <dc-wce-segmented
+          [label]="'WORD_EDITOR_CHAR_RELIEF' | translate"
+          [options]="reliefOptions"
+          [value]="c.relief"
+          (changed)="set('relief', $event)"
+        />
+        <div class="wce-char-checks">
+          <dc-wce-checkbox testId="char-outline" [checked]="c.outline" (checkedChange)="set('outline', $event)">{{
+            'WORD_EDITOR_CHAR_OUTLINE' | translate
+          }}</dc-wce-checkbox>
+          <dc-wce-checkbox testId="char-shadow" [checked]="c.shadow" (checkedChange)="set('shadow', $event)">{{
+            'WORD_EDITOR_CHAR_SHADOW' | translate
+          }}</dc-wce-checkbox>
+          <dc-wce-checkbox
+            testId="char-hidden"
+            [checked]="c.hidden"
+            [disabled]="hiddenLocked"
+            (checkedChange)="set('hidden', $event)"
+            >{{ 'WORD_EDITOR_CHAR_HIDDEN' | translate }}</dc-wce-checkbox
+          >
+        </div>
+        <p class="wce-hint">{{ 'WORD_EDITOR_CHAR_HIDDEN_HINT' | translate }}</p>
+      </section>
+    }
+    @case (Tab.Position) {
+      <section class="wce-group" aria-labelledby="cd-position">
+        <h3 id="cd-position">{{ 'WORD_EDITOR_CHAR_TAB_POSITION' | translate }}</h3>
+        <div class="wce-grid2">
+          <dc-wce-dropdown
+            [label]="'WORD_EDITOR_CHAR_TAB_POSITION' | translate"
+            testId="char-position"
+            [options]="positionOptions"
+            [value]="c.position"
+            (changed)="setPosition($event)"
+          />
+          @if (shifted()) {
+            <dc-wce-text-field
+              type="number"
+              dir="ltr"
+              inputMode="decimal"
+              [step]="1"
+              [min]="1"
+              [max]="100"
+              [caption]="'WORD_EDITOR_CHAR_OFFSET' | translate"
+              [label]="'WORD_EDITOR_CHAR_OFFSET' | translate"
+              testId="char-offset"
+              [value]="c.offset"
+              (committed)="setNumber(Num.Offset, $event)"
+            />
+          }
+        </div>
+      </section>
+      <section class="wce-group" aria-labelledby="cd-spacing">
+        <h3 id="cd-spacing">{{ 'WORD_EDITOR_CHAR_SPACING_SCALE' | translate }}</h3>
+        <div class="wce-grid2">
+          <dc-wce-text-field
+            type="number"
+            dir="ltr"
+            inputMode="decimal"
+            [step]="1"
+            [min]="1"
+            [max]="600"
+            [caption]="'WORD_EDITOR_CHAR_SCALE' | translate"
+            [label]="'WORD_EDITOR_CHAR_SCALE' | translate"
+            testId="char-scale"
+            [value]="c.scale"
+            (committed)="setNumber(Num.Scale, $event)"
+          />
+          <dc-wce-text-field
+            type="number"
+            dir="ltr"
+            inputMode="decimal"
+            [step]="0.1"
+            [caption]="'WORD_EDITOR_CHAR_SPACING' | translate"
+            [label]="'WORD_EDITOR_CHAR_SPACING' | translate"
+            testId="char-spacing"
+            [value]="c.spacing"
+            (committed)="setNumber(Num.Spacing, $event)"
+          />
+        </div>
+        <div class="wce-row">
+          <dc-wce-checkbox testId="char-kern" [checked]="c.kern > 0" (checkedChange)="setKerning($event)">{{
+            'WORD_EDITOR_CHAR_KERN' | translate
+          }}</dc-wce-checkbox>
+          @if (c.kern > 0) {
+            <dc-wce-text-field
+              class="wce-char-num"
+              type="number"
+              dir="ltr"
+              inputMode="decimal"
+              [step]="1"
+              [min]="1"
+              [label]="'WORD_EDITOR_CHAR_KERN_FROM' | translate"
+              testId="char-kern-from"
+              [value]="c.kern"
+              (committed)="setNumber(Num.Kern, $event)"
+            />
+            <span class="wce-hint">{{ 'WORD_EDITOR_CHAR_KERN_PT' | translate }}</span>
+          }
+        </div>
+      </section>
+    }
+    @case (Tab.Border) {
+      <section class="wce-group" aria-labelledby="cd-border">
+        <h3 id="cd-border">{{ 'WORD_EDITOR_CHAR_TAB_BORDER' | translate }}</h3>
+        <div class="wce-row">
+          <dc-wce-checkbox
+            testId="char-border"
+            [checked]="!!c.border"
+            (checkedChange)="set('border', $event ? '000000' : '')"
+            >{{ 'WORD_EDITOR_CHAR_BORDER' | translate }}</dc-wce-checkbox
+          >
+          @if (c.border; as color) {
+            <dc-wce-color-field
+              [label]="'WORD_EDITOR_CHAR_BORDER' | translate"
+              testId="char-border-color"
+              [value]="'#' + color"
+              (changed)="set('border', hex($event) || '000000')"
+            />
+          }
+        </div>
+        <div class="wce-row">
+          <dc-wce-checkbox
+            testId="char-shading"
+            [checked]="!!c.shading"
+            (checkedChange)="set('shading', $event ? 'F2F2F2' : '')"
+            >{{ 'WORD_EDITOR_STYLE_SHADING' | translate }}</dc-wce-checkbox
+          >
+          @if (c.shading; as fill) {
+            <dc-wce-color-field
+              [label]="'WORD_EDITOR_STYLE_SHADING' | translate"
+              testId="char-shading-color"
+              [value]="'#' + fill"
+              (changed)="set('shading', hex($event) || 'F2F2F2')"
+            />
+          }
+        </div>
+      </section>
+    }
+  }
+
+  <figure class="wce-preview wce-char-preview" aria-hidden="true" data-testid="char-preview" [attr.dir]="rtl ? 'rtl' : 'ltr'">
+    <span class="wce-char-sample" dir="ltr" lang="en" data-testid="char-preview-latin" [style]="latinLook()">{{ latinSample }}</span>
+    <span class="wce-char-sample" dir="rtl" lang="ar" data-testid="char-preview-arabic" [style]="arabicLook()">{{ arabicSample }}</span>
+  </figure>
+
+  <div dialog-footer class="wce-foot">
+    <dc-wce-button testId="char-cancel" (click)="closed.emit()">{{ 'WORD_EDITOR_CANCEL' | translate }}</dc-wce-button>
+    <dc-wce-button variant="primary" testId="char-apply" [disabled]="!changed()" (click)="apply()">{{
+      'WORD_EDITOR_APPLY' | translate
+    }}</dc-wce-button>
+  </div>
+</dc-wce-dialog>

@@ -1,0 +1,177 @@
+<div class="bm-scrim" (click)="close()"></div>
+<section
+  class="bm-dialog"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="pdf-bm-title"
+  aria-describedby="pdf-bm-intro"
+  data-testid="pdf-bookmarks-editor"
+  [attr.aria-busy]="working()"
+  (keydown)="onKeydown($event)"
+>
+  <header class="bm-head">
+    <h2 id="pdf-bm-title" class="bm-title" tabindex="-1" data-dialog-title>
+      {{ 'PDF_EDITOR_BOOKMARKS_EDIT_TITLE' | translate }}
+    </h2>
+    <button
+      type="button"
+      class="bm-close"
+      data-testid="pdf-bm-close"
+      [attr.aria-label]="'PDF_EDITOR_FEATURE_CLOSE' | translate"
+      (click)="close()"
+    >
+      <mat-icon aria-hidden="true">close</mat-icon>
+    </button>
+  </header>
+
+  <p id="pdf-bm-intro" class="bm-text">{{ 'PDF_EDITOR_BOOKMARKS_EDIT_INTRO' | translate }}</p>
+
+  @if (service.readFailed()) {
+    <p class="bm-notice bm-error" role="alert" data-testid="pdf-bm-read-failed">
+      {{ 'PDF_EDITOR_TOC_READ_FAILED' | translate }}
+    </p>
+  }
+  @if (service.truncated()) {
+    <p class="bm-notice bm-warning" role="status">
+      {{ 'PDF_EDITOR_TOC_TRUNCATED' | translate }}
+    </p>
+  }
+
+  <section class="bm-card" aria-labelledby="pdf-bm-list-title">
+    <div class="bm-card-head">
+      <h3 id="pdf-bm-list-title" class="bm-subtitle">
+        {{ 'PDF_EDITOR_TOC_LIST' | translate }}
+        @if (service.entries().length) {
+          <span class="bm-count">{{ service.entries().length }}</span>
+        }
+      </h3>
+      <div class="bm-bar" role="toolbar" [attr.aria-label]="'PDF_EDITOR_TOC_ACTIONS' | translate">
+        <button
+          type="button"
+          class="bm-button"
+          data-testid="pdf-bm-add"
+          [disabled]="!service.canEdit()"
+          (click)="add()"
+        >
+          <mat-icon aria-hidden="true">bookmark_add</mat-icon>
+          {{ 'PDF_EDITOR_TOC_ADD' | translate }}
+        </button>
+        <span class="bm-divider" aria-hidden="true"></span>
+        @for (item of toolbar; track item.action) {
+          <button
+            type="button"
+            class="bm-icon"
+            [attr.data-testid]="'pdf-bm-' + item.action"
+            [attr.aria-label]="item.key | translate"
+            [attr.title]="item.key | translate"
+            [disabled]="!enabled(item.action)"
+            (click)="run(item.action)"
+          >
+            <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
+          </button>
+        }
+      </div>
+    </div>
+
+    @if (service.entries().length) {
+      <ul
+        class="bm-list dc-plain-list"
+        role="tree"
+        data-testid="pdf-bm-list"
+        [attr.aria-label]="'PDF_EDITOR_TOC_LIST' | translate"
+      >
+        @for (entry of service.entries(); track entry.id; let index = $index) {
+          <li
+            class="bm-item"
+            role="treeitem"
+            [attr.tabindex]="service.selected() === index ? 0 : -1"
+            [attr.draggable]="service.canEdit()"
+            [attr.aria-level]="entry.level + 1"
+            [attr.aria-selected]="service.selected() === index"
+            [attr.data-testid]="'pdf-bm-item-' + index"
+            [class.is-selected]="service.selected() === index"
+            [class.is-dragged]="dragging() === index"
+            [class.drop-before]="dropAt()?.index === index && dropAt()?.place === Place.Before"
+            [class.drop-after]="dropAt()?.index === index && dropAt()?.place === Place.After"
+            [style.--bm-level]="entry.level"
+            (focus)="service.select(index)"
+            (keydown)="onRowKeydown($event, index)"
+            (dragstart)="dragStart($event, index)"
+            (dragover)="dragOver($event, index)"
+            (drop)="drop($event)"
+            (dragend)="dragEnd()"
+          >
+            <mat-icon class="bm-grip" aria-hidden="true">drag_indicator</mat-icon>
+            <input
+              class="bm-input bm-name"
+              type="text"
+              dir="auto"
+              autocomplete="off"
+              [attr.data-testid]="'pdf-bm-title-' + index"
+              [attr.aria-label]="'PDF_EDITOR_TOC_TITLE' | translate"
+              [attr.aria-invalid]="!entry.title.trim()"
+              [value]="entry.title"
+              [disabled]="!service.canEdit()"
+              (focus)="service.select(index)"
+              (input)="rename(index, $event)"
+            />
+            <span class="bm-page-wrap">
+              <mat-icon class="bm-page-icon" aria-hidden="true">description</mat-icon>
+              <input
+                class="bm-input bm-page"
+                type="number"
+                dir="ltr"
+                inputmode="numeric"
+                min="1"
+                [attr.max]="service.pagesCount()"
+                [attr.data-testid]="'pdf-bm-page-' + index"
+                [attr.aria-label]="'PDF_EDITOR_BOOKMARKS_EDIT_PAGE' | translate"
+                [attr.aria-invalid]="badPage() === index"
+                [value]="entry.page === null ? '' : entry.page + 1"
+                [disabled]="!service.canEdit()"
+                (focus)="service.select(index)"
+                (change)="retarget(index, $event)"
+              />
+            </span>
+          </li>
+        }
+      </ul>
+    } @else if (!service.readFailed()) {
+      <div class="bm-empty" role="status" data-testid="pdf-bm-empty">
+        <mat-icon aria-hidden="true">bookmark_border</mat-icon>
+        <p class="bm-empty-text">{{ 'PDF_EDITOR_TOC_EMPTY' | translate }}</p>
+      </div>
+    }
+  </section>
+
+  @if (!service.complete()) {
+    <p class="bm-notice bm-error" role="alert">{{ 'PDF_EDITOR_TOC_ISSUE_TITLE' | translate }}</p>
+  }
+  @if (badPage() !== null) {
+    <p class="bm-notice bm-error" role="alert" data-testid="pdf-bm-bad-page">
+      {{ 'PDF_EDITOR_LINK_EDIT_BAD_PAGE' | translate }}
+    </p>
+  }
+
+  <p class="bm-status" role="status" aria-live="polite" data-testid="pdf-bm-status">
+    @if (messageKey(); as key) {
+      {{ key | translate }}
+    }
+  </p>
+
+  <footer class="bm-footer">
+    <button type="button" class="bm-button" (click)="close()">
+      {{ 'PDF_EDITOR_FEATURE_CLOSE' | translate }}
+    </button>
+    <button
+      type="button"
+      class="bm-button bm-primary"
+      data-testid="pdf-bm-apply"
+      [disabled]="!service.canApply()"
+      (click)="apply()"
+    >
+      <mat-icon aria-hidden="true">done</mat-icon>
+      {{ 'PDF_EDITOR_BOOKMARKS_EDIT_APPLY' | translate }}
+    </button>
+  </footer>
+</section>

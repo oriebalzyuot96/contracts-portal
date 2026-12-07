@@ -1,0 +1,153 @@
+<dc-wce-dialog [heading]="'WORD_EDITOR_OCR_DIALOG_TITLE' | translate" [closeLabel]="'WORD_EDITOR_CLOSE' | translate"
+  testId="ocr-dialog" [width]="520" (closed)="ocr.close()">
+  <div class="wce-ocr" [attr.aria-busy]="ocr.busy()">
+    <p class="wce-ocr-hint">{{ 'WORD_EDITOR_OCR_DIALOG_INTRO' | translate }}</p>
+
+    @if (ocr.file(); as file) {
+      <div class="wce-ocr-file" data-testid="ocr-file">
+        @if (thumbnail(); as url) {
+          <img class="wce-ocr-thumb" [src]="url" alt="" />
+        }
+        <span class="wce-ocr-name" dir="auto">{{ file.name }}</span>
+      </div>
+      @if (ocr.kind() === Source.Image && !ocr.busy() && !ocr.regions().length && ocr.preview() === null) {
+        <div class="wce-ocr-pick-row">
+          <dc-wce-file-button look="button" icon="image" [accept]="imageAccept" testId="ocr-more-input" boxTestId="ocr-more"
+            [multiple]="true" [label]="'WORD_EDITOR_OCR_ADD_PICTURE' | translate" (filesChosen)="ocr.addPictures($event)">{{ 'WORD_EDITOR_OCR_ADD_PICTURE' | translate }}</dc-wce-file-button>
+          @if (ocr.morePictures().length) {
+            <span class="wce-ocr-hint" data-testid="ocr-pictures-count">{{ 'WORD_EDITOR_OCR_PICTURES_COUNT' | translate: { count: ocr.morePictures().length + 1 } }}</span>
+          }
+          @if (ocr.crop()) {
+            <dc-wce-button testId="ocr-crop-clear" (click)="ocr.crop.set(null)">{{ 'WORD_EDITOR_OCR_CROP_CLEAR' | translate }}</dc-wce-button>
+          }
+        </div>
+        @if (!ocr.morePictures().length) {
+          @if (thumbnail(); as url) {
+            <p class="wce-ocr-hint">{{ 'WORD_EDITOR_OCR_CROP_HINT' | translate }}</p>
+            <dc-wce-ocr-crop [source]="url" [frame]="ocr.crop()" (changed)="ocr.crop.set($event)" />
+          }
+        }
+      }
+    }
+
+    @if (ocr.busy()) {
+      <div class="wce-ocr-status" role="status" aria-live="polite" data-testid="ocr-busy">
+        @if (ocr.progress().done === 0 && ocr.progress().linesTotal === 0) {
+          <span data-testid="ocr-loading">{{ 'WORD_EDITOR_OCR_LOADING' | translate }}</span>
+        } @else {
+          {{ 'WORD_EDITOR_OCR_PROGRESS' | translate: { done: ocr.progress().done, total: ocr.progress().total } }}
+        }
+        <div class="wce-ocr-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="percent()"
+          [attr.aria-label]="'WORD_EDITOR_OCR_DIALOG_TITLE' | translate">
+          <span class="wce-ocr-fill" [style.inline-size.%]="percent()"></span>
+        </div>
+      </div>
+    }
+    @if (!ocr.busy() && !ocr.regions().length && ocr.preview() === null) {
+      <div class="wce-ocr-drop" [class.wce-is-dragging]="dragging()" data-testid="ocr-drop-zone">
+        <div class="wce-ocr-pick-row">
+          <dc-wce-file-button class="wce-ocr-pick" look="button" [icon]="ocr.kind() === Source.Pdf ? 'filePdf' : 'image'"
+            [accept]="ocr.kind() === Source.Pdf ? pdfAccept : imageAccept" testId="ocr-file-input" boxTestId="ocr-choose"
+            [label]="(ocr.kind() === Source.Pdf ? 'WORD_EDITOR_IMPORT_PDF_CHOOSE' : 'WORD_EDITOR_OCR_CHOOSE_IMAGE') | translate"
+            (fileChosen)="ocr.take($event)">{{ (ocr.kind() === Source.Pdf ? 'WORD_EDITOR_IMPORT_PDF_CHOOSE' : 'WORD_EDITOR_OCR_CHOOSE_IMAGE') | translate }}</dc-wce-file-button>
+          <dc-wce-button icon="paste" testId="ocr-paste" (click)="pasteFromClipboard()">{{ 'WORD_EDITOR_OCR_PASTE' | translate }}</dc-wce-button>
+          <dc-wce-file-button look="button" icon="image" accept="image/*" capture="environment" testId="ocr-camera-input" boxTestId="ocr-camera"
+            [label]="'WORD_EDITOR_OCR_TAKE_PHOTO' | translate" (fileChosen)="ocr.take($event)">{{ 'WORD_EDITOR_OCR_TAKE_PHOTO' | translate }}</dc-wce-file-button>
+        </div>
+        <div class="wce-ocr-paste" contenteditable="true" role="textbox" tabindex="0" spellcheck="false" data-testid="ocr-paste-box"
+          [attr.aria-label]="'WORD_EDITOR_OCR_PASTE_HERE' | translate" [attr.data-placeholder]="'WORD_EDITOR_OCR_PASTE_HERE' | translate"
+          (beforeinput)="keepEmpty($event)"></div>
+        <p class="wce-ocr-hint">{{ (dragging() ? 'WORD_EDITOR_OCR_DROP_HERE' : 'WORD_EDITOR_OCR_DROP_HINT') | translate }}</p>
+      </div>
+    }
+
+    @if (ocr.regions().length) {
+      @if (ocr.previewImage(); as image) {
+        <p class="wce-ocr-hint">{{ 'WORD_EDITOR_OCR_OVERLAY_HINT' | translate }}</p>
+        <dc-wce-ocr-region-overlay [image]="image" [size]="ocr.previewSize()" [regions]="ocr.previewRegions()" [picked]="ocr.picked()"
+          [included]="included()" (pick)="ocr.togglePick($event)" />
+      }
+      <p class="wce-ocr-hint">{{ 'WORD_EDITOR_OCR_REGIONS' | translate }}</p>
+      <ul class="wce-ocr-regions" data-testid="ocr-regions">
+        @for (region of ocr.regions(); track $index) {
+          <li class="wce-ocr-region">
+            <dc-wce-checkbox [checked]="ocr.choices()[$index].include" [testId]="'ocr-region-' + $index" (checkedChange)="ocr.toggleRegion($index)">
+              <span class="wce-ocr-kind">{{ region.stamp ? STAMP_LABEL : KIND_KEYS[region.kind] }}</span>
+              <span class="wce-ocr-summary" dir="auto">{{ summary(region) }}</span>
+            </dc-wce-checkbox>
+            <dc-wce-checkbox [checked]="ocr.picked().includes($index)" [testId]="'ocr-region-pick-' + $index"
+              (checkedChange)="ocr.togglePick($index)">{{ 'WORD_EDITOR_OCR_PICK' | translate }}</dc-wce-checkbox>
+            @if (region.kind === Region.Text && region.lines.length > 1) {
+              <dc-wce-button [testId]="'ocr-region-split-' + $index" (click)="ocr.splitPart($index)">{{ 'WORD_EDITOR_OCR_SPLIT' | translate }}</dc-wce-button>
+            }
+            @if (region.kind !== Region.Image) {
+              <dc-wce-button [testId]="'ocr-region-picture-' + $index" (click)="ocr.keepAsPicture($index)">{{ 'WORD_EDITOR_OCR_AS_PICTURE' | translate }}</dc-wce-button>
+            }
+            @if (region.kind !== Region.Text && region.kind !== Region.Image) {
+              <dc-wce-checkbox [checked]="ocr.choices()[$index].asText" [disabled]="!ocr.choices()[$index].include" [testId]="'ocr-region-text-' + $index"
+                (checkedChange)="ocr.toggleAsText($index)">{{ 'WORD_EDITOR_OCR_AS_TEXT' | translate }}</dc-wce-checkbox>
+            }
+          </li>
+        }
+      </ul>
+      @if (ocr.picked().length > 1) {
+        <dc-wce-button testId="ocr-merge" (click)="ocr.mergePicked()">{{ 'WORD_EDITOR_OCR_MERGE' | translate }}</dc-wce-button>
+      }
+    } @else if (ocr.preview() === null && !ocr.busy()) {
+      <dc-wce-choice-list [label]="'WORD_EDITOR_OCR_LANGUAGE' | translate" [options]="choices" [value]="choice()" (changed)="pick($event)" />
+      <dc-wce-choice-list [label]="'WORD_EDITOR_OCR_MODE' | translate" [options]="modeChoices" [value]="modeChoice()" (changed)="pickMode($event)" />
+      <dc-wce-choice-list [label]="'WORD_EDITOR_OCR_DIGITS' | translate" [options]="digitChoices" [value]="digitChoice()" (changed)="pickDigits($event)" />
+      <dc-wce-checkbox [checked]="ocr.stripTashkeel()" testId="ocr-tashkeel" (checkedChange)="ocr.stripTashkeel.set($event)">{{ 'WORD_EDITOR_OCR_TASHKEEL' | translate }}</dc-wce-checkbox>
+      <dc-wce-checkbox [checked]="ocr.stripKashida()" testId="ocr-kashida" (checkedChange)="ocr.stripKashida.set($event)">{{ 'WORD_EDITOR_OCR_KASHIDA' | translate }}</dc-wce-checkbox>
+      <dc-wce-checkbox [checked]="ocr.fastMode()" testId="ocr-fast" (checkedChange)="ocr.fastMode.set($event)">{{ 'WORD_EDITOR_OCR_FAST' | translate }}</dc-wce-checkbox>
+    } @else {
+      <dc-wce-textarea [label]="'WORD_EDITOR_OCR_PREVIEW' | translate" [caption]="'WORD_EDITOR_OCR_PREVIEW' | translate" testId="ocr-preview" [rows]="9"
+        [value]="ocr.preview() ?? ''" (valueChange)="ocr.setPreview($event)" />
+      @if (ocr.reviewImage() && ocr.reviewWords().length) {
+        <p class="wce-ocr-hint">{{ 'WORD_EDITOR_OCR_REVIEW_HINT' | translate }}</p>
+        <dc-wce-ocr-word-review [image]="ocr.reviewImage()" [size]="ocr.reviewSize()" [words]="ocr.reviewWords()"
+          (corrected)="ocr.correctWord($event.index, $event.value)" />
+      }
+      @if (ocr.fields().length) {
+        <p class="wce-ocr-hint">{{ 'WORD_EDITOR_OCR_FIELDS' | translate }}</p>
+        <ul class="wce-ocr-fields" data-testid="ocr-fields">
+          @for (field of ocr.fields(); track field.at) {
+            <li class="wce-ocr-field" [class.wce-is-invalid]="!field.valid">
+              <span class="wce-ocr-kind">{{ FIELD_KEYS[field.kind] | translate }}</span>
+              <span class="wce-ocr-value" dir="auto">{{ field.value }}</span>
+              <dc-wce-button icon="copy" [testId]="'ocr-field-copy-' + $index" [label]="'WORD_EDITOR_OCR_FIELD_COPY' | translate"
+                (click)="ocr.copyText(field.value)">{{ 'WORD_EDITOR_OCR_COPY' | translate }}</dc-wce-button>
+              <dc-wce-button [testId]="'ocr-field-insert-' + $index" (click)="ocr.insertValue(field.value)">{{ 'WORD_EDITOR_OCR_FIELD_INSERT' | translate }}</dc-wce-button>
+            </li>
+          }
+        </ul>
+      }
+      @if (ocr.ibanFailed()) {
+        <p class="wce-ocr-doubt" role="alert" data-testid="ocr-iban-failed">{{ 'WORD_EDITOR_OCR_IBAN_FAILED' | translate }}</p>
+      }
+      @if (ocr.doubtful().length) {
+        <p class="wce-ocr-doubt" data-testid="ocr-doubtful">{{ 'WORD_EDITOR_OCR_DOUBTFUL' | translate }} <span dir="auto">{{ doubtfulList() }}</span></p>
+      }
+    }
+
+    @if (ocr.error(); as key) {
+      <p class="wce-ocr-error" role="alert" data-testid="ocr-error">{{ key | translate }}</p>
+    }
+  </div>
+  <div dialog-footer class="wce-foot">
+    @if (ocr.busy()) {
+      <dc-wce-button testId="ocr-stop" (click)="ocr.cancel()">{{ 'WORD_EDITOR_OCR_STOP' | translate }}</dc-wce-button>
+    } @else {
+      <dc-wce-button testId="ocr-cancel" (click)="ocr.close()">{{ 'WORD_EDITOR_CANCEL' | translate }}</dc-wce-button>
+    }
+    @if (ocr.regions().length) {
+      <dc-wce-button variant="primary" icon="image" testId="ocr-insert-parts" (click)="ocr.insertRegions()">{{ 'WORD_EDITOR_OCR_INSERT' | translate }}</dc-wce-button>
+    } @else if (ocr.preview() !== null) {
+      <dc-wce-button testId="ocr-copy" icon="copy" (click)="ocr.copyPreview()">{{ 'WORD_EDITOR_OCR_COPY' | translate }}</dc-wce-button>
+      <dc-wce-button variant="primary" icon="image" testId="ocr-insert" (click)="ocr.insertPreview()">{{ 'WORD_EDITOR_OCR_INSERT' | translate }}</dc-wce-button>
+    } @else {
+      <dc-wce-button variant="primary" icon="image" testId="ocr-go" [busy]="ocr.busy()" [disabled]="!ocr.canRead"
+        (click)="ocr.confirm()">{{ 'WORD_EDITOR_OCR_START' | translate }}</dc-wce-button>
+    }
+  </div>
+</dc-wce-dialog>

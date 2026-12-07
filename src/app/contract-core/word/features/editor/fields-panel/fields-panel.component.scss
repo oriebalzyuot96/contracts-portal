@@ -1,0 +1,19 @@
+:host { display: flex; flex-direction: column; min-height: 0; }
+
+.wce-side-tabs { display: flex; gap: 4px; margin-bottom: 4px; padding: 4px; border-radius: 12px; background: var(--wce-chip); }
+.wce-tab {
+  flex: 1;
+  --wce-btn-justify: center;
+  --wce-btn-gap: 6px;
+  --wce-btn-min-height: 32px;
+  --wce-btn-padding: 0 6px;
+  --wce-btn-radius: 9px;
+  --wce-btn-color: var(--wce-muted);
+  --wce-btn-font: 600 var(--fs-12-5) var(--wce-font-ui);
+  --wce-btn-on-bg: var(--wce-surface);
+  --wce-btn-on-color: var(--wce-ink);
+  --wce-btn-on-border: transparent;
+  --wce-btn-on-shadow: var(--wce-shadow-sm);
+}
+.wce-badge-count { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--wce-accent); color: var(--wce-on-accent); font-size: var(--fs-11); line-height: 18px; text-align: center; }
+.wce-body { padding-block: 10px 4px; }

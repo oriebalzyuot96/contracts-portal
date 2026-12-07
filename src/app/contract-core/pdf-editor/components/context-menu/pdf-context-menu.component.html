@@ -1,0 +1,111 @@
+@if (state(); as menu) {
+  <div
+    #panel
+    class="pdf-menu"
+    role="menu"
+    [style.left.px]="position().left"
+    [style.top.px]="position().top"
+    [class.pdf-menu--tinted]="!!tileColor()"
+    [style.--tile-color]="tileColor()"
+    (keydown)="onKey($event)"
+    (contextmenu)="$event.preventDefault()"
+  >
+    @for (item of items(); track item.action) {
+      @if (item.separatorBefore) {
+        <div class="pdf-menu-separator" role="separator"></div>
+      }
+      @switch (item.kind) {
+        @case ('heading') {
+          <div class="pdf-menu-heading" role="presentation">
+            {{ item.label | translate: item.params ?? {} }}
+          </div>
+        }
+        @case ('recipients') {
+          <div class="pdf-menu-recipients" role="group" [attr.aria-label]="item.label | translate">
+            @for (r of item.recipients; track r.key) {
+              <button
+                type="button"
+                [attr.role]="item.chipAction === 'move' ? 'menuitem' : 'menuitemradio'"
+                class="pdf-menu-chip"
+                [class.pdf-menu-chip-current]="item.chipAction !== 'move' && r.current"
+                [attr.aria-checked]="item.chipAction === 'move' ? null : r.current"
+                [attr.data-testid]="
+                  (item.chipAction === 'move' ? 'pdf-menu-move-' : 'pdf-menu-recipient-') + r.key
+                "
+                [style.--chip-color]="r.color"
+                [title]="r.name"
+                (click)="item.chipAction === 'move' ? moveTo(r.key) : pickRecipient(r.key)"
+              >
+                <span class="pdf-menu-chip-dot" aria-hidden="true"></span>
+                <span class="pdf-menu-chip-name">{{ r.name }}</span>
+              </button>
+            }
+          </div>
+        }
+        @default {
+          @if (item.icon) {
+            <button
+              type="button"
+              role="menuitem"
+              class="pdf-menu-tile"
+              [disabled]="item.disabled"
+              [attr.aria-label]="item.label | translate: { type: item.typeLabel ?? '' | translate }"
+              [title]="item.label | translate: { type: item.typeLabel ?? '' | translate }"
+              (click)="choose(item.action)"
+            >
+              <span class="pdf-menu-tile-icon" aria-hidden="true">
+                <dc-inline-svg [svgPath]="item.icon"></dc-inline-svg>
+              </span>
+              <span class="pdf-menu-tile-label">{{ item.typeLabel ?? '' | translate }}</span>
+              @if (item.pageCount !== undefined) {
+                <span
+                  class="pdf-menu-tile-badge"
+                  [class.is-full]="item.limited"
+                  [attr.title]="'PDF_EDITOR_ONE_PER_PAGE_COUNT' | translate: { n: item.pageCount }"
+                  dir="ltr"
+                  >{{ item.pageCount }}/1</span
+                >
+              } @else if (item.typeCount) {
+                <span
+                  class="pdf-menu-tile-badge pdf-menu-tile-badge--count"
+                  [attr.title]="'PDF_EDITOR_ON_PAGE_COUNT' | translate: { n: item.typeCount }"
+                  dir="ltr"
+                  >{{ item.typeCount }}</span
+                >
+              }
+            </button>
+          } @else {
+            <button
+              type="button"
+              [attr.role]="item.checked === undefined ? 'menuitem' : 'menuitemcheckbox'"
+              [attr.aria-checked]="item.checked ?? null"
+              class="pdf-menu-item"
+              [class.pdf-menu-danger]="item.danger"
+              [disabled]="item.disabled"
+              (click)="choose(item.action)"
+            >
+              <span>{{
+                item.label
+                  | translate
+                    : { type: item.typeLabel ?? '' | translate, n: item.params?.['n'] ?? '' }
+              }}</span>
+              @if (item.checked) {
+                <span class="pdf-menu-check material-icons" aria-hidden="true">check</span>
+              } @else if (item.shortcut) {
+                <kbd>{{ item.shortcut }}</kbd>
+              }
+            </button>
+          }
+        }
+      }
+    }
+    @if (ruleNote()) {
+      <p class="pdf-menu-note" [class.is-limited]="limitNote()" role="note">
+        {{
+          (limitNote() ? 'PDF_EDITOR_ONE_PER_PAGE_NOTE' : 'PDF_EDITOR_ONE_PER_PAGE_RULE')
+            | translate
+        }}
+      </p>
+    }
+  </div>
+}

@@ -1,0 +1,11 @@
+:host { display: inline-flex; width: 38px; height: 38px; flex: none; }
+/* A conic fill cut to a ring: the filled arc runs clockwise from the top. */
+.wce-ring {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: conic-gradient(var(--wce-accent), var(--wce-accent-2) var(--wce-ring-value), var(--wce-chip) 0);
+  mask: radial-gradient(farthest-side, transparent calc(100% - 4px), currentColor calc(100% - 3.5px));
+  transition: --wce-ring-value 420ms var(--wce-ease);
+}
+:host(.wce-done) .wce-ring { background: var(--wce-success); }

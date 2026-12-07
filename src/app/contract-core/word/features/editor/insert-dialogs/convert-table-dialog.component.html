@@ -1,0 +1,64 @@
+<dc-wce-dialog
+  [heading]="
+    (direction() === Direction.ToTable
+      ? 'WORD_EDITOR_TEXT_TO_TABLE_TITLE'
+      : 'WORD_EDITOR_TABLE_TO_TEXT_TITLE'
+    ) | translate
+  "
+  [closeLabel]="'WORD_EDITOR_CLOSE' | translate"
+  testId="convert-table-dialog"
+  [width]="440"
+  [full]="true"
+  (closed)="closed.emit()"
+>
+  <section class="wce-group">
+    <dc-wce-segmented
+      [label]="'WORD_EDITOR_SEPARATE_AT' | translate"
+      [options]="choiceOptions"
+      [value]="choice()"
+      (changed)="pick($event)"
+    />
+    @if (choice() === Separator.Other) {
+      <dc-wce-text-field
+        [caption]="'WORD_EDITOR_SEPARATOR_CHAR' | translate"
+        [label]="'WORD_EDITOR_SEPARATOR_CHAR' | translate"
+        testId="separator-char"
+        [maxLength]="1"
+        [value]="other()"
+        (valueChange)="setOther($event)"
+      />
+    }
+    @if (direction() === Direction.ToTable) {
+      <dc-wce-text-field
+        type="number"
+        dir="ltr"
+        inputMode="numeric"
+        [min]="1"
+        [max]="maxCols"
+        [step]="1"
+        [caption]="'WORD_EDITOR_TABLE_COLUMNS' | translate"
+        [label]="'WORD_EDITOR_TABLE_COLUMNS' | translate"
+        testId="convert-cols"
+        [value]="cols()"
+        (committed)="setCols($event)"
+        (valueChange)="setCols($event)"
+      />
+      <p class="wce-hint" data-testid="convert-size">
+        {{ 'WORD_EDITOR_TABLE_SIZE' | translate: { cols: cols(), rows: rows() } }}
+      </p>
+    }
+  </section>
+
+  <div dialog-footer class="wce-foot">
+    <dc-wce-button testId="convert-cancel" (click)="closed.emit()">{{
+      'WORD_EDITOR_CANCEL' | translate
+    }}</dc-wce-button>
+    <dc-wce-button
+      variant="primary"
+      testId="convert-apply"
+      [disabled]="!separator()"
+      (click)="apply()"
+      >{{ 'WORD_EDITOR_APPLY' | translate }}</dc-wce-button
+    >
+  </div>
+</dc-wce-dialog>

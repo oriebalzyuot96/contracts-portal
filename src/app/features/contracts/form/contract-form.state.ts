@@ -11,6 +11,7 @@ import {
   SignMethod,
 } from '../../../core/data/data.enums';
 import { Contract, ContractDraft } from '../../../core/data/data.types';
+import type { FieldInterfaceNew } from '../../../contract-core/pdf-shared/models/field.model';
 import {
   EMAIL_PATTERN,
   NATIONAL_ID_PATTERN,
@@ -53,6 +54,12 @@ export class ContractFormState {
   readonly attempted = signal<ReadonlySet<FormStep>>(new Set());
   readonly visited = signal<ReadonlySet<FormStep>>(new Set([FormStep.Basics]));
   readonly dirty = signal(false);
+  /** The picked files, kept in memory only: the demo store saves document details, not their bytes. */
+  readonly files = signal<ReadonlyMap<string, File>>(new Map());
+  /** Fields placed in the PDF editor, per document id. */
+  readonly pdfFields = signal<Readonly<Record<string, FieldInterfaceNew[]>>>({});
+  /** Documents whose Word copy was changed in the editor. */
+  readonly wordEdited = signal<ReadonlySet<string>>(new Set());
 
   readonly basicsErrors = computed<FieldErrors>(() => {
     const m = this.model();
@@ -116,6 +123,7 @@ export class ContractFormState {
     [FormStep.Basics]: !Object.keys(this.basicsErrors()).length,
     [FormStep.Documents]: !Object.keys(this.documentsErrors()).length,
     [FormStep.Recipients]: !Object.keys(this.recipientsErrors()).length,
+    [FormStep.Fields]: true,
     [FormStep.Settings]: !Object.keys(this.settingsErrors()).length,
     [FormStep.Review]: true,
   }));
@@ -129,6 +137,7 @@ export class ContractFormState {
     this.attempted.set(new Set());
     this.visited.set(new Set([FormStep.Basics]));
     this.dirty.set(false);
+    this.clearEditorWork();
   }
 
   load(c: Contract): void {
@@ -154,6 +163,36 @@ export class ContractFormState {
     this.step.set(FormStep.Basics);
     this.attempted.set(new Set());
     this.dirty.set(false);
+    this.clearEditorWork();
+  }
+
+  addFile(id: string, file: File): void {
+    this.files.update(m => new Map(m).set(id, file));
+  }
+
+  removeFile(id: string): void {
+    this.files.update(m => {
+      const next = new Map(m);
+      next.delete(id);
+      return next;
+    });
+    this.pdfFields.update(({ [id]: _, ...rest }) => rest);
+  }
+
+  setPdfFields(id: string, fields: FieldInterfaceNew[]): void {
+    this.pdfFields.update(all => ({ ...all, [id]: fields }));
+    this.dirty.set(true);
+  }
+
+  markWordEdited(id: string): void {
+    this.wordEdited.update(s => new Set([...s, id]));
+    this.dirty.set(true);
+  }
+
+  private clearEditorWork(): void {
+    this.files.set(new Map());
+    this.pdfFields.set({});
+    this.wordEdited.set(new Set());
   }
 
   patch(partial: Partial<ContractFormModel>): void {

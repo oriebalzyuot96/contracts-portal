@@ -1,0 +1,13 @@
+@if (layout.boxesOpen()) {
+  <dc-wce-layout-boxes />
+}
+@if (layout.columnsOpen()) {
+  @defer (on immediate) {
+    <dc-wce-columns-dialog (closed)="layout.columnsOpen.set(false); session.focus()" />
+  }
+}
+@if (layout.hyphenationOpen()) {
+  @defer (on immediate) {
+    <dc-wce-hyphenation-dialog (closed)="layout.hyphenationOpen.set(false); session.focus()" />
+  }
+}

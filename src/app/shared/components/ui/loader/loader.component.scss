@@ -1,0 +1,143 @@
+$mark: 104px;
+
+:host {
+  --dc-loader-ink: var(--mr-brand-text, var(--brand-text));
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  pointer-events: none;
+}
+
+// The global overlay: no card, the mark sits on a light scrim so the page behind it stays
+// visible.
+:host-context(.loading-overlay) {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  padding: 24px;
+  background: color-mix(in srgb, var(--surface-page) 45%, transparent);
+}
+
+.dc-loader__card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.dc-loader__mark {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: $mark;
+  block-size: $mark;
+}
+
+// A soft halo in the brand colour, breathing with the animation.
+.dc-loader__glow {
+  position: absolute;
+  inset: 8px;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--dc-loader-ink) 22%, transparent),
+    transparent
+  );
+  animation: dc-loader-breathe 2s ease-in-out infinite;
+}
+
+.dc-loader__logo,
+.dc-loader__lottie {
+  grid-area: 1 / 1;
+  position: relative;
+  transition: opacity 0.25s ease;
+}
+
+.dc-loader__logo {
+  inline-size: 44px;
+  block-size: auto;
+}
+
+.dc-loader__lottie {
+  opacity: 0;
+}
+
+:host(.dc-loader--live) {
+  .dc-loader__logo {
+    opacity: 0;
+  }
+
+  .dc-loader__lottie {
+    opacity: 1;
+  }
+}
+
+// Hangs under the block so the mark does not move when a hint arrives.
+.dc-loader__hint {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  inline-size: max-content;
+  max-inline-size: min(300px, 86vw);
+  margin-block-start: 14px;
+  font-size: var(--fs-13);
+  line-height: 20px;
+  color: var(--text-secondary);
+  transform: translateX(-50%);
+}
+
+:host-context(.loading-overlay) .dc-loader__hint {
+  position: static;
+  inline-size: auto;
+  max-inline-size: 260px;
+  transform: none;
+}
+
+:host(.dc-loader--paused) {
+  .dc-loader__glow {
+    animation-play-state: paused;
+  }
+}
+
+// Reduced motion: the still logo and a still glow; the animation never starts.
+@mixin still {
+  .dc-loader__glow {
+    animation: none;
+  }
+
+  .dc-loader__logo {
+    opacity: 1;
+  }
+
+  .dc-loader__lottie {
+    opacity: 0;
+  }
+}
+
+:host-context(html[data-motion='reduce']) {
+  @include still;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host-context(html:not([data-motion='full'])) {
+    @include still;
+  }
+}
+
+@keyframes dc-loader-breathe {
+  0%,
+  100% {
+    transform: scale(0.88);
+    opacity: 0.7;
+  }
+
+  50% {
+    transform: scale(1.05);
+    opacity: 1;
+  }
+}

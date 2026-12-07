@@ -1,0 +1,39 @@
+<dc-wce-dialog [heading]="(editing ? 'WORD_EDITOR_LINK_EDIT_TITLE' : 'WORD_EDITOR_LINK_INSERT_TITLE') | translate" [closeLabel]="'WORD_EDITOR_CLOSE' | translate" testId="link-dialog" icon="link" [width]="520" [full]="true" (closed)="closed.emit()">
+  <form class="wce-ld" (submit)="$event.preventDefault(); apply()">
+    <dc-wce-text-field [caption]="'WORD_EDITOR_LINK_TEXT' | translate" [label]="'WORD_EDITOR_LINK_TEXT' | translate" testId="link-text" [maxLength]="maxText" [disabled]="!canSetText"
+      [value]="text()" [autofocus]="canSetText" (valueChange)="typeText($event)" />
+    @if (!canSetText) {
+      <p class="wce-hint" data-testid="link-text-locked">{{ 'WORD_EDITOR_LINK_TEXT_LOCKED' | translate }}</p>
+    }
+    <dc-wce-segmented [label]="'WORD_EDITOR_LINK_TO' | translate" [options]="kinds" [value]="to()" (changed)="to.set($event)" />
+    @if (to() === 'web') {
+      <dc-wce-text-field type="url" dir="ltr" placeholder="https://" [caption]="'WORD_EDITOR_LINK_URL' | translate" [label]="'WORD_EDITOR_LINK_URL' | translate" testId="link-address"
+        [maxLength]="2000" [value]="url()" (valueChange)="url.set($event)" />
+      <p class="wce-hint">{{ 'WORD_EDITOR_LINK_URL_HINT' | translate }}</p>
+    } @else {
+      <ul class="wce-ld-places" role="listbox" data-testid="link-places" [attr.aria-label]="'WORD_EDITOR_LINK_PLACES' | translate">
+        @for (p of places; track $index) {
+          <li role="presentation">
+            <button type="button" class="wce-ld-place" role="option" data-testid="link-place" [attr.data-kind]="p.kind" [attr.aria-selected]="isPicked(p)"
+              [style.--wce-ld-level]="p.kind === 'heading' ? p.level : 0" (click)="pick(p)">
+              <dc-wce-icon [name]="p.kind === 'heading' ? 'outline' : 'bookmark'" [size]="15" />
+              <span dir="auto">{{ p.kind === 'heading' ? p.text : p.name }}</span>
+              @if (p.kind === 'bookmark' && p.text) { <em dir="auto">{{ p.text }}</em> }
+            </button>
+          </li>
+        } @empty {
+          <li class="wce-hint" data-testid="link-places-empty">{{ 'WORD_EDITOR_LINK_PLACES_EMPTY' | translate }}</li>
+        }
+      </ul>
+    }
+    <dc-wce-text-field [caption]="'WORD_EDITOR_LINK_TIP' | translate" [label]="'WORD_EDITOR_LINK_TIP' | translate" testId="link-tip" [maxLength]="maxText"
+      [placeholder]="'WORD_EDITOR_LINK_TIP_PLACEHOLDER' | translate" [value]="tip()" (valueChange)="tip.set($event)" />
+  </form>
+  <div dialog-footer class="wce-foot">
+    @if (editing) {
+      <dc-wce-button testId="link-dialog-remove" icon="trash" (click)="remove()">{{ 'WORD_EDITOR_LINK_REMOVE' | translate }}</dc-wce-button>
+    }
+    <dc-wce-button testId="link-dialog-cancel" (click)="closed.emit()">{{ 'WORD_EDITOR_CANCEL' | translate }}</dc-wce-button>
+    <dc-wce-button variant="primary" testId="link-dialog-apply" [disabled]="!ready()" (click)="apply()">{{ (editing ? 'WORD_EDITOR_APPLY' : 'WORD_EDITOR_INSERT') | translate }}</dc-wce-button>
+  </div>
+</dc-wce-dialog>

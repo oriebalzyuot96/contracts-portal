@@ -1,0 +1,53 @@
+<dc-wce-dialog [heading]="'WORD_EDITOR_IMPORT_PDF_TITLE' | translate" [closeLabel]="'WORD_EDITOR_CLOSE' | translate"
+  testId="pdf-import-dialog" [width]="520" (closed)="importer.close()">
+  <div class="wce-import" [attr.aria-busy]="importer.busy()">
+    <section class="wce-import-notice" role="note" data-testid="pdf-import-notice" [attr.aria-label]="'WORD_EDITOR_IMPORT_PDF_NOTICE_TITLE' | translate">
+      <h3>{{ 'WORD_EDITOR_IMPORT_PDF_NOTICE_TITLE' | translate }}</h3>
+      <p>{{ 'WORD_EDITOR_IMPORT_PDF_NOTICE_INTRO' | translate }}</p>
+      <ul>
+        <li>{{ 'WORD_EDITOR_IMPORT_PDF_NOTICE_KEPT' | translate }}</li>
+        <li>{{ 'WORD_EDITOR_IMPORT_PDF_NOTICE_LOST' | translate }}</li>
+        <li>{{ 'WORD_EDITOR_IMPORT_PDF_NOTICE_RUNNING' | translate }}</li>
+        <li>{{ 'WORD_EDITOR_IMPORT_PDF_NOTICE_SCANNED' | translate }}</li>
+        <li>{{ 'WORD_EDITOR_IMPORT_PDF_NOTICE_CHECK' | translate }}</li>
+      </ul>
+    </section>
+
+    @if (importer.file(); as file) {
+      <div class="wce-import-file" data-testid="pdf-import-file">
+        <span class="wce-import-name" dir="auto">{{ file.name }}</span>
+        <span class="wce-import-size">{{
+          importer.sizeInKb()
+            ? ('WORD_EDITOR_IMPORT_PDF_SIZE_KB' | translate: { size: importer.sizeKb() })
+            : ('WORD_EDITOR_IMPORT_PDF_SIZE' | translate: { size: importer.sizeMb() })
+        }}</span>
+        <dc-wce-button size="sm" testId="pdf-import-change" [disabled]="importer.busy()" (click)="importer.clearFile()">{{ 'WORD_EDITOR_IMPORT_PDF_CHANGE' | translate }}</dc-wce-button>
+      </div>
+      <dc-wce-choice-list [label]="'WORD_EDITOR_IMPORT_PDF_WHERE' | translate" [options]="choices" [value]="choice()" (changed)="pick($event)" />
+      @if (importer.mode() === Mode.Replace && importer.replaceWarns()) {
+        <p class="wce-import-warn" role="alert" data-testid="pdf-import-replace-warning">{{ 'WORD_EDITOR_IMPORT_PDF_REPLACE_WARN' | translate }}</p>
+      }
+    } @else {
+      <dc-wce-file-button class="wce-import-pick" look="button" icon="filePdf" [accept]="accept" testId="pdf-import-file-input"
+        boxTestId="pdf-import-choose" [label]="'WORD_EDITOR_IMPORT_PDF_CHOOSE' | translate" (fileChosen)="importer.choose($event)">{{ 'WORD_EDITOR_IMPORT_PDF_CHOOSE' | translate }}</dc-wce-file-button>
+      <p class="wce-import-hint">{{ 'WORD_EDITOR_IMPORT_PDF_CHOOSE_HINT' | translate }}</p>
+    }
+
+    @if (importer.busy()) {
+      <p class="wce-import-status" role="status" data-testid="pdf-import-busy">
+        {{ 'WORD_EDITOR_IMPORT_PDF_BUSY' | translate }}
+        @if (importer.convertProgress(); as p) {
+          <span dir="ltr"> ({{ p.done }}/{{ p.total }})</span>
+        }
+      </p>
+    }
+    @if (importer.error(); as key) {
+      <p class="wce-import-error" role="alert" data-testid="pdf-import-error">{{ key | translate }}</p>
+    }
+  </div>
+  <div dialog-footer class="wce-foot">
+    <dc-wce-button testId="pdf-import-cancel" [disabled]="importer.busy()" (click)="importer.close()">{{ 'WORD_EDITOR_CANCEL' | translate }}</dc-wce-button>
+    <dc-wce-button [variant]="importer.mode() === Mode.Replace && importer.replaceWarns() ? 'danger' : 'primary'" icon="filePdf" testId="pdf-import-go"
+      [busy]="importer.busy()" [disabled]="!importer.file() || importer.busy()" (click)="importer.confirm()">{{ (importer.mode() === Mode.Replace ? 'WORD_EDITOR_IMPORT_PDF_GO_REPLACE' : 'WORD_EDITOR_IMPORT_PDF_GO_INSERT') | translate }}</dc-wce-button>
+  </div>
+</dc-wce-dialog>

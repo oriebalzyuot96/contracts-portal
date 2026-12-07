@@ -1,0 +1,27 @@
+{
+  "assetRoot": "src/assets/word-contract-editor/dict",
+  "contract": {
+    "en": {
+      "aff": "https://raw.githubusercontent.com/wooorm/dictionaries/main/dictionaries/en/index.aff",
+      "dic": "https://raw.githubusercontent.com/wooorm/dictionaries/main/dictionaries/en/index.dic",
+      "outAff": "contract/en.aff",
+      "outDic": "contract/en.dic"
+    },
+    "ar": {
+      "aff": "https://raw.githubusercontent.com/LibreOffice/dictionaries/master/ar/ar.aff",
+      "dic": "https://raw.githubusercontent.com/LibreOffice/dictionaries/master/ar/ar.dic",
+      "outAff": "contract/ar.aff",
+      "outDic": "contract/ar.dic"
+    }
+  },
+  "glossary": {
+    "en": {
+      "out": "glossary/en-opensource.txt",
+      "urls": []
+    },
+    "ar": {
+      "out": "glossary/ar-opensource.txt",
+      "urls": []
+    }
+  }
+}

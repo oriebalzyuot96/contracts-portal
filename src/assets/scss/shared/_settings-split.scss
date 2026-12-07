@@ -1,0 +1,56 @@
+$settings-split-breakpoint: 768px;
+$settings-split-share: 60%;
+$settings-split-min: 420px;
+$settings-split-max: 100%;
+
+@mixin settings-split-main {
+  @media (min-width: $settings-split-breakpoint) {
+    flex: 1 1 0;
+    inline-size: auto;
+    min-inline-size: 0;
+  }
+}
+
+@mixin settings-split-aside {
+  @media (min-width: $settings-split-breakpoint) {
+    flex: 0 0 auto;
+    inline-size: clamp(
+      min(#{$settings-split-min}, 50%),
+      #{$settings-split-share},
+      #{$settings-split-max}
+    );
+  }
+}
+
+// The row of a split whose columns can be collapsed (dc-settings-split-toggle in each column):
+// a collapsed column narrows to a rail with only its toggle, and the other takes the room.
+@mixin settings-split-collapsible($rail: 64px) {
+  @media (min-width: $settings-split-breakpoint) {
+    > .settings-split__main,
+    > .settings-split__aside {
+      position: relative;
+    }
+
+    &.is-main-collapsed > .settings-split__main,
+    &.is-aside-collapsed > .settings-split__aside {
+      flex: 0 0 $rail;
+      inline-size: $rail;
+      min-inline-size: $rail;
+
+      > :not(dc-settings-split-toggle) {
+        display: none !important;
+      }
+    }
+
+    &.is-main-collapsed > .settings-split__aside,
+    &.is-aside-collapsed > .settings-split__main {
+      flex: 1 1 0;
+      inline-size: auto;
+    }
+  }
+}
+
+@mixin settings-split-full-chips {
+  --dc-multi-select-tag-max-inline-size: none;
+  --dc-multi-select-tag-text-max-inline-size: none;
+}

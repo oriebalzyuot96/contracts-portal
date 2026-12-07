@@ -29,7 +29,7 @@
     inline-size: rem(44px);
     block-size: rem(44px);
     border-radius: var(--radius-md);
-    background: var(--primary);
+    background: var(--cp-primary);
     color: var(--on-primary);
   }
 
@@ -46,7 +46,7 @@
 
     span {
       font-size: fs(13);
-      color: var(--text-muted);
+      color: var(--cp-text-muted);
     }
   }
 
@@ -70,7 +70,7 @@
     font-weight: 600;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: var(--text-muted);
+    color: var(--cp-text-muted);
   }
 
   &__link {
@@ -88,11 +88,11 @@
     transition: background-color var(--duration) var(--ease);
 
     app-icon {
-      color: var(--text-muted);
+      color: var(--cp-text-muted);
     }
 
     &:is(:hover, :focus-visible) {
-      background: var(--surface-hover);
+      background: var(--cp-surface-hover);
     }
 
     &--active {
@@ -112,7 +112,7 @@
         inline-size: rem(4px);
         border-start-end-radius: rem(3px);
         border-end-end-radius: rem(3px);
-        background: var(--primary);
+        background: var(--cp-primary);
       }
     }
   }
@@ -142,11 +142,11 @@
     min-block-size: rem(42px);
     padding-inline: rem(12px);
     border-radius: var(--radius);
-    color: var(--text-muted);
+    color: var(--cp-text-muted);
     font-size: fs(14);
 
     &:hover {
-      background: var(--surface-hover);
+      background: var(--cp-surface-hover);
     }
 
     @include nav-desktop {

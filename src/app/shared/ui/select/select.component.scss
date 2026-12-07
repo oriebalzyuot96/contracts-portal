@@ -13,19 +13,19 @@
   inline-size: 100%;
   min-block-size: rem(44px);
   padding-inline: rem(14px) rem(10px);
-  border: 1px solid var(--border);
+  border: 1px solid var(--cp-border);
   border-radius: var(--radius);
-  background: var(--surface);
+  background: var(--cp-surface);
   font-size: fs(15);
   text-align: start;
   transition: border-color var(--duration) var(--ease);
 
   &:hover:not(:disabled) {
-    border-color: var(--border-strong);
+    border-color: var(--cp-border-strong);
   }
 
   &:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring);
+    outline: var(--cp-focus-ring-width) solid var(--cp-focus-ring);
     outline-offset: -1px;
     border-color: transparent;
   }
@@ -49,12 +49,12 @@
     @include truncate;
 
     &--placeholder {
-      color: var(--text-muted);
+      color: var(--cp-text-muted);
     }
   }
 
   &__chev {
-    color: var(--text-muted);
+    color: var(--cp-text-muted);
     transition: rotate var(--duration) var(--ease);
 
     &--open {

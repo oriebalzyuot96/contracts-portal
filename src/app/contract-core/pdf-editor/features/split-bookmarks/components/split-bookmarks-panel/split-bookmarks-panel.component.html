@@ -1,0 +1,244 @@
+<div class="sb-scrim" (click)="close()"></div>
+<section
+  class="sb-dialog"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="pdf-split-title"
+  aria-describedby="pdf-split-intro"
+  data-testid="pdf-split-panel"
+  [attr.aria-busy]="service.busy()"
+  (keydown)="onKeydown($event)"
+>
+  <header class="sb-head">
+    <h2 id="pdf-split-title" class="sb-title" tabindex="-1" data-dialog-title>
+      {{ 'PDF_EDITOR_SPLIT_TITLE' | translate }}
+    </h2>
+    <button
+      type="button"
+      class="sb-close"
+      data-testid="pdf-split-close"
+      [attr.aria-label]="'PDF_EDITOR_FEATURE_CLOSE' | translate"
+      (click)="close()"
+    >
+      <mat-icon aria-hidden="true">close</mat-icon>
+    </button>
+  </header>
+
+  <p id="pdf-split-intro" class="sb-hint">{{ 'PDF_EDITOR_SPLIT_INTRO' | translate }}</p>
+
+  @if (service.blockedReason(); as reason) {
+    <p class="sb-notice sb-notice-warning" data-testid="pdf-split-blocked">
+      <mat-icon aria-hidden="true">block</mat-icon>
+      <span>{{ blockKeys[reason] | translate }}</span>
+    </p>
+  } @else if (service.stage() === Stage.Unavailable) {
+    <p class="sb-notice sb-notice-info" data-testid="pdf-split-no-outline">
+      <mat-icon aria-hidden="true">info</mat-icon>
+      <span>{{ 'PDF_EDITOR_SPLIT_NO_OUTLINE' | translate }}</span>
+    </p>
+  }
+
+  @if (service.facts()?.signed && service.available()) {
+    <p class="sb-notice sb-notice-info" data-testid="pdf-split-signed">
+      <mat-icon aria-hidden="true">verified</mat-icon>
+      <span>{{ 'PDF_EDITOR_SPLIT_SIGNED' | translate }}</span>
+    </p>
+  }
+
+  @if (service.available()) {
+    @let settings = service.settings();
+    <div class="sb-card sb-pair">
+      <div class="sb-field">
+        <label class="sb-label" for="pdf-split-level">{{
+          'PDF_EDITOR_SPLIT_LEVEL' | translate
+        }}</label>
+        <dc-pdf-feature-select
+          inputId="pdf-split-level"
+          data-testid="pdf-split-level"
+          [options]="levelOptions()"
+          [value]="settings.level"
+          (picked)="onLevel($event)"
+        />
+      </div>
+      <div class="sb-field">
+        <label class="sb-label" for="pdf-split-naming">{{
+          'PDF_EDITOR_SPLIT_NAMING' | translate
+        }}</label>
+        <dc-pdf-feature-select
+          inputId="pdf-split-naming"
+          data-testid="pdf-split-naming"
+          [options]="namingOptions"
+          [value]="settings.nameFrom"
+          (picked)="onNaming($event)"
+        />
+      </div>
+    </div>
+
+    @if (service.parts().length) {
+      <section class="sb-card" aria-labelledby="pdf-split-parts-title">
+        <h3 id="pdf-split-parts-title" class="sb-subtitle">
+          {{ 'PDF_EDITOR_SPLIT_PARTS' | translate: { n: service.parts().length } }}
+        </h3>
+        <ol class="sb-list" data-testid="pdf-split-parts">
+          @for (part of service.parts(); track part.index) {
+            <li class="sb-part" data-testid="pdf-split-part">
+              <div class="sb-tile" aria-hidden="true">
+                <mat-icon>{{ part.frontMatter ? 'article' : 'bookmark' }}</mat-icon>
+              </div>
+              <div class="sb-part-text">
+                <span class="sb-file" dir="auto" data-testid="pdf-split-file">{{
+                  part.fileName
+                }}</span>
+                <span class="sb-meta" data-testid="pdf-split-pages">
+                  @if (part.firstPage === part.lastPage) {
+                    {{ 'PDF_EDITOR_SPLIT_PAGES_ONE' | translate: { first: part.firstPage } }}
+                  } @else {
+                    {{
+                      'PDF_EDITOR_SPLIT_PAGES_RANGE'
+                        | translate: { first: part.firstPage, last: part.lastPage }
+                    }}
+                  }
+                  @if (part.frontMatter) {
+                    · {{ 'PDF_EDITOR_SPLIT_FRONT_TAG' | translate }}
+                  }
+                </span>
+                @if (part.sharedTitles.length) {
+                  <span class="sb-meta" dir="auto">
+                    {{ 'PDF_EDITOR_SPLIT_SHARED' | translate: { titles: list(part.sharedTitles) } }}
+                  </span>
+                }
+              </div>
+              <button
+                type="button"
+                class="sb-btn sb-btn-small"
+                [attr.data-testid]="'pdf-split-download-' + part.index"
+                [attr.aria-label]="
+                  'PDF_EDITOR_SPLIT_DOWNLOAD_LABEL' | translate: { name: part.fileName }
+                "
+                [attr.aria-disabled]="service.busy()"
+                (click)="download(part.index)"
+              >
+                <mat-icon aria-hidden="true">download</mat-icon>
+                {{ 'PDF_EDITOR_SPLIT_DOWNLOAD' | translate }}
+              </button>
+            </li>
+          }
+        </ol>
+      </section>
+    }
+
+    @if (service.skipped().length) {
+      <section class="sb-card" aria-labelledby="pdf-split-skipped-title">
+        <h3 id="pdf-split-skipped-title" class="sb-subtitle">
+          {{ 'PDF_EDITOR_SPLIT_SKIPPED' | translate: { n: service.skipped().length } }}
+        </h3>
+        <ul class="sb-list dc-plain-list" data-testid="pdf-split-skipped">
+          @for (skip of service.skipped(); track $index) {
+            <li class="sb-skip" data-testid="pdf-split-skip">
+              <div class="sb-tile sb-tile-muted" aria-hidden="true">
+                <mat-icon>bookmark_remove</mat-icon>
+              </div>
+              <div class="sb-part-text">
+                <span class="sb-file" dir="auto">{{ skip.title }}</span>
+                <span class="sb-meta">{{ skipKeys[skip.reason] | translate }}</span>
+              </div>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+  }
+
+  @if (service.progress(); as progress) {
+    <div class="sb-progress">
+      <label class="sb-label" for="pdf-split-progress">{{
+        'PDF_EDITOR_SPLIT_PROGRESS' | translate
+      }}</label>
+      <progress
+        id="pdf-split-progress"
+        data-testid="pdf-split-progress"
+        [value]="progress.value"
+        [max]="progress.max"
+      ></progress>
+    </div>
+  } @else if (service.stage() === Stage.Analysing || service.stage() === Stage.Checking) {
+    <div class="sb-progress">
+      <label class="sb-label" for="pdf-split-progress">{{
+        'PDF_EDITOR_SPLIT_PROGRESS' | translate
+      }}</label>
+      <progress id="pdf-split-progress" data-testid="pdf-split-progress"></progress>
+    </div>
+  }
+
+  <p class="sb-status" role="status" aria-live="polite" data-testid="pdf-split-status">
+    @switch (service.stage()) {
+      @case (Stage.Checking) {
+        {{ 'PDF_EDITOR_SPLIT_CHECKING' | translate }}
+      }
+      @case (Stage.Analysing) {
+        {{ 'PDF_EDITOR_SPLIT_ANALYSING' | translate }}
+      }
+      @case (Stage.Ready) {
+        {{ 'PDF_EDITOR_SPLIT_READY' | translate: { n: service.parts().length } }}
+      }
+      @case (Stage.Saving) {
+        {{
+          'PDF_EDITOR_SPLIT_SAVING'
+            | translate
+              : {
+                  n: (service.progress()?.value ?? 0) + 1,
+                  total: service.progress()?.max ?? 1,
+                }
+        }}
+      }
+      @case (Stage.Zipping) {
+        {{ 'PDF_EDITOR_SPLIT_ZIPPING' | translate: { percent: service.progress()?.value ?? 0 } }}
+      }
+      @case (Stage.PartDone) {
+        {{ 'PDF_EDITOR_SPLIT_PART_DONE' | translate: { name: service.lastFile() } }}
+      }
+      @case (Stage.ZipDone) {
+        {{ 'PDF_EDITOR_SPLIT_ZIP_DONE' | translate: { n: service.parts().length } }}
+      }
+      @case (Stage.Cancelled) {
+        {{ 'PDF_EDITOR_SPLIT_CANCELLED' | translate }}
+      }
+      @case (Stage.Failed) {
+        {{ 'PDF_EDITOR_SPLIT_FAILED' | translate }}
+      }
+    }
+  </p>
+
+  <footer class="sb-footer">
+    @if (stoppable()) {
+      <button type="button" class="sb-btn" data-testid="pdf-split-stop" (click)="stop()">
+        <mat-icon aria-hidden="true">stop_circle</mat-icon>
+        {{ 'PDF_EDITOR_SPLIT_CANCEL' | translate }}
+      </button>
+    } @else if (
+      service.available() &&
+      !service.parts().length &&
+      (service.stage() === Stage.Cancelled || service.stage() === Stage.Failed)
+    ) {
+      <button type="button" class="sb-btn" data-testid="pdf-split-retry" (click)="service.retry()">
+        <mat-icon aria-hidden="true">refresh</mat-icon>
+        {{ 'PDF_EDITOR_SPLIT_RETRY' | translate }}
+      </button>
+    }
+    <button type="button" class="sb-btn" data-testid="pdf-split-cancel" (click)="close()">
+      {{ 'PDF_EDITOR_FEATURE_CLOSE' | translate }}
+    </button>
+    @if (service.available()) {
+      <button
+        type="button"
+        class="sb-btn sb-btn-primary"
+        data-testid="pdf-split-zip"
+        [attr.aria-disabled]="!service.canDownload()"
+        (click)="downloadAll()"
+      >
+        <mat-icon aria-hidden="true">folder_zip</mat-icon>
+        {{ 'PDF_EDITOR_SPLIT_ZIP' | translate }}
+      </button>
+    }
+  </footer>
+</section>

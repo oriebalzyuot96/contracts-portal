@@ -1,0 +1,11 @@
+@for (b of badges(); track b.key) {
+  <span
+    class="wce-cond-badge"
+    data-testid="condition-badge"
+    [class.wce-cond-rtl]="b.rtl"
+    [style.top.px]="b.top"
+    [style.left.px]="b.left"
+    [attr.title]="('WORD_EDITOR_CONDITION_SHOW_IF' | translate) + ' ' + b.text"
+    >{{ b.text }}</span
+  >
+}

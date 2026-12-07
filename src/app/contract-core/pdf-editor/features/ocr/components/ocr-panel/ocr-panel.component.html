@@ -1,0 +1,298 @@
+<div class="pc-scrim" (click)="close()"></div>
+<section
+  class="pc-dialog"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="pdf-ocr-title"
+  data-testid="pdf-ocr-panel"
+  (keydown)="onKeydown($event)"
+>
+  <header class="pc-head">
+    <h2 id="pdf-ocr-title" class="pc-title" tabindex="-1" data-dialog-title>
+      {{ 'PDF_EDITOR_OCR_TITLE' | translate }}
+    </h2>
+    <button
+      type="button"
+      class="pc-close"
+      data-testid="pdf-ocr-close"
+      [attr.aria-label]="'PDF_EDITOR_FEATURE_CLOSE' | translate"
+      (click)="close()"
+    >
+      <mat-icon aria-hidden="true">close</mat-icon>
+    </button>
+  </header>
+
+  <p class="pc-text">{{ 'PDF_EDITOR_OCR_INTRO' | translate }}</p>
+
+  @switch (service.status()) {
+    @case (Status.Setup) {
+      <section class="pc-card pc-form">
+        <div class="pc-field">
+          <label class="pc-label" for="pdf-ocr-scope">{{ 'PDF_EDITOR_OCR_SCOPE' | translate }}</label>
+          <dc-pdf-feature-select
+            inputId="pdf-ocr-scope"
+            data-testid="pdf-ocr-scope"
+            [options]="scopeOptions"
+            [value]="service.scope()"
+            (picked)="onScope($event)"
+          />
+        </div>
+        @if (service.scope() === Scope.Range) {
+          <div class="pc-field">
+            <label class="pc-label" for="pdf-ocr-range">{{ 'PDF_EDITOR_OCR_RANGE' | translate }}</label>
+            <input
+              id="pdf-ocr-range"
+              class="pc-input"
+              type="text"
+              inputmode="numeric"
+              data-testid="pdf-ocr-range"
+              [attr.aria-invalid]="service.pages() === null"
+              [value]="service.rangeText()"
+              (input)="onRange($event)"
+            />
+            @if (service.pages() === null) {
+              <p class="pc-error" role="alert" data-testid="pdf-ocr-range-error">
+                {{ 'PDF_EDITOR_OCR_RANGE_INVALID' | translate }}
+              </p>
+            }
+          </div>
+        }
+        <div class="pc-field">
+          <label class="pc-label" for="pdf-ocr-language">{{
+            'PDF_EDITOR_OCR_LANGUAGE' | translate
+          }}</label>
+          <dc-pdf-feature-select
+            inputId="pdf-ocr-language"
+            data-testid="pdf-ocr-language"
+            [options]="languageOptions"
+            [value]="service.language()"
+            (picked)="onLanguage($event)"
+          />
+        </div>
+        <div class="pc-check">
+          <label class="pc-choice">
+            <input
+              type="checkbox"
+              data-testid="pdf-ocr-skip"
+              [checked]="service.skipTextPages()"
+              (change)="onSkip($event)"
+            />
+            {{ 'PDF_EDITOR_OCR_SKIP' | translate }}
+          </label>
+          <p class="pc-hint">{{ 'PDF_EDITOR_OCR_SKIP_HINT' | translate }}</p>
+        </div>
+        <div class="pc-field">
+          <label class="pc-label" for="pdf-ocr-digits">{{ 'PDF_EDITOR_OCR_DIGITS' | translate }}</label>
+          <dc-pdf-feature-select
+            inputId="pdf-ocr-digits"
+            data-testid="pdf-ocr-digits"
+            [options]="digitOptions"
+            [value]="service.digitStyle()"
+            (picked)="onDigits($event)"
+          />
+        </div>
+        <div class="pc-check">
+          <label class="pc-choice">
+            <input type="checkbox" data-testid="pdf-ocr-tashkeel" [checked]="service.stripTashkeel()" (change)="onTashkeel($event)" />
+            {{ 'PDF_EDITOR_OCR_TASHKEEL' | translate }}
+          </label>
+        </div>
+        <div class="pc-check">
+          <label class="pc-choice">
+            <input type="checkbox" data-testid="pdf-ocr-kashida" [checked]="service.stripKashida()" (change)="onKashida($event)" />
+            {{ 'PDF_EDITOR_OCR_KASHIDA' | translate }}
+          </label>
+        </div>
+        <div class="pc-check">
+          <label class="pc-choice">
+            <input type="checkbox" data-testid="pdf-ocr-running" [checked]="service.skipRunningLines()" (change)="onRunningLines($event)" />
+            {{ 'PDF_EDITOR_OCR_RUNNING_LINES' | translate }}
+          </label>
+        </div>
+        <div class="pc-check">
+          <label class="pc-choice">
+            <input type="checkbox" data-testid="pdf-ocr-editable" [checked]="service.editableText()" (change)="onEditable($event)" />
+            {{ 'PDF_EDITOR_OCR_EDITABLE' | translate }}
+          </label>
+        </div>
+        <div class="pc-check">
+          <label class="pc-choice">
+            <input type="checkbox" data-testid="pdf-ocr-fast" [checked]="service.fastMode()" (change)="onFast($event)" />
+            {{ 'PDF_EDITOR_OCR_FAST' | translate }}
+          </label>
+        </div>
+        <div class="pc-check">
+          <label class="pc-choice">
+            <input
+              type="checkbox"
+              data-testid="pdf-ocr-enhance-scan"
+              [checked]="service.enhanceScan()"
+              (change)="onEnhanceScan($event)"
+            />
+            {{ 'PDF_EDITOR_OCR_ENHANCE_SCAN' | translate }}
+          </label>
+          <p class="pc-hint">{{ 'PDF_EDITOR_OCR_ENHANCE_SCAN_HINT' | translate }}</p>
+        </div>
+        <div class="pc-check">
+          <label class="pc-choice">
+            <input type="checkbox" data-testid="pdf-ocr-charts" [checked]="service.rebuildCharts()" (change)="onCharts($event)" />
+            {{ 'PDF_EDITOR_OCR_CHARTS' | translate }}
+          </label>
+          <p class="pc-hint">{{ 'PDF_EDITOR_OCR_CHARTS_HINT' | translate }}</p>
+        </div>
+        <p class="pc-info">{{ 'PDF_EDITOR_OCR_PRIVATE' | translate }}</p>
+      </section>
+    }
+    @case (Status.Working) {
+      <div class="oc-progress" role="status" aria-live="polite" data-testid="pdf-ocr-working">
+        <span class="oc-progress-label">{{
+          'PDF_EDITOR_OCR_PROGRESS'
+            | translate
+              : {
+                  page: (service.progress().page ?? 0) + 1,
+                  done: service.progress().done,
+                  total: service.progress().total,
+                }
+        }}</span>
+        <div
+          class="oc-bar"
+          role="progressbar"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          data-testid="pdf-ocr-progress"
+          [attr.aria-valuenow]="service.percent()"
+          [attr.aria-label]="'PDF_EDITOR_OCR_TITLE' | translate"
+        >
+          <span class="oc-bar-fill" [style.inline-size.%]="service.percent()"></span>
+        </div>
+      </div>
+    }
+    @case (Status.Review) {
+      <section class="pc-card">
+        <div class="pc-card-head">
+          <span class="pc-card-title" role="status" data-testid="pdf-ocr-read">
+            {{ 'PDF_EDITOR_OCR_READ' | translate: { pages: service.pagesRead(), skipped: service.skippedPages() } }}
+          </span>
+          @if (service.chartsFound() > 0) {
+            <span class="pc-hint" data-testid="pdf-ocr-charts-found">{{ 'PDF_EDITOR_OCR_CHARTS_FOUND' | translate: { n: service.chartsFound() } }}</span>
+          }
+        </div>
+        <p class="pc-hint" data-testid="pdf-ocr-mode-note">{{ (service.editableText() ? 'PDF_EDITOR_OCR_MODE_EDITABLE' : 'PDF_EDITOR_OCR_MODE_HIDDEN') | translate }}</p>
+        @if (service.pagesWithText().length > 0) {
+          <div class="pc-field" role="radiogroup" data-testid="pdf-ocr-existing" [attr.aria-label]="'PDF_EDITOR_OCR_EXISTING' | translate: { n: service.pagesWithText().length }">
+            <p class="pc-hint" role="status">{{ 'PDF_EDITOR_OCR_EXISTING' | translate: { n: service.pagesWithText().length } }}</p>
+            <label class="pc-choice">
+              <input type="radio" name="pdf-ocr-existing" data-testid="pdf-ocr-existing-keep" [checked]="service.existingText() === ExistingText.Keep" (change)="service.existingText.set(ExistingText.Keep)" />
+              {{ 'PDF_EDITOR_OCR_EXISTING_KEEP' | translate }}
+            </label>
+            <label class="pc-choice">
+              <input type="radio" name="pdf-ocr-existing" data-testid="pdf-ocr-existing-replace" [checked]="service.existingText() === ExistingText.Replace" (change)="service.existingText.set(ExistingText.Replace)" />
+              {{ 'PDF_EDITOR_OCR_EXISTING_REPLACE' | translate }}
+            </label>
+          </div>
+        }
+        @if (service.parts().length > 0) {
+          <p class="pc-hint">{{ 'PDF_EDITOR_OCR_PARTS_HINT' | translate }}</p>
+          <ul class="oc-list" data-testid="pdf-ocr-parts">
+            @for (part of service.parts(); track part.key) {
+              <li class="oc-item">
+                <label class="pc-choice">
+                  <input type="checkbox" [attr.data-testid]="'pdf-ocr-part-' + part.key" [checked]="service.isRedrawn(part.key)" (change)="onPart(part.key)" />
+                  {{ partKey(part.kind) | translate }} · {{ 'PDF_EDITOR_OCR_PAGE' | translate: { n: part.page + 1 } }} {{ part.label }}
+                </label>
+              </li>
+            }
+          </ul>
+        }
+        @if (service.review().length > 0) {
+          <p class="pc-hint">{{ 'PDF_EDITOR_OCR_REVIEW_HINT' | translate }}</p>
+          <ul class="oc-list" data-testid="pdf-ocr-review">
+            @for (item of service.review(); track item.id) {
+              <li class="oc-item">
+                <span class="oc-page">{{ 'PDF_EDITOR_OCR_PAGE' | translate: { n: item.page + 1 } }}</span>
+                <input
+                  class="pc-input oc-word"
+                  type="text"
+                  dir="auto"
+                  [attr.data-testid]="'pdf-ocr-word-' + item.id"
+                  [attr.aria-label]="'PDF_EDITOR_OCR_WORD_LABEL' | translate: { n: item.page + 1 }"
+                  [value]="item.text"
+                  (change)="onCorrect(item.id, $event)"
+                />
+                <span class="oc-confidence">{{ percentText(item.confidence) }}%</span>
+                @if (item.ibanCheck) {
+                  <span class="pc-hint" data-testid="pdf-ocr-iban-failed">{{ 'PDF_EDITOR_OCR_IBAN_FAILED' | translate }}</span>
+                }
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="pc-hint" data-testid="pdf-ocr-confident">{{ 'PDF_EDITOR_OCR_ALL_CONFIDENT' | translate }}</p>
+        }
+      </section>
+    }
+    @case (Status.Applying) {
+      <p class="pc-info" role="status" aria-live="polite" data-testid="pdf-ocr-applying">
+        {{ 'PDF_EDITOR_OCR_APPLYING' | translate }}
+      </p>
+    }
+    @case (Status.Done) {
+      <p class="pc-info" role="status" data-testid="pdf-ocr-done">
+        @if (service.summary(); as summary) {
+          {{ 'PDF_EDITOR_OCR_DONE' | translate: { pages: summary.pages, lines: summary.lines } }}
+        } @else {
+          {{ 'PDF_EDITOR_OCR_NOTHING' | translate }}
+        }
+      </p>
+    }
+    @case (Status.Failed) {
+      <p class="pc-error" role="alert" data-testid="pdf-ocr-failed">
+        {{ 'PDF_EDITOR_OCR_FAILED' | translate }}
+      </p>
+    }
+  }
+
+  <footer class="pc-footer">
+    @switch (service.status()) {
+      @case (Status.Working) {
+        <button type="button" class="pc-btn" data-testid="pdf-ocr-stop" (click)="service.cancel()">
+          {{ 'PDF_EDITOR_OCR_STOP' | translate }}
+        </button>
+      }
+      @case (Status.Review) {
+        <button type="button" class="pc-btn" data-testid="pdf-ocr-discard" (click)="close()">
+          {{ 'PDF_EDITOR_OCR_DISCARD' | translate }}
+        </button>
+        <button
+          type="button"
+          class="pc-btn pc-btn-primary"
+          data-testid="pdf-ocr-apply"
+          (click)="service.apply()"
+        >
+          <mat-icon aria-hidden="true">text_fields</mat-icon>
+          {{ (service.editableText() ? 'PDF_EDITOR_OCR_APPLY_EDITABLE' : 'PDF_EDITOR_OCR_APPLY') | translate }}
+        </button>
+      }
+      @case (Status.Setup) {
+        <button type="button" class="pc-btn" data-testid="pdf-ocr-cancel" (click)="close()">
+          {{ 'PDF_EDITOR_FEATURE_CANCEL' | translate }}
+        </button>
+        <button
+          type="button"
+          class="pc-btn pc-btn-primary"
+          data-testid="pdf-ocr-start"
+          [disabled]="!service.canStart()"
+          (click)="service.start()"
+        >
+          <mat-icon aria-hidden="true">document_scanner</mat-icon>
+          {{ 'PDF_EDITOR_OCR_START' | translate }}
+        </button>
+      }
+      @default {
+        <button type="button" class="pc-btn pc-btn-primary" data-testid="pdf-ocr-finish" (click)="close()">
+          {{ 'PDF_EDITOR_OCR_CLOSE' | translate }}
+        </button>
+      }
+    }
+  </footer>
+</section>

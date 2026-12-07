@@ -1,0 +1,10 @@
+<dc-wce-contract-editor
+  [document]="file()"
+  [fileName]="file().name"
+  [embedded]="true"
+  [sidePanelOpen]="false"
+  [recipients]="recipients()"
+  [documentKey]="docId()"
+  (changed)="onChanged($event)"
+  (error)="onError()"
+/>

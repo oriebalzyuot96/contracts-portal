@@ -1,0 +1,160 @@
+<dc-pdf-page-field-layer
+  [pageIndex]="page()"
+  [items]="items()"
+  [zoom]="zoom()"
+  [lang]="context.lang()"
+  [guides]="guides()"
+  [pageWidth]="pageSize()?.width ?? 0"
+  [pageHeight]="pageSize()?.height ?? 0"
+  [grid]="context.grid() && context.editing() && features.grid"
+  [gridStep]="gridPoints()"
+  [previewId]="previewId()"
+  [previewGroup]="previewGroup()"
+  [preview]="preview()"
+  [inlineTextEntry]="context.inlineTextEntry()"
+  (pointer)="onPointer($event)"
+  (rotationReset)="resetRotation($event)"
+  (arrangeKey)="onArrangeKey($event.fieldId, $event.event)"
+  (fieldSelect)="onFieldKeySelect($event)"
+  (fieldRemove)="onFieldKeyRemove($event)"
+  (arrangeAction)="onArrangeAction($event.fieldId, $event.action)"
+/>
+@if (context.tabOrderOn() && context.editing() && features.tabOrder) {
+  <dc-pdf-tab-order-badges [page]="page()" [zoom]="zoom()" />
+}
+@if (ghost(); as g) {
+  <div
+    class="pl-ghost"
+    aria-hidden="true"
+    [style.left.px]="g.x * zoom()"
+    [style.top.px]="g.y * zoom()"
+    [style.width.px]="g.width * zoom()"
+    [style.height.px]="g.height * zoom()"
+    [style.transform]="g.rotation ? 'rotate(' + g.rotation + 'deg)' : null"
+  ></div>
+}
+@if (showInsert()) {
+  <div
+    class="pg-insert"
+    [class.pg-insert-open]="insertOpen()"
+    (pointerdown)="$event.stopPropagation()"
+    (keydown.escape)="closeInsert($event)"
+  >
+    <span class="pg-insert-line" aria-hidden="true"></span>
+    <button
+      type="button"
+      class="pg-insert-btn"
+      data-testid="pdf-insert-after"
+      [attr.aria-expanded]="insertOpen()"
+      [attr.aria-label]="'PDF_EDITOR_INSERT_AFTER' | translate: { n: page() + 1 }"
+      (click)="insertOpen.set(!insertOpen())"
+    >
+      <mat-icon>{{ insertOpen() ? 'close' : 'add' }}</mat-icon>
+      <span class="pg-insert-label">{{
+        'PDF_EDITOR_INSERT_AFTER' | translate: { n: page() + 1 }
+      }}</span>
+    </button>
+    @if (insertOpen()) {
+      <div class="pg-insert-menu" role="menu">
+        <button
+          type="button"
+          role="menuitem"
+          data-testid="pdf-insert-blank"
+          (click)="insert('blank')"
+        >
+          <mat-icon>note_add</mat-icon><span>{{ 'PDF_EDITOR_INSERT_BLANK' | translate }}</span>
+        </button>
+        <button
+          type="button"
+          role="menuitem"
+          data-testid="pdf-insert-signatures"
+          (click)="insert('signatures')"
+        >
+          <mat-icon>draw</mat-icon><span>{{ 'PDF_EDITOR_INSERT_SIGNATURES' | translate }}</span>
+        </button>
+        <label role="menuitem" class="pg-insert-file" data-testid="pdf-insert-pdf">
+          <mat-icon>picture_as_pdf</mat-icon><span>{{ 'PDF_EDITOR_INSERT_PDF' | translate }}</span>
+          <input type="file" accept="application/pdf,.pdf" (change)="insertFile($event)" />
+        </label>
+      </div>
+    }
+    @if (context.insertError(); as error) {
+      <p class="pg-insert-error" role="alert">{{ error | translate }}</p>
+    }
+  </div>
+}
+@if (textMode()) {
+  <dc-pdf-text-layer [page]="page()" [zoom]="zoom()" />
+}
+@if (showGuides()) {
+  @for (at of pageGuides().x; track $index) {
+    <div
+      class="ruler-guide is-vertical"
+      role="separator"
+      aria-orientation="vertical"
+      tabindex="-1"
+      data-testid="pdf-guide-x"
+      [style.left.px]="at * zoom()"
+      [attr.aria-label]="'PDF_EDITOR_GUIDE_VERTICAL' | translate: { cm: toCm(at) }"
+      [title]="'PDF_EDITOR_GUIDE_HINT' | translate"
+      (pointerdown)="dragGuide('x', $index, $event)"
+      (dblclick)="deleteGuide('x', $index)"
+      (keydown)="guideKey('x', $index, $event)"
+    ></div>
+  }
+  @for (at of pageGuides().y; track $index) {
+    <div
+      class="ruler-guide is-horizontal"
+      role="separator"
+      aria-orientation="horizontal"
+      tabindex="-1"
+      data-testid="pdf-guide-y"
+      [style.top.px]="at * zoom()"
+      [attr.aria-label]="'PDF_EDITOR_GUIDE_HORIZONTAL' | translate: { cm: toCm(at) }"
+      [title]="'PDF_EDITOR_GUIDE_HINT' | translate"
+      (pointerdown)="dragGuide('y', $index, $event)"
+      (dblclick)="deleteGuide('y', $index)"
+      (keydown)="guideKey('y', $index, $event)"
+    ></div>
+  }
+  @if (draft(); as d) {
+    <div
+      class="ruler-guide is-draft"
+      aria-hidden="true"
+      [class.is-vertical]="d.axis === 'x'"
+      [class.is-horizontal]="d.axis === 'y'"
+      [style.left.px]="d.axis === 'x' ? d.at * zoom() : null"
+      [style.top.px]="d.axis === 'y' ? d.at * zoom() : null"
+    ></div>
+  }
+}
+@for (mark of diffMarks(); track $index) {
+  <div
+    class="pl-diff"
+    aria-hidden="true"
+    data-testid="pdf-compare-mark"
+    [style.left.px]="mark.x * zoom()"
+    [style.top.px]="mark.y * zoom()"
+    [style.width.px]="mark.width * zoom()"
+    [style.height.px]="mark.height * zoom()"
+  ></div>
+}
+@for (found of suggestions(); track $index) {
+  <button
+    type="button"
+    class="suggestion"
+    [class.is-current]="isCurrentSuggestion(found)"
+    [class.is-uncertain]="found.uncertain"
+    [style.left.px]="found.x * zoom()"
+    [style.top.px]="found.y * zoom()"
+    [style.width.px]="found.width * zoom()"
+    [style.height.px]="found.height * zoom()"
+    [style.border-color]="context.detectColor()"
+    [attr.aria-label]="('PDF_EDITOR_DETECT_ADD_ONE' | translate) + ': ' + found.label"
+    [title]="('PDF_EDITOR_DETECT_ADD_ONE' | translate) + ': ' + found.label"
+    (pointerdown)="$event.stopPropagation()"
+    (click)="context.acceptSuggestions([found])"
+  >
+    <span class="suggestion-label">{{ found.uncertain ? '? ' : '+ ' }}{{ found.label }}</span>
+  </button>
+}

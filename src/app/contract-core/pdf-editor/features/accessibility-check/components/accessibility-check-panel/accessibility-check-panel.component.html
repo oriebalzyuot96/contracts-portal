@@ -1,0 +1,357 @@
+<aside
+  class="ac-panel"
+  role="complementary"
+  aria-labelledby="pdf-a11y-title"
+  data-testid="pdf-a11y-panel"
+  (keydown)="onKeydown($event)"
+>
+  <header class="ac-head">
+    <h2 id="pdf-a11y-title" class="ac-title" tabindex="-1" data-dialog-title>
+      {{ 'PDF_EDITOR_A11Y_TITLE' | translate }}
+    </h2>
+    <button
+      type="button"
+      class="ac-btn"
+      data-testid="pdf-a11y-recheck"
+      [disabled]="service.status() === Status.Working || service.batchStatus() === Status.Working"
+      (click)="recheck()"
+    >
+      <mat-icon aria-hidden="true">refresh</mat-icon>
+      {{ 'PDF_EDITOR_A11Y_RECHECK' | translate }}
+    </button>
+    <button
+      type="button"
+      class="ac-close"
+      data-testid="pdf-a11y-close"
+      [attr.aria-label]="'PDF_EDITOR_FEATURE_CLOSE' | translate"
+      (click)="close()"
+    >
+      <mat-icon aria-hidden="true">close</mat-icon>
+    </button>
+  </header>
+
+  <p
+    class="ac-summary"
+    role="status"
+    aria-live="polite"
+    aria-atomic="true"
+    data-testid="pdf-a11y-summary"
+  >
+    @if (summaryKey()) {
+      {{ summaryKey() | translate: summaryParams() }}
+    }
+  </p>
+  <p
+    class="ac-progress"
+    role="status"
+    aria-live="polite"
+    aria-atomic="true"
+    data-testid="pdf-a11y-progress"
+    [attr.aria-busy]="service.batchStatus() === Status.Working"
+  >
+    @if (progressKey()) {
+      {{ progressKey() | translate: progressParams() }}
+    }
+  </p>
+
+  @if (service.fixFailed()) {
+    <p class="ac-notice ac-notice-danger" role="alert" data-testid="pdf-a11y-fix-failed">
+      {{ 'PDF_EDITOR_A11Y_FIX_FAILED' | translate }}
+    </p>
+  }
+  @if (service.tagFailure(); as failure) {
+    <p class="ac-notice ac-notice-danger" role="alert" data-testid="pdf-a11y-tag-failed">
+      {{ tagFailureKeys[failure] | translate }}
+    </p>
+  }
+
+  <dc-pdf-accessibility-tag-summary />
+
+  @if (service.report(); as report) {
+    @if (service.groups().length) {
+      <dl class="ac-stats" aria-hidden="true" data-testid="pdf-a11y-stats">
+        @for (group of service.groups(); track group.severity) {
+          <div
+            [class]="'ac-stat ac-stat-' + group.severity"
+            [attr.title]="severityKeys[group.severity] | translate: { n: group.findings.length }"
+          >
+            <dt>
+              <mat-icon>{{ severityIcons[group.severity] }}</mat-icon>
+              <span class="ac-sr">{{
+                severityKeys[group.severity] | translate: { n: group.findings.length }
+              }}</span>
+            </dt>
+            <dd>{{ group.findings.length }}</dd>
+          </div>
+        }
+        <div class="ac-stat ac-stat-passed">
+          <dt><mat-icon>verified</mat-icon></dt>
+          <dd>
+            <span>{{ report.passed.length }}</span
+            ><span class="ac-stat-of">/{{ report.checked.length }}</span>
+          </dd>
+        </div>
+      </dl>
+    }
+    @if (!host.canEdit() && report.findings.length) {
+      <p class="ac-notice ac-notice-info" data-testid="pdf-a11y-view-only">
+        {{ 'PDF_EDITOR_A11Y_VIEW_ONLY' | translate }}
+      </p>
+    }
+    @if (service.safeFixes().length > 1) {
+      <div class="ac-fix-all" data-testid="pdf-a11y-fix-all">
+        @if (!confirmingFixAll()) {
+          <button
+            type="button"
+            class="ac-btn ac-btn-primary"
+            data-testid="pdf-a11y-fix-all-open"
+            [disabled]="!service.canFix()"
+            (click)="askFixAll()"
+          >
+            {{ 'PDF_EDITOR_A11Y_FIX_ALL' | translate: { n: service.safeFixes().length } }}
+          </button>
+        } @else {
+          <div
+            class="ac-confirm"
+            role="group"
+            aria-labelledby="pdf-a11y-fix-all-title"
+            data-testid="pdf-a11y-fix-all-confirm"
+          >
+            <p id="pdf-a11y-fix-all-title" class="ac-confirm-title" tabindex="-1">
+              {{ 'PDF_EDITOR_A11Y_FIX_ALL_CONFIRM' | translate }}
+            </p>
+            <ul class="ac-confirm-list dc-plain-list" role="list">
+              @for (fix of service.safeFixes(); track fix) {
+                <li [attr.data-fix]="fix">
+                  {{
+                    safeFixKey(fix)
+                      | translate: { language: languageName(service.selectedLanguage()) }
+                  }}
+                </li>
+              }
+            </ul>
+            @if (host.keepsHistory()) {
+              <p class="ac-item-note">{{ 'PDF_EDITOR_A11Y_FIX_ALL_UNDO' | translate }}</p>
+            }
+            <div class="ac-fix-row">
+              <button
+                type="button"
+                class="ac-btn ac-btn-primary"
+                data-testid="pdf-a11y-fix-all-apply"
+                [disabled]="!service.canFix()"
+                (click)="confirmFixAll()"
+              >
+                {{ 'PDF_EDITOR_A11Y_FIX_ALL_APPLY' | translate }}
+              </button>
+              <button
+                type="button"
+                class="ac-btn"
+                data-testid="pdf-a11y-fix-all-cancel"
+                (click)="cancelFixAll()"
+              >
+                {{ 'PDF_EDITOR_A11Y_FIX_ALL_CANCEL' | translate }}
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    }
+    @for (group of service.groups(); track group.severity; let groupIndex = $index) {
+      <section
+        class="ac-group"
+        [attr.data-severity]="group.severity"
+        [attr.aria-labelledby]="'pdf-a11y-group-' + group.severity"
+      >
+        <h3
+          class="ac-group-title"
+          [class]="'ac-tone-' + group.severity"
+          [id]="'pdf-a11y-group-' + group.severity"
+        >
+          <mat-icon aria-hidden="true">{{ severityIcons[group.severity] }}</mat-icon>
+          {{ severityKeys[group.severity] | translate: { n: group.findings.length } }}
+        </h3>
+        <ul class="ac-list dc-plain-list" role="list" [attr.data-testid]="'pdf-a11y-list-' + group.severity">
+          @for (finding of group.findings; track finding.id; let index = $index) {
+            <li
+              class="ac-item"
+              data-testid="pdf-a11y-finding"
+              [attr.data-rule]="finding.rule"
+              [attr.data-finding-id]="finding.id"
+            >
+              <h4 class="ac-item-title">{{ ruleKeys[finding.rule] | translate }}</h4>
+              <p class="ac-item-text">
+                {{
+                  findingKey(finding) | translate: { name: finding.target ?? '', n: finding.count }
+                }}
+              </p>
+
+              @if (finding.page !== null) {
+                <button
+                  type="button"
+                  class="ac-link"
+                  data-testid="pdf-a11y-page-link"
+                  (click)="service.goToPage(finding.page)"
+                >
+                  {{ 'PDF_EDITOR_A11Y_GO_TO_PAGE' | translate: { n: finding.page + 1 } }}
+                </button>
+              }
+              @for (fix of finding.fixes; track fix) {
+                @let fixId = 'pdf-a11y-fix-' + groupIndex + '-' + index + '-' + fix;
+                @if (fix === Fix.TagDocument) {
+                  <div class="ac-fix">
+                    <button
+                      type="button"
+                      class="ac-btn ac-btn-primary"
+                      data-testid="pdf-a11y-fix-tagDocument"
+                      [disabled]="!service.canFix()"
+                      [attr.aria-describedby]="fixId + '-why'"
+                      (click)="tag()"
+                    >
+                      {{ fixKeys[fix] | translate }}
+                    </button>
+                    <p class="ac-item-note" data-testid="pdf-a11y-tag-hint" [id]="fixId + '-why'">
+                      @if (service.tagBlock(); as block) {
+                        {{ tagBlockKeys[block] | translate }}
+                      } @else {
+                        {{
+                          'PDF_EDITOR_A11Y_TAG_HINT'
+                            | translate: { language: languageName(service.selectedLanguage()) }
+                        }}
+                      }
+                    </p>
+                  </div>
+                } @else if (!service.needsValue(fix)) {
+                  <button
+                    type="button"
+                    class="ac-btn"
+                    [disabled]="!service.canFix()"
+                    [attr.data-testid]="'pdf-a11y-fix-' + fix"
+                    (click)="applyNow(finding, fix)"
+                  >
+                    {{ fixKeys[fix] | translate }}
+                  </button>
+                } @else {
+                  <form
+                    class="ac-fix"
+                    novalidate
+                    [attr.data-testid]="'pdf-a11y-fix-' + fix"
+                    (submit)="apply($event, finding, fix)"
+                  >
+                    <label class="ac-label" [for]="fixId">{{ fixKeys[fix] | translate }}</label>
+                    <div class="ac-fix-row">
+                      @if (fix === Fix.SetLanguage) {
+                        <dc-pdf-feature-select
+                          class="ac-select"
+                          data-testid="pdf-a11y-language-select"
+                          [inputId]="fixId"
+                          [options]="languageOptions"
+                          [value]="service.selectedLanguage()"
+                          [describedBy]="detectedLanguage() ? fixId + '-detected' : null"
+                          (picked)="onLanguagePicked($event)"
+                        />
+                      } @else {
+                        <input
+                          class="ac-input"
+                          type="text"
+                          name="value"
+                          dir="auto"
+                          required
+                          [id]="fixId"
+                          [value]="fix === Fix.SetTitle ? host.fileName() : ''"
+                        />
+                      }
+                      <button
+                        type="submit"
+                        class="ac-btn ac-btn-primary"
+                        [disabled]="!service.canFix()"
+                      >
+                        {{ 'PDF_EDITOR_A11Y_APPLY' | translate }}
+                      </button>
+                    </div>
+                    @if (fix === Fix.SetLanguage && detectedLanguage(); as detected) {
+                      <p
+                        class="ac-item-note"
+                        data-testid="pdf-a11y-language-detected"
+                        [id]="fixId + '-detected'"
+                      >
+                        {{
+                          'PDF_EDITOR_A11Y_LANGUAGE_DETECTED'
+                            | translate: { language: languageName(detected) }
+                        }}
+                      </p>
+                    }
+                  </form>
+                }
+              }
+              @for (fix of finding.blockedFixes; track fix) {
+                @let fixId = 'pdf-a11y-blocked-' + groupIndex + '-' + index + '-' + fix;
+                <div class="ac-fix">
+                  <button
+                    type="button"
+                    class="ac-btn"
+                    aria-disabled="true"
+                    [attr.aria-describedby]="fixId + '-why'"
+                    [attr.data-testid]="'pdf-a11y-fix-' + fix"
+                  >
+                    {{ fixKeys[fix] | translate }}
+                  </button>
+                  <p class="ac-item-note" [id]="fixId + '-why'">
+                    @if (fix === Fix.TagDocument && service.tagBlock(); as block) {
+                      {{ tagBlockKeys[block] | translate }}
+                    } @else {
+                      {{ 'PDF_EDITOR_A11Y_FIX_NEEDS_TAGGING' | translate }}
+                    }
+                  </p>
+                </div>
+              }
+              @if (finding.rule === Rule.Tagged) {
+                @if (canExportTagged) {
+                  <button
+                    type="button"
+                    class="ac-btn"
+                    data-testid="pdf-a11y-open-export"
+                    (click)="openExportOptions()"
+                  >
+                    {{ 'PDF_EDITOR_A11Y_OPEN_EXPORT' | translate }}
+                  </button>
+                } @else if (
+                  !finding.fixes.includes(Fix.TagDocument) &&
+                  !finding.blockedFixes.includes(Fix.TagDocument)
+                ) {
+                  <p class="ac-item-note" data-testid="pdf-a11y-tagging-unavailable">
+                    {{ 'PDF_EDITOR_A11Y_TAGGING_UNAVAILABLE' | translate }}
+                  </p>
+                }
+              }
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    <p class="ac-passed" data-testid="pdf-a11y-passed">
+      <mat-icon class="ac-passed-icon" aria-hidden="true">task_alt</mat-icon>
+      @if (report.passed.length) {
+        {{
+          'PDF_EDITOR_A11Y_PASSED'
+            | translate
+              : {
+                  passed: report.passed.length,
+                  checked: report.checked.length,
+                  rules: passedRules(),
+                }
+        }}
+      } @else {
+        {{ 'PDF_EDITOR_A11Y_PASSED_NONE' | translate: { checked: report.checked.length } }}
+      }
+      {{ 'PDF_EDITOR_A11Y_NOT_CERTIFIED' | translate }}
+    </p>
+    @if (report.pagesChecked < report.pageCount) {
+      <p class="ac-item-note" data-testid="pdf-a11y-partial">
+        {{
+          'PDF_EDITOR_A11Y_PARTIAL' | translate: { n: report.pagesChecked, total: report.pageCount }
+        }}
+      </p>
+    }
+  }
+</aside>

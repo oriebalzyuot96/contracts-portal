@@ -1,0 +1,17 @@
+@switch (session.insertDialog()) {
+  @case (Kind.StyleSets) {
+    <dc-wce-style-set-dialog (closed)="closed.emit()" />
+  }
+  @case (Kind.ParagraphSpacing) {
+    <dc-wce-paragraph-spacing-dialog (closed)="closed.emit()" />
+  }
+  @case (Kind.PageFill) {
+    <dc-wce-fill-effects-dialog (closed)="closed.emit()" />
+  }
+  @case (Kind.ImproveDocument) {
+    <dc-wce-improve-dialog (closed)="closed.emit()" />
+  }
+  @case (Kind.PageBorders) {
+    <dc-wce-page-borders-dialog (closed)="closed.emit()" />
+  }
+}

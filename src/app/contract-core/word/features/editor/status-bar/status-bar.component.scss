@@ -1,0 +1,39 @@
+:host { display: contents; }
+
+.wce-status { grid-row: 6; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 36px; padding: 2px 10px; border-block-start: 1px solid var(--wce-line); background: var(--wce-panel); font-size: var(--fs-12); color: var(--wce-muted); }
+.wce-group { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.wce-sep { width: 1px; height: 20px; margin: 0 4px; background: var(--wce-line); flex: none; }
+.wce-page-at { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.wce-page-input {
+  width: 52px;
+  --wce-control-min-height: 26px;
+  --wce-control-padding: 0 4px;
+  --wce-control-radius: 8px;
+  --wce-control-align: center;
+  --wce-control-font: 500 var(--fs-13) var(--wce-font-ui);
+}
+.wce-stat-btn { --wce-btn-radius: 8px; --wce-btn-padding: 4px 8px; --wce-btn-color: var(--wce-ink); --wce-btn-font: 600 var(--fs-12) var(--wce-font-ui); --wce-btn-hover-bg: var(--wce-chip); white-space: nowrap; }
+.wce-stat-txt { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wce-chip { padding: 2px 8px; border-radius: 999px; background: var(--wce-chip); color: var(--wce-ink); }
+.wce-save[data-state='unsaved'] { color: var(--wce-ink); }
+.wce-save[data-state='unsaved'] dc-wce-icon { color: var(--wce-warning); }
+.wce-save[data-state='saved'] dc-wce-icon { color: var(--wce-success); }
+.wce-save[data-state='saving'] dc-wce-icon { color: var(--wce-accent); animation: wce-pulse calc(1s / var(--wce-motion-scale, 1)) ease-in-out infinite alternate; }
+@keyframes wce-pulse { from { opacity: 1; } to { opacity: 0.35; } }
+.wce-zoom { min-width: 44px; text-align: center; font-weight: 600; color: var(--wce-ink); font-variant-numeric: tabular-nums; }
+.wce-w-zoom { width: 118px; --wce-dd-height: 28px; }
+
+@media (max-width: 1180px) {
+  .wce-hide-md { display: none; }
+}
+
+@media (max-width: 900px) {
+  .wce-hide-sm { display: none; }
+  .wce-status { min-height: 32px; }
+}
+
+@media (max-width: 420px) {
+  .wce-page-word { display: none; }
+  .wce-hide-xs { display: none; }
+}
+.wce-zoom-slider { width: 96px; accent-color: var(--wce-accent); cursor: pointer; }

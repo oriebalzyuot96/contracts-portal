@@ -1,0 +1,67 @@
+<dc-wce-dialog [heading]="title() | translate" [closeLabel]="'WORD_EDITOR_CLOSE' | translate" testId="fill-dialog" [width]="560" [full]="true" (closed)="closed.emit()">
+  @if (field().hint) { <p class="wce-hint">{{ field().hint }}</p> }
+  @if (saved(); as s) {
+    <dc-wce-button class="wce-saved" variant="plain" testId="use-saved" iconEnd="check" (click)="useSaved(s)">
+      <img [src]="s" alt="" /><span>{{ 'WORD_EDITOR_USE_SAVED' | translate }}</span>
+    </dc-wce-button>
+  }
+
+  @if (tabs().length > 1) {
+    <div class="wce-tabs" role="tablist" [attr.aria-label]="'WORD_EDITOR_SIGNATURE_STYLE' | translate">
+      @for (t of tabs(); track t.id) {
+        <dc-wce-button class="wce-tab" variant="plain" role="tab" [selected]="tab() === t.id" [icon]="t.icon" [iconSize]="15" [testId]="t.testId" (click)="tab.set(t.id)">
+          {{ t.label | translate }}
+        </dc-wce-button>
+      }
+    </div>
+  }
+
+  @if (tab() !== Tab.Upload) {
+    <div class="wce-inks" role="radiogroup" [attr.aria-label]="'WORD_EDITOR_INK_COLOR' | translate">
+      @for (c of inks; track c.color) {
+        <dc-wce-button class="wce-ink" variant="plain" role="radio" [style.--wce-pen]="c.color" [checked]="ink() === c.color" [label]="c.label | translate" (click)="ink.set(c.color)" />
+      }
+      <dc-wce-color-field class="wce-ink-picker" [class.wce-on]="customInk()" [label]="'WORD_EDITOR_CUSTOM_INK' | translate" testId="ink-custom" [value]="ink()" (changed)="ink.set($event)" />
+    </div>
+  }
+
+  <div class="wce-stage" [class.wce-tall]="tab() === Tab.Type">
+    @switch (tab()) {
+      @case (Tab.Type) {
+        <dc-wce-text-field class="wce-typed-input" [label]="'WORD_EDITOR_YOUR_NAME' | translate" [placeholder]="'WORD_EDITOR_YOUR_NAME' | translate" testId="pad-text" [maxLength]="isInitials() ? 6 : 60"
+          [value]="typed()" (valueChange)="typed.set($event)" />
+        <div class="wce-fonts" role="radiogroup" [attr.aria-label]="'WORD_EDITOR_FONT' | translate">
+          @for (f of fonts(); track f) {
+            <dc-wce-button class="wce-font" variant="plain" role="radio" [checked]="typedFont() === f" [style.--wce-sign-font]="font(f)" [style.--wce-pen]="ink()" (click)="typedFont.set(f)">
+              {{ typed() || ('WORD_EDITOR_YOUR_NAME' | translate) }}
+            </dc-wce-button>
+          }
+        </div>
+      }
+      @case (Tab.Draw) {
+        <canvas #pad class="wce-pad" data-testid="pad" [attr.aria-label]="'WORD_EDITOR_DRAW' | translate" (pointerdown)="down($event)"></canvas>
+        <span class="wce-baseline" aria-hidden="true">✕</span>
+        <div class="wce-pad-tools">
+          <dc-wce-icon-button icon="undo" [label]="'WORD_EDITOR_UNDO' | translate" [disabled]="!strokes().length" (click)="undo()" />
+          <dc-wce-icon-button icon="redo" [label]="'WORD_EDITOR_REDO' | translate" [disabled]="!undone().length" (click)="redo()" />
+          <dc-wce-icon-button icon="trash" [label]="'WORD_EDITOR_CLEAR' | translate" testId="pad-clear" [disabled]="!strokes().length" (click)="clear()" />
+        </div>
+      }
+      @case (Tab.Upload) {
+        <dc-wce-file-button class="wce-upload" [class.wce-error]="!!uploadError()" accept="image/png,image/jpeg,image/svg+xml" testId="pad-upload" [label]="'WORD_EDITOR_UPLOAD' | translate"
+          (fileChosen)="onFile($event)">
+          @if (uploaded(); as src) { <img [src]="src" alt="" /> } @else { <dc-wce-icon name="upload" [size]="26" />{{ 'WORD_EDITOR_UPLOAD_HINT' | translate }} }
+        </dc-wce-file-button>
+        @if (uploadError(); as err) { <p class="wce-err" role="alert">{{ err | translate }}</p> }
+      }
+    }
+  </div>
+
+  <div dialog-footer class="wce-foot">
+    <dc-wce-switch testId="remember" [checked]="remember()" (checkedChange)="remember.set($event)">{{ defaultLabel() | translate }}</dc-wce-switch>
+    @if (sameCount() > 1) { <span class="wce-applies">{{ 'WORD_EDITOR_APPLIES_TO' | translate: { n: sameCount() } }}</span> }
+    <span class="wce-spacer"></span>
+    <dc-wce-button (click)="closed.emit()">{{ 'WORD_EDITOR_CANCEL' | translate }}</dc-wce-button>
+    <dc-wce-button variant="primary" icon="check" testId="fill-ok" [disabled]="!canApply()" (click)="apply()">{{ 'WORD_EDITOR_FILL' | translate }}</dc-wce-button>
+  </div>
+</dc-wce-dialog>

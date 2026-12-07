@@ -1,0 +1,6 @@
+:host { display: contents; }
+
+.wce-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 6px 14px; border-block-end: 1px solid var(--wce-line); background: var(--wce-accent-soft); font-size: var(--fs-13); }
+.wce-banner-title { font-weight: 600; }
+.wce-banner-gap { flex: 1; }
+.wce-rate { width: 76px; }

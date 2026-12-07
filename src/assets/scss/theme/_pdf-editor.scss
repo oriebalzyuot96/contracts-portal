@@ -1,0 +1,143 @@
+// PDF editor: toolbar buttons, search panel, page sheet and search hits, with dark and yellow values.
+// PDF editor: the toolbar's icon buttons, the search panel, and search hits on the page.
+:root {
+  --pdf-toolbar-btn-hover: rgba(69, 52, 228, 0.08);
+  --pdf-toolbar-focus: #4534e4;
+  --pdf-search-surface: #ffffff;
+  --pdf-search-ink: #0d121c;
+  --pdf-search-muted: #5b6475;
+  --pdf-search-line: #e3e6ee;
+  --pdf-search-hover: #eef0f5;
+  --pdf-search-accent: #4534e4;
+  --pdf-search-accent-soft: rgba(69, 52, 228, 0.1);
+  --pdf-search-shadow: 0 2px 6px rgba(15, 23, 42, 0.06), 0 16px 32px -12px rgba(15, 23, 42, 0.28);
+  --pdf-find-highlight: rgba(255, 196, 0, 0.45);
+  --pdf-find-highlight-current: rgba(255, 120, 0, 0.6);
+  --pdf-sheet-z: 1001;
+  --pdf-sheet-surface: #ffffff;
+  --pdf-sheet-ink: #0d121c;
+  --pdf-sheet-line: #e3e6ee;
+  --pdf-sheet-grip: #c9cedb;
+  --pdf-sheet-shadow: 0 -8px 32px -8px rgba(15, 23, 42, 0.35);
+  --pdf-sheet-scrim: rgba(15, 23, 42, 0.45);
+  // Presentation: a dark stage in every theme, so the pages stand out like slides.
+  --pdf-stage: #0b0f19;
+  --pdf-stage-glow: rgba(69, 52, 228, 0.22);
+  --pdf-stage-page-shadow: 0 24px 64px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.35);
+  --pdf-stage-bar: rgba(20, 24, 36, 0.78);
+  --pdf-stage-bar-line: rgba(255, 255, 255, 0.12);
+  --pdf-stage-bar-shadow: 0 18px 48px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --pdf-stage-ink: #f4f6fb;
+  --pdf-stage-muted: rgba(244, 246, 251, 0.62);
+  --pdf-stage-hover: rgba(255, 255, 255, 0.12);
+  --pdf-stage-press: rgba(255, 255, 255, 0.2);
+  --pdf-stage-accent: #8f84ff;
+  --pdf-stage-danger: rgba(255, 99, 99, 0.2);
+  --edit-in-word-accent: var(--brand-text);
+  --edit-in-word-tile: rgba(69, 52, 228, 0.1);
+  --edit-in-word-tile-hover: var(--brand);
+  --edit-in-word-tile-ink-hover: var(--on-fill);
+  --edit-in-word-border: rgba(69, 52, 228, 0.28);
+  --edit-in-word-surface-hover: rgba(69, 52, 228, 0.06);
+  --edit-in-word-shadow-hover: 0 6px 16px -6px rgba(69, 52, 228, 0.45);
+}
+
+html[data-contrast='yellow'] {
+  --pdf-stage: #000000;
+  --pdf-stage-bar: #000000;
+  --pdf-stage-bar-line: #ffea00;
+  --pdf-stage-ink: #ffea00;
+  --pdf-stage-muted: #fff59d;
+  --pdf-stage-accent: #ffea00;
+}
+
+html:is([data-theme='dark'], [data-contrast='yellow']) {
+  --pdf-toolbar-btn-hover: rgba(165, 156, 255, 0.14);
+  --pdf-toolbar-focus: #a59cff;
+  --pdf-search-surface: #1d2330;
+  --pdf-search-ink: #e8ecf4;
+  --pdf-search-muted: #98a2b8;
+  --pdf-search-line: #343941;
+  --pdf-search-hover: #262b35;
+  --pdf-search-accent: #a59cff;
+  --pdf-search-accent-soft: rgba(165, 156, 255, 0.16);
+  --pdf-search-shadow: 0 2px 6px rgba(0, 0, 0, 0.4), 0 16px 32px -12px rgba(0, 0, 0, 0.7);
+  --pdf-sheet-surface: #1d2330;
+  --pdf-sheet-ink: #e8ecf4;
+  --pdf-sheet-line: #343941;
+  --pdf-sheet-grip: #4a5160;
+  --pdf-sheet-shadow: 0 -8px 32px -8px rgba(0, 0, 0, 0.7);
+  --pdf-sheet-scrim: rgba(0, 0, 0, 0.6);
+}
+
+html[data-contrast='yellow'] {
+  --pdf-search-surface: #000000;
+  --pdf-search-ink: #ffea00;
+  --pdf-search-muted: #fff59d;
+  --pdf-search-line: #ffea00;
+  --pdf-search-hover: #1a1a00;
+  --pdf-search-accent: #ffea00;
+  --pdf-sheet-surface: #000000;
+  --pdf-sheet-ink: #ffea00;
+  --pdf-sheet-line: #ffea00;
+}
+
+html[data-theme='dark'] {
+  --edit-in-word-accent: var(--brand-text);
+  --edit-in-word-tile: rgba(165, 156, 255, 0.16);
+  --edit-in-word-tile-hover: var(--brand-text);
+  --edit-in-word-tile-ink-hover: #0b0f19;
+  --edit-in-word-border: rgba(165, 156, 255, 0.36);
+  --edit-in-word-surface-hover: rgba(165, 156, 255, 0.1);
+  --edit-in-word-shadow-hover: 0 6px 16px -6px rgba(0, 0, 0, 0.6);
+}
+
+html[data-contrast='yellow'] {
+  --edit-in-word-accent: #ffea00;
+  --edit-in-word-tile: #000000;
+  --edit-in-word-tile-hover: #ffea00;
+  --edit-in-word-tile-ink-hover: #000000;
+  --edit-in-word-border: #ffea00;
+  --edit-in-word-surface-hover: #1a1a00;
+  --edit-in-word-shadow-hover: none;
+}
+
+:root {
+  --pdf-toolbar-btn-press: rgba(69, 52, 228, 0.18);
+  --pdf-toolbar-touch: 44px;
+}
+
+html:is([data-theme='dark'], [data-contrast='yellow']) {
+  --pdf-toolbar-btn-press: rgba(165, 156, 255, 0.26);
+}
+
+// Signing: the signer's fields on the page (the paper stays white in every theme).
+:root {
+  --sign-field-required-border: #6e56cf;
+  --sign-field-required-surface: rgba(110, 86, 207, 0.1);
+  --sign-field-required-mark: var(--required-marker);
+  --sign-field-icon: #6e56cf;
+  --sign-field-done-border: rgba(14, 12, 34, 0.22);
+  --sign-field-done-surface: rgba(255, 255, 255, 0.6);
+  --sign-field-done-check: #0f9f6e;
+  --sign-field-done-check-ink: #ffffff;
+  --sign-field-others-opacity: 0.62;
+  --sign-field-focus-ring: #4534e4;
+  --sign-field-focus-halo: rgba(69, 52, 228, 0.22);
+  --sign-field-pulse: #4534e4;
+  --sign-field-pulse-halo: rgba(69, 52, 228, 0.4);
+  --sign-field-touch: 44px;
+}
+
+html:is([data-contrast='high'], [data-contrast='yellow']) {
+  --sign-field-required-border: #000000;
+  --sign-field-required-surface: rgba(0, 0, 0, 0.06);
+  --sign-field-icon: #000000;
+  --sign-field-done-border: #000000;
+  --sign-field-done-check: #000000;
+  --sign-field-others-opacity: 0.8;
+  --sign-field-focus-ring: #000000;
+  --sign-field-focus-halo: rgba(0, 0, 0, 0.3);
+  --sign-field-pulse: #000000;
+  --sign-field-pulse-halo: rgba(0, 0, 0, 0.35);
+}

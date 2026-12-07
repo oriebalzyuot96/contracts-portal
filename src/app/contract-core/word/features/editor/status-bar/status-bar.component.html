@@ -1,0 +1,52 @@
+<footer class="wce-status" [attr.aria-label]="'WORD_EDITOR_STATUS_LABEL' | translate">
+  <div class="wce-group">
+    <span class="wce-page-at"><span class="wce-page-word" aria-hidden="true">{{ 'WORD_EDITOR_PAGE_AT' | translate }}</span>
+      <dc-wce-text-field class="wce-page-input" type="number" dir="ltr" [min]="1" [label]="'WORD_EDITOR_PAGE' | translate" testId="page-input" [value]="session.currentPage()" (committed)="goToPage($event)" />
+      <span data-testid="page-count">{{ 'WORD_EDITOR_PAGE_OF' | translate: { n: session.pageCount() } }}</span>
+    </span>
+    @if (session.layingOut(); as n) {
+      <span class="wce-stat-txt" role="status" data-testid="layout-progress">{{ 'WORD_EDITOR_LAYOUT_PROGRESS' | translate: { n } }}</span>
+    }
+    @if (files.exporting() && files.pdfExportProgress(); as p) {
+      <span class="wce-stat-txt" role="status" data-testid="pdf-export-progress">
+        @if (p.phase === 'layout') {
+          {{ 'WORD_EDITOR_LAYOUT_PROGRESS' | translate: { n: p.done } }}
+        } @else {
+          {{ p.done }}/{{ p.total }}
+        }
+      </span>
+    }
+    <dc-wce-button class="wce-stat-btn" variant="plain" testId="status-words" [title]="'WORD_EDITOR_WORDS_TITLE' | translate" (click)="countRequested.emit()">{{ 'WORD_EDITOR_WORDS_COUNT' | translate: { n: session.stats().words } }}</dc-wce-button>
+    @if (selectedWords() > 0) {
+      <span class="wce-stat-txt" data-testid="status-selection" role="status">{{ 'WORD_EDITOR_SELECTION_COUNT' | translate: { n: selectedWords(), total: session.stats().words } }}</span>
+    }
+    <span class="wce-stat-txt wce-hide-sm wce-hide-md" data-testid="status-chars">{{ 'WORD_EDITOR_CHARS_COUNT' | translate: { n: session.stats().chars } }}</span>
+    <span class="wce-stat-txt wce-hide-sm wce-hide-md" data-testid="status-language"><dc-wce-icon name="globe" [size]="13" /> {{ session.language().name }} · {{ session.language().dir }}</span>
+    <dc-wce-button class="wce-stat-btn wce-hide-sm wce-hide-md" variant="plain" testId="status-set-language" [title]="'WORD_EDITOR_LANGUAGE_MENU' | translate" (click)="commands.openLanguage()">{{ 'WORD_EDITOR_LANGUAGE_BUTTON' | translate }}</dc-wce-button>
+    @if (session.spellOn()) { <span class="wce-stat-txt wce-hide-sm"><dc-wce-icon name="spell" [size]="13" /> {{ 'WORD_EDITOR_SPELL_ON' | translate }}</span> }
+    <dc-wce-button class="wce-stat-btn wce-hide-sm" variant="plain" testId="status-overtype" [title]="'WORD_EDITOR_OVERTYPE_TITLE' | translate" [pressed]="session.overtype()" (click)="toggleOvertype()">{{ (session.overtype() ? 'WORD_EDITOR_OVERTYPE_ON' : 'WORD_EDITOR_OVERTYPE_OFF') | translate }}</dc-wce-button>
+    <span class="wce-stat-txt wce-chip wce-hide-sm" data-testid="status-mode" [title]="mode().title | translate"><dc-wce-icon [name]="mode().icon" [size]="13" /> {{ mode().label | translate }}</span>
+    @if (session.ready()) {
+      <span class="wce-stat-txt wce-save" data-testid="save-state" role="status" [attr.data-state]="save().state"><dc-wce-icon [name]="save().icon" [size]="13" />
+        <span class="wce-hide-xs">{{ save().key | translate: { time: save().time } }}</span></span>
+    }
+  </div>
+  <div class="wce-group">
+    <dc-wce-icon-button class="wce-hide-sm" size="sm" icon="sidebar" [iconSize]="16" testId="thumbnails" [label]="'WORD_EDITOR_THUMBNAILS' | translate" [pressed]="thumbsOpen()" (click)="thumbsToggled.emit()" />
+    <dc-wce-icon-button class="wce-hide-sm" size="sm" icon="grid" [iconSize]="16" testId="toggle-grid" [label]="'WORD_EDITOR_GRID' | translate" [pressed]="grid()" (click)="toggleDecor(PageDecor.Grid)" />
+    <dc-wce-icon-button class="wce-hide-sm" size="sm" icon="ruler" [iconSize]="16" testId="toggle-rulers" [label]="'WORD_EDITOR_RULERS' | translate" [pressed]="rulers()" (click)="toggleDecor(PageDecor.Rulers)" />
+    <dc-wce-icon-button class="wce-hide-sm" size="sm" icon="pilcrow" [iconSize]="16" testId="toggle-marks" [label]="'WORD_EDITOR_FORMATTING_MARKS' | translate" [pressed]="marks()" (click)="toggleDecor(PageDecor.Marks)" />
+    <dc-wce-icon-button class="wce-hide-sm" size="sm" icon="bordersAll" [iconSize]="16" testId="toggle-table-resize" [label]="'WORD_EDITOR_TABLE_RESIZE' | translate" [tooltip]="(tableResize() ? 'WORD_EDITOR_TABLE_RESIZE_TIP_OFF' : 'WORD_EDITOR_TABLE_RESIZE_TIP_ON') | translate" [pressed]="tableResize()" (click)="toggleDecor(PageDecor.TableResize)" />
+    <dc-wce-icon-button class="wce-hide-sm" size="sm" icon="magnet" [iconSize]="16" testId="toggle-snap" [label]="'WORD_EDITOR_SNAP_TITLE' | translate" [pressed]="snapOn()" (click)="toggleSnap()" />
+    <span class="wce-sep wce-hide-sm" aria-hidden="true"></span>
+    <dc-wce-icon-button size="sm" icon="minus" [iconSize]="16" testId="zoom-out" [label]="'WORD_EDITOR_ZOOM_OUT' | translate" (click)="session.zoomStep(-zoomStepSize)" />
+    <input class="wce-zoom-slider wce-hide-sm" type="range" dir="ltr" data-testid="zoom-slider" [min]="zoomMin" [max]="zoomMax" [step]="zoomStepPercent" [value]="session.zoomPercent()" [attr.aria-label]="'WORD_EDITOR_ZOOM' | translate" [attr.aria-valuetext]="session.zoomPercent() + '%'" (input)="zoomTo($event)" />
+    <span class="wce-zoom" dir="ltr" data-testid="zoom-percent">{{ session.zoomPercent() }}%</span>
+    <dc-wce-icon-button size="sm" icon="plus" [iconSize]="16" testId="zoom-in" [label]="'WORD_EDITOR_ZOOM_IN' | translate" (click)="session.zoomStep(zoomStepSize)" />
+    <dc-wce-dropdown class="wce-w-zoom wce-hide-sm" [label]="'WORD_EDITOR_ZOOM' | translate" testId="zoom" [options]="zoomOptions" [value]="session.zoom()" [placeholder]="session.zoomPercent() + '%'" (changed)="session.setZoom($event)" />
+    <dc-wce-icon-button class="wce-hide-sm" size="sm" icon="fitWidth" [iconSize]="16" testId="fit-width" [label]="'WORD_EDITOR_ZOOM_FIT_WIDTH' | translate" [pressed]="session.zoom() === 'fit'" (click)="fitWidth()" />
+    <dc-wce-icon-button class="wce-hide-sm" size="sm" icon="fit" [iconSize]="16" testId="fit-page" [label]="'WORD_EDITOR_FIT_PAGE' | translate" (click)="session.fitPage()" />
+    <dc-wce-icon-button class="wce-hide-sm" size="sm" icon="expand" [iconSize]="16" testId="fullscreen" [label]="'WORD_EDITOR_FULLSCREEN' | translate" (click)="fullscreen()" />
+    <dc-wce-icon-button class="wce-hide-sm" size="sm" icon="keyboard" [iconSize]="16" testId="shortcuts" [label]="'WORD_EDITOR_SHORTCUTS_TITLE' | translate" [tooltip]="('WORD_EDITOR_SHORTCUTS_TITLE' | translate) + ' (Ctrl+/)'" (click)="shortcutsRequested.emit()" />
+  </div>
+</footer>

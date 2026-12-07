@@ -1,0 +1,25 @@
+<dc-wce-dialog [heading]="'WORD_EDITOR_FIELD_TITLE' | translate" [closeLabel]="'WORD_EDITOR_CLOSE' | translate" testId="field-dialog" [width]="440" [full]="true" (closed)="closed.emit()">
+  <section class="wce-group">
+    <ul class="wce-formats" role="listbox" [attr.aria-label]="'WORD_EDITOR_FIELD_TITLE' | translate" data-testid="field-kinds" (keydown)="move($event)">
+      @for (c of choices; track c.kind) {
+        <li role="presentation">
+          <button type="button" class="wce-format" role="option" [attr.data-testid]="'field-kind-' + c.kind" [attr.aria-selected]="c.kind === kind()"
+            [attr.tabindex]="c.kind === kind() ? 0 : -1" (click)="kind.set(c.kind)" (dblclick)="kind.set(c.kind); apply()">{{ c.label }}</button>
+        </li>
+      }
+    </ul>
+    @if (kind() === Property) {
+      @if (propertyOptions.length) {
+        <dc-wce-dropdown [label]="'WORD_EDITOR_PROPS_NAME' | translate" testId="field-property" [options]="propertyOptions" [value]="propertyName()" (changed)="propertyName.set($event)" />
+      } @else {
+        <p class="wce-hint" data-testid="field-no-properties">{{ 'WORD_EDITOR_FIELD_NO_PROPERTIES' | translate }}</p>
+      }
+    }
+    <p class="wce-hint">{{ 'WORD_EDITOR_FIELD_PREVIEW' | translate }}: <span data-testid="field-preview">{{ preview() }}</span></p>
+  </section>
+
+  <div dialog-footer class="wce-foot">
+    <dc-wce-button testId="field-cancel" (click)="closed.emit()">{{ 'WORD_EDITOR_CANCEL' | translate }}</dc-wce-button>
+    <dc-wce-button variant="primary" testId="field-apply" [disabled]="blocked()" (click)="apply()">{{ 'WORD_EDITOR_INSERT' | translate }}</dc-wce-button>
+  </div>
+</dc-wce-dialog>

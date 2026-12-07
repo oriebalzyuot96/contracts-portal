@@ -1,0 +1,29 @@
+<dc-wce-dialog [heading]="'WORD_EDITOR_TABS_TITLE' | translate" [closeLabel]="'WORD_EDITOR_CLOSE' | translate" testId="tabs-dialog" [width]="480" [full]="true" (closed)="closed.emit()">
+  <section class="wce-group" aria-labelledby="tabs-stops">
+    <h3 id="tabs-stops">{{ 'WORD_EDITOR_TABS_STOPS' | translate }}</h3>
+    @for (s of stops(); track s.pos) {
+      <div class="wce-row" [attr.data-testid]="'tab-stop-' + s.pos">
+        <span class="wce-hint">{{ label(s) }}</span>
+        <dc-wce-icon-button [icon]="Icon.Trash" [label]="'WORD_EDITOR_TABS_REMOVE' | translate" [testId]="'tab-remove-' + s.pos" (click)="remove(s.pos)" />
+      </div>
+    } @empty {
+      <p class="wce-hint" data-testid="tabs-empty">{{ 'WORD_EDITOR_TABS_NONE' | translate }}</p>
+    }
+    <div class="wce-grid2">
+      <dc-wce-text-field type="number" dir="ltr" inputMode="decimal" [step]="0.1" [min]="0" [label]="'WORD_EDITOR_TABS_POSITION' | translate" [caption]="'WORD_EDITOR_TABS_POSITION' | translate" testId="tab-position" [value]="position()" (valueChange)="position.set($event)" />
+      <dc-wce-dropdown [label]="'WORD_EDITOR_TABS_ALIGNMENT' | translate" testId="tab-alignment" [options]="alignOptions" [value]="align()" (changed)="align.set($event)" />
+      <dc-wce-dropdown [label]="'WORD_EDITOR_TABS_LEADER' | translate" testId="tab-leader" [options]="leaderOptions" [value]="leader()" (changed)="leader.set($event)" />
+      <dc-wce-button testId="tab-set" [disabled]="draftTwips() === null" (click)="setStop()">{{ 'WORD_EDITOR_TABS_SET' | translate }}</dc-wce-button>
+    </div>
+    <dc-wce-button testId="tab-clear-all" [disabled]="!stops().length" (click)="clearAll()">{{ 'WORD_EDITOR_TABS_CLEAR_ALL' | translate }}</dc-wce-button>
+  </section>
+  <section class="wce-group" aria-labelledby="tabs-default">
+    <h3 id="tabs-default">{{ 'WORD_EDITOR_TABS_DEFAULT' | translate }}</h3>
+    <dc-wce-text-field type="number" dir="ltr" inputMode="decimal" [step]="0.1" [min]="0.1" [label]="'WORD_EDITOR_TABS_DEFAULT' | translate" [caption]="'WORD_EDITOR_TABS_DEFAULT' | translate" testId="tab-default" [value]="defaultTab()" (committed)="setDefault($event)" />
+  </section>
+
+  <div dialog-footer class="wce-foot">
+    <dc-wce-button testId="tabs-cancel" (click)="closed.emit()">{{ 'WORD_EDITOR_CANCEL' | translate }}</dc-wce-button>
+    <dc-wce-button variant="primary" testId="tabs-apply" [disabled]="!changed() || defaultTwips() === null" (click)="apply()">{{ 'WORD_EDITOR_APPLY' | translate }}</dc-wce-button>
+  </div>
+</dc-wce-dialog>

@@ -1,0 +1,556 @@
+// The redesigned approval route (/public/approval). Two product palettes, each a complete theme:
+// neutrals, header and side surfaces, chips, field highlights, selection, shadows and radius all
+// follow the palette, so switching changes the whole page, not only the brand colour.
+//   Indigo (default, needs no attribute): cool slate-blue neutrals, logo indigo, cyan accent,
+//   crisp radius. Dark: deep navy-slate.
+//   Violet (html[data-mra-palette='violet']): warm lavender and plum neutrals, violet, orchid
+//   accent, softer radius, an orchid glow along the top. Dark: deep aubergine.
+// html[data-mra-palette='brand'] keeps the Indigo neutrals and derives the brand from the company
+// colour painted inline as --mr-brand-base / --mr-accent-base.
+// Palette neutrals never apply under [data-contrast]; the graphite and black blocks come later
+// and win over every palette. MRA_PALETTES in approval-mra-palette.service.ts mirrors the canvas,
+// surface, line, text, brand and accent values for the picker previews.
+:root {
+  --mr-brand: #4534e4;
+  --mr-brand-strong: #3627c2;
+  --mr-brand-soft: #eceafd;
+  --mr-brand-softer: #f5f4fe;
+  --mr-brand-text: #3a29cf;
+  --mr-on-brand: #ffffff;
+  --mr-brand-line: color-mix(in oklab, var(--mr-brand) 32%, transparent);
+  --mr-brand-glow: color-mix(in oklab, var(--mr-brand) 38%, transparent);
+  --mr-accent: #06b6d4;
+  --mr-accent-ink: #0e7490;
+  --mr-accent-soft: color-mix(in oklab, var(--mr-accent) 14%, var(--mr-surface));
+  --mr-accent-warm: #f97316;
+  --mr-brand-gradient: linear-gradient(
+    135deg,
+    var(--mr-brand) 0%,
+    color-mix(in oklab, var(--mr-brand) 62%, var(--mr-accent)) 100%
+  );
+  --mr-focus: var(--mr-brand);
+  --mr-selection: color-mix(in oklab, var(--mr-accent) 24%, var(--mr-surface));
+  --mr-selection-ink: var(--mr-text-strong);
+  --mr-chip: #e3e9f4;
+  --mr-chip-ink: #2c3852;
+
+  --mr-radius-xs: 4px;
+  --mr-radius-sm: 6px;
+  --mr-radius-md: 8px;
+  --mr-radius-lg: 10px;
+  --mr-radius-xl: 10px;
+
+  --mr-canvas: #edf1f7;
+  --mr-canvas-deep: #e0e6f0;
+  --mr-surface: #ffffff;
+  --mr-surface-muted: #f6f8fc;
+  --mr-surface-sunken: #e7ecf4;
+  --mr-bar: #f7f9fe;
+  --mr-side: #f9fbfe;
+  --mr-glass: var(--mr-bar);
+  --mr-glass-strong: var(--mr-surface);
+  --mr-glass-line: var(--mr-line);
+  --mr-glass-highlight: rgba(255, 255, 255, 0.6);
+
+  --mr-text-strong: #0a1226;
+  --mr-text: #1b2438;
+  --mr-text-secondary: #43506a;
+  --mr-text-muted: #54617b;
+  --mr-line: rgba(24, 40, 86, 0.1);
+  --mr-line-strong: rgba(24, 40, 86, 0.2);
+
+  --mr-success: #0e9f6e;
+  --mr-success-ink: #05704c;
+  --mr-success-soft: #e7f8f1;
+  --mr-danger: #e02d3c;
+  --mr-danger-ink: #b4202d;
+  --mr-danger-soft: #fdecee;
+  --mr-warning: #ea580c;
+  --mr-warning-ink: #c2410c;
+  --mr-warning-soft: #fff0e6;
+  --mr-info: #2563eb;
+  --mr-info-soft: #e8effe;
+
+  // Shadow colour as an RGB triplet so each palette can tint every shadow at once.
+  --mr-shade: 20, 32, 72;
+  --mr-shadow: 0 1px 2px rgba(var(--mr-shade), 0.04), 0 8px 24px -12px rgba(var(--mr-shade), 0.16);
+  --mr-shadow-lift:
+    0 2px 4px rgba(var(--mr-shade), 0.05), 0 24px 48px -20px rgba(var(--mr-shade), 0.28);
+  --mr-shadow-float: 0 18px 60px -18px rgba(var(--mr-shade), 0.38);
+  --mr-shadow-sheet:
+    0 -1px 0 rgba(var(--mr-shade), 0.06), 0 -14px 40px -14px rgba(var(--mr-shade), 0.24);
+  --mr-shadow-brand: 0 12px 28px -12px var(--mr-brand-glow);
+  --mr-scrim: rgba(var(--mr-shade), 0.5);
+
+  // Backgrounds: the hue is pulled halfway to grey so even a saturated company colour only gives
+  // a faint wash, used along the top edge only.
+  --mr-tint-hue: color-mix(in oklab, var(--mr-brand) 45%, #7d8db0);
+  --mr-tint: color-mix(in oklab, var(--mr-tint-hue) 9%, transparent);
+  --mr-tint-faint: color-mix(in oklab, var(--mr-tint-hue) 4%, transparent);
+  --mr-halo: color-mix(in oklab, var(--mr-tint-hue) 20%, transparent);
+  --mr-page-bg:
+    radial-gradient(
+      110% 46% at 0 0,
+      color-mix(in oklab, var(--mr-accent) 6%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(180deg, var(--mr-tint) 0, transparent 320px), var(--mr-canvas);
+  --mr-dialog-bg:
+    linear-gradient(180deg, var(--mr-tint-faint) 0, transparent 140px), var(--mr-surface);
+
+  --mr-paper: #ffffff;
+  --mr-paper-shadow:
+    0 1px 3px rgba(var(--mr-shade), 0.1), 0 14px 34px -18px rgba(var(--mr-shade), 0.3);
+  --mr-field-empty: color-mix(in oklab, var(--mr-accent-warm) 26%, #ffffff);
+  --mr-field-empty-line: var(--mr-accent-warm);
+  --mr-field-done: color-mix(in oklab, var(--mr-success) 18%, #ffffff);
+  --mr-field-done-line: var(--mr-success);
+  --mr-field-active-ring: color-mix(
+    in oklab,
+    color-mix(in oklab, var(--mr-brand) 60%, var(--mr-accent)) 42%,
+    transparent
+  );
+  --mr-field-idle: color-mix(
+    in oklab,
+    var(--mr-brand) 12%,
+    color-mix(in oklab, var(--mr-accent) 6%, #ffffff)
+  );
+  --mr-field-ink: #0a1226;
+  --mr-field-empty-ring: color-mix(in oklab, var(--mr-accent-warm) 34%, transparent);
+  --mr-field-shadow: 0 2px 8px -2px rgba(var(--mr-shade), 0.28);
+
+  --mr-skeleton: #e1e7f1;
+  --mr-skeleton-shine: #f1f4fa;
+  --mr-scroll-thumb: rgba(var(--mr-shade), 0.22);
+  --mr-scene-ink: #0a1226;
+  --mr-scene-paper: #ffffff;
+}
+
+html[data-mra-palette='violet'] {
+  --mr-radius-xs: 5px;
+  --mr-radius-sm: 8px;
+  --mr-radius-md: 11px;
+  --mr-radius-lg: 14px;
+  --mr-radius-xl: 16px;
+}
+
+html[data-mra-palette='violet']:not([data-theme='dark'], [data-contrast='yellow']) {
+  --mr-brand: #6d4fe0;
+  --mr-brand-strong: #5838c8;
+  --mr-brand-soft: #efe9fd;
+  --mr-brand-softer: #f8f4fe;
+  --mr-brand-text: #5a3bcc;
+  --mr-accent: #c65fd2;
+  --mr-accent-ink: #9b2ba6;
+  --mr-chip: #ece4f8;
+  --mr-chip-ink: #45375f;
+
+  --mr-canvas: #f2edf9;
+  --mr-canvas-deep: #e7dff3;
+  --mr-surface: #fefcff;
+  --mr-surface-muted: #faf6fe;
+  --mr-surface-sunken: #ede6f7;
+  --mr-bar: #faf6ff;
+  --mr-side: #fbf8ff;
+  --mr-text-strong: #190f2e;
+  --mr-text: #2c2244;
+  --mr-text-secondary: #594d70;
+  --mr-line-strong: rgba(72, 38, 120, 0.22);
+  --mr-info: #4f46e5;
+  --mr-info-soft: #eeedfd;
+
+  --mr-shade: 54, 26, 96;
+  --mr-tint-hue: color-mix(in oklab, var(--mr-brand) 50%, #a08fb5);
+  --mr-tint: color-mix(in oklab, var(--mr-tint-hue) 12%, transparent);
+  --mr-tint-faint: color-mix(in oklab, var(--mr-tint-hue) 5%, transparent);
+  --mr-paper-shadow:
+    0 1px 3px rgba(var(--mr-shade), 0.08), 0 18px 40px -20px rgba(var(--mr-shade), 0.28);
+  --mr-field-ink: #190f2e;
+  --mr-skeleton: #eae2f5;
+  --mr-skeleton-shine: #f8f4fd;
+  --mr-scene-ink: #190f2e;
+  --mr-scene-paper: #fefcff;
+}
+
+html[data-mra-palette='violet']:not([data-theme='dark'], [data-contrast]) {
+  --mr-text-muted: #685c80;
+  --mr-line: rgba(72, 38, 120, 0.11);
+  --mr-halo: color-mix(in oklab, var(--mr-tint-hue) 26%, transparent);
+  --mr-page-bg:
+    radial-gradient(
+      120% 55% at 100% 0,
+      color-mix(in oklab, var(--mr-accent) 12%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      80% 40% at 0 0,
+      color-mix(in oklab, var(--mr-brand) 6%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(180deg, var(--mr-tint) 0, transparent 320px), var(--mr-canvas);
+  --mr-dialog-bg:
+    radial-gradient(
+      100% 120px at 100% 0,
+      color-mix(in oklab, var(--mr-accent) 7%, transparent),
+      transparent
+    ),
+    linear-gradient(180deg, var(--mr-tint-faint) 0, transparent 140px), var(--mr-surface);
+}
+
+html[data-mra-palette='brand']:not([data-theme='dark'], [data-contrast='yellow']) {
+  --mr-brand: var(--mr-brand-base, #4534e4);
+  --mr-brand-strong: color-mix(in oklab, var(--mr-brand) 82%, #0b1024);
+  --mr-brand-soft: color-mix(in oklab, var(--mr-brand) 12%, #ffffff);
+  --mr-brand-softer: color-mix(in oklab, var(--mr-brand) 6%, #ffffff);
+  --mr-brand-text: color-mix(in oklab, var(--mr-brand) 88%, #0b1024);
+  --mr-accent: var(--mr-accent-base, color-mix(in oklab, var(--mr-brand) 55%, #0ea5e9));
+  --mr-accent-ink: color-mix(in oklab, var(--mr-accent) 60%, #0b1024);
+  --mr-tint-hue: color-mix(in oklab, var(--mr-brand) 55%, #8b90a0);
+}
+
+// The dark tokens, shared by the dark theme and by the dark frame of the mixed theme.
+@mixin mr-dark-tokens {
+  --mr-brand: #8f85ff;
+  --mr-brand-strong: #aaa2ff;
+  --mr-brand-soft: #262b57;
+  --mr-brand-softer: #1c2244;
+  --mr-brand-text: #aea7ff;
+  --mr-on-brand: #0b1024;
+  --mr-brand-line: color-mix(in oklab, var(--mr-brand) 50%, transparent);
+  --mr-brand-glow: color-mix(in oklab, var(--mr-brand) 55%, transparent);
+  --mr-accent: #22d3ee;
+  --mr-accent-ink: #67e8f9;
+  --mr-accent-warm: #fbbf24;
+  --mr-selection: color-mix(in oklab, var(--mr-accent) 30%, var(--mr-surface));
+  --mr-chip: #1f2944;
+  --mr-chip-ink: #cdd6ea;
+
+  --mr-canvas: #0c1324;
+  --mr-canvas-deep: #080d1a;
+  --mr-surface: #141c30;
+  --mr-surface-muted: #1a233b;
+  --mr-surface-sunken: #090f1e;
+  --mr-bar: #172036;
+  --mr-side: #161e33;
+  --mr-tint: color-mix(in oklab, var(--mr-tint-hue) 7%, transparent);
+  --mr-tint-faint: color-mix(in oklab, var(--mr-tint-hue) 3%, transparent);
+  --mr-halo: color-mix(in oklab, var(--mr-tint-hue) 16%, transparent);
+  --mr-glass: var(--mr-bar);
+  --mr-glass-strong: var(--mr-surface);
+  --mr-glass-line: var(--mr-line);
+  --mr-glass-highlight: rgba(255, 255, 255, 0.06);
+
+  --mr-text-strong: #f1f5fd;
+  --mr-text: #dbe3f2;
+  --mr-text-secondary: #a9b5cd;
+  --mr-text-muted: #8e9ab5;
+  --mr-line: rgba(200, 214, 255, 0.1);
+  --mr-line-strong: rgba(200, 214, 255, 0.2);
+
+  --mr-success: #34d399;
+  --mr-success-ink: #6ee7b7;
+  --mr-success-soft: rgba(52, 211, 153, 0.14);
+  --mr-danger: #f87171;
+  --mr-danger-ink: #fca5a5;
+  --mr-danger-soft: rgba(248, 113, 113, 0.14);
+  --mr-warning: #fbbf24;
+  --mr-warning-ink: #fcd34d;
+  --mr-warning-soft: rgba(251, 191, 36, 0.14);
+  --mr-info: #60a5fa;
+  --mr-info-soft: rgba(96, 165, 250, 0.14);
+
+  --mr-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 28px -14px rgba(0, 0, 0, 0.7);
+  --mr-shadow-lift: 0 2px 6px rgba(0, 0, 0, 0.45), 0 28px 56px -22px rgba(0, 0, 0, 0.8);
+  --mr-shadow-float: 0 22px 70px -20px rgba(0, 0, 0, 0.85);
+  --mr-shadow-sheet: 0 -1px 0 rgba(255, 255, 255, 0.1), 0 -18px 48px -14px rgba(0, 0, 0, 0.8);
+  --mr-scrim: rgba(0, 0, 0, 0.66);
+
+  --mr-paper-shadow: 0 1px 3px rgba(0, 0, 0, 0.5), 0 16px 40px -18px rgba(0, 0, 0, 0.8);
+  --mr-field-shadow: 0 2px 8px -2px rgba(0, 0, 0, 0.5);
+  --mr-field-empty: color-mix(in oklab, var(--mr-accent-warm) 26%, #ffffff);
+  --mr-field-done: color-mix(in oklab, var(--mr-success) 22%, #ffffff);
+
+  --mr-skeleton: #1d2640;
+  --mr-skeleton-shine: #27314d;
+  --mr-scroll-thumb: rgba(200, 214, 255, 0.24);
+  --mr-scene-ink: #f1f5fd;
+}
+
+html:is([data-theme='dark'], [data-contrast='yellow']) {
+  @include mr-dark-tokens;
+}
+
+html[data-mra-palette='violet'][data-theme='dark']:not([data-contrast='yellow']) {
+  --mr-brand: #ab98f7;
+  --mr-brand-strong: #c3b5fa;
+  --mr-brand-soft: #33264f;
+  --mr-brand-softer: #271c3b;
+  --mr-brand-text: #c4b4fb;
+  --mr-on-brand: #190f2e;
+  --mr-accent: #e7a3f0;
+  --mr-accent-ink: #f0c4f5;
+  --mr-chip: #2d2140;
+  --mr-chip-ink: #e0d2ee;
+
+  --mr-canvas: #160e1e;
+  --mr-canvas-deep: #0f0915;
+  --mr-surface: #1f1529;
+  --mr-surface-muted: #271b33;
+  --mr-surface-sunken: #110a17;
+  --mr-bar: #241a30;
+  --mr-side: #22182d;
+  --mr-text-strong: #f9f3fd;
+  --mr-text: #e9dff1;
+  --mr-text-secondary: #c0b2d0;
+  --mr-line-strong: rgba(240, 222, 255, 0.2);
+  --mr-info: #a5b4fc;
+  --mr-info-soft: rgba(165, 180, 252, 0.14);
+
+  --mr-tint-hue: color-mix(in oklab, var(--mr-brand) 50%, #a08fb5);
+  --mr-tint: color-mix(in oklab, var(--mr-tint-hue) 8%, transparent);
+  --mr-skeleton: #2a1e37;
+  --mr-skeleton-shine: #352744;
+  --mr-scroll-thumb: rgba(240, 222, 255, 0.24);
+  --mr-scene-ink: #f9f3fd;
+}
+
+html[data-mra-palette='violet'][data-theme='dark']:not([data-contrast]) {
+  --mr-text-muted: #a797ba;
+  --mr-line: rgba(240, 222, 255, 0.1);
+  --mr-halo: color-mix(in oklab, var(--mr-tint-hue) 20%, transparent);
+  --mr-page-bg:
+    radial-gradient(
+      120% 55% at 100% 0,
+      color-mix(in oklab, var(--mr-accent) 8%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(180deg, var(--mr-tint) 0, transparent 320px), var(--mr-canvas);
+}
+
+html[data-mra-palette='brand'][data-theme='dark']:not([data-contrast='yellow']) {
+  --mr-brand: color-mix(in oklab, var(--mr-brand-base, #4534e4) 58%, #ffffff);
+  --mr-brand-strong: color-mix(in oklab, var(--mr-brand) 70%, #ffffff);
+  --mr-brand-soft: color-mix(in oklab, var(--mr-brand) 22%, var(--mr-surface));
+  --mr-brand-softer: color-mix(in oklab, var(--mr-brand) 12%, var(--mr-surface));
+  --mr-brand-text: color-mix(in oklab, var(--mr-brand) 55%, #ffffff);
+  --mr-accent: color-mix(
+    in oklab,
+    var(--mr-accent-base, color-mix(in oklab, var(--mr-brand-base, #4534e4) 55%, #0ea5e9)) 62%,
+    #ffffff
+  );
+  --mr-accent-ink: color-mix(in oklab, var(--mr-accent) 70%, #ffffff);
+  --mr-tint-hue: color-mix(in oklab, var(--mr-brand) 55%, #8b90a0);
+}
+
+// The modern page follows the dark background the user picked (Graphite or Black); Navy keeps the
+// values above. Greys only: brand, status and text colours are shared by all three.
+html[data-theme='dark'][data-dark-surface='graphite']:not([data-contrast]) {
+  --mr-canvas: #1a1a1a;
+  --mr-canvas-deep: #141414;
+  --mr-tint-hue: color-mix(in oklab, var(--mr-brand) 35%, #8c8c8c);
+  --mr-tint: color-mix(in oklab, var(--mr-tint-hue) 5%, transparent);
+  --mr-surface: #262626;
+  --mr-surface-muted: #2d2d2d;
+  --mr-surface-sunken: #1f1f1f;
+  --mr-brand-soft: color-mix(in oklab, var(--mr-brand) 22%, #262626);
+  --mr-brand-softer: color-mix(in oklab, var(--mr-brand) 12%, #262626);
+  --mr-line: rgba(255, 255, 255, 0.1);
+  --mr-line-strong: rgba(255, 255, 255, 0.2);
+  --mr-text-secondary: #b8b8b8;
+  --mr-text-muted: #9c9c9c;
+  --mr-skeleton: #2d2d2d;
+  --mr-skeleton-shine: #383838;
+  --mr-shadow-sheet: 0 -1px 0 rgba(255, 255, 255, 0.14), 0 -18px 48px -14px rgba(0, 0, 0, 0.7);
+  --mr-page-bg: linear-gradient(180deg, var(--mr-tint) 0, transparent 320px), var(--mr-canvas);
+  --mr-bar: #292929;
+  --mr-side: #282828;
+  --mr-chip: color-mix(in oklab, var(--mr-brand) 8%, #333333);
+  --mr-chip-ink: var(--mr-text);
+}
+
+html[data-theme='dark'][data-dark-surface='black']:not([data-contrast]) {
+  --mr-canvas: #000000;
+  --mr-canvas-deep: #000000;
+  --mr-page-bg: var(--mr-canvas);
+  --mr-dialog-bg: var(--mr-surface);
+  --mr-surface: #0f0f0f;
+  --mr-surface-muted: #161616;
+  --mr-surface-sunken: #080808;
+  --mr-brand-soft: color-mix(in oklab, var(--mr-brand) 22%, #0f0f0f);
+  --mr-brand-softer: color-mix(in oklab, var(--mr-brand) 12%, #0f0f0f);
+  --mr-line: rgba(255, 255, 255, 0.11);
+  --mr-line-strong: rgba(255, 255, 255, 0.22);
+  --mr-text-secondary: #b5b5b5;
+  --mr-text-muted: #9a9a9a;
+  --mr-skeleton: #161616;
+  --mr-skeleton-shine: #222222;
+  --mr-shadow-sheet: 0 -1px 0 rgba(255, 255, 255, 0.18), 0 -18px 48px -12px rgba(0, 0, 0, 0.9);
+  --mr-bar: #121212;
+  --mr-side: #111111;
+  --mr-chip: color-mix(in oklab, var(--mr-brand) 8%, #1a1a1a);
+  --mr-chip-ink: var(--mr-text);
+}
+
+html[data-contrast='yellow'] {
+  --mr-focus: var(--focus-ring, var(--mr-brand));
+  --mr-brand: #ffea00;
+  --mr-brand-strong: #ffea00;
+  --mr-brand-soft: #333300;
+  --mr-brand-softer: #1a1a00;
+  --mr-brand-line: #ffea00;
+  --mr-brand-glow: transparent;
+  --mr-brand-text: #ffea00;
+  --mr-on-brand: #000000;
+  --mr-brand-gradient: linear-gradient(#ffea00, #ffea00);
+  --mr-canvas: #000000;
+  --mr-canvas-deep: #000000;
+  --mr-surface: #000000;
+  --mr-surface-muted: #000000;
+  --mr-surface-sunken: #000000;
+  --mr-bar: #000000;
+  --mr-side: #000000;
+  --mr-chip: #000000;
+  --mr-chip-ink: #ffea00;
+  --mr-glass: #000000;
+  --mr-glass-strong: #000000;
+  --mr-glass-line: #ffea00;
+  --mr-text-strong: #ffea00;
+  --mr-text: #ffea00;
+  --mr-text-secondary: #fff59d;
+  --mr-text-muted: #fff59d;
+  --mr-line: #ffea00;
+  --mr-line-strong: #ffea00;
+  --mr-page-bg: var(--mr-canvas);
+  --mr-dialog-bg: var(--mr-surface);
+  --mr-halo: transparent;
+  --mr-shadow: none;
+  --mr-shadow-lift: none;
+  --mr-shadow-float: none;
+  --mr-shadow-sheet: 0 -2px 0 #ffea00;
+  --mr-shadow-brand: none;
+}
+
+html[data-contrast='high'] {
+  --mr-focus: var(--focus-ring, var(--mr-brand));
+  --mr-bar: var(--mr-surface);
+  --mr-side: var(--mr-surface);
+  --mr-chip: var(--mr-surface-sunken);
+  --mr-chip-ink: var(--mr-text-strong);
+  --mr-shadow-sheet: 0 -2px 0 var(--mr-line-strong);
+  --mr-glass: var(--mr-surface);
+  --mr-glass-strong: var(--mr-surface);
+  --mr-line: var(--mr-line-strong);
+  --mr-text-muted: var(--mr-text-secondary);
+  --mr-page-bg: var(--mr-canvas);
+  --mr-dialog-bg: var(--mr-surface);
+  --mr-halo: transparent;
+}
+
+// Brand look: the page stays light where it is read and filled (cards, sheets, the document); the
+// header is filled with the brand, and the page behind the cards carries a
+// soft tint of it. Pop-ups open in an overlay and stay light.
+html[data-theme-mix='on']:not([data-theme='dark'], [data-contrast]) body.mra-theme {
+  // Declared here, where --mr-brand and --mr-accent still hold the light palette's (or the
+  // company's) values, so the header follows the logo and a branded page too.
+  --mr-mix-frame: var(--mr-brand);
+  --mr-mix-frame-end: color-mix(in oklab, var(--mr-brand) 58%, var(--mr-accent));
+  --mr-mix-glass: rgba(255, 255, 255, 0.16);
+  --mr-mix-glass-soft: rgba(255, 255, 255, 0.1);
+  // Behind the cards the brand is only a tint, so the page stays bright and the cards still lift.
+  --mr-page-bg:
+    radial-gradient(90% 50% at 100% 0, color-mix(in oklab, var(--mr-accent) 14%, transparent), transparent 70%),
+    linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--mr-brand) 14%, #ffffff) 0,
+      color-mix(in oklab, var(--mr-brand) 6%, #ffffff) 100%
+    );
+
+  // Only the page header is filled: the floating field bar (a .mra-bar too) and the action bar
+  // hold the controls the signer works with, and stay light so the main button stands out.
+  header.mra-bar {
+    @include mr-dark-tokens;
+    // On the brand everything is white or clear glass; the main button turns white with brand text.
+    --mr-brand: #ffffff;
+    --mr-brand-strong: #ffffff;
+    --mr-brand-text: #ffffff;
+    --mr-on-brand: var(--mr-mix-frame);
+    --mr-bar: var(--mr-mix-frame);
+    --mr-side: var(--mr-mix-frame);
+    --mr-glass: var(--mr-mix-frame);
+    --mr-glass-strong: var(--mr-mix-glass);
+    --mr-canvas: var(--mr-mix-glass-soft);
+    --mr-canvas-deep: var(--mr-mix-glass-soft);
+    --mr-surface: var(--mr-mix-glass);
+    --mr-surface-muted: var(--mr-mix-glass);
+    --mr-surface-sunken: var(--mr-mix-glass-soft);
+    --mr-chip: var(--mr-mix-glass);
+    --mr-chip-ink: #ffffff;
+    --mr-brand-soft: var(--mr-mix-glass);
+    --mr-brand-softer: var(--mr-mix-glass-soft);
+    --mr-text-strong: #ffffff;
+    --mr-text: #ffffff;
+    --mr-text-secondary: rgba(255, 255, 255, 0.86);
+    --mr-text-muted: rgba(255, 255, 255, 0.74);
+    --mr-line: rgba(255, 255, 255, 0.2);
+    --mr-line-strong: rgba(255, 255, 255, 0.34);
+    --mr-danger: #ffd0d0;
+    --mr-danger-ink: #ffe1e1;
+    --mr-danger-soft: var(--mr-mix-glass-soft);
+    color-scheme: dark;
+    color: var(--mr-text);
+
+    // The wordmark is drawn in black; on the brand it is white.
+    --svg-000000: #ffffff;
+
+    // The bar is drawn once: on its island where it has one, else on the header itself.
+    &:not(:has(.mra-bar__island)),
+    .mra-bar__island {
+      background-image: linear-gradient(110deg, var(--mr-mix-frame) 0, var(--mr-mix-frame-end) 100%);
+    }
+
+    &:has(.mra-bar__island) {
+      background: none;
+    }
+
+    // On a phone the bar runs edge to edge, so the header carries the fill and the island sits clear on it.
+    @media (max-width: 767.98px) {
+      &:has(.mra-bar__island) {
+        background: linear-gradient(110deg, var(--mr-mix-frame) 0, var(--mr-mix-frame-end) 100%);
+      }
+
+      .mra-bar__island {
+        background: none;
+      }
+    }
+
+    // Brand-filled pieces would vanish into the bar: the file tile becomes glass with a white
+    // icon, the main button white with the brand's text.
+    .mra-bar__tile {
+      background: var(--mr-mix-glass);
+      color: #ffffff;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.24);
+    }
+
+    .sign-action--approve {
+      border-color: transparent;
+      background: #ffffff;
+      color: var(--mr-mix-frame);
+      box-shadow: 0 6px 18px -8px rgba(0, 0, 0, 0.45);
+    }
+
+    .sign-action--reject {
+      border-color: rgba(255, 255, 255, 0.34);
+      background: var(--mr-mix-glass-soft);
+      color: #ffffff;
+    }
+
+    // The deadline's tooltip floats over the page, so it cannot be clear glass.
+    .mra-expiry__tip {
+      background: var(--mr-mix-frame);
+    }
+  }
+
+  .dc-approval-document .container-modal {
+    background: var(--mr-page-bg);
+  }
+}

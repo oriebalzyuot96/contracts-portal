@@ -1,0 +1,28 @@
+:host {
+  display: contents;
+}
+/* A page-shaped sample of the columns, drawn as blocks of faint text lines. */
+.wce-cols-sample {
+  display: flex;
+  gap: 6px;
+  justify-self: center;
+  width: min(100%, 200px);
+  aspect-ratio: 4 / 3;
+  padding: 14px 12px;
+  background: var(--wce-paper);
+  border: 1px solid var(--wce-line);
+  border-radius: 6px;
+}
+.wce-cols-col {
+  flex: 1 1 0;
+  background: repeating-linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--wce-paper-ink) 22%, transparent) 0 3px,
+    transparent 3px 8px
+  );
+}
+.wce-cols-rule {
+  flex: none;
+  width: 1px;
+  background: var(--wce-paper-ink);
+}

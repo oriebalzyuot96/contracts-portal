@@ -1,0 +1,17 @@
+<div class="wce-improve-designs" role="radiogroup" [attr.aria-label]="'WORD_EDITOR_IMPROVE_TABLES_DESIGN' | translate" data-testid="improve-table-designs">
+  @for (d of designs; track d.id) {
+    <label class="wce-improve-design" [class.wce-improve-design-on]="selected() === d.id" [attr.data-testid]="'improve-design-tile-' + d.id">
+      <input type="radio" name="improve-table-design" [attr.data-testid]="'improve-design-' + d.id" [checked]="selected() === d.id" (change)="picked.emit(d.id)" />
+      <span class="wce-improve-design-preview" aria-hidden="true">
+        @for (r of rows; track r) {
+          <span class="wce-improve-design-row" [class.wce-improve-design-head]="r === 0" [style.background]="fill(r, d.head, d.band)">
+            @for (c of columns; track c) {
+              <span class="wce-improve-design-cell"></span>
+            }
+          </span>
+        }
+      </span>
+      <span class="wce-improve-design-name">{{ d.label | translate }}</span>
+    </label>
+  }
+</div>

@@ -1,0 +1,103 @@
+<div class="pp-progress" aria-hidden="true">
+  <span class="pp-progress__fill" [style.inline-size.%]="progress()"></span>
+</div>
+
+@if (hintShown()) {
+  <p class="pp-hint" role="status">
+    <mat-icon aria-hidden="true">{{ touchFirst() ? 'swipe' : 'keyboard' }}</mat-icon>
+    {{
+      (touchFirst() ? 'PDF_EDITOR_PRESENT_HINT_TOUCH' : 'PDF_EDITOR_PRESENT_HINT_KEYS') | translate
+    }}
+  </p>
+}
+
+<div
+  class="pp-bar"
+  role="toolbar"
+  data-testid="pdf-presentation-controls"
+  [class.is-hidden]="hidden()"
+  [attr.aria-label]="'PDF_EDITOR_PRESENT_CONTROLS' | translate"
+  (pointerenter)="hold(true)"
+  (pointerleave)="hold(false)"
+>
+  <button
+    type="button"
+    class="pp-btn pp-btn--exit"
+    data-testid="pdf-presentation-exit"
+    [attr.aria-label]="'PDF_EDITOR_PRESENT_EXIT' | translate"
+    [attr.title]="'PDF_EDITOR_PRESENT_EXIT' | translate"
+    (click)="run(Command.Exit)"
+  >
+    <mat-icon aria-hidden="true">close</mat-icon>
+  </button>
+
+  <span class="pp-sep" aria-hidden="true"></span>
+
+  <button
+    type="button"
+    class="pp-btn pp-btn--wide-only"
+    [disabled]="atStart()"
+    [attr.aria-label]="'PDF_EDITOR_PRESENT_FIRST' | translate"
+    [attr.title]="'PDF_EDITOR_PRESENT_FIRST' | translate"
+    (click)="run(Command.First)"
+  >
+    <mat-icon class="pp-flip" aria-hidden="true">first_page</mat-icon>
+  </button>
+  <button
+    type="button"
+    class="pp-btn"
+    data-testid="pdf-presentation-previous"
+    [disabled]="atStart()"
+    [attr.aria-label]="'PDF_EDITOR_PRESENT_PREVIOUS' | translate"
+    [attr.title]="'PDF_EDITOR_PRESENT_PREVIOUS' | translate"
+    (click)="run(Command.Previous)"
+  >
+    <mat-icon class="pp-flip" aria-hidden="true">chevron_left</mat-icon>
+  </button>
+
+  <span class="pp-count" aria-live="polite" data-testid="pdf-presentation-count">
+    {{ 'PDF_EDITOR_PRESENT_PAGE_OF' | translate: { page: page() + 1, pages: pages() } }}
+  </span>
+
+  <button
+    type="button"
+    class="pp-btn"
+    data-testid="pdf-presentation-next"
+    [disabled]="atEnd()"
+    [attr.aria-label]="'PDF_EDITOR_PRESENT_NEXT' | translate"
+    [attr.title]="'PDF_EDITOR_PRESENT_NEXT' | translate"
+    (click)="run(Command.Next)"
+  >
+    <mat-icon class="pp-flip" aria-hidden="true">chevron_right</mat-icon>
+  </button>
+  <button
+    type="button"
+    class="pp-btn pp-btn--wide-only"
+    [disabled]="atEnd()"
+    [attr.aria-label]="'PDF_EDITOR_PRESENT_LAST' | translate"
+    [attr.title]="'PDF_EDITOR_PRESENT_LAST' | translate"
+    (click)="run(Command.Last)"
+  >
+    <mat-icon class="pp-flip" aria-hidden="true">last_page</mat-icon>
+  </button>
+
+  <span class="pp-sep" aria-hidden="true"></span>
+
+  <button
+    type="button"
+    class="pp-btn"
+    data-testid="pdf-presentation-fit"
+    [attr.aria-pressed]="fit() === Fit.Width"
+    [attr.aria-label]="
+      (fit() === Fit.Page ? 'PDF_EDITOR_PRESENT_FIT_WIDTH' : 'PDF_EDITOR_PRESENT_FIT_PAGE')
+        | translate
+    "
+    [attr.title]="
+      (fit() === Fit.Page ? 'PDF_EDITOR_PRESENT_FIT_WIDTH' : 'PDF_EDITOR_PRESENT_FIT_PAGE')
+        | translate
+    "
+    (click)="run(Command.ToggleFit)"
+  >
+    <mat-icon aria-hidden="true">{{ fit() === Fit.Page ? 'zoom_in' : 'fit_screen' }}</mat-icon>
+  </button>
+</div>

@@ -1,0 +1,17 @@
+<dc-pdf-editor
+  [url]="url()"
+  [type]="FileType.pdf"
+  [direction]="i18n.dir()"
+  [existingFields]="existing()"
+  [screenFeatures]="features"
+  [firstVisitTour]="false"
+  [menuRecipients]="menuRecipients()"
+  [onMenuRecipientPick]="pick"
+  [detectColor]="detectColor()"
+  [onDetectedFieldsAccept]="accept"
+  [onSave]="save"
+  [onSelect]="select"
+  [onSettingRequest]="settings"
+  [onDeleteRequest]="deleteOne"
+  [onDeleteManyRequest]="deleteMany"
+/>

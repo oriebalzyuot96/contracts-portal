@@ -1,0 +1,196 @@
+<div class="pp-scrim" (click)="close()"></div>
+<section
+  class="pp-dialog"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="pdf-props-heading"
+  data-testid="pdf-props-panel"
+  [attr.aria-busy]="working()"
+  (keydown)="onKeydown($event)"
+>
+  <header class="pp-head">
+    <h2 id="pdf-props-heading" class="pp-title" tabindex="-1" data-dialog-title>
+      {{ 'PDF_EDITOR_PROPS_DOC_TITLE' | translate }}
+    </h2>
+    <button
+      type="button"
+      class="pp-close"
+      data-testid="pdf-props-close"
+      [attr.aria-label]="'PDF_EDITOR_FEATURE_CLOSE' | translate"
+      (click)="close()"
+    >
+      <mat-icon aria-hidden="true">close</mat-icon>
+    </button>
+  </header>
+
+  @if (service.errorKey(); as key) {
+    <p class="pp-notice pp-error" role="alert" data-testid="pdf-props-error">
+      {{ key | translate }}
+    </p>
+  }
+
+  @if (service.properties(); as properties) {
+    <section class="pp-card" aria-labelledby="pdf-props-facts-title">
+      <h3 id="pdf-props-facts-title" class="pp-subtitle">
+        {{ 'PDF_EDITOR_PROPS_FACTS' | translate }}
+      </h3>
+      <dl class="pp-facts" data-testid="pdf-props-facts">
+        @for (fact of service.facts(); track fact.id) {
+          <div
+            class="pp-fact"
+            [attr.data-fact]="fact.id"
+            [attr.data-yes]="fact.answerKey === yesKey || null"
+          >
+            <dt>
+              <mat-icon class="pp-fact-icon" aria-hidden="true">{{
+                factIcons[fact.id] ?? 'info'
+              }}</mat-icon>
+              {{ fact.labelKey | translate }}
+            </dt>
+            <dd>
+              @if (fact.answerKey; as answer) {
+                {{ answer | translate }}
+              } @else if (fact.value) {
+                <bdi>{{ fact.value }}</bdi>
+              } @else {
+                <span class="pp-unset">{{ 'PDF_EDITOR_PROPS_NOT_SET' | translate }}</span>
+              }
+            </dd>
+          </div>
+        }
+      </dl>
+    </section>
+
+    <section class="pp-card" aria-labelledby="pdf-props-fields-title">
+      <h3 id="pdf-props-fields-title" class="pp-subtitle">
+        {{ 'PDF_EDITOR_PROPS_DOC_TITLE' | translate }}
+      </h3>
+      <p class="pp-text">{{ 'PDF_EDITOR_PROPS_INTRO' | translate }}</p>
+
+      @if (properties.signed) {
+        <p class="pp-notice pp-warning" role="note" data-testid="pdf-props-signed">
+          {{ 'PDF_EDITOR_PROPS_SIGNED_WARNING' | translate }}
+        </p>
+      }
+
+      <div class="pp-fields">
+        @for (field of textFields; track field.id) {
+          <div class="pp-field">
+            <label class="pp-label" [attr.for]="'pdf-props-' + field.id">{{
+              field.labelKey | translate
+            }}</label>
+            <input
+              class="pp-input"
+              type="text"
+              dir="auto"
+              autocomplete="off"
+              [id]="'pdf-props-' + field.id"
+              [attr.data-testid]="'pdf-props-' + field.id"
+              [value]="service.form()[field.id]"
+              [disabled]="!service.canEdit()"
+              (input)="edit(field.id, $event)"
+            />
+          </div>
+        }
+      </div>
+      <p class="pp-hint">
+        <mat-icon aria-hidden="true">lightbulb</mat-icon>
+        <span>{{ 'PDF_EDITOR_PROPS_KEYWORDS_HINT' | translate }}</span>
+      </p>
+    </section>
+
+    <section class="pp-card pp-sensitive" aria-labelledby="pdf-props-sensitive-title">
+      <div class="pp-sensitive-head">
+        <span class="pp-sensitive-icon" aria-hidden="true">
+          <mat-icon>shield</mat-icon>
+        </span>
+        <div class="pp-sensitive-copy">
+          <h3 id="pdf-props-sensitive-title" class="pp-sensitive-title">
+            {{ 'PDF_EDITOR_PROPS_SENSITIVE_TITLE' | translate }}
+          </h3>
+          <p class="pp-text">{{ 'PDF_EDITOR_PROPS_SENSITIVE_INTRO' | translate }}</p>
+        </div>
+      </div>
+      <ul class="pp-list dc-plain-list" data-testid="pdf-props-removal-list">
+        @for (item of removalItems; track item; let last = $last) {
+          <li [class.pp-kept]="last">
+            <mat-icon aria-hidden="true">{{
+              last ? 'check_circle' : 'remove_circle_outline'
+            }}</mat-icon>
+            <span>{{ item | translate }}</span>
+          </li>
+        }
+      </ul>
+      @if (service.confirmingRemoval()) {
+        <p class="pp-notice pp-warning" role="alert" data-testid="pdf-props-remove-confirm">
+          {{ 'PDF_EDITOR_PROPS_SENSITIVE_CONFIRM' | translate }}
+        </p>
+      }
+      @if (service.removedDone()) {
+        <p class="pp-notice pp-success" role="status" data-testid="pdf-props-remove-done">
+          {{ 'PDF_EDITOR_PROPS_SENSITIVE_DONE' | translate }}
+        </p>
+      }
+      <div class="pp-row">
+        <button
+          type="button"
+          class="pp-button pp-danger"
+          data-testid="pdf-props-remove"
+          [class.pp-danger-armed]="service.confirmingRemoval()"
+          [disabled]="!service.canEdit()"
+          (click)="removeSensitive()"
+        >
+          <mat-icon aria-hidden="true">cleaning_services</mat-icon>
+          {{
+            (service.confirmingRemoval()
+              ? 'PDF_EDITOR_PROPS_SENSITIVE_CONFIRM_BUTTON'
+              : 'PDF_EDITOR_PROPS_SENSITIVE_BUTTON'
+            ) | translate
+          }}
+        </button>
+        @if (service.confirmingRemoval()) {
+          <button
+            type="button"
+            class="pp-button"
+            data-testid="pdf-props-remove-cancel"
+            (click)="service.cancelRemoval()"
+          >
+            {{ 'PDF_EDITOR_PROPS_SENSITIVE_CANCEL' | translate }}
+          </button>
+        }
+      </div>
+    </section>
+
+    @if (working()) {
+      <p class="pp-status" role="status" data-testid="pdf-props-working">
+        <mat-icon aria-hidden="true">hourglass_top</mat-icon>
+        {{ 'PDF_EDITOR_PROPS_WORKING' | translate }}
+      </p>
+    } @else if (service.status() === Status.Done && !service.removedDone()) {
+      <p class="pp-notice pp-success" role="status" data-testid="pdf-props-saved">
+        {{ 'PDF_EDITOR_PROPS_SAVED' | translate }}
+      </p>
+    }
+  } @else if (!service.errorKey()) {
+    <p class="pp-status" role="status">
+      <mat-icon aria-hidden="true">hourglass_top</mat-icon>
+      {{ 'PDF_EDITOR_PROPS_WORKING' | translate }}
+    </p>
+  }
+
+  <footer class="pp-footer">
+    <button type="button" class="pp-button" data-testid="pdf-props-cancel" (click)="close()">
+      {{ 'PDF_EDITOR_FEATURE_CLOSE' | translate }}
+    </button>
+    <button
+      type="button"
+      class="pp-button pp-primary"
+      data-testid="pdf-props-save"
+      [disabled]="!service.canSave()"
+      (click)="save()"
+    >
+      <mat-icon aria-hidden="true">save</mat-icon>
+      {{ 'PDF_EDITOR_PROPS_SAVE' | translate }}
+    </button>
+  </footer>
+</section>

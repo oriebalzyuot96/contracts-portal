@@ -1,0 +1,6 @@
+<div class="wce-empty-state" role="status" [attr.data-testid]="testId()">
+  <span class="wce-glyph"><dc-wce-icon [name]="icon()" [size]="22" /></span>
+  <p class="wce-heading">{{ heading() }}</p>
+  @if (hint()) { <p class="wce-hint">{{ hint() }}</p> }
+  <ng-content />
+</div>

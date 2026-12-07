@@ -1,0 +1,23 @@
+<ng-template #inner>
+  <header>
+    @if (leadIcon(); as glyph) {
+      <span class="wce-dialog-icon"><dc-wce-icon [name]="glyph" [size]="20" /></span>
+    }
+    <h2 [id]="titleId">{{ heading() }}</h2>
+    <dc-wce-icon-button icon="x" [label]="closeLabel()" (click)="closed.emit()" />
+  </header>
+  <div class="wce-body"><ng-content /></div>
+  <footer><ng-content select="[dialog-footer]" /></footer>
+</ng-template>
+
+@if (phone()) {
+  <dc-wce-bottom-sheet [label]="heading()" [testId]="testId()" [full]="full()" (closed)="closed.emit()">
+    <div class="wce-in-sheet"><ng-container [ngTemplateOutlet]="inner" /></div>
+  </dc-wce-bottom-sheet>
+} @else {
+  <div class="wce-backdrop" aria-hidden="true" (click)="closed.emit()"></div>
+  <div #box class="wce-dialog wce-sheet" role="dialog" aria-modal="true" tabindex="-1" [attr.aria-labelledby]="titleId" [attr.data-testid]="testId()"
+    [style.--wce-dialog-width.px]="width()" (keydown.escape)="closed.emit()">
+    <ng-container [ngTemplateOutlet]="inner" />
+  </div>
+}

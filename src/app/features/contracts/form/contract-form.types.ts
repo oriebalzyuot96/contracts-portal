@@ -13,6 +13,7 @@ export enum FormStep {
   Basics = 'basics',
   Documents = 'documents',
   Recipients = 'recipients',
+  Fields = 'fields',
   Settings = 'settings',
   Review = 'review',
 }
@@ -21,6 +22,7 @@ export const FORM_STEPS: readonly FormStep[] = [
   FormStep.Basics,
   FormStep.Documents,
   FormStep.Recipients,
+  FormStep.Fields,
   FormStep.Settings,
   FormStep.Review,
 ];

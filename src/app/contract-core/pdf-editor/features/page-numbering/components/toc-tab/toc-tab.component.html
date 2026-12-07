@@ -1,0 +1,126 @@
+<p class="tc-text">{{ 'PDF_EDITOR_TOC_INTRO' | translate }}</p>
+
+@if (service.readFailed()) {
+  <p class="tc-notice tc-error" role="alert" data-testid="pdf-toc-read-failed">
+    {{ 'PDF_EDITOR_TOC_READ_FAILED' | translate }}
+  </p>
+}
+@if (service.truncated()) {
+  <p class="tc-notice tc-warning" role="status" data-testid="pdf-toc-truncated">
+    {{ 'PDF_EDITOR_TOC_TRUNCATED' | translate }}
+  </p>
+}
+
+<section class="tc-card" aria-labelledby="pdf-toc-list-title">
+  <div class="tc-card-head">
+    <h3 id="pdf-toc-list-title" class="tc-subtitle">
+      {{ 'PDF_EDITOR_TOC_LIST' | translate }}
+      @if (service.entries().length) {
+        <span class="tc-count">{{ service.entries().length }}</span>
+      }
+    </h3>
+    <div class="tc-bar" role="toolbar" [attr.aria-label]="'PDF_EDITOR_TOC_ACTIONS' | translate">
+      <button
+        type="button"
+        class="tc-button"
+        data-testid="pdf-toc-add"
+        [disabled]="!canEdit()"
+        (click)="add()"
+      >
+        <mat-icon aria-hidden="true">bookmark_add</mat-icon>
+        {{ 'PDF_EDITOR_TOC_ADD' | translate }}
+      </button>
+      <span class="tc-divider" aria-hidden="true"></span>
+      @for (action of actions; track action.id) {
+        <button
+          type="button"
+          class="tc-icon"
+          [attr.data-testid]="'pdf-toc-' + action.id"
+          [attr.aria-label]="action.labelKey | translate"
+          [attr.title]="action.labelKey | translate"
+          [disabled]="!action.enabled()"
+          (click)="action.run()"
+        >
+          <mat-icon aria-hidden="true">{{ action.icon }}</mat-icon>
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (service.entries().length) {
+    <ul
+      class="tc-list dc-plain-list"
+      role="tree"
+      data-testid="pdf-toc-list"
+      [attr.aria-label]="'PDF_EDITOR_TOC_LIST' | translate"
+    >
+      @for (entry of service.entries(); track entry.id; let index = $index) {
+        <li
+          class="tc-item"
+          role="treeitem"
+          [class.is-selected]="service.selected() === index"
+          [attr.aria-level]="entry.level + 1"
+          [attr.aria-selected]="service.selected() === index"
+          [attr.data-testid]="'pdf-toc-item-' + index"
+          [style.--tc-level]="entry.level"
+        >
+          <mat-icon class="tc-glyph" aria-hidden="true">{{
+            entry.level ? 'subdirectory_arrow_right' : 'bookmark'
+          }}</mat-icon>
+          <input
+            class="tc-title"
+            type="text"
+            dir="auto"
+            autocomplete="off"
+            [attr.data-testid]="'pdf-toc-title-' + index"
+            [attr.aria-label]="'PDF_EDITOR_TOC_TITLE' | translate"
+            [attr.aria-invalid]="!entry.title.trim()"
+            [value]="entry.title"
+            [disabled]="!canEdit()"
+            (focus)="service.select(index)"
+            (input)="rename(index, $event)"
+          />
+          <button
+            type="button"
+            class="tc-page"
+            [attr.data-testid]="'pdf-toc-select-' + index"
+            [attr.aria-pressed]="service.selected() === index"
+            (click)="service.select(index)"
+          >
+            @if (entry.page !== null) {
+              {{ 'PDF_EDITOR_TOC_PAGE' | translate: { n: entry.page + 1 } }}
+            } @else {
+              {{ 'PDF_EDITOR_TOC_NO_PAGE' | translate }}
+            }
+          </button>
+        </li>
+      }
+    </ul>
+  } @else {
+    <div class="tc-empty" role="status" data-testid="pdf-toc-empty">
+      <mat-icon aria-hidden="true">bookmark_border</mat-icon>
+      <p class="tc-empty-text">{{ 'PDF_EDITOR_TOC_EMPTY' | translate }}</p>
+    </div>
+  }
+</section>
+
+@if (incomplete()) {
+  <p class="tc-notice tc-error" role="alert" data-testid="pdf-toc-issue">
+    {{ 'PDF_EDITOR_TOC_ISSUE_TITLE' | translate }}
+  </p>
+}
+
+<div class="tc-footer">
+  <button
+    type="button"
+    class="tc-button tc-primary"
+    data-testid="pdf-toc-apply"
+    [disabled]="!service.canApply()"
+    (click)="apply()"
+  >
+    <mat-icon aria-hidden="true">toc</mat-icon>
+    {{
+      (commit.confirming() ? 'PDF_EDITOR_NUMBERING_CONFIRM' : 'PDF_EDITOR_TOC_APPLY') | translate
+    }}
+  </button>
+</div>

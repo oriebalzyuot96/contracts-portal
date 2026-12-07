@@ -1,0 +1,64 @@
+@if (context.shortcutsOpen()) {
+  <div class="sc-backdrop" (pointerdown)="close()"></div>
+  <section
+    class="sc-panel"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="pdf-shortcuts-title"
+    data-testid="pdf-shortcuts-panel"
+    (keydown)="onKey($event)"
+  >
+    <header class="sc-head">
+      <div class="sc-titles">
+        <h2 id="pdf-shortcuts-title">{{ 'PDF_EDITOR_SHORTCUTS_TITLE' | translate }}</h2>
+        <p>{{ 'PDF_EDITOR_SHORTCUTS_SUBTITLE' | translate }}</p>
+      </div>
+      <button
+        #closeButton
+        type="button"
+        class="sc-close"
+        data-testid="pdf-shortcuts-close"
+        [attr.aria-label]="'PDF_EDITOR_SHORTCUTS_CLOSE' | translate"
+        (click)="close()"
+      >
+        <mat-icon aria-hidden="true">close</mat-icon>
+      </button>
+    </header>
+    <div class="sc-body">
+      @for (group of groups(); track group.title) {
+        <section class="sc-group" [attr.aria-labelledby]="'sc-' + group.title">
+          <h3 [id]="'sc-' + group.title">
+            <mat-icon aria-hidden="true">{{ icon(group.title) }}</mat-icon>
+            <span>{{ group.title | translate }}</span>
+          </h3>
+          <dl>
+            @for (item of group.items; track item.label) {
+              <div class="sc-row">
+                <dt>{{ item.label | translate }}</dt>
+                <dd dir="ltr">
+                  @for (combo of item.keys; track $index; let last = $last) {
+                    <span class="sc-combo">
+                      @for (key of combo; track $index; let lastKey = $last) {
+                        @if (mouse(key); as word) {
+                          <span class="sc-word">{{ word | translate }}</span>
+                        } @else {
+                          <kbd>{{ key }}</kbd>
+                        }
+                        @if (!lastKey && !isArrow(key)) {
+                          <span class="sc-plus" aria-hidden="true">+</span>
+                        }
+                      }
+                    </span>
+                    @if (!last) {
+                      <span class="sc-or">{{ 'PDF_EDITOR_SHORTCUTS_OR' | translate }}</span>
+                    }
+                  }
+                </dd>
+              </div>
+            }
+          </dl>
+        </section>
+      }
+    </div>
+  </section>
+}

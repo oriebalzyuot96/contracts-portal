@@ -1,0 +1,116 @@
+@use '../../../editor-port/feature-panel' as panel;
+
+.pf-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 1098;
+  pointer-events: none;
+}
+
+.pf-frame,
+.pf-active,
+.pf-within {
+  position: absolute;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+.pf-frame {
+  background: transparent;
+  border: 1px dashed var(--brand);
+  border-radius: 2px;
+  cursor: pointer;
+  pointer-events: auto;
+  @include panel.focus-ring;
+
+  @media (hover: hover) {
+    &:hover {
+      background: var(--surface-hover);
+      opacity: 0.6;
+    }
+  }
+
+  &.is-selected {
+    border-style: solid;
+    border-width: 2px;
+  }
+}
+
+.pf-within {
+  border: 1px dashed var(--text-secondary);
+  background: var(--scrim);
+  opacity: 0.35;
+}
+
+.pf-active {
+  border: 2px solid var(--brand);
+  cursor: move;
+  pointer-events: auto;
+  touch-action: none;
+  @include panel.focus-ring;
+
+  &.is-crop {
+    border-style: dashed;
+    background: transparent;
+  }
+}
+
+.pf-handle {
+  position: absolute;
+  inline-size: 12px;
+  block-size: 12px;
+  margin: -6px;
+  background: var(--surface);
+  border: 2px solid var(--brand);
+  border-radius: 50%;
+  touch-action: none;
+
+  &[data-handle='nw'] {
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    cursor: nwse-resize;
+  }
+
+  &[data-handle='ne'] {
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    cursor: nesw-resize;
+  }
+
+  &[data-handle='sw'] {
+    inset-block-end: 0;
+    inset-inline-start: 0;
+    cursor: nesw-resize;
+  }
+
+  &[data-handle='se'] {
+    inset-block-end: 0;
+    inset-inline-end: 0;
+    cursor: nwse-resize;
+  }
+
+  &[data-handle='n'] {
+    inset-block-start: 0;
+    inset-inline-start: 50%;
+    cursor: ns-resize;
+  }
+
+  &[data-handle='s'] {
+    inset-block-end: 0;
+    inset-inline-start: 50%;
+    cursor: ns-resize;
+  }
+
+  &[data-handle='w'] {
+    inset-block-start: 50%;
+    inset-inline-start: 0;
+    cursor: ew-resize;
+  }
+
+  &[data-handle='e'] {
+    inset-block-start: 50%;
+    inset-inline-end: 0;
+    cursor: ew-resize;
+  }
+}

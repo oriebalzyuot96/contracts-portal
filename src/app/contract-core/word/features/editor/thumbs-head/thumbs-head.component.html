@@ -1,0 +1,60 @@
+<div class="wce-thumbs-top">
+  <p class="wce-contract-pane-title">{{ titleKey() | translate }}</p>
+  <dc-wce-icon-button
+    size="sm"
+    icon="x"
+    [iconSize]="16"
+    testId="pages-close"
+    [label]="'WORD_EDITOR_PAGES_HIDE' | translate"
+    [tooltip]="'WORD_EDITOR_PAGES_HIDE' | translate"
+    (click)="closed.emit()"
+  />
+</div>
+@if (style.switchShown()) {
+  <div
+    class="wce-thumbs-style"
+    role="radiogroup"
+    data-testid="thumbs-style"
+    [attr.aria-label]="'WORD_EDITOR_THUMBS_STYLE' | translate"
+  >
+    <button
+      type="button"
+      role="radio"
+      data-testid="thumbs-style-classic"
+      [attr.aria-checked]="!style.modern()"
+      (click)="style.choose(Style.Classic)"
+    >
+      {{ 'WORD_EDITOR_THUMBS_CLASSIC' | translate }}
+    </button>
+    <button
+      type="button"
+      role="radio"
+      data-testid="thumbs-style-modern"
+      [attr.aria-checked]="style.modern()"
+      (click)="style.choose(Style.Modern)"
+    >
+      {{ 'WORD_EDITOR_THUMBS_MODERN' | translate }}
+    </button>
+  </div>
+}
+@if (style.modern()) {
+  <p class="wce-thumbs-where" aria-live="polite">
+    {{ 'WORD_EDITOR_THUMBS_PAGE_OF' | translate: { page: session.currentPage(), total: session.pageCount() } }}
+  </p>
+  <form class="wce-thumbs-go" (submit)="go($event, goBox)">
+    <label for="wce-thumbs-go-input">{{ 'WORD_EDITOR_THUMBS_GO' | translate }}</label>
+    <input
+      #goBox
+      id="wce-thumbs-go-input"
+      type="text"
+      data-testid="thumbs-go"
+      inputmode="numeric"
+      pattern="[0-9]*"
+      enterkeyhint="go"
+      autocomplete="off"
+      dir="ltr"
+      [attr.placeholder]="session.currentPage()"
+      (focus)="selectAll($event)"
+    />
+  </form>
+}

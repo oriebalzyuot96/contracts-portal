@@ -1,0 +1,20 @@
+<dc-wce-dialog [heading]="'WORD_EDITOR_CAPTION_TITLE' | translate" [closeLabel]="'WORD_EDITOR_CLOSE' | translate" testId="caption-dialog" [width]="480" [full]="true" (closed)="closed.emit()">
+  <section class="wce-group">
+    <dc-wce-text-field [caption]="'WORD_EDITOR_CAPTION_TEXT' | translate" [label]="'WORD_EDITOR_CAPTION_TEXT' | translate" testId="caption-text" [maxLength]="maxText"
+      [value]="text()" [autofocus]="true" (valueChange)="text.set($event)" (entered)="apply()" />
+    <div class="wce-grid2">
+      <dc-wce-dropdown [label]="'WORD_EDITOR_CAPTION_LABEL' | translate" testId="caption-label" [options]="labelOptions" [value]="label()" (changed)="label.set($event); custom.set('')" />
+      <dc-wce-text-field [caption]="'WORD_EDITOR_CAPTION_NEW_LABEL' | translate" [label]="'WORD_EDITOR_CAPTION_NEW_LABEL' | translate" testId="caption-new-label" [maxLength]="maxLabel"
+        [value]="custom()" (valueChange)="custom.set($event)" />
+    </div>
+    <dc-wce-segmented [label]="'WORD_EDITOR_CAPTION_POSITION' | translate" [options]="positionOptions" [value]="position()" (changed)="position.set($event)" />
+    <dc-wce-segmented [label]="'WORD_EDITOR_CAPTION_NUMBERING' | translate" [options]="numberingOptions()" [value]="numbering()" (changed)="numbering.set($event)" />
+    <p class="wce-cap-sample" data-testid="caption-preview" [attr.dir]="rtl() ? 'rtl' : 'ltr'">{{ preview() }}</p>
+    <p class="wce-hint">{{ 'WORD_EDITOR_CAPTION_HINT' | translate }}</p>
+  </section>
+
+  <div dialog-footer class="wce-foot">
+    <dc-wce-button testId="caption-cancel" (click)="closed.emit()">{{ 'WORD_EDITOR_CANCEL' | translate }}</dc-wce-button>
+    <dc-wce-button variant="primary" testId="caption-apply" (click)="apply()">{{ 'WORD_EDITOR_INSERT' | translate }}</dc-wce-button>
+  </div>
+</dc-wce-dialog>

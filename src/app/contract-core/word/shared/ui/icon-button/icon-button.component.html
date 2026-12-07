@@ -1,0 +1,16 @@
+<button
+  type="button"
+  class="wce-icon-btn"
+  [class.wce-sm]="size() === Size.Sm"
+  [class.wce-danger]="tone() === Tone.Danger"
+  [class.wce-ok]="tone() === Tone.Ok"
+  [disabled]="disabled()"
+  [attr.aria-label]="label()"
+  [title]="tooltip() ?? label()"
+  [attr.aria-pressed]="pressed()"
+  [attr.data-testid]="testId()"
+  [attr.role]="role()"
+  [attr.tabindex]="tabIndex()"
+>
+  <dc-wce-icon [name]="icon()" [size]="iconSize()" />
+</button>

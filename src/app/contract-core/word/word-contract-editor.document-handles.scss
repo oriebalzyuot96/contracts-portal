@@ -1,0 +1,127 @@
+/* Resize handles centred on the edges and corners. */
+.dx-handle {
+  --h: calc(10px / var(--z));
+  position: absolute;
+  width: var(--h);
+  height: var(--h);
+  margin: calc(var(--h) / -2);
+  border: calc(1.5px / var(--z)) solid var(--signer);
+  border-radius: calc(3px / var(--z));
+  background: var(--wce-paper);
+  box-shadow: var(--wce-shadow-handle);
+  touch-action: none;
+}
+@media (pointer: coarse) {
+  .dx-handle {
+    --h: calc(18px / var(--z));
+    border-radius: 50%;
+  }
+}
+.dx-h-nw {
+  top: 0;
+  left: 0;
+  cursor: nwse-resize;
+}
+.dx-h-n {
+  top: 0;
+  left: 50%;
+  cursor: ns-resize;
+}
+.dx-h-ne {
+  top: 0;
+  left: 100%;
+  cursor: nesw-resize;
+}
+.dx-h-e {
+  top: 50%;
+  left: 100%;
+  cursor: ew-resize;
+}
+.dx-h-se {
+  top: 100%;
+  left: 100%;
+  cursor: nwse-resize;
+}
+.dx-h-s {
+  top: 100%;
+  left: 50%;
+  cursor: ns-resize;
+}
+.dx-h-sw {
+  top: 100%;
+  left: 0;
+  cursor: nesw-resize;
+}
+.dx-h-w {
+  top: 50%;
+  left: 0;
+  cursor: ew-resize;
+}
+
+/* Snapping guides and the selection box. */
+.dx-guide {
+  position: absolute;
+  pointer-events: none;
+  background: var(--wce-doc-guide);
+}
+.dx-guide-v {
+  top: 0;
+  bottom: 0;
+  width: calc(1px / var(--zoom, 1));
+}
+.dx-guide-h {
+  left: 0;
+  right: 0;
+  height: calc(1px / var(--zoom, 1));
+}
+.dx-marquee {
+  position: absolute;
+  pointer-events: none;
+  border: calc(1px / var(--zoom, 1)) solid var(--wce-doc-accent);
+  border-radius: 2px;
+  background: color-mix(in oklab, var(--wce-doc-accent) 10%, transparent);
+}
+
+/* Format painter: a copy cursor and a dashed outline on the field under the pointer. */
+.wce-surface.wce-painting .dx-field {
+  cursor: copy;
+}
+.wce-surface.wce-painting .dx-field:hover {
+  outline: 2px dashed var(--wce-accent);
+  outline-offset: 2px;
+}
+
+/* Dragging from the palette: the item follows the pointer and the page under it lights up. */
+.wce-drag-ghost {
+  position: fixed;
+  inset-block-start: 0;
+  left: 0;
+  z-index: var(--wce-z-toast);
+  pointer-events: none;
+  opacity: 0.92;
+  box-shadow: var(--wce-shadow-lg);
+}
+.dx-page.dx-drop-target {
+  box-shadow:
+    0 0 0 3px color-mix(in oklab, var(--wce-accent) 45%, transparent),
+    var(--wce-shadow-page);
+}
+
+/* Dragging a recipient onto a field assigns it. */
+.wce-signer-ghost {
+  position: fixed;
+  inset-block-start: 0;
+  left: 0;
+  z-index: var(--wce-z-toast);
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--signer);
+  color: var(--wce-on-solid);
+  font: 600 var(--fs-12) var(--wce-font-ui);
+  pointer-events: none;
+  box-shadow: var(--wce-shadow-lg);
+}
+.dx-field.dx-assign-target {
+  outline: calc(2px / var(--z)) solid var(--wce-accent);
+  outline-offset: calc(2px / var(--z));
+}

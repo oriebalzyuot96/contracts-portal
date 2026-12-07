@@ -17,7 +17,7 @@
 
   &__help {
     font-size: fs(13);
-    color: var(--text-muted);
+    color: var(--cp-text-muted);
   }
 
   &__error {
@@ -33,23 +33,23 @@
   inline-size: 100%;
   min-block-size: rem(44px);
   padding-inline: rem(14px);
-  border: 1px solid var(--border);
+  border: 1px solid var(--cp-border);
   border-radius: var(--radius);
-  background: var(--surface);
+  background: var(--cp-surface);
   font-size: fs(15);
   color: var(--text);
   transition: border-color var(--duration) var(--ease);
 
   &::placeholder {
-    color: var(--text-muted);
+    color: var(--cp-text-muted);
   }
 
   &:hover {
-    border-color: var(--border-strong);
+    border-color: var(--cp-border-strong);
   }
 
   &:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring);
+    outline: var(--cp-focus-ring-width) solid var(--cp-focus-ring);
     outline-offset: -1px;
     border-color: transparent;
   }
@@ -90,7 +90,7 @@ textarea.input {
     inset-inline-start: rem(14px);
     inset-block-start: 50%;
     translate: 0 -50%;
-    color: var(--text-muted);
+    color: var(--cp-text-muted);
     pointer-events: none;
   }
 

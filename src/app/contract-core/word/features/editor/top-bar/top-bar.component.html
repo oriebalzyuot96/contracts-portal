@@ -1,0 +1,110 @@
+<header class="wce-topbar" [class.wce-topbar-slim]="!features.header() && !features.modes()">
+  @if (features.header()) {
+  <div class="wce-brand">
+    <span class="wce-logo" aria-hidden="true"><dc-wce-icon name="file" [size]="18" /></span>
+    <div class="wce-title">
+      <h1 class="wce-app-name">{{ 'WORD_EDITOR_APP_TITLE' | translate }}</h1>
+      @if (session.fileName()) {
+        <span class="wce-file" [title]="session.fileName()" data-testid="file-name">@if (session.dirty()) {<i class="wce-dot" [title]="'WORD_EDITOR_DIRTY' | translate" data-testid="dirty"></i>}{{ session.fileName() }}</span>
+      }
+    </div>
+  </div>
+  }
+
+  @if (features.modes() && !viewOnly()) {
+    <div class="wce-modes" role="radiogroup" [attr.aria-label]="'WORD_EDITOR_MODES_LABEL' | translate">
+      @for (m of modes(); track m.id) {
+        <dc-wce-button class="wce-mode" variant="plain" role="radio" [icon]="m.icon" [testId]="'mode-' + m.id" [checked]="session.mode() === m.id" [title]="m.title | translate"
+          [disabled]="!session.ready() || !allowedModes().has(m.id)" (click)="modeChange.emit(m.id)"><span>{{ m.label | translate }}</span></dc-wce-button>
+      }
+    </div>
+  }
+
+  <div class="wce-actions">
+    @if (features.users()) {
+    <div class="wce-user" [title]="'WORD_EDITOR_USER_TITLE' | translate">
+      <span class="wce-avatar" aria-hidden="true"><dc-wce-icon name="user" [size]="15" /></span>
+      @if (addingUser()) {
+        <dc-wce-text-field class="wce-user-input" [label]="'WORD_EDITOR_NEW_USER_LABEL' | translate" testId="new-user" [placeholder]="'WORD_EDITOR_NAME' | translate"
+          (entered)="addUser($event)" (escaped)="addingUser.set(false)" (blurred)="addUser($event)" />
+      } @else {
+        <dc-wce-dropdown class="wce-w-user" [label]="'WORD_EDITOR_USER' | translate" testId="user" [options]="userOptions()" [value]="session.author()" (changed)="pickUser($event)" />
+      }
+    </div>
+    }
+    @if (!embedded()) {
+      <dc-wce-file-button look="button" icon="upload" accept=".docx,.docm,.doc" testId="open-file" boxTestId="open-label" [label]="'WORD_EDITOR_OPEN' | translate" [title]="'WORD_EDITOR_OPEN_FILE_TITLE' | translate"
+        [disabled]="opening()" [busy]="opening()" (fileChosen)="fileChosen.emit($event)"><span class="wce-hide-sm">{{ 'WORD_EDITOR_OPEN' | translate }}</span></dc-wce-file-button>
+      @if (!viewport.phone()) {
+      <dc-wce-icon-button icon="filePlus" [label]="'WORD_EDITOR_NEW' | translate" [tooltip]="'WORD_EDITOR_NEW_DOCUMENT' | translate" [disabled]="opening()" (click)="newDocument.emit()" />
+      <dc-wce-icon-button icon="sparkles" [label]="'WORD_EDITOR_SAMPLE' | translate" [tooltip]="'WORD_EDITOR_OPEN_SAMPLE' | translate" testId="open-sample" [disabled]="opening()" (click)="openSample.emit()" />
+      }
+    }
+    @if (features.download()) {
+    <dc-wce-dropdown class="wce-export" icon="download" [label]="'WORD_EDITOR_EXPORT' | translate" testId="export" [options]="exportOptions()" value="" [alignEnd]="true"
+      [disabled]="!session.ready() || exporting()" [busy]="exporting()" (changed)="runExport($event)" />
+    }
+    @if (viewport.phone()) {
+      @if (sheetLookOn) {
+        <dc-wce-icon-button
+          icon="contrast"
+          testId="sheet-theme-open"
+          data-tour="sheet-theme"
+          [label]="'SHEET_THEME_TITLE' | translate"
+          [tooltip]="'SHEET_THEME_TITLE' | translate"
+          [matMenuTriggerFor]="sheetLook.menu()"
+        />
+      }
+      @if (moreOptions().length) {
+        <dc-wce-dropdown class="wce-more" icon="more" [label]="'WORD_EDITOR_MORE_ACTIONS' | translate" testId="more" [options]="moreOptions()" value="" [alignEnd]="true" (changed)="runMore($event)" />
+      }
+    } @else {
+    @if (features.protection()) {
+    <dc-wce-icon-button icon="lock" testId="protect" [label]="'WORD_EDITOR_RESTRICT_EDITING' | translate" [tooltip]="(protection.enforced() ? 'WORD_EDITOR_PROTECTION_ON_TITLE' : 'WORD_EDITOR_RESTRICT_EDITING_TITLE') | translate"
+      [pressed]="protection.enforced()" [disabled]="!session.ready()" (click)="protection.dialogOpen.set(true)" />
+    }
+    @if (sheetLookOn) {
+      <dc-wce-icon-button
+        icon="contrast"
+        testId="sheet-theme-open"
+        data-tour="sheet-theme"
+        [label]="'SHEET_THEME_TITLE' | translate"
+        [tooltip]="'SHEET_THEME_TITLE' | translate"
+        [matMenuTriggerFor]="sheetLook.menu()"
+      />
+    }
+    @if (features.display()) {
+    <dc-wce-icon-button icon="accessibility" testId="display-open" [label]="'WORD_EDITOR_DISPLAY_TITLE' | translate" [tooltip]="'WORD_EDITOR_DISPLAY_OPEN_TITLE' | translate"
+      (click)="displayOpen.set(true)" />
+    }
+    @if (appearance.switchShown()) {
+      <dc-wce-icon-button icon="sparkles" testId="look-toggle" [pressed]="appearance.advanced()"
+        [label]="(appearance.advanced() ? 'WORD_EDITOR_LOOK_SIMPLE' : 'WORD_EDITOR_LOOK_ADVANCED') | translate"
+        [tooltip]="(appearance.advanced() ? 'WORD_EDITOR_LOOK_SIMPLE' : 'WORD_EDITOR_LOOK_ADVANCED') | translate" (click)="appearance.toggle()" />
+    }
+    @if (features.theme()) {
+    <dc-wce-icon-button [icon]="dark() ? 'sun' : 'moon'" testId="theme-toggle" [pressed]="dark()" [label]="(dark() ? 'WORD_EDITOR_THEME_TO_LIGHT' : 'WORD_EDITOR_THEME_TO_DARK') | translate" (click)="theme.toggle()" />
+    }
+    }
+    @if (!embedded()) {
+      <dc-wce-button variant="primary" icon="save" testId="save" [title]="'WORD_EDITOR_SAVE_TITLE' | translate" [disabled]="!session.ready() || saving()" [busy]="saving()" (click)="save.emit()">
+        <span class="wce-hide-sm">{{ 'WORD_EDITOR_SAVE' | translate }}</span>
+      </dc-wce-button>
+    }
+  </div>
+</header>
+
+@if (displayOpen()) {
+  @defer (on immediate) { <dc-wce-display-panel (closed)="displayOpen.set(false)" /> } @loading { <dc-wce-skeleton kind="panel" testId="panel-skeleton" /> } @placeholder { <dc-wce-skeleton kind="panel" testId="panel-skeleton" /> }
+}
+<dc-sheet-theme-menu
+  #sheetLook
+  [readAloudOffered]="reader.supported"
+  [readAloudActive]="reader.status() !== 'idle'"
+  [textSettingsOffered]="features.display()"
+  [readerViewOffered]="features.bookReader()"
+  [readerText]="features.bookReader()"
+  (readerViewRequested)="bookReader.show()"
+  (readAloudRequested)="reader.toggle()"
+  (textSettingsRequested)="displayOpen.set(true)"
+/>

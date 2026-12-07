@@ -1,0 +1,188 @@
+/*
+ * Phones: the header, the toolbar and the footer take one row each so the page gets the screen,
+ * and every menu and panel opens as a titled sheet. Wider screens keep the layout above.
+ */
+@media (max-width: 767.98px) {
+  /* ---- header: back, the name and its state, the host's controls, one menu ---- */
+
+  .wce-contract-header {
+    gap: 4px;
+    min-height: 52px;
+    padding-block: 4px;
+    padding-inline: max(6px, env(safe-area-inset-left), env(safe-area-inset-right));
+  }
+  .wce-contract-doc-mark,
+  .wce-contract-doc-ext,
+  .wce-contract-facts,
+  .wce-contract-actions > dc-wce-contract-header-actions,
+  .wce-contract-actions.wce-contract-actions > dc-appearance-controls {
+    display: none;
+  }
+  .wce-contract-doc-name {
+    font-size: var(--fs-15);
+  }
+  .wce-contract-status {
+    padding: 6px;
+  }
+  .wce-contract-status-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .wce-contract-actions {
+    gap: 0;
+    --wce-icon-btn-size: 44px;
+  }
+
+  /* ---- toolbar: one row; the full toolbar stays for its banners and opens in the sheets ---- */
+
+  .wce-contract-toolbar-wrap > dc-wce-toolbar > .wce-toolbar {
+    display: none;
+  }
+  .wce-phone-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 48px;
+    padding-block: 2px;
+    padding-inline: max(4px, env(safe-area-inset-left), env(safe-area-inset-right));
+    background: var(--wce-panel);
+  }
+  .wce-phone-bar.wce-off {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+  .wce-phone-bar.wce-phone-bar > dc-wce-icon-button,
+  .wce-phone-bar.wce-phone-bar > dc-wce-button {
+    display: flex;
+    flex: 1 1 0;
+    justify-content: center;
+    min-width: 0;
+  }
+  .wce-phone-bar.wce-phone-bar > dc-wce-icon-button .wce-icon-btn {
+    width: 100%;
+    max-width: 48px;
+    height: 44px;
+  }
+  .wce-phone-bar > .wce-phone-sep {
+    flex: none;
+    width: 1px;
+    height: 24px;
+    margin-inline: 2px;
+    background: var(--wce-line);
+  }
+  .wce-phone-aa {
+    --wce-btn-justify: center;
+    --wce-btn-min-height: 44px;
+    --wce-btn-radius: 10px;
+    --wce-btn-hover-bg: var(--wce-chip);
+    --wce-btn-hover-border: transparent;
+    --wce-btn-on-bg: var(--wce-accent-soft);
+    --wce-btn-on-color: var(--wce-accent);
+    --wce-btn-on-border: transparent;
+    max-width: 48px;
+  }
+  .wce-phone-aa-glyph {
+    font: 700 var(--fs-16) var(--wce-font-ui);
+    line-height: 1;
+  }
+
+  /* ---- sheets ---- */
+
+  .wce-phone-section-title {
+    margin-block: 4px 8px;
+    font: 700 var(--fs-13) var(--wce-font-ui);
+    color: var(--wce-muted);
+  }
+  .wce-phone-panels {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    gap: 6px;
+    margin-block-end: 14px;
+  }
+  .wce-phone-panels > li {
+    display: flex;
+    min-width: 0;
+  }
+  .wce-phone-panel {
+    flex: 1;
+    --wce-btn-direction: column;
+    --wce-btn-align: center;
+    --wce-btn-justify: center;
+    --wce-btn-gap: 4px;
+    --wce-btn-min-height: 64px;
+    --wce-btn-padding: 8px 4px;
+    --wce-btn-radius: 12px;
+    --wce-btn-border: 1px solid var(--wce-line);
+    --wce-btn-bg: var(--wce-surface);
+    --wce-btn-hover-bg: var(--wce-hover);
+    --wce-btn-hover-border: var(--wce-line-strong);
+    --wce-btn-on-bg: var(--ce-tab-on-bg);
+    --wce-btn-on-color: var(--ce-tab-on-ink);
+    --wce-btn-on-border: transparent;
+    --wce-btn-font: 600 var(--fs-12) var(--wce-font-ui);
+  }
+  .wce-phone-panel span {
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  .wce-phone-all {
+    margin-block-start: 12px;
+    --wce-btn-justify: center;
+    --wce-btn-min-height: 48px;
+    --wce-btn-padding: 0 12px;
+    --wce-btn-radius: 12px;
+    --wce-btn-border: 1px solid var(--wce-line);
+    --wce-btn-hover-bg: var(--wce-hover);
+    --wce-btn-font: 600 var(--fs-14) var(--wce-font-ui);
+  }
+  .wce-phone-actions > li + li {
+    border-block-start: 1px solid var(--wce-line);
+  }
+  .wce-phone-actions dc-wce-button {
+    --wce-btn-gap: 12px;
+    --wce-btn-min-height: 52px;
+    --wce-btn-padding: 0 8px;
+    --wce-btn-radius: 10px;
+    --wce-btn-hover-bg: var(--wce-hover);
+    --wce-btn-hover-border: transparent;
+    --wce-btn-on-bg: var(--wce-accent-soft);
+    --wce-btn-on-color: var(--wce-accent);
+    --wce-btn-on-border: transparent;
+    --wce-btn-font: 500 var(--fs-15) var(--wce-font-ui);
+  }
+
+  /* ---- the document fits the width; panels open from the more sheet, not a tab strip ---- */
+
+  .wce-contract-surface {
+    padding-block: 8px 24px;
+    padding-inline: 8px;
+  }
+  .wce-contract-tabs {
+    display: none;
+  }
+  .wce-contract-tools {
+    border: 0;
+  }
+
+  /* ---- footer: pages, page x of y and zoom, with 44 px targets ---- */
+
+  .wce-contract-footer {
+    min-height: 48px;
+    padding-block: 0 env(safe-area-inset-bottom);
+    padding-inline: max(4px, env(safe-area-inset-left), env(safe-area-inset-right));
+  }
+  .wce-contract-footer .wce-icon-btn.wce-sm {
+    width: 44px;
+    height: 44px;
+  }
+  .wce-contract-footer-group {
+    gap: 0;
+  }
+  .wce-contract-footer .wce-contract-hide-phone {
+    display: none;
+  }
+}

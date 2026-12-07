@@ -1,0 +1,43 @@
+<p class="intro">{{ 'fields.intro' | t }}</p>
+
+@if (!docs().length) {
+  <app-empty-state icon="upload" [heading]="'fields.noDocs' | t" [text]="'fields.noDocsText' | t" />
+} @else {
+  <div class="bar">
+    @if (docs().length > 1) {
+      <app-tabs [tabs]="tabs()" [(active)]="active" [label]="'fields.document' | t" idPrefix="fields" />
+    } @else {
+      <span class="bar__name"><app-icon name="file" [size]="18" />{{ doc()?.name }}</span>
+    }
+    <span class="bar__status" aria-live="polite">
+      @if (isPdf() && fieldCount()) {
+        {{ 'fields.count' | t: { count: fieldCount() } }}
+      } @else if (edited()) {
+        <span class="bar__edited">{{ 'fields.edited' | t }}</span>
+      }
+    </span>
+  </div>
+
+  <div class="stage" id="fields-panel" [attr.role]="docs().length > 1 ? 'tabpanel' : null"
+       [attr.aria-labelledby]="docs().length > 1 ? 'fields-tab-' + active() : null">
+    @if (file(); as f) {
+      @for (id of [active()]; track id) {
+        @if (isPdf()) {
+          @defer (on immediate) {
+            <app-pdf-fields-host [docId]="id" [file]="f" [recipients]="recipients()" />
+          } @placeholder (minimum 200ms) {
+            <p class="stage__loading">{{ 'fields.loading' | t }}</p>
+          }
+        } @else {
+          @defer (on immediate) {
+            <app-word-fields-host [docId]="id" [file]="f" [recipients]="recipients()" />
+          } @placeholder (minimum 200ms) {
+            <p class="stage__loading">{{ 'fields.loading' | t }}</p>
+          }
+        }
+      }
+    } @else {
+      <app-empty-state icon="clip" [heading]="'fields.missingFile' | t" [text]="'fields.missingFileText' | t" />
+    }
+  </div>
+}

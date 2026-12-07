@@ -1,0 +1,58 @@
+/* Panel chrome lives in the global panels sheet. */
+:host {
+  display: contents;
+}
+
+.wce-library-list {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.wce-library-clause {
+  display: grid;
+  gap: 4px;
+}
+
+.wce-library-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--wce-ink);
+  font: inherit;
+  font-size: var(--fs-13-5);
+  font-weight: 600;
+  text-align: start;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--wce-accent);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--wce-accent);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+.wce-library-preview {
+  margin: 0;
+  color: var(--wce-muted);
+  font-size: var(--fs-12-5);
+  line-height: 1.5;
+}
+.wce-library-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.wce-library-count {
+  color: var(--wce-muted);
+  font-size: var(--fs-12);
+}

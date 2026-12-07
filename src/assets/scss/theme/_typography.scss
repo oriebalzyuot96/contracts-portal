@@ -1,0 +1,20 @@
+// Font sizes. Every --fs-* follows the accessibility panel's text size through --text-scale.
+$extra-font-sizes: (
+  '8': 8, '9': 9, '9-5': 9.5, '10-5': 10.5, '11-5': 11.5, '12-5': 12.5, '13-5': 13.5, '14-5': 14.5, '15-5': 15.5
+);
+
+:root {
+  --text-scale: 1;
+
+  @for $i from 10 through 72 {
+    --fs-#{$i}: calc(#{$i}px * var(--text-scale));
+  }
+  @each $name, $px in $extra-font-sizes {
+    --fs-#{$name}: calc(#{$px}px * var(--text-scale));
+  }
+
+  --ob-fs-body: var(--fs-14-5);
+  --ob-fs-note: var(--fs-12-5);
+  --ob-fs-hint: var(--fs-12-5);
+  --ob-fs-plan-name: var(--fs-15-5);
+}

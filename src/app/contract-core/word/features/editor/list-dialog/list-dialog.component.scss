@@ -1,0 +1,15 @@
+.wce-glyphs { display: grid; grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); gap: 6px; }
+.wce-glyph {
+  --wce-btn-justify: center;
+  --wce-btn-min-height: 42px;
+  --wce-btn-border: 1px solid var(--wce-line);
+  --wce-btn-radius: 10px;
+  --wce-btn-bg: var(--wce-surface);
+  --wce-btn-font: 400 var(--fs-18) var(--wce-font-ui);
+  --wce-btn-on-border: var(--wce-accent);
+  --wce-btn-on-bg: var(--wce-accent-soft);
+}
+.wce-preview { display: grid; gap: 8px; padding: 14px 16px; list-style: none; }
+.wce-preview li { display: flex; align-items: center; gap: 10px; }
+.wce-num { min-width: 24px; font-size: var(--fs-13); white-space: nowrap; }
+.wce-bar { flex: 1; height: 6px; border-radius: 3px; background: color-mix(in oklab, var(--wce-paper-ink) 14%, transparent); }

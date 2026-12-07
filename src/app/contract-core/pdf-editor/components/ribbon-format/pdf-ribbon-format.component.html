@@ -1,0 +1,576 @@
+@let chars = fmt.chars();
+@let style = fmt.style();
+@let on = editable();
+@let box = fmt.box();
+
+<div
+  class="rf"
+  role="toolbar"
+  data-testid="pdf-ribbon-format"
+  [attr.aria-label]="'PDF_EDITOR_RIBBON_FORMAT' | translate"
+>
+  <div
+    class="rf-group"
+    role="group"
+    data-group="font"
+    [attr.aria-label]="'PDF_EDITOR_RIBBON_GROUP_FONT' | translate"
+  >
+    <div class="rf-tools">
+      <dc-pdf-select
+        class="tt-select tt-font"
+        testId="pdf-ribbon-font"
+        [label]="'PDF_EDITOR_TEXT_FONT' | translate"
+        [options]="fmt.fontOptions()"
+        [value]="chars.font"
+        [disabled]="!on"
+        (pressed)="text.rememberCaret()"
+        (changed)="fmt.set({ font: $any($event) })"
+      />
+      <button
+        type="button"
+        class="tt-btn tt-mini"
+        [disabled]="!on"
+        [attr.aria-label]="'PDF_EDITOR_TEXT_SMALLER' | translate"
+        [matTooltip]="'PDF_EDITOR_TEXT_SMALLER' | translate"
+        (mousedown)="fmt.keepFocus($event)"
+        (click)="fmt.step('size', -1)"
+      >
+        <mat-icon aria-hidden="true">text_decrease</mat-icon>
+      </button>
+      <input
+        class="tt-number"
+        type="number"
+        min="4"
+        max="144"
+        step="0.5"
+        data-testid="pdf-ribbon-size"
+        [disabled]="!on"
+        [attr.aria-label]="'PDF_EDITOR_TEXT_SIZE' | translate"
+        [value]="chars.size === 'mixed' ? '' : chars.size"
+        (mousedown)="text.rememberCaret()"
+        (change)="fmt.setSize($any($event.target).value, $any($event.target))"
+        (keydown.enter)="fmt.setSize($any($event.target).value, $any($event.target))"
+      />
+      <dc-pdf-select
+        class="tt-size-list"
+        testId="pdf-ribbon-size-list"
+        [caretOnly]="true"
+        [label]="'PDF_EDITOR_TEXT_SIZE' | translate"
+        [options]="fmt.sizeOptions"
+        [value]="chars.size"
+        [disabled]="!on"
+        (pressed)="text.rememberCaret()"
+        (changed)="fmt.setSize('' + $event)"
+      />
+      <button
+        type="button"
+        class="tt-btn tt-mini"
+        [disabled]="!on"
+        [attr.aria-label]="'PDF_EDITOR_TEXT_BIGGER' | translate"
+        [matTooltip]="'PDF_EDITOR_TEXT_BIGGER' | translate"
+        (mousedown)="fmt.keepFocus($event)"
+        (click)="fmt.step('size', 1)"
+      >
+        <mat-icon aria-hidden="true">text_increase</mat-icon>
+      </button>
+      @for (toggle of fmt.toggles; track toggle.key) {
+        <button
+          type="button"
+          class="tt-btn"
+          [attr.data-testid]="'pdf-ribbon-' + toggle.key"
+          [disabled]="!on"
+          [class.tt-on]="chars[toggle.key] === true"
+          [class.tt-mixed]="chars[toggle.key] === 'mixed'"
+          [attr.aria-pressed]="chars[toggle.key] === 'mixed' ? 'mixed' : chars[toggle.key]"
+          [attr.aria-label]="toggle.label | translate"
+          [matTooltip]="(toggle.label | translate) + toggle.keys"
+          (mousedown)="fmt.keepFocus($event)"
+          (click)="fmt.flip(toggle.key)"
+        >
+          <mat-icon aria-hidden="true">{{ toggle.icon }}</mat-icon>
+        </button>
+      }
+      <label
+        class="tt-btn tt-color"
+        [class.tt-disabled]="!on"
+        [matTooltip]="'PDF_EDITOR_TEXT_COLOR' | translate"
+        (mousedown)="text.rememberCaret()"
+      >
+        <mat-icon aria-hidden="true">format_color_text</mat-icon>
+        <i
+          class="tt-swatch"
+          [class.tt-swatch-mixed]="chars.color === 'mixed'"
+          [style.background]="chars.color === 'mixed' ? null : chars.color"
+        ></i>
+        <input
+          type="color"
+          data-testid="pdf-ribbon-color"
+          [disabled]="!on"
+          [value]="chars.color === 'mixed' ? style.color : chars.color"
+          [attr.aria-label]="'PDF_EDITOR_TEXT_COLOR' | translate"
+          (input)="fmt.set({ color: $any($event.target).value })"
+        />
+      </label>
+      <label
+        class="tt-btn tt-color"
+        [class.tt-disabled]="!on"
+        [matTooltip]="'PDF_EDITOR_TEXT_HIGHLIGHT' | translate"
+        (mousedown)="text.rememberCaret()"
+      >
+        <mat-icon aria-hidden="true">border_color</mat-icon>
+        <i
+          class="tt-swatch"
+          [class.tt-swatch-none]="!chars.highlight"
+          [class.tt-swatch-mixed]="chars.highlight === 'mixed'"
+          [style.background]="chars.highlight === 'mixed' ? null : chars.highlight"
+        ></i>
+        <input
+          type="color"
+          data-testid="pdf-ribbon-highlight"
+          [disabled]="!on"
+          [value]="fmt.highlightValue()"
+          [attr.aria-label]="'PDF_EDITOR_TEXT_HIGHLIGHT' | translate"
+          (input)="fmt.set({ highlight: $any($event.target).value })"
+        />
+      </label>
+      @if (features().charFormats) {
+        <button
+          type="button"
+          class="tt-btn"
+          data-testid="pdf-ribbon-superscript"
+          [disabled]="!on"
+          [class.tt-on]="chars.script === 'super'"
+          [attr.aria-pressed]="chars.script === 'super'"
+          [attr.aria-label]="'PDF_EDITOR_TEXT_SUPERSCRIPT' | translate"
+          [matTooltip]="'PDF_EDITOR_TEXT_SUPERSCRIPT' | translate"
+          (mousedown)="fmt.keepFocus($event)"
+          (click)="text.transformSelection(CharTransform.Superscript)"
+        >
+          <mat-icon aria-hidden="true">superscript</mat-icon>
+        </button>
+        <button
+          type="button"
+          class="tt-btn"
+          data-testid="pdf-ribbon-subscript"
+          [disabled]="!on"
+          [class.tt-on]="chars.script === 'sub'"
+          [attr.aria-pressed]="chars.script === 'sub'"
+          [attr.aria-label]="'PDF_EDITOR_TEXT_SUBSCRIPT' | translate"
+          [matTooltip]="'PDF_EDITOR_TEXT_SUBSCRIPT' | translate"
+          (mousedown)="fmt.keepFocus($event)"
+          (click)="text.transformSelection(CharTransform.Subscript)"
+        >
+          <mat-icon aria-hidden="true">subscript</mat-icon>
+        </button>
+        <button
+          type="button"
+          class="tt-btn"
+          data-testid="pdf-ribbon-small-caps"
+          [disabled]="!on"
+          [class.tt-on]="chars.smallCaps === true"
+          [attr.aria-pressed]="chars.smallCaps === true"
+          [attr.aria-label]="'PDF_EDITOR_TEXT_SMALL_CAPS' | translate"
+          [matTooltip]="'PDF_EDITOR_TEXT_SMALL_CAPS' | translate"
+          (mousedown)="fmt.keepFocus($event)"
+          (click)="text.transformSelection(CharTransform.SmallCaps)"
+        >
+          <span class="tt-small-caps" aria-hidden="true">Aá´€</span>
+        </button>
+      }
+      <button
+        type="button"
+        class="tt-btn"
+        data-testid="pdf-ribbon-case"
+        [disabled]="!on"
+        [matMenuTriggerFor]="caseMenu"
+        [attr.aria-label]="'PDF_EDITOR_TEXT_CASE' | translate"
+        [matTooltip]="'PDF_EDITOR_TEXT_CASE' | translate"
+        (mousedown)="fmt.keepFocus($event)"
+      >
+        <mat-icon aria-hidden="true">text_fields</mat-icon>
+      </button>
+      <mat-menu #caseMenu="matMenu">
+        @for (option of fmt.cases; track option.key) {
+          <button
+            mat-menu-item
+            [attr.data-testid]="'pdf-ribbon-case-' + option.key"
+            (click)="text.changeCase(option.key)"
+          >
+            {{ option.label | translate }}
+          </button>
+        }
+      </mat-menu>
+      @if (features().textPainter) {
+        <button
+          type="button"
+          class="tt-btn"
+          data-testid="pdf-ribbon-painter"
+          [disabled]="!on"
+          [class.tt-on]="!!text.painterStyle()"
+          [attr.aria-pressed]="!!text.painterStyle()"
+          [attr.aria-label]="'PDF_EDITOR_TEXT_PAINTER' | translate"
+          [matTooltip]="'PDF_EDITOR_TEXT_PAINTER_HINT' | translate"
+          (click)="text.togglePainter()"
+        >
+          <mat-icon aria-hidden="true">format_paint</mat-icon>
+        </button>
+      }
+      <button
+        type="button"
+        class="tt-btn"
+        data-testid="pdf-ribbon-clear"
+        [disabled]="!on"
+        [attr.aria-label]="'PDF_EDITOR_TEXT_CLEAR' | translate"
+        [matTooltip]="'PDF_EDITOR_TEXT_CLEAR' | translate"
+        (mousedown)="fmt.keepFocus($event)"
+        (click)="text.clearFormatting()"
+      >
+        <mat-icon aria-hidden="true">format_clear</mat-icon>
+      </button>
+    </div>
+    <span class="rf-name" aria-hidden="true">{{ 'PDF_EDITOR_RIBBON_GROUP_FONT' | translate }}</span>
+  </div>
+
+  <div
+    class="rf-group"
+    role="group"
+    data-group="paragraph"
+    [attr.aria-label]="'PDF_EDITOR_RIBBON_GROUP_PARAGRAPH' | translate"
+  >
+    <div class="rf-tools">
+      <div
+        class="rf-radios"
+        role="radiogroup"
+        [attr.aria-label]="'PDF_EDITOR_TEXT_ALIGN' | translate"
+      >
+        @for (align of fmt.aligns(); track align.key) {
+          <button
+            type="button"
+            role="radio"
+            class="tt-btn"
+            [attr.data-testid]="'pdf-ribbon-align-' + align.key"
+            [disabled]="!on"
+            [class.tt-on]="style.align === align.key"
+            [attr.aria-checked]="style.align === align.key"
+            [attr.aria-label]="align.label | translate"
+            [matTooltip]="align.label | translate"
+            (mousedown)="fmt.keepFocus($event)"
+            (click)="fmt.set({ align: align.key })"
+          >
+            <mat-icon aria-hidden="true">{{ align.icon }}</mat-icon>
+          </button>
+        }
+      </div>
+      <button
+        type="button"
+        class="tt-btn tt-wide"
+        data-testid="pdf-ribbon-dir"
+        (mousedown)="fmt.keepFocus($event)"
+        [disabled]="!on"
+        [attr.aria-label]="'PDF_EDITOR_TEXT_DIR' | translate"
+        [matTooltip]="'PDF_EDITOR_TEXT_DIR' | translate"
+        (click)="fmt.cycleDir()"
+      >
+        <mat-icon aria-hidden="true">{{
+          fmt.rtl() ? 'format_textdirection_r_to_l' : 'format_textdirection_l_to_r'
+        }}</mat-icon>
+        <span>{{ fmt.dirLabel() | translate }}</span>
+      </button>
+      <button
+        type="button"
+        class="tt-btn"
+        data-testid="pdf-ribbon-bullets"
+        (mousedown)="fmt.keepFocus($event)"
+        [disabled]="!on"
+        [class.tt-on]="fmt.list() === ListKind.Bullet"
+        [attr.aria-pressed]="fmt.list() === ListKind.Bullet"
+        [attr.aria-label]="'PDF_EDITOR_TEXT_BULLETS' | translate"
+        [matTooltip]="'PDF_EDITOR_TEXT_BULLETS' | translate"
+        (click)="text.toggleList(ListKind.Bullet)"
+      >
+        <mat-icon aria-hidden="true">format_list_bulleted</mat-icon>
+      </button>
+      <button
+        type="button"
+        class="tt-btn"
+        data-testid="pdf-ribbon-numbers"
+        (mousedown)="fmt.keepFocus($event)"
+        [disabled]="!on"
+        [class.tt-on]="fmt.list() === ListKind.Number"
+        [attr.aria-pressed]="fmt.list() === ListKind.Number"
+        [attr.aria-label]="'PDF_EDITOR_TEXT_NUMBERS' | translate"
+        [matTooltip]="'PDF_EDITOR_TEXT_NUMBERS' | translate"
+        (click)="text.toggleList(ListKind.Number)"
+      >
+        <mat-icon aria-hidden="true">format_list_numbered</mat-icon>
+      </button>
+      <button
+        type="button"
+        class="tt-btn"
+        data-testid="pdf-ribbon-outdent"
+        (mousedown)="fmt.keepFocus($event)"
+        [disabled]="!on || !style.indent"
+        [attr.aria-label]="'PDF_EDITOR_TEXT_INDENT_LESS' | translate"
+        [matTooltip]="'PDF_EDITOR_TEXT_INDENT_LESS' | translate"
+        (click)="fmt.indent(-1)"
+      >
+        <mat-icon aria-hidden="true">{{
+          fmt.rtl() ? 'format_indent_increase' : 'format_indent_decrease'
+        }}</mat-icon>
+      </button>
+      <button
+        type="button"
+        class="tt-btn"
+        data-testid="pdf-ribbon-indent"
+        (mousedown)="fmt.keepFocus($event)"
+        [disabled]="!on"
+        [attr.aria-label]="'PDF_EDITOR_TEXT_INDENT_MORE' | translate"
+        [matTooltip]="'PDF_EDITOR_TEXT_INDENT_MORE' | translate"
+        (click)="fmt.indent(1)"
+      >
+        <mat-icon aria-hidden="true">{{
+          fmt.rtl() ? 'format_indent_decrease' : 'format_indent_increase'
+        }}</mat-icon>
+      </button>
+    </div>
+    <span class="rf-name" aria-hidden="true">{{
+      'PDF_EDITOR_RIBBON_GROUP_PARAGRAPH' | translate
+    }}</span>
+  </div>
+
+  @if (level() !== 1) {
+    <div
+      class="rf-group"
+      role="group"
+      data-group="spacing"
+      [attr.aria-label]="'PDF_EDITOR_RIBBON_GROUP_SPACING' | translate"
+    >
+      <div class="rf-tools">
+        <label class="tt-inline" [matTooltip]="'PDF_EDITOR_TEXT_LINE_HEIGHT' | translate">
+          <mat-icon aria-hidden="true">format_line_spacing</mat-icon>
+          <dc-pdf-select
+            class="tt-select tt-short"
+            testId="pdf-ribbon-line-height"
+            [label]="'PDF_EDITOR_TEXT_LINE_HEIGHT' | translate"
+            [options]="fmt.lineHeightOptions"
+            [value]="style.lineHeight"
+            [disabled]="!on"
+            (changed)="fmt.set({ lineHeight: $event })"
+          />
+        </label>
+        @if (features().paragraphSpacing) {
+          <button
+            type="button"
+            class="tt-btn"
+            data-testid="pdf-ribbon-paragraph"
+            [disabled]="!on"
+            [matMenuTriggerFor]="paragraphMenu"
+            [attr.aria-label]="'PDF_EDITOR_TEXT_PARAGRAPH' | translate"
+            [matTooltip]="'PDF_EDITOR_TEXT_PARAGRAPH' | translate"
+          >
+            <mat-icon aria-hidden="true">density_medium</mat-icon>
+          </button>
+        }
+        <button
+          type="button"
+          class="tt-btn tt-mini"
+          [disabled]="!on"
+          [attr.aria-label]="'PDF_EDITOR_TEXT_SPACING_LESS' | translate"
+          [matTooltip]="'PDF_EDITOR_TEXT_SPACING_LESS' | translate"
+          (click)="fmt.step('letterSpacing', -0.5)"
+        >
+          <mat-icon aria-hidden="true">compress</mat-icon>
+        </button>
+        <span
+          class="tt-value"
+          dir="ltr"
+          data-testid="pdf-ribbon-spacing"
+          [matTooltip]="'PDF_EDITOR_TEXT_SPACING' | translate"
+          >{{ chars.letterSpacing === 'mixed' ? '' : chars.letterSpacing }}</span
+        >
+        <button
+          type="button"
+          class="tt-btn tt-mini"
+          [disabled]="!on"
+          [attr.aria-label]="'PDF_EDITOR_TEXT_SPACING_MORE' | translate"
+          [matTooltip]="'PDF_EDITOR_TEXT_SPACING_MORE' | translate"
+          (click)="fmt.step('letterSpacing', 0.5)"
+        >
+          <mat-icon aria-hidden="true">expand</mat-icon>
+        </button>
+      </div>
+      <span class="rf-name" aria-hidden="true">{{
+        'PDF_EDITOR_RIBBON_GROUP_SPACING' | translate
+      }}</span>
+    </div>
+
+    <div
+      class="rf-group"
+      role="group"
+      data-group="clause"
+      [attr.aria-label]="'PDF_EDITOR_RIBBON_GROUP_CLAUSE' | translate"
+    >
+      <div class="rf-tools">
+        <button
+          type="button"
+          class="tt-btn tt-wide"
+          data-testid="pdf-ribbon-clause"
+          [disabled]="!on"
+          [matMenuTriggerFor]="clauseMenu"
+          [attr.aria-label]="'PDF_EDITOR_CLAUSE_STYLE' | translate"
+          [matTooltip]="'PDF_EDITOR_CLAUSE_STYLE_HINT' | translate"
+        >
+          <mat-icon aria-hidden="true">gavel</mat-icon>
+          <span>{{ 'PDF_EDITOR_CLAUSE_STYLE' | translate }}</span>
+        </button>
+      </div>
+      <span class="rf-name" aria-hidden="true">{{
+        'PDF_EDITOR_RIBBON_GROUP_CLAUSE' | translate
+      }}</span>
+    </div>
+  } @else {
+    <div class="rf-group" role="group" [attr.aria-label]="'PDF_EDITOR_RIBBON_MORE' | translate">
+      <div class="rf-tools">
+        <button
+          type="button"
+          class="tt-btn"
+          data-testid="pdf-ribbon-format-more"
+          [matMenuTriggerFor]="moreMenu"
+          [attr.aria-label]="'PDF_EDITOR_RIBBON_MORE' | translate"
+          [matTooltip]="'PDF_EDITOR_RIBBON_MORE' | translate"
+        >
+          <mat-icon aria-hidden="true">more_horiz</mat-icon>
+        </button>
+      </div>
+    </div>
+  }
+
+  <div class="rf-group" role="group" data-group="cover" [attr.aria-label]="'PDF_EDITOR_TEXT_COVER' | translate">
+    <div class="rf-tools">
+      <button
+        type="button"
+        class="tt-btn tt-wide"
+        data-testid="pdf-ribbon-cover"
+        [class.tt-on]="!!box?.cover"
+        [attr.aria-pressed]="!!box?.cover"
+        [disabled]="!on || (!box?.original && !box?.cover)"
+        [matTooltip]="'PDF_EDITOR_TEXT_COVER_HINT' | translate"
+        (click)="text.toggleCover()"
+      >
+        <mat-icon aria-hidden="true">layers</mat-icon>
+        <span>{{ 'PDF_EDITOR_TEXT_COVER' | translate }}</span>
+      </button>
+      @if (box?.cover; as cover) {
+        <label class="tt-btn tt-color" [matTooltip]="'PDF_EDITOR_TEXT_COVER_COLOR' | translate">
+          <i class="tt-swatch tt-swatch-big" [style.background]="cover.color"></i>
+          <input
+            type="color"
+            data-testid="pdf-ribbon-cover-color"
+            [value]="cover.color"
+            [attr.aria-label]="'PDF_EDITOR_TEXT_COVER_COLOR' | translate"
+            (input)="text.setCoverColor($any($event.target).value)"
+          />
+        </label>
+      }
+    </div>
+    <span class="rf-name" aria-hidden="true">{{ 'PDF_EDITOR_TEXT_COVER' | translate }}</span>
+  </div>
+</div>
+
+<mat-menu #paragraphMenu="matMenu">
+  <p class="tt-menu-label">{{ 'PDF_EDITOR_TEXT_PARAGRAPH' | translate }}</p>
+  @for (gap of fmt.paragraphGaps; track gap) {
+    <button
+      mat-menu-item
+      [attr.data-testid]="'pdf-ribbon-paragraph-' + gap"
+      (click)="fmt.set({ paragraphSpacing: gap })"
+    >
+      <span>{{ gap }} pt</span>
+      @if ((style.paragraphSpacing ?? 0) === gap) {
+        <mat-icon class="tt-menu-check">check</mat-icon>
+      }
+    </button>
+  }
+</mat-menu>
+
+<mat-menu #lineMenu="matMenu">
+  <p class="tt-menu-label">{{ 'PDF_EDITOR_TEXT_LINE_HEIGHT' | translate }}</p>
+  @for (height of lineHeights; track height) {
+    <button
+      mat-menu-item
+      [attr.data-testid]="'pdf-ribbon-line-' + height"
+      (click)="fmt.set({ lineHeight: height })"
+    >
+      <span>{{ height }}</span>
+      @if (style.lineHeight === height) {
+        <mat-icon class="tt-menu-check">check</mat-icon>
+      }
+    </button>
+  }
+</mat-menu>
+
+<mat-menu #clauseMenu="matMenu">
+  @for (item of fmt.clauseStyles; track item.key) {
+    <button
+      mat-menu-item
+      [attr.data-testid]="'pdf-ribbon-clause-' + item.key"
+      (click)="fmt.clause(item.key)"
+    >
+      <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
+      <span>{{ item.label | translate }}</span>
+    </button>
+  }
+</mat-menu>
+
+<mat-menu #moreMenu="matMenu">
+  <button
+    mat-menu-item
+    data-testid="pdf-ribbon-more-line"
+    [disabled]="!on"
+    [matMenuTriggerFor]="lineMenu"
+  >
+    <mat-icon aria-hidden="true">format_line_spacing</mat-icon>
+    <span>{{ 'PDF_EDITOR_TEXT_LINE_HEIGHT' | translate }}</span>
+  </button>
+  @if (features().paragraphSpacing) {
+    <button
+      mat-menu-item
+      data-testid="pdf-ribbon-more-paragraph"
+      [disabled]="!on"
+      [matMenuTriggerFor]="paragraphMenu"
+    >
+      <mat-icon aria-hidden="true">density_medium</mat-icon>
+      <span>{{ 'PDF_EDITOR_TEXT_PARAGRAPH' | translate }}</span>
+    </button>
+  }
+  <button
+    mat-menu-item
+    data-testid="pdf-ribbon-more-letter-more"
+    [disabled]="!on"
+    (click)="fmt.step('letterSpacing', 0.5)"
+  >
+    <mat-icon aria-hidden="true">expand</mat-icon>
+    <span>{{ 'PDF_EDITOR_TEXT_SPACING_MORE' | translate }} ({{ chars.letterSpacing === 'mixed' ? '' : chars.letterSpacing }})</span>
+  </button>
+  <button
+    mat-menu-item
+    data-testid="pdf-ribbon-more-letter-less"
+    [disabled]="!on"
+    (click)="fmt.step('letterSpacing', -0.5)"
+  >
+    <mat-icon aria-hidden="true">compress</mat-icon>
+    <span>{{ 'PDF_EDITOR_TEXT_SPACING_LESS' | translate }} ({{ chars.letterSpacing === 'mixed' ? '' : chars.letterSpacing }})</span>
+  </button>
+  <p class="tt-menu-label">{{ 'PDF_EDITOR_CLAUSE_STYLE' | translate }}</p>
+  @for (item of fmt.clauseStyles; track item.key) {
+    <button
+      mat-menu-item
+      [attr.data-testid]="'pdf-ribbon-more-clause-' + item.key"
+      [disabled]="!on"
+      (click)="fmt.clause(item.key)"
+    >
+      <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
+      <span>{{ item.label | translate }}</span>
+    </button>
+  }
+</mat-menu>

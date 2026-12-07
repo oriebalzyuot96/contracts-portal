@@ -1,0 +1,117 @@
+/* Printing: the editor shows only its pages. These rules must beat component styles for the whole
+ * editor chrome at once, so this is one of the named places allowed to use !important. */
+@media print {
+  .wce-root { display: block !important; height: auto !important; overflow: visible !important; }
+  :where(.wce-root) {
+    .wce-topbar, .wce-toolbar, .wce-side, .wce-rail, .wce-status, .wce-banner, .wce-toast, .wce-floating, .wce-activity, dc-wce-comment-balloons { display: none !important; }
+    .wce-work, .wce-shell-stage, .wce-surface { display: block !important; overflow: visible !important; padding: 0 !important; }
+    .dx-pages { padding: 0 !important; }
+    .dx-holder { break-after: page; box-shadow: none; content-visibility: visible !important; }
+    .dx-page { box-shadow: none; transform: none !important; }
+    .dx-caret, .dx-sel, .dx-sel-all, .dx-grip, .dx-tbl-ui, .dx-cellsel, .dx-handle, .dx-spell, .dx-hl, .dx-block, .dx-hl-hover, .dx-read, .dx-read-word, .dx-perm, .dx-lock, .dx-peer-caret, .dx-peer-sel { display: none !important; }
+    .dx-field { border-color: transparent !important; background: none !important; }
+  }
+}
+
+/* Shared keyframes: component sheets reference them by name. */
+@keyframes wce-dx-breathe { 50% { box-shadow: 0 0 0 calc(4px / var(--z)) color-mix(in oklab, var(--signer) 18%, transparent); } }
+@keyframes wce-menu-in { from { opacity: 0; transform: scale(0.97) translateY(calc(-4px * var(--wce-motion-scale))); } }
+@keyframes wce-toast { from { transform: translateY(calc(10px * var(--wce-motion-scale))); opacity: 0; } }
+@keyframes wce-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+
+/*
+ * Light/dark switch, for the editor only. While it runs the editor root carries data-theme-to, which
+ * gives it its own view-transition group, so the host page around it is not animated. The new theme
+ * opens as a soft-edged circle from the press point (--wce-theme-x/--wce-theme-y, relative to the
+ * editor) while the old one dims (to dark) or brightens (to light) via --wce-theme-fade. Reduced motion
+ * never gets here: the theme service switches at once. The transition pseudo-elements inherit from
+ * <html>, not from the editor root, so the --wce-* tokens are out of reach there and the timings are
+ * written out.
+ */
+/* Progress rings animate their filled share. */
+@property --wce-ring-value {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 0%;
+}
+
+@property --wce-theme-r {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+.wce-root[data-theme-to] { view-transition-name: wce-root; }
+
+::view-transition-old(wce-root),
+::view-transition-new(wce-root) {
+  mix-blend-mode: normal;
+  transform-origin: var(--wce-theme-x, 50%) var(--wce-theme-y, 0%);
+}
+
+::view-transition-old(wce-root) {
+  animation: wce-theme-recede 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-name: var(--wce-theme-fade, wce-theme-recede);
+}
+
+::view-transition-new(wce-root) {
+  animation:
+    wce-theme-reveal 0.9s cubic-bezier(0.65, 0, 0.2, 1) both,
+    wce-theme-settle 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+  /* A mask reads only alpha, so the opaque current colour stands for "shown". */
+  mask-image: radial-gradient(circle at var(--wce-theme-x, 50%) var(--wce-theme-y, 0%), currentColor calc(var(--wce-theme-r) - 90px), transparent var(--wce-theme-r));
+}
+
+@keyframes wce-theme-reveal {
+  from { --wce-theme-r: 0px; }
+  to { --wce-theme-r: 170vmax; }
+}
+
+@keyframes wce-theme-settle {
+  from { scale: 1.015; }
+}
+
+@keyframes wce-theme-recede {
+  to { scale: 0.985; filter: brightness(0.92); }
+}
+
+@keyframes wce-theme-dusk {
+  to { scale: 0.975; filter: brightness(0.62) saturate(0.85); }
+}
+
+@keyframes wce-theme-dawn {
+  to { scale: 1.02; filter: brightness(1.25) saturate(1.1) blur(1px); }
+}
+
+/*
+ * Accessibility overrides: user preferences that must win over every editor component, so this is the
+ * named block where !important is allowed.
+ */
+@mixin wce-still {
+  &, *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  /* The caret stays visible instead of blinking. */
+  .dx-caret.dx-blink { animation: none; }
+}
+
+/* Motion follows data-motion on the editor root (the display panel); System follows the operating system. */
+:where(.wce-root[data-motion='reduce']) { @include wce-still; }
+@media (prefers-reduced-motion: reduce) {
+  :where(.wce-root:not([data-motion='full'])) { @include wce-still; }
+}
+
+/* Focus rings always show, thicker and in ink in the contrast modes. */
+:where(.wce-root) :focus-visible { outline-color: var(--wce-focus-ring) !important; }
+:where(.wce-root[data-contrast='high'], .wce-root[data-contrast='yellow']) :focus-visible {
+  outline: 3px solid var(--wce-focus-ring) !important;
+  outline-offset: 2px !important;
+}
+
+/* Links underlined, text links drawn as buttons included. */
+:where(.wce-root[data-underline-links='on']) {
+  a[href], .wce-link-btn { text-decoration: underline !important; text-underline-offset: 3px; }
+}

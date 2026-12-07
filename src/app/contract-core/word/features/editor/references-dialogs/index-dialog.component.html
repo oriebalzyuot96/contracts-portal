@@ -1,0 +1,26 @@
+<dc-wce-dialog
+  [heading]="'WORD_EDITOR_INDEX_TITLE' | translate"
+  [closeLabel]="'WORD_EDITOR_CLOSE' | translate"
+  testId="index-dialog"
+  [width]="420"
+  [full]="true"
+  (closed)="closed.emit()"
+>
+  <section class="wce-group">
+    <dc-wce-segmented
+      [label]="'WORD_EDITOR_INDEX_COLUMNS' | translate"
+      [options]="columnOptions"
+      [value]="columns()"
+      (changed)="columns.set($event)"
+    />
+    <p class="wce-hint">{{ 'WORD_EDITOR_INDEX_HINT' | translate }}</p>
+  </section>
+  <div dialog-footer class="wce-foot">
+    <dc-wce-button testId="index-cancel" (click)="closed.emit()">{{
+      'WORD_EDITOR_CANCEL' | translate
+    }}</dc-wce-button>
+    <dc-wce-button variant="primary" testId="index-apply" (click)="apply()">{{
+      'WORD_EDITOR_INSERT' | translate
+    }}</dc-wce-button>
+  </div>
+</dc-wce-dialog>

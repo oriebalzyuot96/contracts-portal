@@ -1,0 +1,167 @@
+@let l = look();
+<section
+  class="fa"
+  data-testid="pdf-field-appearance"
+  [class.fa-disabled]="disabled()"
+  [attr.aria-label]="'PDF_EDITOR_APPEARANCE' | translate"
+>
+  <header class="fa-head">
+    <h3 class="fa-title">{{ 'PDF_EDITOR_APPEARANCE' | translate }}</h3>
+    @if (customised() && !disabled()) {
+      <button type="button" class="fa-reset" data-testid="pdf-appearance-reset" (click)="reset()">
+        {{ 'PDF_EDITOR_APPEARANCE_RESET' | translate }}
+      </button>
+    }
+  </header>
+
+  <div class="fa-preview" data-testid="pdf-appearance-preview" aria-hidden="true">
+    <div
+      class="fa-stage"
+      [style.width.px]="previewSize().width"
+      [style.height.px]="previewSize().height"
+    >
+      <dc-pdf-field-view [field]="previewField()" [zoom]="previewZoom()" [lang]="lang()" />
+    </div>
+  </div>
+
+  <div class="fa-group">
+    <span class="fa-label" id="fa-radius">{{ 'PDF_EDITOR_APPEARANCE_CORNERS' | translate }}</span>
+    <div class="fa-chips" role="radiogroup" aria-labelledby="fa-radius">
+      <button
+        type="button"
+        role="radio"
+        class="fa-chip"
+        data-testid="pdf-appearance-radius-default"
+        [attr.aria-checked]="l.radius === undefined"
+        [disabled]="disabled()"
+        [attr.title]="('PDF_EDITOR_APPEARANCE_DEFAULT' | translate) + ' (' + defaultRadius() + ')'"
+        (click)="set({ radius: null })"
+      >
+        {{ 'PDF_EDITOR_APPEARANCE_DEFAULT' | translate }}
+      </button>
+      @for (r of radii; track r) {
+        <button
+          type="button"
+          role="radio"
+          class="fa-chip fa-chip-corner"
+          [attr.data-testid]="'pdf-appearance-radius-' + r"
+          [attr.aria-checked]="l.radius === r"
+          [attr.aria-label]="r === 0 ? ('PDF_EDITOR_FIELD_RADIUS_SQUARE' | translate) : r + ' pt'"
+          [disabled]="disabled()"
+          (click)="set({ radius: r })"
+        >
+          <i class="fa-corner" [style.--fa-corner.px]="r" aria-hidden="true"></i>
+          <span aria-hidden="true">{{ r }}</span>
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="fa-group">
+    <span class="fa-label" id="fa-edge">{{ 'PDF_EDITOR_APPEARANCE_EDGE' | translate }}</span>
+    <div class="fa-chips fa-chips-even" role="radiogroup" aria-labelledby="fa-edge">
+      @for (s of styles; track s) {
+        <button
+          type="button"
+          role="radio"
+          class="fa-chip fa-chip-edge"
+          [attr.data-testid]="'pdf-appearance-edge-' + s"
+          [attr.aria-checked]="(l.borderStyle ?? Style.Solid) === s"
+          [attr.aria-label]="'PDF_EDITOR_APPEARANCE_EDGE_' + s | translate"
+          [attr.title]="'PDF_EDITOR_APPEARANCE_EDGE_' + s | translate"
+          [disabled]="disabled()"
+          (click)="set({ borderStyle: s })"
+        >
+          <i class="fa-line" [attr.data-edge]="s" aria-hidden="true"></i>
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="fa-group">
+    <span class="fa-label" id="fa-color">{{ 'PDF_EDITOR_APPEARANCE_EDGE_COLOR' | translate }}</span>
+    <div class="fa-chips" role="radiogroup" aria-labelledby="fa-color">
+      <button
+        type="button"
+        role="radio"
+        class="fa-swatch fa-swatch-default"
+        data-testid="pdf-appearance-color-default"
+        [attr.aria-checked]="l.borderColor === undefined"
+        [attr.aria-label]="'PDF_EDITOR_APPEARANCE_RECIPIENT_COLOR' | translate"
+        [attr.title]="'PDF_EDITOR_APPEARANCE_RECIPIENT_COLOR' | translate"
+        [disabled]="disabled() || noEdge()"
+        (click)="set({ borderColor: null })"
+      ></button>
+      @for (c of colors; track c) {
+        <button
+          type="button"
+          role="radio"
+          class="fa-swatch"
+          [attr.data-testid]="'pdf-appearance-color-' + $index"
+          [style.--fa-swatch]="c"
+          [attr.aria-checked]="l.borderColor === c"
+          [attr.aria-label]="c"
+          [disabled]="disabled() || noEdge()"
+          (click)="set({ borderColor: c })"
+        ></button>
+      }
+      <label
+        class="fa-swatch fa-swatch-custom"
+        data-testid="pdf-appearance-color-custom"
+        [class.is-chosen]="customColor() !== null"
+        [class.is-disabled]="disabled() || noEdge()"
+        [style.--fa-swatch]="customColor()"
+        [attr.title]="'PDF_EDITOR_APPEARANCE_CUSTOM_COLOR' | translate"
+      >
+        <input
+          type="color"
+          class="fa-swatch-custom__input"
+          [value]="customColor() ?? l.borderColor ?? defaultCustomColor"
+          [disabled]="disabled() || noEdge()"
+          [attr.aria-label]="'PDF_EDITOR_APPEARANCE_CUSTOM_COLOR' | translate"
+          (change)="pickColor($event)"
+        />
+      </label>
+    </div>
+  </div>
+
+  <div class="fa-group">
+    <span class="fa-label" id="fa-fill">{{
+      'PDF_EDITOR_APPEARANCE_FILL_OPACITY' | translate
+    }}</span>
+    <div class="fa-chips fa-chips-even" role="radiogroup" aria-labelledby="fa-fill">
+      @for (o of fillOpacities; track o) {
+        <button
+          type="button"
+          role="radio"
+          class="fa-chip"
+          [attr.data-testid]="'pdf-appearance-fill-' + o * 100"
+          [attr.aria-checked]="(l.fillOpacity ?? 1) === o"
+          [disabled]="disabled()"
+          (click)="set({ fillOpacity: o === 1 ? null : o })"
+        >
+          {{ percent(o) }}
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="fa-group">
+    <span class="fa-label" id="fa-opacity">{{ 'PDF_EDITOR_APPEARANCE_OPACITY' | translate }}</span>
+    <div class="fa-chips fa-chips-even" role="radiogroup" aria-labelledby="fa-opacity">
+      @for (o of opacities; track o) {
+        <button
+          type="button"
+          role="radio"
+          class="fa-chip"
+          [attr.data-testid]="'pdf-appearance-opacity-' + o * 100"
+          [attr.aria-checked]="(l.opacity ?? 1) === o"
+          [disabled]="disabled()"
+          (click)="set({ opacity: o === 1 ? null : o })"
+        >
+          {{ percent(o) }}
+        </button>
+      }
+    </div>
+  </div>
+</section>

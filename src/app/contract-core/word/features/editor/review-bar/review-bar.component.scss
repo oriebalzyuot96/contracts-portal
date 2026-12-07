@@ -1,0 +1,24 @@
+:host { display: contents; }
+
+.wce-floating { position: absolute; inset-inline: 0; inset-block-end: 14px; z-index: var(--wce-z-floating); display: flex; justify-content: center; pointer-events: none; }
+.wce-floating > * { pointer-events: auto; }
+.wce-chip-bar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  max-width: calc(100% - 24px);
+  padding: 4px;
+  border: 1px solid var(--wce-line);
+  border-radius: 14px;
+  /* No backdrop filter: it would trap the fixed dropdown lists inside the bar. */
+  background: color-mix(in oklab, var(--wce-panel) 94%, transparent);
+  box-shadow: var(--wce-shadow-md);
+}
+.wce-stat { display: inline-flex; align-items: center; gap: 4px; padding: 0 6px; font-size: var(--fs-12); color: var(--wce-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wce-sep { width: 1px; height: 20px; margin: 0 4px; background: var(--wce-line); flex: none; }
+.wce-role-tag { padding: 3px 10px; border-radius: 999px; background: var(--wce-accent-soft); color: var(--wce-accent); font-size: var(--fs-12); font-weight: 700; white-space: nowrap; }
+.wce-w-mid { width: 108px; }
+
+@media (max-width: 900px) {
+  .wce-floating { inset-block-end: 10px; }
+}

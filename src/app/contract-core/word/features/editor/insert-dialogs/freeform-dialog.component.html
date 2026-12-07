@@ -1,0 +1,17 @@
+<dc-wce-dialog [heading]="'WORD_EDITOR_FREEFORM_TITLE' | translate" [closeLabel]="'WORD_EDITOR_CLOSE' | translate" testId="freeform-dialog" [width]="440" (closed)="closed.emit()">
+  <section class="wce-group">
+    <dc-wce-segmented [label]="'WORD_EDITOR_FREEFORM_KIND' | translate" [options]="kinds" [value]="kind()" (changed)="kind.set($event)" />
+    <div class="wce-draw" data-testid="freeform-surface" role="img" [attr.aria-label]="'WORD_EDITOR_FREEFORM_SURFACE' | translate" [style.width.px]="width" [style.height.px]="height" (click)="addAt($event)">
+      <img [src]="preview()" alt="" draggable="false" />
+    </div>
+    <p class="wce-hint">{{ 'WORD_EDITOR_FREEFORM_HINT' | translate }}</p>
+    <dc-wce-textarea [label]="'WORD_EDITOR_FREEFORM_POINTS' | translate" [caption]="'WORD_EDITOR_FREEFORM_POINTS' | translate" testId="freeform-points" dir="ltr" [rows]="3" [value]="text()" (committed)="setText($event)" />
+  </section>
+
+  <div dialog-footer class="wce-foot">
+    <dc-wce-button testId="freeform-undo" [disabled]="!points().length" (click)="undo()">{{ 'WORD_EDITOR_FREEFORM_UNDO' | translate }}</dc-wce-button>
+    <dc-wce-button testId="freeform-clear" [disabled]="!points().length" (click)="clear()">{{ 'WORD_EDITOR_FREEFORM_CLEAR' | translate }}</dc-wce-button>
+    <dc-wce-button testId="freeform-cancel" (click)="closed.emit()">{{ 'WORD_EDITOR_CANCEL' | translate }}</dc-wce-button>
+    <dc-wce-button variant="primary" testId="freeform-apply" [disabled]="!ready()" (click)="apply()">{{ 'WORD_EDITOR_INSERT' | translate }}</dc-wce-button>
+  </div>
+</dc-wce-dialog>

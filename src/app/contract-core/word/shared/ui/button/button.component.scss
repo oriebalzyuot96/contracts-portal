@@ -1,0 +1,35 @@
+:host { display: inline-flex; min-width: 0; }
+:host(.wce-block) { display: flex; }
+button { flex: 1; min-width: 0; }
+/* Plain: no chrome of its own; the caller styles it through these seams. */
+.wce-plain {
+  display: flex;
+  flex-direction: var(--wce-btn-direction, row);
+  align-items: var(--wce-btn-align, center);
+  justify-content: var(--wce-btn-justify, flex-start);
+  gap: var(--wce-btn-gap, 8px);
+  min-height: var(--wce-btn-min-height, 0);
+  padding: var(--wce-btn-padding, 0);
+  border: var(--wce-btn-border, 0);
+  border-radius: var(--wce-btn-radius, 0);
+  background: var(--wce-btn-bg, none);
+  color: var(--wce-btn-color, inherit);
+  font: var(--wce-btn-font, inherit);
+  text-align: start;
+  box-shadow: var(--wce-btn-shadow, none);
+  cursor: var(--wce-btn-cursor, pointer);
+  transition: background-color var(--wce-dur-fast) var(--wce-ease), border-color var(--wce-dur-fast) var(--wce-ease), box-shadow var(--wce-dur-fast) var(--wce-ease), opacity var(--wce-dur-fast) var(--wce-ease);
+}
+.wce-plain:hover:not(:disabled), .wce-plain:focus-visible { background: var(--wce-btn-hover-bg, var(--wce-btn-bg, none)); border-color: var(--wce-btn-hover-border, currentColor); box-shadow: var(--wce-btn-hover-shadow, var(--wce-btn-shadow, none)); }
+.wce-plain:disabled { opacity: 0.45; cursor: default; }
+.wce-link-btn { padding: 2px 0; border: 0; background: none; color: var(--wce-btn-color, var(--wce-accent)); font: 600 var(--fs-12-5) var(--wce-font-ui); cursor: pointer; }
+.wce-link-btn:hover:not(:disabled), .wce-link-btn:focus-visible { text-decoration: underline; }
+.wce-link-btn:disabled { color: var(--wce-muted); cursor: default; }
+.wce-end { margin-inline-start: auto; }
+/* On state of a plain toggle, tab or radio; callers tint it through the --wce-btn-on-* seams. */
+.wce-plain:is([aria-pressed='true'], [aria-checked='true'], [aria-selected='true']) {
+  border-color: var(--wce-btn-on-border, currentColor);
+  background: var(--wce-btn-on-bg, var(--wce-btn-bg, none));
+  color: var(--wce-btn-on-color, var(--wce-btn-color, inherit));
+  box-shadow: var(--wce-btn-on-shadow, var(--wce-btn-shadow, none));
+}

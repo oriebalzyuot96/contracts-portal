@@ -1,0 +1,219 @@
+<div class="nu-scrim" (click)="close()"></div>
+<section
+  class="nu-dialog"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="pdf-nup-title"
+  data-testid="pdf-nup-panel"
+  (keydown)="onKeydown($event)"
+>
+  <header class="nu-head">
+    <h2 id="pdf-nup-title" class="nu-title" tabindex="-1" data-dialog-title>
+      {{ 'PDF_EDITOR_NUP_TITLE' | translate }}
+    </h2>
+    <button
+      type="button"
+      class="nu-close"
+      data-testid="pdf-nup-close"
+      [attr.aria-label]="'PDF_EDITOR_FEATURE_CLOSE' | translate"
+      (click)="close()"
+    >
+      <mat-icon aria-hidden="true">close</mat-icon>
+    </button>
+  </header>
+
+  @let settings = service.settings();
+  <div class="nu-body">
+    <div class="nu-form">
+      <fieldset class="nu-group" [disabled]="booklet()">
+        <legend class="nu-label">{{ 'PDF_EDITOR_NUP_PER_SHEET' | translate }}</legend>
+        <div class="nu-counts">
+          @for (count of counts; track count) {
+            <label class="nu-count">
+              <input
+                type="radio"
+                name="pdf-nup-count"
+                [value]="count"
+                [checked]="count === service.perSheet()"
+                [attr.data-testid]="'pdf-nup-count-' + count"
+                (change)="onCount($event)"
+              />
+              <span class="nu-count-value" dir="ltr">{{ count }}</span>
+            </label>
+          }
+        </div>
+        @if (booklet()) {
+          <p class="nu-hint nu-note" data-testid="pdf-nup-booklet-hint">
+            {{ 'PDF_EDITOR_NUP_BOOKLET_HINT' | translate }}
+          </p>
+        }
+      </fieldset>
+
+      <section class="nu-card">
+        <div class="nu-field">
+          <label class="nu-label" for="pdf-nup-order">{{
+            'PDF_EDITOR_NUP_ORDER' | translate
+          }}</label>
+          <dc-pdf-feature-select
+            inputId="pdf-nup-order"
+            data-testid="pdf-nup-order"
+            [options]="orderOptions"
+            [value]="settings.order"
+            (picked)="onOrder($event)"
+          />
+        </div>
+        <label class="nu-choice">
+          <input
+            type="checkbox"
+            data-testid="pdf-nup-rtl"
+            [checked]="settings.rightToLeft"
+            (change)="service.patch({ rightToLeft: checked($event) })"
+          />
+          {{ 'PDF_EDITOR_NUP_RTL' | translate }}
+        </label>
+      </section>
+
+      <section class="nu-card">
+        <div class="nu-pair">
+          <div class="nu-field">
+            <label class="nu-label" for="pdf-nup-size">{{
+              'PDF_EDITOR_NUP_SIZE' | translate
+            }}</label>
+            <dc-pdf-feature-select
+              inputId="pdf-nup-size"
+              data-testid="pdf-nup-size"
+              [options]="sizeOptions"
+              [value]="settings.size"
+              (picked)="onSize($event)"
+            />
+          </div>
+          <div class="nu-field">
+            <label class="nu-label" for="pdf-nup-orientation">
+              {{ 'PDF_EDITOR_NUP_ORIENTATION' | translate }}
+            </label>
+            <dc-pdf-feature-select
+              inputId="pdf-nup-orientation"
+              data-testid="pdf-nup-orientation"
+              [disabled]="booklet()"
+              [options]="orientationOptions"
+              [value]="settings.orientation"
+              (picked)="onOrientation($event)"
+            />
+          </div>
+        </div>
+
+        <div class="nu-pair">
+          <div class="nu-field">
+            <label class="nu-label" for="pdf-nup-margin">{{
+              'PDF_EDITOR_NUP_MARGIN' | translate
+            }}</label>
+            <input
+              id="pdf-nup-margin"
+              class="nu-input"
+              type="number"
+              min="0"
+              max="144"
+              step="1"
+              data-testid="pdf-nup-margin"
+              [value]="settings.margin"
+              (input)="service.patch({ margin: +value($event) })"
+            />
+          </div>
+          <div class="nu-field">
+            <label class="nu-label" for="pdf-nup-gap">{{ 'PDF_EDITOR_NUP_GAP' | translate }}</label>
+            <input
+              id="pdf-nup-gap"
+              class="nu-input"
+              type="number"
+              min="0"
+              max="144"
+              step="1"
+              data-testid="pdf-nup-gap"
+              [value]="settings.gap"
+              (input)="service.patch({ gap: +value($event) })"
+            />
+          </div>
+        </div>
+
+        <label class="nu-choice">
+          <input
+            type="checkbox"
+            data-testid="pdf-nup-borders"
+            [checked]="settings.borders"
+            (change)="service.patch({ borders: checked($event) })"
+          />
+          {{ 'PDF_EDITOR_NUP_BORDERS' | translate }}
+        </label>
+      </section>
+    </div>
+
+    <div class="nu-preview">
+      @if (service.preview(); as sheet) {
+        <div
+          class="nu-sheet"
+          role="img"
+          dir="ltr"
+          data-testid="pdf-nup-sheet"
+          [style.aspect-ratio]="ratio()"
+          [attr.aria-label]="
+            'PDF_EDITOR_NUP_PREVIEW_LABEL'
+              | translate: { n: service.previewIndex() + 1, total: service.sheets().length }
+          "
+        >
+          @for (cell of sheet.cells; track $index) {
+            <div
+              class="nu-cell"
+              data-testid="pdf-nup-cell"
+              [class.nu-cell-bordered]="settings.borders && cell.page !== null"
+              [class.nu-cell-empty]="cell.page === null"
+              [style]="cellStyle(cell)"
+            >
+              @if (cell.page !== null) {
+                {{ cell.page + 1 }}
+              }
+            </div>
+          }
+        </div>
+      }
+      <p class="nu-caption" role="status" data-testid="pdf-nup-count">
+        {{
+          'PDF_EDITOR_NUP_SHEETS'
+            | translate: { n: service.previewIndex() + 1, total: service.sheets().length }
+        }}
+      </p>
+    </div>
+  </div>
+
+  <p class="nu-status" role="status" aria-live="polite" data-testid="pdf-nup-status">
+    @if (service.status() === Status.Working) {
+      {{ 'PDF_EDITOR_NUP_WORKING' | translate }}
+    } @else if (service.status() === Status.Failed) {
+      {{ 'PDF_EDITOR_NUP_FAILED' | translate }}
+    } @else if (service.status() === Status.Done) {
+      {{ 'PDF_EDITOR_NUP_DONE' | translate }}
+    } @else {
+      {{ 'PDF_EDITOR_NUP_COPY_HINT' | translate }}
+    }
+  </p>
+
+  <footer class="nu-footer">
+    <button type="button" class="nu-btn" data-testid="pdf-nup-cancel" (click)="close()">
+      {{
+        (service.status() === Status.Done
+          ? 'PDF_EDITOR_FEATURE_CLOSE'
+          : 'PDF_EDITOR_FEATURE_CANCEL'
+        ) | translate
+      }}
+    </button>
+    <button
+      type="button"
+      class="nu-btn nu-btn-primary"
+      data-testid="pdf-nup-create"
+      [disabled]="!service.canCreate()"
+      (click)="create()"
+    >
+      <mat-icon aria-hidden="true">file_copy</mat-icon>
+      {{ 'PDF_EDITOR_NUP_CREATE' | translate }}
+    </button>
+  </footer>
+</section>

@@ -1,0 +1,38 @@
+@let r = request();
+@switch (r.mode) {
+  @case ('insert-list') {
+    <dc-wce-dialog [heading]="'WORD_EDITOR_CONTROL_LIST_INSERT' | translate" [closeLabel]="'WORD_EDITOR_CLOSE' | translate" testId="control-list-dialog" [width]="440" (closed)="closed.emit()">
+      <div class="wce-group wce-ctl-form">
+        <dc-wce-text-field [caption]="'WORD_EDITOR_CONTROL_TITLE' | translate" [label]="'WORD_EDITOR_CONTROL_TITLE' | translate" testId="control-title"
+          [autofocus]="true" [value]="title()" (valueChange)="title.set($event)" />
+        <dc-wce-textarea [caption]="'WORD_EDITOR_CONTROL_ITEMS' | translate" [label]="'WORD_EDITOR_CONTROL_ITEMS' | translate" testId="control-items"
+          [rows]="5" [placeholder]="'WORD_EDITOR_CONTROL_ITEMS_HINT' | translate" [value]="items()" (valueChange)="items.set($event)" />
+      </div>
+      <div dialog-footer class="wce-foot">
+        <dc-wce-button testId="control-cancel" (click)="closed.emit()">{{ 'WORD_EDITOR_CANCEL' | translate }}</dc-wce-button>
+        <dc-wce-button variant="primary" testId="control-insert" [disabled]="!hasItems()" (click)="insert()">{{ 'WORD_EDITOR_INSERT' | translate }}</dc-wce-button>
+      </div>
+    </dc-wce-dialog>
+  }
+  @case ('pick') {
+    <dc-wce-dialog [heading]="r.title || ('WORD_EDITOR_CONTROL_CHOOSE' | translate)" [closeLabel]="'WORD_EDITOR_CLOSE' | translate" testId="control-pick-dialog" [width]="360" (closed)="closed.emit()">
+      <ul class="wce-ctl-options" role="listbox" [attr.aria-label]="r.title || ('WORD_EDITOR_CONTROL_CHOOSE' | translate)">
+        @for (o of r.options; track $index) {
+          <li>
+            <button type="button" role="option" class="wce-ctl-option" [class.wce-current]="o.value === r.current" [attr.aria-selected]="o.value === r.current"
+              [attr.data-testid]="'control-option-' + $index" (click)="pick(o)">{{ o.text }}</button>
+          </li>
+        }
+      </ul>
+    </dc-wce-dialog>
+  }
+  @case ('date') {
+    <dc-wce-dialog [heading]="r.title || ('WORD_EDITOR_CONTROL_DATE' | translate)" [closeLabel]="'WORD_EDITOR_CLOSE' | translate" testId="control-date-dialog" [width]="340" (closed)="closed.emit()">
+      <dc-wce-text-field type="date" dir="ltr" [label]="'WORD_EDITOR_CONTROL_DATE' | translate" testId="control-date" [autofocus]="true" [value]="date()" (valueChange)="date.set($event)" />
+      <div dialog-footer class="wce-foot">
+        <dc-wce-button testId="control-cancel" (click)="closed.emit()">{{ 'WORD_EDITOR_CANCEL' | translate }}</dc-wce-button>
+        <dc-wce-button variant="primary" testId="control-date-apply" [disabled]="!date()" (click)="applyDate()">{{ 'WORD_EDITOR_APPLY' | translate }}</dc-wce-button>
+      </div>
+    </dc-wce-dialog>
+  }
+}

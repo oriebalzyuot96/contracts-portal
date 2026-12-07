@@ -1,0 +1,22 @@
+.wce-focus-exit {
+  position: fixed;
+  inset-block-start: calc(12px + env(safe-area-inset-top));
+  inset-inline-end: 16px;
+  z-index: var(--wce-z-pill);
+  box-shadow: var(--wce-shadow-md);
+  border-radius: 999px;
+  opacity: 0.6;
+  transition: opacity calc(0.15s / var(--wce-motion-scale, 1));
+
+  &:hover,
+  &:focus-within {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 600px) {
+  .wce-focus-exit {
+    inset-block: auto calc(12px + env(safe-area-inset-bottom));
+    inset-inline-end: 12px;
+  }
+}

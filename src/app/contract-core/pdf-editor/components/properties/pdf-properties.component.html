@@ -1,0 +1,196 @@
+@if (field(); as field) {
+  <aside class="props" role="dialog" [attr.aria-label]="'PDF_EDITOR_PROPS_TITLE' | translate">
+    <header class="props-head">
+      <h2 class="props-title">{{ 'PDF_EDITOR_PROPS_TITLE' | translate }}</h2>
+      <button
+        type="button"
+        class="props-close"
+        [attr.aria-label]="'PDF_EDITOR_PROPS_CLOSE' | translate"
+        (click)="close()"
+      >
+        <mat-icon aria-hidden="true">close</mat-icon>
+      </button>
+    </header>
+
+    <div class="props-body">
+      <div class="props-card props-checks">
+        <label class="props-check">
+          <input
+            type="checkbox"
+            [checked]="field.required"
+            (change)="patch({ required: $any($event.target).checked })"
+          />
+          <mat-icon aria-hidden="true">priority_high</mat-icon>
+          <span>{{ 'PDF_EDITOR_PROPS_REQUIRED' | translate }}</span>
+        </label>
+        <label class="props-check">
+          <input
+            type="checkbox"
+            [checked]="!!field.immutable"
+            (change)="patch({ immutable: $any($event.target).checked })"
+          />
+          <mat-icon aria-hidden="true">lock_outline</mat-icon>
+          <span>{{ 'PDF_EDITOR_PROPS_LOCKED' | translate }}</span>
+        </label>
+      </div>
+
+      <div class="props-card">
+        <label class="props-field">
+          <span>{{
+            (imageLike() ? 'PDF_EDITOR_PROPS_ALT_TEXT' : 'PDF_EDITOR_PROPS_LABEL') | translate
+          }}</span>
+          <input
+            type="text"
+            [value]="field.description ?? ''"
+            [disabled]="locked()"
+            (change)="patch({ description: $any($event.target).value })"
+          />
+        </label>
+
+        @if (sections().value) {
+          <label class="props-field">
+            <span>{{ 'PDF_EDITOR_PROPS_DEFAULT_VALUE' | translate }}</span>
+            <input
+              type="text"
+              [value]="field.defaultValue"
+              [disabled]="locked()"
+              (change)="patch({ defaultValue: $any($event.target).value })"
+            />
+          </label>
+        }
+      </div>
+
+      @if (sections().format) {
+        <section class="props-card" [attr.aria-label]="'PDF_EDITOR_PROPS_STYLE' | translate">
+          <h3 class="props-section-title" aria-hidden="true">
+            {{ 'PDF_EDITOR_PROPS_STYLE' | translate }}
+          </h3>
+          <div class="props-row">
+            <label class="props-field props-narrow">
+              <span>{{ 'PDF_EDITOR_PROPS_FONT_SIZE' | translate }}</span>
+              <input
+                type="number"
+                [min]="minFont"
+                [max]="maxFont"
+                [value]="format().fontSize"
+                [disabled]="locked()"
+                (change)="style({ fontSize: +$any($event.target).value })"
+              />
+            </label>
+          </div>
+          <div
+            class="props-row props-segmented"
+            role="group"
+            [attr.aria-label]="'PDF_EDITOR_PROPS_STYLE' | translate"
+          >
+            <button
+              type="button"
+              class="props-toggle"
+              [class.is-on]="format().bold"
+              [attr.aria-pressed]="format().bold"
+              [disabled]="locked()"
+              (click)="style({ bold: !format().bold })"
+            >
+              <b>B</b>
+            </button>
+            <button
+              type="button"
+              class="props-toggle"
+              [class.is-on]="format().italic"
+              [attr.aria-pressed]="format().italic"
+              [disabled]="locked()"
+              (click)="style({ italic: !format().italic })"
+            >
+              <i>I</i>
+            </button>
+            <button
+              type="button"
+              class="props-toggle"
+              [class.is-on]="format().underline"
+              [attr.aria-pressed]="format().underline"
+              [disabled]="locked()"
+              (click)="style({ underline: !format().underline })"
+            >
+              <u>U</u>
+            </button>
+          </div>
+        </section>
+      }
+
+      @if (appearanceOn()) {
+        <dc-pdf-field-appearance
+          class="props-card"
+          [field]="field"
+          [lang]="lang()"
+          [disabled]="locked()"
+          [defaultRadius]="defaultRadius()"
+          (changed)="patch($event)"
+        />
+      }
+
+      <fieldset class="props-card props-geometry" [disabled]="locked()">
+        <legend class="props-section-title">
+          {{ 'PDF_EDITOR_PROPS_POSITION_SIZE' | translate }}
+        </legend>
+        <label class="props-field props-axis">
+          <span>X</span>
+          <input
+            type="number"
+            [value]="round(rect().x)"
+            (change)="move({ x: +$any($event.target).value })"
+          />
+        </label>
+        <label class="props-field props-axis">
+          <span>Y</span>
+          <input
+            type="number"
+            [value]="round(rect().y)"
+            (change)="move({ y: +$any($event.target).value })"
+          />
+        </label>
+        <label class="props-field props-axis">
+          <span>W</span>
+          <input
+            type="number"
+            min="1"
+            [value]="round(rect().width)"
+            (change)="move({ width: +$any($event.target).value })"
+          />
+        </label>
+        <label class="props-field props-axis">
+          <span>H</span>
+          <input
+            type="number"
+            min="1"
+            [value]="round(rect().height)"
+            (change)="move({ height: +$any($event.target).value })"
+          />
+        </label>
+      </fieldset>
+
+      @if (rotatable()) {
+        <div class="props-card">
+          <label class="props-field props-narrow">
+            <span>{{ 'PDF_EDITOR_PROPS_ROTATION' | translate }}</span>
+            <input
+              type="number"
+              step="1"
+              [min]="-rotationLimit"
+              [max]="rotationLimit"
+              [value]="rotation()"
+              [disabled]="locked()"
+              (change)="turn($event)"
+            />
+          </label>
+        </div>
+      }
+    </div>
+
+    <footer class="props-foot">
+      <button type="button" class="props-advanced" (click)="advanced()">
+        <mat-icon aria-hidden="true">tune</mat-icon>
+        <span>{{ 'PDF_EDITOR_PROPS_ADVANCED' | translate }}</span>
+      </button>
+    </footer>
+  </aside>
+}

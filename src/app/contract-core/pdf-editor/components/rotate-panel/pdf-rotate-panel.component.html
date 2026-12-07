@@ -1,0 +1,107 @@
+@if (open()) {
+  <div class="rp-scrim" aria-hidden="true" (click)="close()"></div>
+  <form
+    #panel
+    class="rp"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="rp-title"
+    data-testid="pdf-rotate-panel"
+    novalidate
+    (submit)="$event.preventDefault(); apply()"
+    (keydown.escape)="close()"
+  >
+    <header class="rp-head">
+      <h3 id="rp-title">{{ 'PDF_EDITOR_ROTATE_TITLE' | translate }}</h3>
+      <button
+        type="button"
+        class="rp-close"
+        data-testid="pdf-rotate-close"
+        [attr.aria-label]="'PDF_EDITOR_SHORTCUTS_CLOSE' | translate"
+        (click)="close()"
+      >
+        <mat-icon aria-hidden="true">close</mat-icon>
+      </button>
+    </header>
+
+    <fieldset class="rp-group">
+      <legend id="rp-direction">{{ 'PDF_EDITOR_ROTATE_DIRECTION' | translate }}</legend>
+      <div class="rp-options" role="radiogroup" aria-labelledby="rp-direction">
+        @for (option of directions; track option.value) {
+          <label class="rp-option" [class.rp-option-on]="direction() === option.value">
+            <input
+              type="radio"
+              name="rp-direction"
+              [attr.data-testid]="'pdf-rotate-direction-' + option.value"
+              [checked]="direction() === option.value"
+              (change)="direction.set(option.value)"
+            />
+            <mat-icon aria-hidden="true">{{ option.icon }}</mat-icon>
+            <span>{{ option.labelKey | translate }}</span>
+          </label>
+        }
+      </div>
+    </fieldset>
+
+    <fieldset class="rp-group">
+      <legend id="rp-scope">{{ 'PDF_EDITOR_ROTATE_SCOPE' | translate }}</legend>
+      <div class="rp-options" role="radiogroup" aria-labelledby="rp-scope">
+        @for (option of scopes; track option.value) {
+          <label class="rp-option" [class.rp-option-on]="scope() === option.value">
+            <input
+              type="radio"
+              name="rp-scope"
+              [attr.data-testid]="'pdf-rotate-scope-' + option.value"
+              [checked]="scope() === option.value"
+              (change)="pickScope(option.value)"
+            />
+            <mat-icon aria-hidden="true">{{ option.icon }}</mat-icon>
+            <span>{{ option.labelKey | translate }}</span>
+          </label>
+        }
+      </div>
+      @if (scope() === Scope.Pages) {
+        <div class="rp-range">
+          <label for="rp-range">{{ 'PDF_EDITOR_ROTATE_RANGE_LABEL' | translate }}</label>
+          <input
+            id="rp-range"
+            type="text"
+            inputmode="numeric"
+            autocomplete="off"
+            dir="ltr"
+            data-testid="pdf-rotate-range"
+            aria-required="true"
+            [attr.aria-invalid]="showRangeError()"
+            [attr.aria-describedby]="
+              showRangeError() ? 'rp-range-hint rp-range-error' : 'rp-range-hint'
+            "
+            [placeholder]="'PDF_EDITOR_ROTATE_RANGE_PLACEHOLDER' | translate"
+            [value]="range()"
+            (input)="range.set($any($event.target).value)"
+          />
+          <span id="rp-range-hint" class="rp-hint">{{
+            'PDF_EDITOR_ROTATE_RANGE_HINT' | translate: { n: pageCount() }
+          }}</span>
+          @if (showRangeError()) {
+            <span
+              id="rp-range-error"
+              class="rp-error"
+              role="alert"
+              data-testid="pdf-rotate-error"
+              >{{ rangeError()! | translate: { n: pageCount() } }}</span
+            >
+          }
+        </div>
+      }
+    </fieldset>
+
+    <div class="rp-foot">
+      <button type="button" class="rp-btn rp-ghost" (click)="close()">
+        {{ 'PDF_EDITOR_SIZE_CANCEL' | translate }}
+      </button>
+      <button type="submit" class="rp-btn rp-primary" data-testid="pdf-rotate-apply">
+        {{ 'PDF_EDITOR_ROTATE_APPLY' | translate }}
+      </button>
+    </div>
+  </form>
+}

@@ -1,0 +1,219 @@
+<div class="it-scrim" (click)="close()"></div>
+<section
+  class="it-dialog"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="pdf-pdf2img-title"
+  aria-describedby="pdf-pdf2img-intro"
+  data-testid="pdf-pdf2img-panel"
+  [attr.aria-busy]="service.busy()"
+  (keydown)="onKeydown($event)"
+>
+  <header class="it-head">
+    <h2 id="pdf-pdf2img-title" class="it-title" tabindex="-1" data-dialog-title>
+      {{ 'PDF_EDITOR_PDF2IMG_TITLE' | translate }}
+    </h2>
+    <button
+      type="button"
+      class="it-close"
+      data-testid="pdf-pdf2img-close"
+      [attr.aria-label]="'PDF_EDITOR_FEATURE_CLOSE' | translate"
+      (click)="close()"
+    >
+      <mat-icon aria-hidden="true">close</mat-icon>
+    </button>
+  </header>
+
+  <p id="pdf-pdf2img-intro" class="it-hint">{{ 'PDF_EDITOR_PDF2IMG_INTRO' | translate }}</p>
+
+  <div class="it-cols">
+    <section class="it-card" role="group" aria-labelledby="pdf-pdf2img-scope-label">
+      <span id="pdf-pdf2img-scope-label" class="it-card-title">{{
+        'PDF_EDITOR_PDF2IMG_PAGES' | translate
+      }}</span>
+      <div class="it-choices">
+        @for (scope of scopes; track scope) {
+          <button
+            type="button"
+            class="it-choice"
+            [attr.data-testid]="'pdf-pdf2img-scope-' + scope"
+            [attr.aria-pressed]="service.scope() === scope"
+            (click)="service.scope.set(scope)"
+          >
+            {{ scopeKeys[scope] | translate }}
+          </button>
+        }
+      </div>
+
+      @if (service.scope() === Scope.Range) {
+        <div class="it-field">
+          <label class="it-label" for="pdf-pdf2img-range">{{
+            'PDF_EDITOR_PDF2IMG_RANGE' | translate
+          }}</label>
+          <input
+            #range
+            id="pdf-pdf2img-range"
+            class="it-input"
+            type="text"
+            inputmode="text"
+            autocomplete="off"
+            dir="ltr"
+            data-testid="pdf-pdf2img-range"
+            aria-describedby="pdf-pdf2img-range-hint"
+            [value]="service.rangeText()"
+            [attr.aria-invalid]="service.rangeInvalid() && !!service.rangeText().trim()"
+            (input)="onRange(range)"
+          />
+          <p id="pdf-pdf2img-range-hint" class="it-meta">
+            @if (service.rangeInvalid() && service.rangeText().trim()) {
+              <span data-testid="pdf-pdf2img-range-error">{{
+                'PDF_EDITOR_PDF2IMG_RANGE_INVALID' | translate: { n: host.pagesCount() }
+              }}</span>
+            } @else {
+              {{ 'PDF_EDITOR_PDF2IMG_RANGE_HINT_PAGES' | translate: { pages: host.pagesCount() | pdfPages } }}
+            }
+          </p>
+        </div>
+      }
+    </section>
+
+    <section class="it-card">
+      <div class="it-field" role="group" aria-labelledby="pdf-pdf2img-format-label">
+        <span id="pdf-pdf2img-format-label" class="it-label">{{
+          'PDF_EDITOR_PDF2IMG_FORMAT' | translate
+        }}</span>
+        <div class="it-choices">
+          @for (format of formats; track format) {
+            <button
+              type="button"
+              class="it-choice"
+              [attr.data-testid]="'pdf-pdf2img-format-' + format"
+              [attr.aria-pressed]="service.format() === format"
+              (click)="service.format.set(format)"
+            >
+              {{ format === Format.Png ? 'PNG' : 'JPG' }}
+            </button>
+          }
+        </div>
+      </div>
+      <div class="it-field" role="group" aria-labelledby="pdf-pdf2img-dpi-label">
+        <span id="pdf-pdf2img-dpi-label" class="it-label">{{
+          'PDF_EDITOR_PDF2IMG_DPI' | translate
+        }}</span>
+        <div class="it-choices">
+          @for (dpi of dpiChoices; track dpi) {
+            <button
+              type="button"
+              class="it-choice"
+              [attr.data-testid]="'pdf-pdf2img-dpi-' + dpi"
+              [attr.aria-pressed]="service.dpi() === dpi"
+              (click)="service.dpi.set(dpi)"
+            >
+              {{ dpi }}
+            </button>
+          }
+        </div>
+      </div>
+
+      @if (service.format() === Format.Jpg) {
+        <div class="it-field">
+          <label class="it-label" for="pdf-pdf2img-quality">{{
+            'PDF_EDITOR_PDF2IMG_QUALITY' | translate: { percent: qualityPercent() }
+          }}</label>
+          <input
+            #quality
+            id="pdf-pdf2img-quality"
+            class="it-range"
+            type="range"
+            min="0.5"
+            max="1"
+            step="0.05"
+            data-testid="pdf-pdf2img-quality"
+            [value]="service.quality()"
+            (input)="onQuality(quality)"
+          />
+        </div>
+      }
+    </section>
+  </div>
+
+  @if (service.capped()) {
+    <p class="it-notice it-notice-warning" data-testid="pdf-pdf2img-capped">
+      <mat-icon aria-hidden="true">warning</mat-icon>
+      <span>{{ 'PDF_EDITOR_PDF2IMG_CAPPED' | translate: { max: maxPages } }}</span>
+    </p>
+  }
+  @if (service.loweredPages()) {
+    <p class="it-notice it-notice-info" data-testid="pdf-pdf2img-lowered">
+      <mat-icon aria-hidden="true">info</mat-icon>
+      <span>{{ 'PDF_EDITOR_PDF2IMG_LOWERED' | translate: { n: service.loweredPages() } }}</span>
+    </p>
+  }
+
+  @if (service.progress(); as progress) {
+    <div class="it-progress it-progress-card">
+      <label class="it-label" for="pdf-pdf2img-progress">{{
+        'PDF_EDITOR_PDF2IMG_PROGRESS' | translate
+      }}</label>
+      <progress
+        id="pdf-pdf2img-progress"
+        data-testid="pdf-pdf2img-progress"
+        [value]="progress.value"
+        [max]="progress.max"
+      ></progress>
+    </div>
+  }
+
+  <p
+    class="it-status"
+    role="status"
+    aria-live="polite"
+    data-testid="pdf-pdf2img-status"
+    [class.it-status-done]="service.stage() === Stage.Done"
+    [class.it-status-failed]="service.stage() === Stage.Failed"
+  >
+    @switch (service.stage()) {
+      @case (Stage.Working) {
+        {{
+          'PDF_EDITOR_PDF2IMG_WORKING'
+            | translate
+              : { n: (service.progress()?.value ?? 0) + 1, total: service.progress()?.max ?? 1 }
+        }}
+      }
+      @case (Stage.Zipping) {
+        {{ 'PDF_EDITOR_PDF2IMG_ZIPPING' | translate: { percent: service.progress()?.value ?? 0 } }}
+      }
+      @case (Stage.Done) {
+        {{ 'PDF_EDITOR_PDF2IMG_DONE' | translate: { n: service.savedCount() } }}
+      }
+      @case (Stage.Cancelled) {
+        {{ 'PDF_EDITOR_PDF2IMG_CANCELLED' | translate }}
+      }
+      @case (Stage.Failed) {
+        {{ 'PDF_EDITOR_PDF2IMG_FAILED' | translate }}
+      }
+    }
+  </p>
+
+  <footer class="it-footer">
+    @if (stoppable()) {
+      <button type="button" class="it-btn" data-testid="pdf-pdf2img-stop" (click)="stop()">
+        <mat-icon aria-hidden="true">stop_circle</mat-icon>
+        {{ 'PDF_EDITOR_PDF2IMG_STOP' | translate }}
+      </button>
+    }
+    <button type="button" class="it-btn" data-testid="pdf-pdf2img-cancel" (click)="close()">
+      {{ 'PDF_EDITOR_FEATURE_CLOSE' | translate }}
+    </button>
+    <button
+      type="button"
+      class="it-btn it-btn-primary"
+      data-testid="pdf-pdf2img-export"
+      [attr.aria-disabled]="!service.canExport()"
+      (click)="start()"
+    >
+      <mat-icon aria-hidden="true">image</mat-icon>
+      {{ 'PDF_EDITOR_PDF2IMG_EXPORT' | translate }}
+    </button>
+  </footer>
+</section>

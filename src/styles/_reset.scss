@@ -15,22 +15,22 @@ html {
 body {
   margin: 0;
   min-block-size: 100dvh;
-  font-family: var(--font-ui);
+  font-family: var(--cp-font-ui);
   font-size: fs(15);
   line-height: var(--line-height);
   letter-spacing: var(--letter-spacing);
   word-spacing: var(--word-spacing);
   color: var(--text);
-  background: var(--surface-page);
+  background: var(--cp-surface-page);
   -webkit-font-smoothing: antialiased;
 }
 
 html[lang='ar'] {
-  --font-ui: var(--font-arabic);
+  --cp-font-ui: var(--font-arabic);
 }
 
 html[lang='ar'][data-readable-font='on'] {
-  --font-ui: var(--font-readable);
+  --cp-font-ui: var(--cp-font-readable);
 }
 
 :where(button, input, textarea) {

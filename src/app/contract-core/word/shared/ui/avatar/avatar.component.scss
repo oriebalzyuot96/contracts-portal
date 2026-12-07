@@ -1,0 +1,12 @@
+:host {
+  display: inline-grid;
+  place-items: center;
+  width: var(--wce-size);
+  height: var(--wce-size);
+  flex: none;
+  border-radius: 50%;
+  background: var(--signer);
+  color: var(--wce-on-solid);
+  font: 700 calc(var(--wce-size) * 0.4) var(--wce-font-ui);
+  letter-spacing: 0.02em;
+}

@@ -1,0 +1,280 @@
+@let settings = service.settings();
+<p class="bt-text">{{ 'PDF_EDITOR_BATES_INTRO' | translate }}</p>
+
+<div class="bt-body">
+  <div class="bt-form">
+    <section class="bt-card" aria-labelledby="pdf-bates-format-title">
+      <h3 id="pdf-bates-format-title" class="bt-subtitle">
+        {{ 'PDF_EDITOR_STAMPS_FORMAT' | translate }}
+      </h3>
+      <div class="bt-pair">
+        <div class="bt-field">
+          <label class="bt-label" for="pdf-bates-prefix">{{
+            'PDF_EDITOR_BATES_PREFIX' | translate
+          }}</label>
+          <input
+            id="pdf-bates-prefix"
+            class="bt-input"
+            type="text"
+            dir="auto"
+            autocomplete="off"
+            data-testid="pdf-bates-prefix"
+            [attr.maxlength]="limits.maxAffix"
+            [value]="settings.prefix"
+            (input)="setText('prefix', $event)"
+          />
+        </div>
+        <div class="bt-field">
+          <label class="bt-label" for="pdf-bates-suffix">{{
+            'PDF_EDITOR_BATES_SUFFIX' | translate
+          }}</label>
+          <input
+            id="pdf-bates-suffix"
+            class="bt-input"
+            type="text"
+            dir="auto"
+            autocomplete="off"
+            data-testid="pdf-bates-suffix"
+            [attr.maxlength]="limits.maxAffix"
+            [value]="settings.suffix"
+            (input)="setText('suffix', $event)"
+          />
+        </div>
+        <div class="bt-field">
+          <label class="bt-label" for="pdf-bates-start">{{
+            'PDF_EDITOR_BATES_START' | translate
+          }}</label>
+          <input
+            id="pdf-bates-start"
+            class="bt-input"
+            type="text"
+            inputmode="numeric"
+            dir="ltr"
+            autocomplete="off"
+            data-testid="pdf-bates-start"
+            [value]="typed().start"
+            (input)="setNumber('start', $event)"
+          />
+        </div>
+        <div class="bt-field">
+          <label class="bt-label" for="pdf-bates-width">{{
+            'PDF_EDITOR_BATES_WIDTH' | translate
+          }}</label>
+          <input
+            id="pdf-bates-width"
+            class="bt-input"
+            type="text"
+            inputmode="numeric"
+            dir="ltr"
+            autocomplete="off"
+            data-testid="pdf-bates-width"
+            [value]="typed().width"
+            (input)="setNumber('width', $event)"
+          />
+        </div>
+      </div>
+      <p class="bt-hint">{{ 'PDF_EDITOR_BATES_WIDTH_HINT' | translate }}</p>
+
+      <fieldset class="bt-group">
+        <legend class="bt-label">{{ 'PDF_EDITOR_STAMPS_DIGITS' | translate }}</legend>
+        <div class="bt-row">
+          @for (digits of digitSystems; track digits) {
+            <label class="bt-choice">
+              <input
+                type="radio"
+                name="pdf-bates-digits"
+                [checked]="settings.digits === digits"
+                [attr.data-testid]="'pdf-bates-digits-' + digits"
+                (change)="service.patch({ digits })"
+              />
+              <span>{{ digitKeys[digits] | translate }}</span>
+            </label>
+          }
+        </div>
+      </fieldset>
+    </section>
+
+    <section class="bt-card" aria-labelledby="pdf-bates-look-title">
+      <h3 id="pdf-bates-look-title" class="bt-subtitle">
+        {{ 'PDF_EDITOR_STAMPS_FONT' | translate }}
+      </h3>
+      <div class="bt-pair">
+        <div class="bt-field">
+          <label class="bt-label" for="pdf-bates-size">{{
+            'PDF_EDITOR_STAMPS_FONT_SIZE' | translate
+          }}</label>
+          <input
+            id="pdf-bates-size"
+            class="bt-input"
+            type="text"
+            inputmode="numeric"
+            dir="ltr"
+            autocomplete="off"
+            data-testid="pdf-bates-size"
+            [value]="typed().fontSize"
+            (input)="setNumber('fontSize', $event)"
+          />
+        </div>
+        <div class="bt-field">
+          <label class="bt-label" for="pdf-bates-margin">{{
+            'PDF_EDITOR_BATES_MARGIN' | translate
+          }}</label>
+          <input
+            id="pdf-bates-margin"
+            class="bt-input"
+            type="text"
+            inputmode="numeric"
+            dir="ltr"
+            autocomplete="off"
+            data-testid="pdf-bates-margin"
+            [value]="typed().margin"
+            (input)="setNumber('margin', $event)"
+          />
+        </div>
+        <div class="bt-field">
+          <label class="bt-label" for="pdf-bates-ink">{{
+            'PDF_EDITOR_STAMPS_INK' | translate
+          }}</label>
+          <select
+            id="pdf-bates-ink"
+            class="bt-input"
+            data-testid="pdf-bates-ink"
+            (change)="setInk($event)"
+          >
+            @for (ink of inks; track ink) {
+              <option [value]="ink" [selected]="ink === settings.ink">
+                {{ inkKeys[ink] | translate }}
+              </option>
+            }
+          </select>
+        </div>
+        <div class="bt-field">
+          <label class="bt-label" for="pdf-bates-font">{{
+            'PDF_EDITOR_STAMPS_FONT' | translate
+          }}</label>
+          <select
+            id="pdf-bates-font"
+            class="bt-input"
+            data-testid="pdf-bates-font"
+            (change)="setFont($event)"
+          >
+            @for (font of fonts; track font) {
+              <option [value]="font" [selected]="font === service.font()">
+                {{ fontKeys[font] | translate }}
+              </option>
+            }
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <section class="bt-card" aria-labelledby="pdf-bates-place-title">
+      <h3 id="pdf-bates-place-title" class="bt-subtitle">
+        {{ 'PDF_EDITOR_BATES_POSITION' | translate }}
+      </h3>
+      <div class="bt-place">
+        <fieldset class="bt-group">
+          <legend class="bt-sr">{{ 'PDF_EDITOR_BATES_POSITION' | translate }}</legend>
+          <div class="bt-anchors" dir="ltr" data-testid="pdf-bates-anchors">
+            @for (anchor of anchors; track anchor) {
+              <label class="bt-anchor" [title]="anchorKeys[anchor] | translate">
+                <input
+                  type="radio"
+                  name="pdf-bates-anchor"
+                  [checked]="settings.anchor === anchor"
+                  [attr.data-testid]="'pdf-bates-anchor-' + anchor"
+                  (change)="service.patch({ anchor })"
+                />
+                <span class="bt-sr">{{ anchorKeys[anchor] | translate }}</span>
+              </label>
+            }
+          </div>
+        </fieldset>
+        <div class="bt-field">
+          <label class="bt-label" for="pdf-bates-range">{{
+            'PDF_EDITOR_STAMPS_RANGE' | translate
+          }}</label>
+          <input
+            id="pdf-bates-range"
+            class="bt-input"
+            type="text"
+            dir="ltr"
+            autocomplete="off"
+            data-testid="pdf-bates-range"
+            [value]="settings.range"
+            [attr.aria-invalid]="service.issue() === Issue.Range"
+            (input)="setText('range', $event)"
+          />
+          <p class="bt-hint">{{ 'PDF_EDITOR_STAMPS_RANGE_HINT' | translate }}</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="bt-preview">
+    <div class="bt-frame">
+      <div
+        class="bt-paper"
+        role="img"
+        dir="ltr"
+        data-testid="pdf-bates-paper"
+        [attr.aria-label]="'PDF_EDITOR_BATES_PREVIEW' | translate"
+        [style.aspect-ratio]="ratio()"
+      >
+        @if (pageImage(); as image) {
+          <img class="bt-page" alt="" [src]="image" />
+        }
+        @if (service.preview(); as stamp) {
+          <span
+            class="bt-stamp"
+            dir="auto"
+            data-testid="pdf-bates-stamp"
+            [style.left]="stampStyle()['left']"
+            [style.top]="stampStyle()['top']"
+            [style.transform]="stampStyle()['transform']"
+            [style.font-size]="stampStyle()['font-size']"
+            [style.color]="ink()"
+            [style.font-family]="fontFamily()"
+            >{{ stamp.text }}</span
+          >
+        }
+      </div>
+    </div>
+    @if (service.sample(); as sample) {
+      @if (!service.preview()) {
+        <p class="bt-hint bt-hint-muted" data-testid="pdf-bates-out-of-range">
+          <mat-icon aria-hidden="true">visibility_off</mat-icon>
+          <span>{{ 'PDF_EDITOR_BATES_OUT_OF_RANGE' | translate }}</span>
+        </p>
+      }
+      <p class="bt-sample" data-testid="pdf-bates-sample">
+        <mat-icon aria-hidden="true">format_list_numbered</mat-icon>
+        <span>{{
+          'PDF_EDITOR_BATES_SAMPLE'
+            | translate: { first: sample.first, last: sample.last, pages: sample.pages }
+        }}</span>
+      </p>
+    }
+  </div>
+</div>
+
+@if (issueKey(); as key) {
+  <p class="bt-notice bt-error" role="alert" data-testid="pdf-bates-issue">
+    {{ key | translate: { total: total() } }}
+  </p>
+}
+
+<div class="bt-actions">
+  <button
+    type="button"
+    class="bt-button bt-primary"
+    data-testid="pdf-bates-apply"
+    [disabled]="!service.canApply()"
+    (click)="apply()"
+  >
+    <mat-icon aria-hidden="true">pin</mat-icon>
+    {{
+      (commit.confirming() ? 'PDF_EDITOR_NUMBERING_CONFIRM' : 'PDF_EDITOR_BATES_APPLY') | translate
+    }}
+  </button>
+</div>

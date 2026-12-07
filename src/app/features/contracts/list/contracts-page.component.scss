@@ -16,7 +16,7 @@
 }
 
 .kpi {
-  --kpi-text: var(--brand-text);
+  --kpi-text: var(--cp-brand-text);
   --kpi-bg: var(--brand-bg);
   --kpi-line: var(--brand-line);
 
@@ -26,9 +26,9 @@
   align-items: center;
   gap: rem(14px);
   padding: rem(16px) rem(18px);
-  border: 1.5px solid var(--border);
+  border: 1.5px solid var(--cp-border);
   border-radius: var(--radius-lg);
-  background: var(--surface);
+  background: var(--cp-surface);
   text-align: start;
   transition: border-color var(--duration) var(--ease), background-color var(--duration) var(--ease),
     translate var(--duration) var(--ease);
@@ -75,7 +75,7 @@
   }
 
   &[aria-pressed='true'] &__icon {
-    background: var(--surface);
+    background: var(--cp-surface);
   }
 
   &__text {
@@ -100,7 +100,7 @@
       font-size: fs(13);
     }
 
-    color: var(--text-secondary);
+    color: var(--cp-text-secondary);
   }
 
   &__on {
@@ -112,7 +112,7 @@
     block-size: rem(22px);
     border-radius: var(--radius-pill);
     background: var(--kpi-text);
-    color: var(--surface);
+    color: var(--cp-surface);
   }
 }
 

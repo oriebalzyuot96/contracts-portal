@@ -1,0 +1,56 @@
+<dc-wce-dialog [heading]="'WORD_EDITOR_FILL_EFFECTS' | translate" [closeLabel]="'WORD_EDITOR_CLOSE' | translate" testId="fill-effects-dialog" [width]="640" (closed)="closed.emit()">
+  <dc-wce-segmented [label]="'WORD_EDITOR_FILL_EFFECTS' | translate" [options]="tabs" [value]="tab()" (changed)="tab.set($event)" />
+  <div class="wce-design-layout wce-design-spaced">
+    <div class="wce-design-main">
+      @switch (tab()) {
+        @case ('gradient') {
+          <section class="wce-group" aria-labelledby="fill-presets">
+            <h3 id="fill-presets">{{ 'WORD_EDITOR_FILL_PRESETS' | translate }}</h3>
+            <div class="wce-design-tiles" role="radiogroup" aria-labelledby="fill-presets">
+              @for (g of gradients; track g.preset.id) {
+                <button type="button" class="wce-design-tile" role="radio" [attr.aria-checked]="preset()?.id === g.preset.id" [attr.data-testid]="'fill-gradient-' + g.preset.id" (click)="usePreset(g.preset)">
+                  <span class="wce-design-swatch" aria-hidden="true" [style.background]="g.css"></span>
+                  <span class="wce-design-tile-name">{{ g.nameKey | translate }}</span>
+                </button>
+              }
+            </div>
+          </section>
+          <section class="wce-group" aria-labelledby="fill-two-colors">
+            <h3 id="fill-two-colors">{{ 'WORD_EDITOR_FILL_TWO_COLORS' | translate }}</h3>
+            <div class="wce-design-fields">
+              <dc-wce-color-field [label]="'WORD_EDITOR_FILL_COLOR_1' | translate" testId="fill-color1" [value]="'#' + color()" (changed)="setColor('color', $event)" />
+              <dc-wce-color-field [label]="'WORD_EDITOR_FILL_COLOR_2' | translate" testId="fill-color2" [value]="'#' + color2()" (changed)="setColor('color2', $event)" />
+              <dc-wce-text-field type="number" dir="ltr" inputMode="numeric" [min]="0" [max]="359" [step]="15" testId="fill-angle"
+                [caption]="'WORD_EDITOR_PAGE_FILL_ANGLE' | translate" [label]="'WORD_EDITOR_PAGE_FILL_ANGLE' | translate" [value]="angle()" (committed)="setAngle($event)" />
+            </div>
+          </section>
+        }
+        @case ('pattern') {
+          <div class="wce-design-tiles wce-design-patterns" role="radiogroup" [attr.aria-label]="'WORD_EDITOR_FILL_TAB_PATTERN' | translate">
+            @for (t of patterns(); track t.preset.id) {
+              <button type="button" class="wce-design-tile" role="radio" [attr.aria-checked]="pattern().id === t.preset.id" [attr.aria-label]="t.preset.title"
+                [attr.title]="t.preset.title" [attr.data-testid]="'fill-pattern-' + t.preset.id" (click)="pattern.set(t.preset)">
+                <span class="wce-design-swatch wce-design-pattern" aria-hidden="true" [style.background]="t.css"></span>
+              </button>
+            }
+          </div>
+          <div class="wce-design-fields">
+            <dc-wce-color-field [label]="'WORD_EDITOR_FILL_FOREGROUND' | translate" testId="fill-pattern-fore" [value]="'#' + patternFore()" (changed)="setColor('patternFore', $event)" />
+            <dc-wce-color-field [label]="'WORD_EDITOR_FILL_BACKGROUND' | translate" testId="fill-pattern-back" [value]="'#' + color2()" (changed)="setColor('color2', $event)" />
+          </div>
+        }
+        @case ('picture') {
+          <dc-wce-file-button accept="image/png,image/jpeg,image/gif,image/bmp" icon="image" look="button" testId="fill-picture"
+            [label]="'WORD_EDITOR_PAGE_FILL_CHOOSE' | translate" (fileChosen)="choose($event)" />
+          <dc-wce-checkbox testId="fill-picture-tile" [checked]="tile()" (checkedChange)="tile.set($event)">{{ 'WORD_EDITOR_PAGE_FILL_TILE' | translate }}</dc-wce-checkbox>
+        }
+      }
+    </div>
+    <div class="wce-design-page" aria-hidden="true" data-testid="fill-preview" [style.background]="previewCss()"></div>
+  </div>
+
+  <div dialog-footer class="wce-foot">
+    <dc-wce-button testId="fill-cancel" (click)="closed.emit()">{{ 'WORD_EDITOR_CANCEL' | translate }}</dc-wce-button>
+    <dc-wce-button variant="primary" testId="fill-apply" [disabled]="!canApply()" (click)="apply()">{{ 'WORD_EDITOR_APPLY' | translate }}</dc-wce-button>
+  </div>
+</dc-wce-dialog>

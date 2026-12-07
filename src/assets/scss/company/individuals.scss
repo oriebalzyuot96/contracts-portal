@@ -1,0 +1,144 @@
+@use 'sass:map';
+$tag-colors: (
+  'one': var(--fill-indigo-48),
+  'two': var(--fill-violet-53),
+  'three': var(--fill-blue-59),
+  'four': var(--fill-indigo-37),
+  'five': var(--fill-indigo-73),
+  'six': var(--fill-indigo-64),
+  'seven': var(--fill-blue-62),
+  'eight': var(--fill-violet-61),
+  'nine': var(--fill-indigo-59),
+  'ten': var(--fill-blue-82), // COLOR_9 - Light Blue
+);
+
+$tag-background-colors: (
+  'one': var(--surface-neutral-98-12),
+  'two': var(--surface-violet-88),
+  'three': var(--surface-neutral-94-3),
+  'four': var(--surface-violet-88-2),
+  'five': var(--surface-neutral-94-4),
+  'six': var(--surface-neutral-93-4),
+  'seven': var(--surface-neutral-92-4),
+  'eight': var(--surface-violet-91),
+  'nine': var(--surface-neutral-94-5),
+  'ten': var(--surface-neutral-95-5), // COLOR_9
+);
+
+@mixin tag-styles($name, $color) {
+  .tag-action-#{$name} {
+    .primary {
+      background-color: $color !important;
+      border-color: $color !important;
+      color: var(--white);
+      &:active {
+        background-color: $color;
+        border-color: $color;
+        color: var(--white);
+      }
+    }
+
+    .outline-secondary {
+      border-color: $color !important;
+      color: $color !important;
+      &:active,
+      &:hover {
+        background-color: $color !important;
+        border-color: $color !important;
+        color: var(--white) !important;
+      }
+    }
+  }
+
+  .tag-action-#{$name} {
+    .icon {
+      background-color: $color;
+    }
+
+    .option-active {
+      .radio-icon .circle-radio {
+        border: 2px solid $color;
+      }
+      .option-label {
+        border: 1px solid $color;
+      }
+    }
+
+    .mat-mdc-radio-button
+      .mdc-radio
+      .mdc-radio__native-control:enabled
+      + .mdc-radio__background
+      .mdc-radio__inner-circle {
+      background-color: $color !important;
+      border-color: $color !important;
+    }
+
+    .mdc-checkbox__native-control:enabled:checked ~ .mdc-checkbox__background,
+    .mdc-checkbox__native-control:enabled:indeterminate ~ .mdc-checkbox__background,
+    .mdc-checkbox__native-control[data-indeterminate='true']:enabled ~ .mdc-checkbox__background {
+      border-color: $color !important;
+      background-color: $color !important;
+    }
+
+    .mat-mdc-radio-button
+      .mdc-radio
+      .mdc-radio__native-control:enabled:not(:checked)
+      + .mdc-radio__background
+      .mdc-radio__outer-circle,
+    .mat-mdc-radio-button
+      .mdc-radio
+      .mdc-radio__native-control:enabled:checked
+      + .mdc-radio__background
+      .mdc-radio__outer-circle {
+      border-color: $color !important;
+    }
+
+    &:not(.border-transparent) {
+      border: 1px solid $color;
+    }
+  }
+
+  .title-#{$name} {
+    background-color: $color;
+
+    .svg-back-icon {
+      color: $color;
+    }
+    .back-button {
+    }
+  }
+
+  .tag-name.tag-#{$name} {
+    background-color: $color;
+  }
+}
+
+@each $name, $color in $tag-colors {
+  @include tag-styles($name, $color);
+
+  .table-body .tag-#{$name} {
+    background-color: map.get($tag-background-colors, $name);
+    color: $color;
+  }
+
+  .details-grid .tag-#{$name},
+  .file-information-container .tag-#{$name}::before {
+    background-color: $color;
+  }
+
+  .dc-review-upload-document-company .tag-#{$name}-sec::before {
+    background-color: $color;
+  }
+
+  .main-title.title-#{$name} {
+    background-color: $color !important;
+
+    @if $name == 'ten' {
+      color: var(--text-neutral-22) !important;
+    }
+  }
+}
+.sign-field {
+  height: 48px !important;
+  min-height: 48px !important;
+}

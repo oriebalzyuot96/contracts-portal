@@ -1,0 +1,242 @@
+// Menus of the PDF editor (dc-pdf-editor gives them the custom-menu class).
+
+// The CDK positions the overlay pane with inline styles, so these keep !important.
+.cdk-overlay-pane.custom-menu {
+  position: absolute !important;
+  transform: none !important;
+  top: auto !important;
+  bottom: auto !important;
+  left: auto !important;
+  max-width: 300px !important;
+  max-height: min(420px, calc(100dvh - 160px)) !important;
+}
+
+body.lang-ar .cdk-overlay-pane.custom-menu .rtl-flip-icon,
+body.lang-ar .mat-mdc-menu-panel.custom-menu .rtl-flip-icon {
+  display: inline-flex;
+  transform: scaleX(-1);
+  transform-origin: center;
+}
+
+// Scoped to the overlay container and pane so they out-rank Material's menu rules. The height and padding keep !important against the app-wide menu theme
+// (overrides/material.scss), which sets them with !important.
+.cdk-overlay-container .cdk-overlay-pane .mat-mdc-menu-panel.custom-menu {
+  max-height: min(420px, calc(100dvh - 160px)) !important;
+  overflow-y: auto;
+  margin-top: 4px;
+  padding-top: 5px !important;
+  padding-bottom: 5px !important;
+
+  > .mat-mdc-menu-content {
+    gap: 0px;
+  }
+}
+
+.cdk-overlay-container .mat-mdc-menu-panel .mat-divider.custom-menu {
+  margin: 4px 12px;
+  width: auto;
+}
+
+// Toggle items of the editor toolbar's menus: icon, label and check share the label row.
+.pdf-menu-toggle .mat-mdc-menu-item-text {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.pdf-menu-toggle .mat-mdc-menu-item-text > dc-inline-svg {
+  display: inline-flex;
+  flex-shrink: 0;
+  justify-content: center;
+  width: 24px;
+  font-size: var(--fs-22);
+  color: var(--text-secondary);
+}
+
+// Dropdowns of the PDF library panels open in body; the panels are dialogs at z-index 1100.
+.ng-dropdown-panel.pdf-feature-select {
+  z-index: 1101;
+}
+
+// Items whose options open in place under them (background, field corners, grid size), and those
+// options as selectable tiles. The app-wide menu theme (overrides/material.scss) sets the item box
+// with !important, so these keep it.
+.cdk-overlay-container .mat-mdc-menu-panel.custom-menu {
+  .mat-mdc-menu-item.pdf-menu-expander--open {
+    background: var(--pdf-toolbar-btn-hover) !important;
+  }
+
+  .mat-mdc-menu-item:not(.pdf-menu-tile).cdk-keyboard-focused,
+  .mat-mdc-menu-item:not(.pdf-menu-tile):focus-visible {
+    background: var(--surface-hover) !important;
+    outline: var(--focus-ring-width) solid var(--focus-ring);
+    outline-offset: -2px;
+  }
+
+  .mat-mdc-menu-item.pdf-menu-tile {
+    position: relative;
+    flex-direction: column;
+    justify-content: center;
+    width: auto;
+    min-height: 0 !important;
+    padding: 8px 4px 6px !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 10px !important;
+    background: var(--surface) !important;
+    transition:
+      border-color var(--dur-fast) ease,
+      background-color var(--dur-fast) ease;
+
+    .mat-mdc-menu-item-text {
+      flex: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+    }
+
+    &:not([disabled]):hover {
+      border-color: var(--border-strong) !important;
+      background: var(--surface-hover) !important;
+    }
+
+    &[aria-checked='true'],
+    &[aria-checked='true']:not([disabled]):hover {
+      border-color: var(--brand) !important;
+      background: var(--icon-tile-surface) !important;
+    }
+
+    &.cdk-keyboard-focused {
+      outline: var(--focus-ring-width) solid var(--focus-ring);
+      outline-offset: 1px;
+    }
+
+    .mat-mdc-menu-item-text .pdf-menu-tile__badge {
+      color: var(--on-fill) !important;
+    }
+  }
+}
+
+// Every row of the toolbar menu reads the same: one 24px icon column, one gap, one text size,
+// whether the icon is a Material glyph or an SVG file.
+.cdk-overlay-container .mat-mdc-menu-panel.custom-menu .pdf-menu-body {
+  .mat-mdc-menu-item:not(.pdf-menu-tile) {
+    min-height: 40px !important;
+
+    .mat-mdc-menu-item-text {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      font-size: var(--fs-14);
+      line-height: 1.35;
+    }
+
+    .mat-mdc-menu-item-text > dc-inline-svg,
+    > .mat-icon,
+    > mat-icon {
+      display: inline-flex;
+      flex: none;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      margin: 0;
+      margin-inline-end: 0;
+      font-size: var(--fs-20);
+      color: var(--text-secondary);
+    }
+
+    > .mat-icon,
+    > mat-icon {
+      margin-inline-end: 12px;
+    }
+
+    .mat-mdc-menu-item-text > dc-inline-svg svg {
+      width: 20px;
+      height: 20px;
+    }
+  }
+
+  .pdf-menu-subheading {
+    padding: 6px 16px 2px;
+    font-size: var(--fs-11);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--text-muted);
+  }
+}
+
+@media (pointer: coarse) {
+  .cdk-overlay-container .mat-mdc-menu-panel.custom-menu .pdf-menu-body {
+    .mat-mdc-menu-item:not(.pdf-menu-tile) {
+      min-height: 44px !important;
+    }
+  }
+}
+
+// Phones: every PDF editor menu is a sheet from the bottom edge, full width and thumb-reachable,
+// instead of a small popup beside its button. The spread shadow dims the page behind it.
+@media (max-width: 767.98px) {
+  .cdk-overlay-container .cdk-overlay-pane:has(> .mat-mdc-menu-panel.custom-menu),
+  .cdk-overlay-container .cdk-overlay-pane.custom-menu {
+    position: fixed !important;
+    inset: auto 0 0 0 !important;
+    inline-size: 100vw !important;
+    max-inline-size: 100vw !important;
+    max-block-size: 80dvh !important;
+    transform: none !important;
+  }
+
+  .cdk-overlay-container .cdk-overlay-pane .mat-mdc-menu-panel.custom-menu {
+    inline-size: 100% !important;
+    min-inline-size: 100% !important;
+    max-inline-size: 100% !important;
+    max-block-size: 80dvh !important;
+    margin: 0;
+    padding-block: 18px max(12px, env(safe-area-inset-bottom)) !important;
+    border-radius: 20px 20px 0 0 !important;
+    box-shadow: 0 0 0 100vmax var(--fill-sheet-scrim) !important;
+    transform-origin: bottom center !important;
+    animation: pdf-menu-sheet-up var(--dur-sheet, 0.25s) cubic-bezier(0.2, 0.8, 0.2, 1);
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset-block-start: 7px;
+      inset-inline-start: calc(50% - 20px);
+      inline-size: 40px;
+      block-size: 4px;
+      border-radius: 999px;
+      background: var(--fill-sheet-field-border);
+    }
+
+    .mat-mdc-menu-item {
+      min-block-size: 48px;
+    }
+  }
+}
+
+@keyframes pdf-menu-sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cdk-overlay-container .cdk-overlay-pane .mat-mdc-menu-panel.custom-menu {
+    animation: none;
+  }
+}
+
+// Shapes picker of the Edit PDF ribbon. The gallery inside sets the width and is the only
+// scroller, so the panel drops Material's 280px cap and the app-wide menu height and padding
+// (overrides/material.scss), which are set with !important.
+.cdk-overlay-container .cdk-overlay-pane .mat-mdc-menu-panel.pdf-shape-menu {
+  max-width: none;
+  max-height: none !important;
+  padding: 0 !important;
+  overflow: hidden;
+}

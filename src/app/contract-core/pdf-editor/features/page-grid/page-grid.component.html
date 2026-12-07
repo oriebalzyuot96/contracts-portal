@@ -1,0 +1,172 @@
+@if (open()) {
+  <div
+    #root
+    class="pg"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="pg-title"
+    data-testid="pdf-page-grid"
+    (keydown)="onKeyDown($event)"
+  >
+    <header class="pg-head">
+      <h3 id="pg-title">{{ 'PDF_EDITOR_PAGE_GRID_TITLE' | translate }}</h3>
+      <p class="pg-count" role="status" aria-live="polite" data-testid="pdf-page-grid-count">
+        @if (chosen().length === 0) {
+          {{ 'PDF_EDITOR_PAGE_GRID_NONE' | translate }}
+        } @else if (chosen().length === 1) {
+          {{ 'PDF_EDITOR_PAGE_GRID_ONE' | translate }}
+        } @else {
+          {{ 'PDF_EDITOR_PAGE_GRID_MANY' | translate: { n: chosen().length } }}
+        }
+      </p>
+      <div
+        class="pg-actions"
+        role="toolbar"
+        [attr.aria-label]="'PDF_EDITOR_PAGE_GRID_ACTIONS' | translate"
+      >
+        @for (item of actions(); track item.action) {
+          <button
+            type="button"
+            class="pg-action"
+            [class.pg-action-danger]="item.action === Action.Delete"
+            [attr.data-testid]="'pdf-page-grid-' + item.action"
+            [attr.aria-label]="item.label | translate"
+            [title]="item.label | translate"
+            [disabled]="item.disabled"
+            (click)="run(item.action)"
+          >
+            <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
+          </button>
+        }
+      </div>
+      <label class="pg-size">
+        <mat-icon aria-hidden="true">photo_size_select_small</mat-icon>
+        <input
+          #range
+          type="range"
+          data-testid="pdf-page-grid-size"
+          [attr.aria-label]="'PDF_EDITOR_PAGE_GRID_SIZE' | translate"
+          [min]="size.min"
+          [max]="size.max"
+          [step]="size.step"
+          [value]="tileWidth()"
+          (input)="setSize(range.value)"
+        />
+        <mat-icon aria-hidden="true">photo_size_select_large</mat-icon>
+      </label>
+      <button
+        type="button"
+        class="pg-save"
+        data-testid="pdf-page-grid-save"
+        [disabled]="busy()"
+        (click)="close()"
+      >
+        <mat-icon aria-hidden="true">check</mat-icon>
+        <span>{{ 'SAVE' | translate }}</span>
+      </button>
+      <button
+        type="button"
+        class="pg-close"
+        data-testid="pdf-page-grid-close"
+        [attr.aria-label]="'PDF_EDITOR_PAGE_GRID_CLOSE' | translate"
+        (click)="close()"
+      >
+        <mat-icon aria-hidden="true">close</mat-icon>
+      </button>
+    </header>
+
+    @if (confirmDelete()) {
+      <div
+        class="pg-confirm"
+        role="alertdialog"
+        [attr.aria-label]="'PDF_EDITOR_PAGE_GRID_DELETE' | translate"
+      >
+        <mat-icon aria-hidden="true">warning</mat-icon>
+        <span>{{ 'PDF_EDITOR_PAGE_GRID_DELETE_ASK' | translate: { n: chosen().length } }}</span>
+        <button
+          type="button"
+          class="pg-btn"
+          data-testid="pdf-page-grid-delete-cancel"
+          (click)="confirmDelete.set(false)"
+        >
+          {{ 'PDF_EDITOR_PAGE_GRID_CANCEL' | translate }}
+        </button>
+        <button
+          type="button"
+          class="pg-btn pg-btn-danger"
+          data-testid="pdf-page-grid-delete-confirm"
+          (click)="confirmDeletion()"
+        >
+          {{ 'PDF_EDITOR_PAGE_GRID_DELETE' | translate }}
+        </button>
+      </div>
+    }
+
+    <div #scroller class="pg-scroll" [class.pg-ready]="ready()" (scroll)="onScroll()">
+      <div
+        #surface
+        class="pg-surface"
+        role="listbox"
+        tabindex="0"
+        aria-multiselectable="true"
+        [attr.aria-label]="'PDF_EDITOR_PAGE_GRID_LABEL' | translate"
+        [attr.aria-activedescendant]="count() ? focusId() : null"
+        [attr.aria-busy]="busy()"
+        [class.pg-dragging]="dragging()"
+        [style.height.px]="layout().totalHeight"
+        data-testid="pdf-page-grid-surface"
+        (pointerdown)="onPointerDown($event)"
+        (pointermove)="onPointerMove($event)"
+        (pointerup)="onPointerUp($event)"
+        (pointercancel)="onPointerUp($event)"
+        (dblclick)="onDoubleClick($event)"
+        (touchmove)="onTouchMove($event)"
+        (contextmenu)="onContextMenu($event)"
+      >
+        @for (tile of tiles(); track tile.index) {
+          <div
+            class="pg-tile"
+            role="option"
+            [id]="'pg-tile-' + tile.index"
+            [attr.aria-selected]="isSelected(tile.index)"
+            [attr.aria-label]="'PDF_EDITOR_PAGE_GRID_PAGE' | translate: { n: tile.index + 1 }"
+            [class.pg-selected]="isSelected(tile.index)"
+            [class.pg-focus]="selection().focus === tile.index"
+            [class.pg-moving]="dragging() && isSelected(tile.index)"
+            [style.inset-inline-start.px]="tile.x"
+            [style.top.px]="tile.y"
+            [style.width.px]="tile.width"
+            [style.height.px]="tile.height"
+          >
+            <div class="pg-frame">
+              <canvas class="pg-canvas" aria-hidden="true" [attr.data-page]="tile.index"></canvas>
+            </div>
+            <span class="pg-number">{{ tile.index + 1 }}</span>
+          </div>
+        }
+        @if (marker(); as bar) {
+          <div
+            class="pg-marker"
+            aria-hidden="true"
+            data-testid="pdf-page-grid-marker"
+            [style.inset-inline-start.px]="bar.x"
+            [style.top.px]="bar.y"
+            [style.width.px]="bar.width"
+            [style.height.px]="bar.height"
+          ></div>
+        }
+        @if (band(); as box) {
+          <div
+            class="pg-band"
+            aria-hidden="true"
+            [style.inset-inline-start.px]="box.x"
+            [style.top.px]="box.y"
+            [style.width.px]="box.width"
+            [style.height.px]="box.height"
+          ></div>
+        }
+      </div>
+    </div>
+    <p class="pg-hint">{{ 'PDF_EDITOR_PAGE_GRID_HINT' | translate }}</p>
+  </div>
+}

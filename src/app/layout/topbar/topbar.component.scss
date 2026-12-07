@@ -10,7 +10,7 @@
   min-block-size: rem(72px);
   padding: rem(12px) fluid(16px, 36px);
   border-block-end: 1px solid var(--border-soft);
-  background: color-mix(in srgb, var(--surface-page) 88%, transparent);
+  background: color-mix(in srgb, var(--cp-surface-page) 88%, transparent);
   backdrop-filter: blur(10px);
 
   &__menu {
@@ -29,7 +29,7 @@
       inset-inline-start: rem(14px);
       inset-block-start: 50%;
       translate: 0 -50%;
-      color: var(--text-muted);
+      color: var(--cp-text-muted);
       pointer-events: none;
     }
 
@@ -49,10 +49,10 @@
     inset-block-start: 50%;
     translate: 0 -50%;
     padding: rem(1px) rem(6px);
-    border: 1px solid var(--border);
+    border: 1px solid var(--cp-border);
     border-radius: var(--radius-sm);
     font-size: fs(12);
-    color: var(--text-muted);
+    color: var(--cp-text-muted);
   }
 
   &__actions {
@@ -76,7 +76,7 @@
     min-inline-size: rem(18px);
     block-size: rem(18px);
     padding-inline: rem(4px);
-    border: 2px solid var(--surface-page);
+    border: 2px solid var(--cp-surface-page);
     border-radius: var(--radius-pill);
     background: var(--badge-bg);
     color: var(--badge-text);
@@ -96,7 +96,7 @@
     gap: rem(8px);
     margin-inline-start: rem(8px);
     padding-inline-start: rem(12px);
-    border-inline-start: 1px solid var(--border);
+    border-inline-start: 1px solid var(--cp-border);
   }
 
   &__me-text {
@@ -109,7 +109,7 @@
 
     span {
       font-size: fs(12);
-      color: var(--text-muted);
+      color: var(--cp-text-muted);
     }
 
     @include mq-max('lg') {

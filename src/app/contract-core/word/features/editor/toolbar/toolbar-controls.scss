@@ -1,0 +1,29 @@
+/* Control sizes the toolbar and its tool groups share. */
+.wce-dir {
+  --wce-btn-justify: center;
+  --wce-btn-radius: 10px;
+  --wce-btn-color: var(--wce-ink);
+  --wce-btn-hover-bg: var(--wce-chip);
+  --wce-btn-on-bg: var(--wce-accent-soft);
+  --wce-btn-on-color: var(--wce-accent);
+  --wce-btn-on-border: transparent;
+  width: var(--wce-icon-btn-size, 34px);
+  height: var(--wce-icon-btn-size, 34px);
+}
+.wce-dir-tag {
+  font: 700 var(--fs-10-5) var(--wce-font-ui);
+  letter-spacing: 0.02em;
+}
+.wce-w-font {
+  width: 104px;
+}
+.wce-w-size {
+  width: 52px;
+}
+.wce-w-mid {
+  width: 96px;
+}
+/* The arrow half of a list split button sits close to its action button. */
+.wce-split {
+  margin-inline-start: -4px;
+}

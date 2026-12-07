@@ -1,0 +1,34 @@
+@if (match(); as m) {
+  <div class="fm" data-testid="pdf-font-match">
+    @if (statusKey(); as key) {
+      <span
+        class="fm-chip"
+        data-testid="pdf-font-match-chip"
+        [class.fm-warn]="warn()"
+        [attr.data-status]="m.status"
+        [matTooltip]="hintKey()! | translate"
+      >{{ key | translate: { font: m.fontName } }}</span>
+    }
+    @if (covers()) {
+      <span
+        class="fm-chip fm-covers"
+        data-testid="pdf-text-covers-chip"
+        [matTooltip]="'PDF_EDITOR_TEXT_COVERS_HINT' | translate"
+      >{{ 'PDF_EDITOR_TEXT_COVERS_LABEL' | translate }}</span>
+    }
+    @if (detail() && warn()) {
+      <div class="fm-alert" role="alert" data-testid="pdf-font-missing">
+        <span class="fm-alert-text">{{
+          'PDF_EDITOR_FONT_MISSING' | translate: { font: m.fontName, letters: letters() }
+        }}</span>
+        @if (m.suggestion) {
+          <button type="button" class="fm-fix" data-testid="pdf-font-use-covering" (click)="useCovering()">
+            {{ 'PDF_EDITOR_FONT_USE_COVERING' | translate }}
+          </button>
+        } @else {
+          <span class="fm-alert-text">{{ 'PDF_EDITOR_FONT_NO_COVERING' | translate }}</span>
+        }
+      </div>
+    }
+  </div>
+}

@@ -1,0 +1,207 @@
+<div class="pc-scrim" (click)="close()"></div>
+<form
+  class="pc-dialog"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="pdf-resize-title"
+  data-testid="pdf-resize-panel"
+  novalidate
+  (submit)="$event.preventDefault(); apply()"
+  (keydown)="onKeydown($event)"
+>
+  <header class="pc-head">
+    <h2 id="pdf-resize-title" class="pc-title" tabindex="-1" data-dialog-title>
+      {{ 'PDF_EDITOR_RESIZE_TITLE' | translate }}
+    </h2>
+    <button
+      type="button"
+      class="pc-close"
+      data-testid="pdf-resize-close"
+      [attr.aria-label]="'PDF_EDITOR_FEATURE_CLOSE' | translate"
+      (click)="close()"
+    >
+      <mat-icon aria-hidden="true">close</mat-icon>
+    </button>
+  </header>
+
+  <div class="pc-body">
+    <div class="pc-form">
+      <section class="pc-card">
+        <div class="pc-field">
+          <label class="pc-label" for="pdf-resize-preset">{{
+            'PDF_EDITOR_RESIZE_SIZE' | translate
+          }}</label>
+          <dc-pdf-feature-select
+            inputId="pdf-resize-preset"
+            data-testid="pdf-resize-preset"
+            [options]="presetOptions"
+            [value]="service.preset()"
+            (picked)="onPreset($event)"
+          />
+        </div>
+
+        @if (custom()) {
+          <div class="pc-custom">
+            <div class="pc-field">
+              <label class="pc-label" for="pdf-resize-unit">{{
+                'PDF_EDITOR_RESIZE_UNIT' | translate
+              }}</label>
+              <dc-pdf-feature-select
+                inputId="pdf-resize-unit"
+                data-testid="pdf-resize-unit"
+                [options]="unitOptions"
+                [value]="service.unit()"
+                (picked)="onUnit($event)"
+              />
+            </div>
+            <div class="pc-pair">
+              <div class="pc-field">
+                <label class="pc-label" for="pdf-resize-width">{{
+                  'PDF_EDITOR_RESIZE_WIDTH' | translate
+                }}</label>
+                <input
+                  id="pdf-resize-width"
+                  class="pc-input"
+                  type="number"
+                  min="0"
+                  inputmode="decimal"
+                  dir="ltr"
+                  data-testid="pdf-resize-width"
+                  [attr.step]="step()"
+                  [attr.aria-invalid]="problem() ? 'true' : null"
+                  [value]="service.shown('width')"
+                  (input)="onSize('width', $event)"
+                />
+              </div>
+              <div class="pc-field">
+                <label class="pc-label" for="pdf-resize-height">{{
+                  'PDF_EDITOR_RESIZE_HEIGHT' | translate
+                }}</label>
+                <input
+                  id="pdf-resize-height"
+                  class="pc-input"
+                  type="number"
+                  min="0"
+                  inputmode="decimal"
+                  dir="ltr"
+                  data-testid="pdf-resize-height"
+                  [attr.step]="step()"
+                  [attr.aria-invalid]="problem() ? 'true' : null"
+                  [value]="service.shown('height')"
+                  (input)="onSize('height', $event)"
+                />
+              </div>
+            </div>
+          </div>
+        }
+      </section>
+
+      <fieldset class="pc-group">
+        <legend class="pc-label">{{ 'PDF_EDITOR_RESIZE_ORIENTATION' | translate }}</legend>
+        <div class="pc-row" role="radiogroup">
+          @for (option of orientations; track option.value) {
+            <label class="pc-choice">
+              <input
+                type="radio"
+                name="pdf-resize-orientation"
+                [attr.data-testid]="'pdf-resize-orientation-' + option.value"
+                [checked]="service.orientation() === option.value"
+                (change)="service.orientation.set(option.value)"
+              />
+              {{ option.key | translate }}
+            </label>
+          }
+        </div>
+      </fieldset>
+
+      <fieldset class="pc-group">
+        <legend class="pc-label">{{ 'PDF_EDITOR_RESIZE_FIT' | translate }}</legend>
+        <div class="pc-row" role="radiogroup">
+          @for (option of fits; track option.value) {
+            <label class="pc-choice">
+              <input
+                type="radio"
+                name="pdf-resize-fit"
+                [attr.data-testid]="'pdf-resize-fit-' + option.value"
+                [checked]="service.fit() === option.value"
+                (change)="service.fit.set(option.value)"
+              />
+              {{ option.key | translate }}
+            </label>
+          }
+        </div>
+        <p class="pc-hint">
+          {{
+            (service.fit() === 'scale'
+              ? 'PDF_EDITOR_RESIZE_FIT_SCALE_HINT'
+              : 'PDF_EDITOR_RESIZE_FIT_KEEP_HINT'
+            ) | translate
+          }}
+        </p>
+      </fieldset>
+
+      <dc-pdf-page-scope
+        name="pdf-resize"
+        [scope]="service.scope()"
+        [range]="service.range()"
+        [pageCount]="service.total()"
+        [error]="service.error()"
+        [showError]="showError()"
+        (scopeChange)="service.scope.set($event)"
+        (rangeChange)="service.range.set($event)"
+      />
+    </div>
+
+    <div class="pc-preview">
+      @if (service.preview(); as preview) {
+        <div
+          class="pc-sheet"
+          dir="ltr"
+          role="img"
+          data-testid="pdf-resize-preview"
+          [style.aspect-ratio]="ratio()"
+          [attr.aria-label]="'PDF_EDITOR_RESIZE_PREVIEW_LABEL' | translate"
+        >
+          @if (placed(); as p) {
+            <dc-pdf-page-thumb
+              class="pc-content"
+              [page]="service.currentPage()"
+              [width]="240"
+              [style.left.%]="p.left"
+              [style.top.%]="p.top"
+              [style.width.%]="p.width"
+              [style.height.%]="p.height"
+            />
+          }
+        </div>
+        <p class="pc-caption" role="status" data-testid="pdf-resize-summary" dir="ltr">
+          {{ summary() }} {{ 'PDF_EDITOR_UNIT_PT' | translate }}
+        </p>
+      }
+    </div>
+  </div>
+
+  @if (problem(); as key) {
+    <p class="pc-error" role="alert" data-testid="pdf-resize-error">{{ key | translate }}</p>
+  }
+  @if (service.failed()) {
+    <p class="pc-error" role="alert" data-testid="pdf-resize-failed">
+      {{ 'PDF_EDITOR_RESIZE_FAILED' | translate }}
+    </p>
+  }
+
+  <footer class="pc-footer">
+    <button type="button" class="pc-btn" data-testid="pdf-resize-cancel" (click)="close()">
+      {{ 'PDF_EDITOR_FEATURE_CANCEL' | translate }}
+    </button>
+    <button
+      type="submit"
+      class="pc-btn pc-btn-primary"
+      data-testid="pdf-resize-apply"
+      [attr.aria-disabled]="service.busy() ? 'true' : null"
+    >
+      <mat-icon aria-hidden="true">aspect_ratio</mat-icon>
+      {{ 'PDF_EDITOR_RESIZE_APPLY' | translate }}
+    </button>
+  </footer>
+</form>

@@ -1,0 +1,318 @@
+@use '../../../editor-port/feature-panel' as panel;
+@use '../../../editor-port/dialog-content' as content;
+
+:host {
+  --dialog-icon: 'title';
+}
+
+.ps-scrim {
+  @include panel.scrim;
+}
+
+.ps-dialog {
+  @include panel.dialog(920px);
+}
+
+.ps-head {
+  @include panel.head;
+}
+
+.ps-title {
+  @include panel.title;
+}
+
+.ps-close {
+  @include panel.icon-button;
+}
+
+.ps-tabs {
+  @include panel.tabs;
+}
+
+.ps-tab {
+  @include panel.tab;
+}
+
+.ps-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+
+  @media (max-width: 760px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.ps-form {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.ps-card {
+  @include content.section-card;
+}
+
+.ps-subtitle {
+  @include content.section-title;
+}
+
+.ps-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  @media (max-width: 420px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.ps-span {
+  grid-column: 1 / -1;
+}
+
+.ps-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding-block-start: 12px;
+  border-block-start: 1px dashed var(--border);
+}
+
+.ps-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ps-label {
+  @include panel.label;
+  margin: 0;
+  padding: 0;
+}
+
+.ps-label-value {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ps-value {
+  padding-block: 1px;
+  padding-inline: 8px;
+  font-size: var(--fs-12);
+  font-weight: 700;
+  color: var(--brand-text);
+  background: var(--icon-tile-surface);
+  border-radius: 999px;
+}
+
+.ps-input {
+  @include panel.input;
+}
+
+.ps-range {
+  width: 100%;
+  min-height: 40px;
+  accent-color: var(--brand);
+  @include panel.focus-ring;
+}
+
+.ps-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ps-pill {
+  min-height: 32px;
+  padding-inline: 12px;
+  font-size: var(--fs-13);
+  border-radius: 999px;
+
+  mat-icon {
+    width: 16px;
+    height: 16px;
+    font-size: var(--fs-16);
+    color: var(--brand-text);
+  }
+}
+
+.ps-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding-block: 8px;
+  padding-inline: 14px;
+  font-size: var(--fs-14);
+  font-weight: 500;
+  background: var(--surface-page);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+  transition:
+    border-color var(--dur-fast),
+    background var(--dur-fast);
+
+  @media (hover: hover) {
+    &:hover {
+      border-color: color-mix(in oklab, var(--brand) 45%, var(--border));
+    }
+  }
+
+  &:has(> input:checked) {
+    background: var(--icon-tile-surface);
+    border-color: var(--brand);
+  }
+}
+
+.ps-slots {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+
+  @media (max-width: 480px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.ps-drop {
+  @include content.dropzone;
+  position: relative;
+  padding-block: 22px;
+
+  &:focus-within {
+    border-color: var(--brand);
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--brand);
+    }
+  }
+}
+
+.ps-drop-done {
+  border-style: solid;
+  border-color: var(--brand);
+  background: var(--icon-tile-surface);
+}
+
+.ps-drop-label {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+// The file input covers the whole drop area so a dropped file and a click both reach it.
+.ps-dialog .ps-drop-input {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.ps-remove {
+  justify-self: start;
+  color: var(--pdf-danger-text);
+}
+
+.ps-dialog .ps-anchors .ps-anchor {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  min-height: 34px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  box-shadow: none;
+  cursor: pointer;
+
+  &::after {
+    content: '';
+    inline-size: 8px;
+    block-size: 8px;
+    background: var(--border-strong);
+    border-radius: 50%;
+    transition:
+      background var(--dur-fast),
+      transform var(--dur-fast);
+  }
+
+  input {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    opacity: 0;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      background: var(--surface-hover);
+    }
+  }
+
+  &:has(> input:checked) {
+    background: var(--icon-tile-surface);
+
+    &::after {
+      background: var(--brand);
+      transform: scale(1.6);
+    }
+  }
+
+  &:has(> input:focus-visible) {
+    outline: var(--focus-ring-width, 2px) solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+.ps-anchors {
+  display: grid;
+  grid-template-columns: repeat(3, 44px);
+  gap: 4px;
+  inline-size: fit-content;
+  padding: 8px;
+  background: var(--pdf-paper);
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  box-shadow: 0 2px 6px var(--shadow-neutral-0-a10);
+}
+
+.ps-sr {
+  @include panel.visually-hidden;
+}
+
+.ps-hint,
+.ps-status {
+  @include panel.body-text;
+  font-size: var(--fs-13);
+}
+
+.ps-status {
+  min-height: 1.5em;
+}
+
+.ps-error {
+  margin-block: 4px 0;
+  margin-inline: 0;
+  font-size: var(--fs-13);
+  color: var(--pdf-danger-text);
+}
+
+.ps-footer {
+  @include panel.footer;
+}
+
+.ps-btn {
+  @include panel.button;
+}
+
+.ps-btn-primary {
+  @include panel.button-primary;
+}

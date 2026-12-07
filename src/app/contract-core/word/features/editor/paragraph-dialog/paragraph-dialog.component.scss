@@ -1,0 +1,11 @@
+.wce-checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 6px 12px; }
+.wce-num { max-width: 160px; }
+.wce-preview {
+  max-height: 180px;
+  padding: 12px 16px;
+  overflow: hidden;
+  font-size: var(--fs-12);
+}
+.wce-preview p { margin: 0; overflow-wrap: anywhere; }
+.wce-preview-ghost { opacity: 0.35; }
+.wce-preview-text { transition: padding var(--dur-fast), margin var(--dur-fast); }

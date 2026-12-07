@@ -1,0 +1,26 @@
+<header class="wce-who">
+  <dc-wce-avatar [name]="me()" [color]="color(me())" [size]="28" />
+  <strong>{{ 'WORD_EDITOR_NEW_COMMENT' | translate }}</strong>
+</header>
+<dc-wce-mention-input [label]="'WORD_EDITOR_NEW_COMMENT_TEXT' | translate" testId="draft-text" [placeholder]="'WORD_EDITOR_WRITE_COMMENT' | translate" [value]="text()" [users]="users()" [rows]="3"
+  [maxLength]="maxLength" (valueChange)="text.set($event); confirming.set(false)" (submitted)="post()" (escaped)="cancel()" />
+@if (showCounter()) {
+  <small class="wce-counter" data-testid="draft-counter" dir="ltr" aria-live="polite">{{ text().length }} / {{ maxLength }}</small>
+}
+@if (confirming()) {
+  <div class="wce-confirm" role="alert" data-testid="draft-discard-confirm">
+    <span>{{ 'WORD_EDITOR_COMMENT_DISCARD_ASK' | translate }}</span>
+    <div class="wce-row-actions">
+      <dc-wce-button size="sm" testId="draft-keep" (click)="keepEditing()">{{ 'WORD_EDITOR_COMMENT_KEEP_EDITING' | translate }}</dc-wce-button>
+      <dc-wce-button size="sm" variant="danger" testId="draft-discard" (click)="cancelled.emit()">{{ 'WORD_EDITOR_COMMENT_DISCARD' | translate }}</dc-wce-button>
+    </div>
+  </div>
+} @else {
+  <footer class="wce-row-actions">
+    @if (mentions.mentioned(text()).length) {
+      <dc-wce-button size="sm" variant="plain" icon="mail" [iconSize]="14" testId="draft-notify" [title]="'WORD_EDITOR_MENTION_NOTIFY_HINT' | translate" (click)="mentions.notify(text())">{{ 'WORD_EDITOR_MENTION_NOTIFY' | translate }}</dc-wce-button>
+    }
+    <dc-wce-button size="sm" testId="draft-cancel" (click)="cancel()">{{ 'WORD_EDITOR_CANCEL' | translate }}</dc-wce-button>
+    <dc-wce-button size="sm" variant="primary" testId="draft-post" [disabled]="empty()" (click)="post()">{{ 'WORD_EDITOR_POST' | translate }}</dc-wce-button>
+  </footer>
+}

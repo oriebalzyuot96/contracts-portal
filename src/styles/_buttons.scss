@@ -24,8 +24,8 @@
   }
 
   &--primary {
-    background: var(--primary);
-    border-color: var(--primary);
+    background: var(--cp-primary);
+    border-color: var(--cp-primary);
     color: var(--on-primary);
 
     &:not(:disabled):is(:hover, :focus-visible) {
@@ -35,7 +35,7 @@
   }
 
   &--outline {
-    background: var(--surface);
+    background: var(--cp-surface);
     border-color: var(--primary-line);
     color: var(--primary-text);
 
@@ -45,22 +45,22 @@
   }
 
   &--ghost {
-    background: var(--surface);
-    border-color: var(--border);
+    background: var(--cp-surface);
+    border-color: var(--cp-border);
 
     &:not(:disabled):is(:hover, :focus-visible) {
-      background: var(--surface-hover);
+      background: var(--cp-surface-hover);
     }
   }
 
   &--quiet {
     &:not(:disabled):is(:hover, :focus-visible) {
-      background: var(--surface-hover);
+      background: var(--cp-surface-hover);
     }
   }
 
   &--danger {
-    background: var(--surface);
+    background: var(--cp-surface);
     border-color: var(--danger-line);
     color: var(--danger-text);
 
@@ -72,7 +72,7 @@
   &--danger-solid {
     background: var(--danger-text);
     border-color: var(--danger-text);
-    color: var(--surface);
+    color: var(--cp-surface);
   }
 
   &--sm {
@@ -92,14 +92,14 @@
   inline-size: rem(38px);
   block-size: rem(38px);
   padding: 0;
-  border: 1px solid var(--border);
+  border: 1px solid var(--cp-border);
   border-radius: var(--radius);
-  background: var(--surface);
-  color: var(--text-secondary);
+  background: var(--cp-surface);
+  color: var(--cp-text-secondary);
   transition: background-color var(--duration) var(--ease);
 
   &:not(:disabled):is(:hover, :focus-visible) {
-    background: var(--surface-hover);
+    background: var(--cp-surface-hover);
     color: var(--text);
   }
 

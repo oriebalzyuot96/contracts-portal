@@ -1,0 +1,86 @@
+:host { display: contents; }
+.wce-hint { margin: 0; }
+
+.wce-saved {
+  --wce-btn-padding: 8px 12px;
+  --wce-btn-gap: 12px;
+  --wce-btn-border: 1px solid color-mix(in oklab, var(--wce-accent) 40%, var(--wce-line));
+  --wce-btn-hover-border: var(--wce-accent);
+  --wce-btn-radius: 14px;
+  --wce-btn-bg: color-mix(in oklab, var(--wce-accent) 6%, var(--wce-surface));
+  --wce-btn-color: var(--wce-ink);
+  --wce-btn-font: 600 var(--fs-13) var(--wce-font-ui);
+}
+.wce-saved img { height: 38px; max-width: 140px; object-fit: contain; }
+.wce-saved span { flex: 1; }
+
+.wce-tabs { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--wce-chip); }
+.wce-tab {
+  flex: 1;
+  --wce-btn-justify: center;
+  --wce-btn-gap: 6px;
+  --wce-btn-min-height: 34px;
+  --wce-btn-radius: 9px;
+  --wce-btn-color: var(--wce-muted);
+  --wce-btn-font: 600 var(--fs-13) var(--wce-font-ui);
+  --wce-btn-on-bg: var(--wce-surface);
+  --wce-btn-on-color: var(--wce-ink);
+  --wce-btn-on-border: transparent;
+  --wce-btn-on-shadow: var(--wce-shadow-sm);
+}
+
+.wce-inks { display: flex; align-items: center; gap: 8px; }
+.wce-ink {
+  --wce-btn-min-height: 24px;
+  --wce-btn-padding: 0;
+  --wce-btn-radius: 50%;
+  --wce-btn-bg: var(--wce-pen);
+  --wce-btn-border: 2px solid var(--wce-panel);
+  --wce-btn-hover-border: var(--wce-panel);
+  --wce-btn-shadow: 0 0 0 1px var(--wce-line);
+  --wce-btn-on-border: var(--wce-panel);
+  --wce-btn-on-shadow: 0 0 0 2px var(--wce-accent);
+  width: 24px;
+  height: 24px;
+}
+.wce-ink-picker { width: 150px; }
+.wce-ink-picker.wce-on { outline: 2px solid var(--wce-accent); outline-offset: 1px; border-radius: 10px; }
+
+.wce-stage {
+  position: relative;
+  height: 200px;
+  overflow: hidden;
+  border: 1px dashed var(--wce-line-strong);
+  border-radius: 14px;
+  /* Paper with a signing line, like the page it goes on. */
+  background: linear-gradient(var(--wce-line) 0 0) 24px calc(100% - 52px) / calc(100% - 48px) 1px no-repeat, var(--wce-paper);
+}
+.wce-stage.wce-tall { display: grid; gap: 8px; height: auto; min-height: 200px; padding: 12px; background: var(--wce-surface); }
+.wce-pad { display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+.wce-baseline { position: absolute; inset-inline-start: 22px; inset-block-end: 58px; color: var(--wce-muted); font-size: var(--fs-14); pointer-events: none; }
+.wce-pad-tools { position: absolute; inset-block-start: 6px; inset-inline-end: 6px; display: flex; gap: 2px; padding: 2px; border-radius: 10px; background: color-mix(in oklab, var(--wce-panel) 85%, transparent); }
+
+.wce-fonts { display: grid; gap: 8px; }
+.wce-font {
+  --wce-btn-min-height: 58px;
+  --wce-btn-padding: 4px 14px;
+  --wce-btn-border: 1px solid var(--wce-line);
+  --wce-btn-hover-border: var(--wce-line-strong);
+  --wce-btn-radius: 12px;
+  --wce-btn-bg: var(--wce-paper);
+  --wce-btn-color: var(--wce-pen);
+  --wce-btn-font: var(--fs-34)/1.2 var(--wce-sign-font);
+  --wce-btn-on-border: var(--wce-accent);
+  --wce-btn-on-shadow: 0 0 0 2px color-mix(in oklab, var(--wce-accent) 30%, transparent);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.wce-upload { height: 100%; }
+.wce-upload img { max-width: 90%; max-height: 170px; object-fit: contain; }
+.wce-upload.wce-error { color: var(--wce-danger); }
+.wce-err { position: absolute; inset-block-end: 6px; inset-inline: 0; margin: 0; color: var(--wce-danger); font-size: var(--fs-12); font-weight: 600; text-align: center; }
+
+.wce-foot { display: flex; flex: 1; align-items: center; flex-wrap: wrap; gap: 10px; }
+.wce-applies { padding: 3px 10px; border-radius: 999px; background: var(--wce-chip); color: var(--wce-muted); font-size: var(--fs-12); font-weight: 600; }
+.wce-spacer { flex: 1; }

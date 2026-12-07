@@ -1,0 +1,505 @@
+.ng-select.ng-invalid.ng-touched .ng-select-container {
+  border-color: var(--error-red--secondary);
+}
+
+.ng-select .ng-select-container:focus,
+.multiselect-dropdown .dropdown-btn:focus,
+.ng-select-focused .ng-select-container {
+  box-shadow: unset !important;
+}
+
+.ng-select.ng-select-focused:not(.ng-select-opened) > .ng-select-container {
+  box-shadow: unset !important;
+}
+
+.ng-select.ng-invalid.ng-touched .ng-arrow-wrapper .ng-arrow {
+  border-color: var(--error-red--secondary) transparent transparent;
+}
+
+.ng-dropdown-panel .ng-dropdown-panel-items .ng-option {
+  box-sizing: border-box;
+  cursor: pointer;
+  display: block;
+  white-space: unset !important;
+  overflow: unset !important;
+  text-overflow: unset !important;
+}
+
+.ng-select.ng-invalid.ng-touched .ng-select-container .ng-placeholder {
+  color: var(--text-orange-64);
+  font-size: var(--fs-13);
+}
+
+.ng-dropdown-panel {
+  border-color: var(--light-primary-2) !important;
+}
+
+.ng-dropdown-panel.ng-select-bottom {
+  margin-top: 2px !important;
+  border-radius: 5px !important;
+}
+
+.ng-dropdown-panel.ng-select-top {
+  margin-bottom: 2px !important;
+  border-radius: 5px !important;
+}
+
+.ng-select.ng-select-opened.ng-select-bottom > .ng-select-container {
+  border-bottom-right-radius: 5px !important;
+  border-bottom-left-radius: 5px !important;
+}
+
+.ng-select.ng-select-opened.ng-select-top > .ng-select-container {
+  border-top-right-radius: 5px !important;
+  border-top-left-radius: 5px !important;
+}
+
+.ng-select .ng-arrow-wrapper::after {
+  content: '' !important;
+  position: absolute !important;
+  font-size: var(--fs-15) !important;
+  inset: 13px 4px !important;
+  transform: translate(-31%, -71.5%) !important;
+  border-width: 0 !important;
+  font-weight: 700;
+  transition: transform 0.2s ease;
+  background-image: url('/assets/images/icons/arrow-down-new.svg');
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  width: 15px;
+  height: 15px;
+  display: inline-block;
+}
+
+.ng-select .ng-arrow-wrapper .ng-arrow {
+  border-width: 0 !important;
+}
+
+.ng-select-opened .ng-arrow-wrapper::after {
+  transform: translate(-31%, -78.5%) rotate(180deg) !important;
+}
+
+.ng-select .ng-clear-wrapper {
+  color: var(--text-indigo-71-a50) !important;
+  font-size: var(--fs-15);
+  font-weight: 700;
+  scale: 1.4;
+  margin-top: -1px;
+}
+
+.ng-dropdown-panel {
+  border-color: var(--light-primary-2) !important;
+  border-radius: 0px 0px 5px 5px !important;
+}
+
+.ng-select {
+  --ng-select-color: var(--darrk-black-level-5);
+  --ng-select-bg-color: var(--surface-neutral-93-a35);
+  --ng-select-main-font-size: var(--fs-13);
+  --ng-select-main-font-weight: 400;
+  --ng-select-border: var(--light-primary-2);
+
+  .mat-mdc-checkbox .mdc-checkbox {
+    --mat-checkbox-state-layer-size: 18px !important;
+    --mat-ripple-surface-height: 18px !important;
+    --mat-ripple-surface-width: 18px !important;
+
+    .mdc-label {
+      cursor: pointer;
+    }
+  }
+
+  .mat-mdc-checkbox-ripple,
+  .mdc-checkbox__ripple {
+    height: 16px;
+    width: 16px;
+    border-radius: 3px !important;
+    left: 1px;
+    top: 1px;
+    right: 1px;
+    display: none !important;
+  }
+
+  .mat-mdc-checkbox-touch-target {
+    height: 0 !important;
+    width: 0 !important;
+  }
+
+  .mdc-checkbox__background {
+    border-radius: 4px !important;
+  }
+
+  .ng-select-container .ng-value-container {
+    padding-left: 12px !important;
+  }
+  .ng-select-container {
+    color: var(--darrk-black-level-5) !important;
+    font-size: var(--ng-select-main-font-size) !important;
+    font-weight: 400 !important;
+  }
+
+  .ng-dropdown-panel {
+    display: flex;
+    flex-direction: column;
+    padding: 0 !important;
+    border-radius: 5px !important;
+    overflow: hidden !important;
+
+    &:has(.search-box) {
+      padding: 0 !important;
+    }
+
+    > .search-box,
+    .search-box {
+      order: -1 !important;
+      border-bottom: 1px solid var(--light-primary-2) !important;
+      margin-bottom: 0 !important;
+    }
+
+    .ng-dropdown-panel-items {
+      width: 100% !important;
+      padding: 0 10px 10px 10px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .ng-option,
+    .ng-option.ng-option-child {
+      font-size: var(--ng-select-main-font-size) !important;
+      font-weight: var(--ng-select-main-font-weight) !important;
+      padding: 0 !important;
+
+      .item-select-single {
+        padding: 4px 8px;
+        font-weight: 400 !important;
+        background-color: var(--surface);
+        transition: all 0.3s ease;
+        border: 1px solid transparent;
+        border-radius: 4px;
+      }
+    }
+
+    .ng-dropdown-panel .ng-option.ng-option-marked,
+    .ng-dropdown-panel .ng-option.ng-option-selected,
+    .ng-dropdown-panel .ng-option.ng-option-selected.ng-option-marked {
+      background-color: var(--ng-select-bg-color);
+      color: var(--brand-text);
+      padding: 5px 8px !important;
+    }
+
+    .ng-option.ng-option-marked,
+    .ng-option.ng-option-selected,
+    .ng-option.ng-option-selected.ng-option-marked {
+      background-color: var(--surface) !important;
+      padding: 0 !important;
+
+      .item-select-single {
+        background-color: var(--ng-select-bg-color);
+        color: var(--brand-text);
+      }
+    }
+
+    .ng-option.ng-option-selected {
+      .item-select-single {
+        color: var(--brand-text);
+      }
+    }
+
+    .mdc-label {
+      font-size: var(--ng-select-main-font-size) !important;
+      font-weight: var(--ng-select-main-font-weight) !important;
+      color: var(--ng-select-color) !important;
+    }
+
+    .ng-option {
+      margin-bottom: 3px !important;
+    }
+    .ng-option:last-child {
+      margin-bottom: 0 !important;
+    }
+  }
+  .ng-select .ng-select-container .ng-value-container .ng-placeholder {
+    color: var(--text-muted) !important;
+  }
+}
+.ng-select .ng-select-container .ng-value-container .ng-placeholder,
+.ng-select .ng-select-container .ng-value-container .ng-input > input::placeholder {
+  color: var(--text-secondary) !important;
+}
+
+.ng-dropdown-panel:has(.search-box) .ng-input {
+  display: none !important;
+}
+
+.ng-dropdown-panel .search-box.custom-search-box,
+.ng-dropdown-panel .search-box {
+  display: flex !important;
+  align-items: center !important;
+  margin: 0 !important;
+  background: var(--surface) !important;
+  border: none !important;
+  box-shadow: none !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  position: relative !important;
+
+  .icon-label-container {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin-right: 6px !important;
+    flex-shrink: 0 !important;
+    width: auto !important;
+
+    mat-icon.search-icon,
+    mat-icon {
+      font-size: var(--fs-18) !important;
+      width: 18px !important;
+      height: 18px !important;
+      color: var(--darrk-black-level-5) !important;
+      line-height: 18px !important;
+      display: inline-block !important;
+      margin: 0 !important;
+    }
+  }
+
+  input[type='text'].search-input,
+  input.search-input,
+  input[type='text'] {
+    flex: 1 !important;
+    border: none !important;
+    outline: none !important;
+    font-size: var(--fs-13) !important;
+    color: var(--darrk-black-level-5) !important;
+    font-weight: 400 !important;
+    padding: 4px 0 !important;
+    background: transparent !important;
+    margin: 0 !important;
+    min-width: 0 !important;
+    width: auto !important;
+
+    &::placeholder {
+      color: var(--darrk-black-level-5) !important;
+      opacity: 0.6 !important;
+    }
+
+    &:focus {
+      border-bottom-color: var(--primary) !important;
+      outline: none !important;
+      box-shadow: none !important;
+    }
+  }
+}
+
+.ng-select.ng-select-disabled {
+  .ng-select-container {
+    background-color: var(--grey-level-2) !important;
+    color: var(--text-color-light) !important;
+    cursor: not-allowed !important;
+    opacity: 1 !important;
+  }
+
+  .ng-select-container .ng-value-container .ng-placeholder,
+  .ng-select-container .ng-value-container .ng-value,
+  .ng-select-container .ng-value-container .ng-value-label,
+  .ng-select-container .ng-value-container .ng-input > input {
+    color: var(--text-color-light) !important;
+  }
+
+  .ng-arrow-wrapper::after,
+  .ng-clear-wrapper {
+    opacity: 0.6 !important;
+  }
+}
+
+// The select and the multi-select keep the height, border and corners of the other inputs. Their
+// list floats apart from the control, and a picked option is tinted and ticked so it is never
+// mistaken for the one under the pointer.
+.ng-select.ng-select {
+
+  // Open or focused, the control's border takes the brand colour, as a clear sign of where typing goes.
+  &.ng-select-opened > .ng-select-container,
+  &.ng-select-focused > .ng-select-container {
+    border-color: var(--dark-secondary) !important;
+  }
+
+  &.ng-invalid.ng-touched > .ng-select-container {
+    border-color: var(--error-red--secondary) !important;
+  }
+
+  // A long value ends in an ellipsis before the arrow, which keeps a fixed room of its own.
+  > .ng-select-container .ng-value-container {
+    min-inline-size: 0;
+    overflow: hidden;
+  }
+
+  &.ng-select-single > .ng-select-container .ng-value-container .ng-value {
+    max-inline-size: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  > .ng-select-container .ng-arrow-wrapper,
+  > .ng-select-container .ng-clear-wrapper {
+    flex: none;
+  }
+
+  > .ng-select-container .ng-arrow-wrapper {
+    inline-size: 32px;
+  }
+
+  // Picked values of a multiple select, as small brand chips.
+  &.ng-select-multiple .ng-value-container .ng-value {
+    border: 0 !important;
+    border-radius: 6px !important;
+    background: color-mix(in srgb, var(--dark-secondary) 10%, var(--surface)) !important;
+    color: var(--brand-text) !important;
+    font-weight: 600;
+
+    .ng-value-icon {
+      border: 0 !important;
+      border-radius: 6px;
+
+      &:hover {
+        background: color-mix(in srgb, var(--dark-secondary) 18%, transparent) !important;
+      }
+    }
+  }
+}
+
+.ng-dropdown-panel.ng-dropdown-panel {
+  padding: 4px !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 8px !important;
+  background: var(--surface-raised) !important;
+  box-shadow:
+    0 8px 24px color-mix(in srgb, var(--text-strong) 12%, transparent),
+    0 2px 6px color-mix(in srgb, var(--text-strong) 8%, transparent) !important;
+  overflow: hidden;
+
+  &.ng-select-bottom {
+    margin-top: 6px !important;
+  }
+
+  &.ng-select-top {
+    margin-bottom: 6px !important;
+  }
+
+  // The search row draws the one divider; the list's own header and footer lines are dropped.
+  .ng-dropdown-header,
+  .ng-dropdown-footer {
+    padding: 0 !important;
+    border: 0 !important;
+  }
+
+  .search-box,
+  .search-box.custom-search-box {
+    padding: 8px 10px !important;
+    margin-block-end: 4px !important;
+    border-block-end: 1px solid var(--border) !important;
+    background: transparent !important;
+  }
+
+  // The list scrolls up and down only; a long label ends in an ellipsis rather than pushing the
+  // list sideways.
+  .ng-dropdown-panel-items {
+    box-sizing: border-box !important;
+    max-inline-size: 100%;
+    overflow-x: hidden !important;
+    padding: 4px !important;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+
+  // A panel with a search row has no padding of its own so the row spans its full width; the
+  // list carries the inset instead, or the rows would touch the panel edges. A long list is
+  // virtual-scrolled, and its rows sit in an absolutely placed .scrollable-content that ignores
+  // the list's padding, so that box carries the side inset itself (less at the end, where the
+  // scrollbar already leaves a gap).
+  &:has(.search-box) .ng-dropdown-panel-items {
+    padding: 4px 8px 8px !important;
+
+    .scrollable-content {
+      box-sizing: border-box;
+      padding-inline: 8px 4px;
+    }
+  }
+
+  // The gap between rows is a clear border rather than a margin: the list measures one row's
+  // height to size itself, and a margin is left out of that measure.
+  .ng-dropdown-panel-items .ng-option.ng-option {
+    position: relative;
+    box-sizing: border-box;
+    margin: 0 !important;
+    border-block: 2px solid transparent;
+    background-clip: padding-box !important;
+    max-inline-size: 100%;
+    min-inline-size: 0;
+    overflow: hidden !important;
+    white-space: nowrap !important;
+    text-overflow: ellipsis !important;
+    padding: 6px 10px !important;
+    border-radius: 8px;
+    font-size: var(--fs-14);
+    line-height: 20px;
+    color: var(--text-primary) !important;
+    background: transparent !important;
+    transition: background-color 0.12s ease;
+
+    // The row carries hover and picked; the label inside it stays plain, so there is one
+    // highlight and not a box inside a box.
+    .item-select-single,
+    .item-select-multiple {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      padding: 0 !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      background: transparent !important;
+      color: inherit !important;
+      font-weight: inherit !important;
+    }
+
+    &.ng-option-marked {
+      background: color-mix(in srgb, var(--text-strong) 6%, transparent) !important;
+      color: var(--text-primary) !important;
+    }
+
+    &.ng-option-selected {
+      padding-inline-end: 34px !important;
+      background: color-mix(in srgb, var(--dark-secondary) 9%, transparent) !important;
+      color: var(--brand-text) !important;
+      font-weight: 600;
+
+      &::after {
+        content: '';
+        position: absolute;
+        inset-block-start: 50%;
+        inset-inline-end: 10px;
+        inline-size: 16px;
+        block-size: 16px;
+        margin-block-start: -8px;
+        background: currentColor;
+        mask: url('/assets/images/icons/mra-check.svg') center / contain no-repeat;
+      }
+    }
+
+    &.ng-option-selected.ng-option-marked {
+      background: color-mix(in srgb, var(--dark-secondary) 14%, transparent) !important;
+    }
+
+    &.ng-option-disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ng-dropdown-panel.ng-dropdown-panel .ng-dropdown-panel-items .ng-option {
+    transition: none;
+  }
+}

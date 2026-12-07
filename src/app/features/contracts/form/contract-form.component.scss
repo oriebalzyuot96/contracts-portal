@@ -30,11 +30,27 @@
 
 .layout {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: rem(22px);
   align-items: start;
 
   @include mq-min('lg') {
     grid-template-columns: rem(270px) minmax(0, 1fr);
+  }
+
+  &--rail {
+    @include mq-min('lg') {
+      grid-template-columns: rem(56px) minmax(0, 1fr);
+
+      .steps__item {
+        justify-content: center;
+        padding-inline: rem(8px);
+      }
+
+      .steps__text {
+        @include visually-hidden;
+      }
+    }
   }
 }
 
@@ -67,7 +83,7 @@
     transition: background-color var(--duration) var(--ease);
 
     &:not(:disabled):hover {
-      background: var(--surface-hover);
+      background: var(--cp-surface-hover);
     }
 
     &:disabled {
@@ -85,16 +101,16 @@
     flex: none;
     inline-size: rem(32px);
     block-size: rem(32px);
-    border: 2px solid var(--border-strong);
+    border: 2px solid var(--cp-border-strong);
     border-radius: var(--radius-pill);
-    background: var(--surface);
+    background: var(--cp-surface);
     font-size: fs(13);
     font-weight: 700;
-    color: var(--text-muted);
+    color: var(--cp-text-muted);
 
     [data-state='current'] & {
-      border-color: var(--primary);
-      background: var(--primary);
+      border-color: var(--cp-primary);
+      background: var(--cp-primary);
       color: var(--on-primary);
     }
 
@@ -123,7 +139,7 @@
 
   &__hint {
     font-size: fs(12);
-    color: var(--text-muted);
+    color: var(--cp-text-muted);
 
     @include mq-max('lg') {
       display: none;
@@ -154,7 +170,7 @@
   &__count {
     font-size: fs(12);
     font-weight: 600;
-    color: var(--text-muted);
+    color: var(--cp-text-muted);
     text-transform: uppercase;
     letter-spacing: 0.05em;
   }
@@ -180,7 +196,7 @@
   @include cluster(10px);
   margin-inline: calc(-1 * fluid(16px, 36px));
   padding: rem(14px) fluid(16px, 36px) calc(#{rem(14px)} + env(safe-area-inset-bottom, 0px));
-  border-block-start: 1px solid var(--border);
-  background: var(--surface);
+  border-block-start: 1px solid var(--cp-border);
+  background: var(--cp-surface);
   box-shadow: var(--shadow-sm);
 }

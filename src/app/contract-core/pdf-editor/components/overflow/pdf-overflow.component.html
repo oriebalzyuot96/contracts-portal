@@ -1,0 +1,28 @@
+@if (check().overflows) {
+  <span class="of-bar" aria-hidden="true" data-testid="pdf-overflow-bar"></span>
+  <button
+    type="button"
+    class="of-btn"
+    data-testid="pdf-overflow-button"
+    [matMenuTriggerFor]="menu"
+    [attr.aria-label]="'PDF_EDITOR_OVERFLOW_MENU' | translate"
+    [title]="'PDF_EDITOR_OVERFLOW_HINT' | translate"
+    (pointerdown)="$event.stopPropagation()"
+  >
+    {{ 'PDF_EDITOR_OVERFLOW_LABEL' | translate }}
+  </button>
+  <mat-menu #menu="matMenu">
+    @for (item of fixes; track item.fix) {
+      <button
+        mat-menu-item
+        type="button"
+        [attr.data-testid]="'pdf-overflow-' + item.fix"
+        [disabled]="!fits().get(item.fix)"
+        [title]="fits().get(item.fix) ? '' : ('PDF_EDITOR_OVERFLOW_NO_ROOM' | translate)"
+        (click)="choose(item.fix)"
+      >
+        <span>{{ item.label | translate }}</span>
+      </button>
+    }
+  </mat-menu>
+}

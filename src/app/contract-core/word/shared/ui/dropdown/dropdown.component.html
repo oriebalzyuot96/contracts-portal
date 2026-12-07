@@ -1,0 +1,56 @@
+<button
+  #trigger
+  type="button"
+  class="wce-dd-trigger"
+  role="combobox"
+  aria-haspopup="listbox"
+  [attr.aria-expanded]="open()"
+  [attr.aria-controls]="open() ? id : null"
+  [attr.aria-activedescendant]="open() ? optionId(active()) : null"
+  [attr.aria-label]="label()"
+  [attr.data-testid]="testId()"
+  [title]="title()"
+  [attr.aria-keyshortcuts]="shortcut()"
+  [disabled]="disabled()"
+  [attr.aria-busy]="busy() || null"
+  (mousedown)="$event.preventDefault()"
+  (click)="toggle()"
+  (keydown)="onTriggerKey($event)"
+>
+  @if (icon(); as name) {
+    <dc-wce-icon [name]="name" />
+    @if (showLabel()) { <span class="wce-dd-label">{{ label() }}</span> }
+  } @else if (!caretOnly()) {
+    <span class="wce-dd-value">{{ current() }}</span>
+  }
+  <dc-wce-icon class="wce-dd-chevron" name="chevron" [size]="10" />
+</button>
+<ng-template #items>
+  @for (o of options(); track o.value; let i = $index) {
+    <li
+      role="option"
+      [id]="optionId(i)"
+      [attr.aria-selected]="o.value === value()"
+      [class.wce-dd-active]="i === active()"
+      [class.wce-dd-selected]="o.value === value()"
+      (mousedown)="$event.preventDefault()"
+      (mouseenter)="active.set(i)"
+      [attr.data-testid]="o.testId ?? null"
+      [attr.aria-keyshortcuts]="o.shortcut ?? null"
+      (click)="choose(o.value)"
+    >
+      @if (o.icon) { <dc-wce-icon class="wce-dd-option-icon" [name]="o.icon" [size]="16" /> }
+      {{ o.label }}
+      @if (o.shortcut && !phone()) { <kbd class="wce-dd-shortcut" dir="ltr">{{ o.shortcut }}</kbd> }
+    </li>
+  }
+</ng-template>
+@if (open()) {
+  @if (phone()) {
+    <dc-wce-bottom-sheet [label]="label()" testId="dropdown-sheet" (closed)="open.set(false)">
+      <ul class="wce-dd-list wce-in-sheet" role="listbox" [id]="id" [attr.aria-label]="label()"><ng-container [ngTemplateOutlet]="items" /></ul>
+    </dc-wce-bottom-sheet>
+  } @else {
+    <ul class="wce-dd-list" role="listbox" [id]="id" [attr.aria-label]="label()" [style]="place()"><ng-container [ngTemplateOutlet]="items" /></ul>
+  }
+}

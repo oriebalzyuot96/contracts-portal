@@ -1,0 +1,21 @@
+<dc-wce-dialog
+  [heading]="'WORD_EDITOR_CLAUSE_UNLOCK' | translate"
+  [closeLabel]="'WORD_EDITOR_CLOSE' | translate"
+  testId="clause-unlock-dialog"
+  [width]="420"
+  (closed)="locks.cancelUnlock()"
+>
+  <p class="wce-alert wce-hint">{{ 'WORD_EDITOR_CLAUSE_UNLOCK_ASK' | translate }}</p>
+  <div dialog-footer class="wce-unlock-foot">
+    <dc-wce-button testId="clause-unlock-cancel" (click)="locks.cancelUnlock()">{{
+      'WORD_EDITOR_CANCEL' | translate
+    }}</dc-wce-button>
+    <dc-wce-button
+      variant="danger"
+      icon="lock"
+      testId="clause-unlock-confirm"
+      (click)="locks.confirmUnlock()"
+      >{{ 'WORD_EDITOR_CLAUSE_UNLOCK' | translate }}</dc-wce-button
+    >
+  </div>
+</dc-wce-dialog>

@@ -1,0 +1,13 @@
+<dc-wce-dialog [heading]="'WORD_EDITOR_STYLE_LOAD_TITLE' | translate" [closeLabel]="'WORD_EDITOR_CLOSE' | translate" testId="style-load-dialog" [width]="440" (closed)="closed.emit()">
+  <section class="wce-group">
+    <p class="wce-hint">{{ 'WORD_EDITOR_STYLE_LOAD_HINT' | translate }}</p>
+    <dc-wce-checkbox testId="style-load-replace" [checked]="replace()" (checkedChange)="replace.set($event)">{{ 'WORD_EDITOR_STYLE_LOAD_REPLACE' | translate }}</dc-wce-checkbox>
+    <dc-wce-file-button look="button" icon="upload" [accept]="accept" [label]="'WORD_EDITOR_STYLE_LOAD_CHOOSE' | translate" testId="style-load-file" (fileChosen)="choose($event)">{{ 'WORD_EDITOR_STYLE_LOAD_CHOOSE' | translate }}</dc-wce-file-button>
+    @if (result(); as r) {
+      <p class="wce-note" role="status" data-testid="style-load-result">{{ 'WORD_EDITOR_STYLE_LOAD_RESULT' | translate: { added: r.added, replaced: r.replaced, skipped: r.skipped } }}</p>
+    }
+  </section>
+  <div dialog-footer class="wce-foot">
+    <dc-wce-button variant="primary" testId="style-load-close" (click)="closed.emit()">{{ 'WORD_EDITOR_CLOSE' | translate }}</dc-wce-button>
+  </div>
+</dc-wce-dialog>

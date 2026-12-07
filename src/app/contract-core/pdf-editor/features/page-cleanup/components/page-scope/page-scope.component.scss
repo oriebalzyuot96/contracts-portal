@@ -1,0 +1,60 @@
+@use '../../../editor-port/feature-panel' as panel;
+@use '../../../editor-port/dialog-controls' as controls;
+@use '../../../editor-port/page-tool-blocks' as blocks;
+
+// The dialog's own control styles stop at this component's boundary, so it draws them itself.
+:host {
+  display: block;
+  @include controls.field-groups;
+  @include controls.choice-controls;
+}
+
+.ps-group {
+  display: grid;
+  gap: 10px;
+}
+
+.ps-legend {
+  @include blocks.legend-title;
+}
+
+.ps-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ps-choice {
+  flex: 1 1 auto;
+  font-size: var(--fs-13);
+}
+
+.ps-range {
+  display: grid;
+  gap: 6px;
+  padding-block-start: 12px;
+  border-block-start: 1px dashed var(--border);
+}
+
+.ps-label {
+  @include panel.label;
+  margin: 0;
+}
+
+.ps-input {
+  @include panel.input;
+}
+
+.ps-hint {
+  font-size: var(--fs-12);
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.ps-error {
+  @include panel.notice;
+  @include panel.tone-danger;
+  padding-block: 6px;
+  padding-inline: 10px;
+  font-size: var(--fs-12);
+}

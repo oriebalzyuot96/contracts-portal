@@ -39,7 +39,7 @@
 
   &__hint {
     font-size: fs(13);
-    color: var(--text-muted);
+    color: var(--cp-text-muted);
   }
 
   &__track {
@@ -48,7 +48,7 @@
     inline-size: rem(44px);
     block-size: rem(26px);
     border-radius: var(--radius-pill);
-    background: var(--border-strong);
+    background: var(--cp-border-strong);
     transition: background-color var(--duration) var(--ease);
   }
 
@@ -59,14 +59,14 @@
     inline-size: rem(20px);
     block-size: rem(20px);
     border-radius: var(--radius-pill);
-    background: var(--surface-raised);
+    background: var(--cp-surface-raised);
     box-shadow: var(--shadow-sm);
     transition: inset-inline-start var(--duration) var(--ease);
   }
 
   &[aria-checked='true'] {
     .switch__track {
-      background: var(--primary);
+      background: var(--cp-primary);
     }
 
     .switch__thumb {

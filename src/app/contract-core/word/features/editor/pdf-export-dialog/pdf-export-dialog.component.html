@@ -1,0 +1,60 @@
+<dc-wce-dialog [heading]="(kind() === Kind.Archive ? 'WORD_EDITOR_EXPORT_PDFA' : 'WORD_EDITOR_EXPORT_PDF') | translate" [closeLabel]="'WORD_EDITOR_CLOSE' | translate"
+  testId="pdf-export-dialog" [width]="480" (closed)="closed.emit()">
+  <section class="wce-group" aria-labelledby="pdf-export-pages">
+    <h3 id="pdf-export-pages">{{ 'WORD_EDITOR_PDF_PAGES' | translate }}</h3>
+    <dc-wce-segmented [label]="'WORD_EDITOR_PDF_PAGES' | translate" [options]="pageOptions" [value]="files.pdfPages()" (changed)="files.setPdfPages($event)" />
+    <p class="wce-hint">{{ 'WORD_EDITOR_PDF_PAGES_HINT' | translate }}</p>
+  </section>
+  <section class="wce-group" aria-labelledby="pdf-export-range">
+    <h3 id="pdf-export-range">{{ 'WORD_EDITOR_PDF_RANGE' | translate }}</h3>
+    <dc-wce-text-field [label]="'WORD_EDITOR_PDF_RANGE' | translate" [placeholder]="'WORD_EDITOR_PDF_RANGE_PLACEHOLDER' | translate: { n: pageTotal }" testId="pdf-range" dir="ltr" [invalid]="!rangeValid()" [value]="files.pdfRange()" (committed)="files.pdfRange.set($event)" />
+    @if (!rangeValid()) {
+      <p class="wce-note" role="alert" data-testid="pdf-range-error">{{ 'WORD_EDITOR_PDF_RANGE_ERROR' | translate }}</p>
+    }
+    <dc-wce-checkbox testId="pdf-bookmarks" [checked]="files.pdfBookmarks()" (checkedChange)="files.pdfBookmarks.set($event)">{{ 'WORD_EDITOR_PDF_BOOKMARKS' | translate }}</dc-wce-checkbox>
+  </section>
+  <section class="wce-group" aria-labelledby="pdf-export-paper">
+    <h3 id="pdf-export-paper">{{ 'WORD_EDITOR_PDF_PAPER' | translate }}</h3>
+    <dc-wce-segmented [label]="'WORD_EDITOR_PDF_PAPER' | translate" [options]="paperOptions" [value]="files.pdfPaper()" (changed)="files.setPdfPaper($event)" />
+    <p class="wce-hint">{{ 'WORD_EDITOR_PDF_PAPER_HINT' | translate }}</p>
+  </section>
+  <section class="wce-group" aria-labelledby="pdf-export-comments">
+    <h3 id="pdf-export-comments">{{ 'WORD_EDITOR_PDF_COMMENTS' | translate }}</h3>
+    <dc-wce-segmented [label]="'WORD_EDITOR_PDF_COMMENTS' | translate" [options]="commentOptions" [value]="choices.comments()" (changed)="choices.comments.set($event)" />
+    <p class="wce-hint">{{ 'WORD_EDITOR_PDF_COMMENTS_HINT' | translate }}</p>
+  </section>
+  <section class="wce-group" aria-labelledby="pdf-export-quality">
+    <h3 id="pdf-export-quality">{{ 'WORD_EDITOR_PDF_QUALITY' | translate }}</h3>
+    <dc-wce-segmented [label]="'WORD_EDITOR_PDF_QUALITY' | translate" [options]="qualityOptions" [value]="choices.quality()" (changed)="choices.quality.set($event)" />
+    @if (kind() !== Kind.Archive) {
+      <dc-wce-checkbox testId="pdf-tagged" [checked]="choices.tagged()" (checkedChange)="choices.tagged.set($event)">{{ 'WORD_EDITOR_PDF_TAGGED' | translate }}</dc-wce-checkbox>
+    }
+  </section>
+  <section class="wce-group" aria-labelledby="pdf-export-watermark">
+    <h3 id="pdf-export-watermark">{{ 'WORD_EDITOR_PDF_WATERMARK' | translate }}</h3>
+    <dc-wce-text-field [label]="'WORD_EDITOR_PDF_WATERMARK' | translate" [placeholder]="'WORD_EDITOR_PDF_WATERMARK_PLACEHOLDER' | translate" testId="pdf-watermark" [value]="choices.watermark()" (committed)="choices.watermark.set($event)" />
+    @if (choices.watermark().trim()) {
+      <dc-wce-segmented [label]="'WORD_EDITOR_PDF_WATERMARK_COLOR' | translate" [options]="toneOptions" [value]="choices.watermarkTone()" (changed)="choices.watermarkTone.set($event)" />
+      <dc-wce-checkbox testId="pdf-watermark-diagonal" [checked]="choices.watermarkDiagonal()" (checkedChange)="choices.watermarkDiagonal.set($event)">{{ 'WORD_EDITOR_PDF_WATERMARK_DIAGONAL' | translate }}</dc-wce-checkbox>
+    }
+  </section>
+  @if (kind() !== Kind.Archive) {
+    <section class="wce-group" aria-labelledby="pdf-export-protect">
+      <h3 id="pdf-export-protect">{{ 'WORD_EDITOR_PDF_PROTECT' | translate }}</h3>
+      <dc-wce-text-field [label]="'WORD_EDITOR_PDF_OPEN_PASSWORD' | translate" [type]="Password" autocomplete="new-password" dir="ltr" testId="pdf-open-password" [value]="choices.openPassword()" (committed)="choices.openPassword.set($event)" />
+      <dc-wce-text-field [label]="'WORD_EDITOR_PDF_OWNER_PASSWORD' | translate" [type]="Password" autocomplete="new-password" dir="ltr" testId="pdf-owner-password" [value]="choices.permissionsPassword()" (committed)="choices.permissionsPassword.set($event)" />
+      <dc-wce-checkbox testId="pdf-allow-print" [checked]="choices.allowPrint()" (checkedChange)="choices.allowPrint.set($event)">{{ 'WORD_EDITOR_PDF_ALLOW_PRINT' | translate }}</dc-wce-checkbox>
+      <dc-wce-checkbox testId="pdf-allow-copy" [checked]="choices.allowCopy()" (checkedChange)="choices.allowCopy.set($event)">{{ 'WORD_EDITOR_PDF_ALLOW_COPY' | translate }}</dc-wce-checkbox>
+      <dc-wce-checkbox testId="pdf-allow-modify" [checked]="choices.allowModify()" (checkedChange)="choices.allowModify.set($event)">{{ 'WORD_EDITOR_PDF_ALLOW_MODIFY' | translate }}</dc-wce-checkbox>
+      <dc-wce-checkbox testId="pdf-allow-annotate" [checked]="choices.allowAnnotate()" (checkedChange)="choices.allowAnnotate.set($event)">{{ 'WORD_EDITOR_PDF_ALLOW_ANNOTATE' | translate }}</dc-wce-checkbox>
+      <p class="wce-hint">{{ 'WORD_EDITOR_PDF_PROTECT_HINT' | translate }}</p>
+    </section>
+  }
+  @if (kind() === Kind.Archive) {
+    <p class="wce-note" role="note" data-testid="pdfa-note">{{ 'WORD_EDITOR_PDFA_NOTE' | translate }}</p>
+  }
+  <div dialog-footer class="wce-foot">
+    <dc-wce-button testId="pdf-export-cancel" (click)="closed.emit()">{{ 'WORD_EDITOR_CANCEL' | translate }}</dc-wce-button>
+    <dc-wce-button variant="primary" icon="filePdf" testId="pdf-export-go" [disabled]="!rangeValid()" (click)="exportNow()">{{ 'WORD_EDITOR_PDF_EXPORT_GO' | translate }}</dc-wce-button>
+  </div>
+</dc-wce-dialog>

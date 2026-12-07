@@ -1,0 +1,500 @@
+.status-general {
+  border-radius: 53px;
+  padding: 3px 12px;
+  font-size: var(--fs-12);
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 5px;
+  color: var(--text-strong);
+  background-color: var(--surface-amber-95);
+  border: 1px solid var(--border-amber-77);
+  word-break: normal;
+  overflow-wrap: break-word;
+  max-width: 100%;
+  line-height: 1.35;
+
+  &.full-status-width {
+  }
+
+  .circle {
+    width: 12px;
+    height: 12px;
+    border-radius: 13px;
+    background-color: var(--surface-amber-77);
+    flex-shrink: 0;
+    min-width: 12px;
+  }
+
+  .label-status {
+    overflow-wrap: break-word;
+  }
+
+  &.full-status-width .label-status {
+    flex-grow: 1;
+  }
+}
+.status-general-small {
+  word-break: normal;
+  overflow-wrap: break-word;
+  border-radius: 53px;
+  padding: 3px 12px;
+  font-size: var(--fs-14);
+  width: max-content;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: var(--text-strong);
+  background-color: var(--surface-amber-95);
+  border: 1px solid var(--border-amber-77);
+
+  .circle {
+    width: 12px;
+    height: 12px;
+    border-radius: 13px;
+    background-color: var(--surface-amber-77);
+  }
+}
+
+.dots-table,
+.visibility-table,
+.document-table,
+.history-table,
+.draw-table,
+.upload-table,
+.contracts-view-table,
+.revoke-certificate-table {
+  display: block;
+  width: 16px;
+  min-height: 16px;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+.dots-table {
+  background-image: url('/assets/images/icons/dots.svg');
+}
+
+.visibility-table {
+  background-image: url('/assets/images/icons/visibility.svg');
+}
+
+.mains-tabs-view {
+  .mdc-tab__ripple,
+  .mat-mdc-tab-ripple {
+    display: none !important;
+  }
+
+  .mdc-tab-indicator--active,
+  .mat-mdc-tab:hover {
+    color: var(--brand-text) !important;
+
+    .icon-con {
+      background-color: var(--light-secondary-2);
+
+      .icon-bundle {
+        background-image: url('/assets/images/icons/deployed_code.svg');
+      }
+
+      .icon-api-config {
+        background-image: url('/assets/images/icons/linked_services.svg');
+      }
+
+      .icon-recipient-info {
+        background-image: url('/assets/images/icons/person-single-dark.svg');
+      }
+
+      .icon-notifications-settings {
+        background-image: url('/assets/images/icons/notifications_active_active.svg');
+      }
+
+      .icon-contract-settings {
+        background-image: url('/assets/images/icons/contract-settings.svg');
+      }
+
+      .icon-sms-config {
+        background-image: url('/assets/images/icons/chat_bubble-blue.svg');
+      }
+
+      .icon-branding {
+        background-image: url('/assets/images/icons/colors.svg');
+      }
+
+      .icon-system-settings {
+        background-image: url('/assets/images/icons/settings-blue.svg');
+      }
+
+      .icon-onboarding-details {
+        background-image: url('/assets/images/icons/flag.svg');
+      }
+
+      .icon-recipient {
+        background-image: url('/assets/images/icons/receipt-dark.svg');
+      }
+
+      .icon-subscription {
+        background-image: url('/assets/images/icons/receipt_long-blue.svg');
+      }
+
+      .icon-api-invoice {
+        background-image: url('/assets/images/icons/code_block_sec.svg');
+      }
+
+      .icon-manage-accounts {
+        background-image: url('/assets/images/icons/manage-accounts.svg');
+      }
+
+      .icon-person-edit {
+        background-image: url('/assets/images/icons/person-edit.svg');
+      }
+
+      .icon-signature {
+        background-image: url('/assets/images/icons/signature-blue.svg');
+      }
+
+      .icon-email-config {
+        background-image: url('/assets/images/icons/email-blue.svg');
+      }
+
+      .icon-department {
+        background-image: url('/assets/images/icons/hierarchy.svg');
+      }
+
+      .icon-stamp {
+        background-color: var(--brand);
+      }
+    }
+  }
+
+  .icon-con {
+    width: 30px;
+    height: 30px;
+    border-radius: 4px;
+    background-color: var(--surface-indigo-71-a10);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    .icon-bundle {
+      width: 16px;
+      display: block;
+      min-height: 16px;
+      background-image: url('/assets/images/icons/deployed_code-grey.svg');
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+    }
+
+    .icon-api-config {
+      width: 16px;
+      display: block;
+      min-height: 16px;
+      background-image: url('/assets/images/icons/linked_services-grey.svg');
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+    }
+
+    .icon-system-settings {
+      width: 16px;
+      display: block;
+      min-height: 16px;
+      background-image: url('/assets/images/icons/settings-grey.svg');
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+    }
+
+    .icon-sms-config {
+      width: 16px;
+      display: block;
+      min-height: 16px;
+      background-image: url('/assets/images/icons/chat_bubble.svg');
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+    }
+
+    .icon-branding {
+      width: 16px;
+      display: block;
+      min-height: 16px;
+      background-image: url('/assets/images/icons/colors-grey.svg');
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+    }
+
+    .icon-recipient-info {
+      width: 16px;
+      display: block;
+      min-height: 16px;
+      background-image: url('/assets/images/icons/person-single-grey.svg');
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+    }
+
+    .icon-notifications-settings {
+      width: 16px;
+      display: block;
+      min-height: 16px;
+      background-image: url('/assets/images/icons/notifications_active_grey.svg');
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+    }
+
+    .icon-contract-settings {
+      width: 16px;
+      display: block;
+      min-height: 16px;
+      background-image: url('/assets/images/icons/contract-seetings-grey.svg');
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+    }
+
+    .icon-onboarding-details {
+      width: 16px;
+      display: block;
+      min-height: 16px;
+      background-image: url('/assets/images/icons/flag-grey.svg');
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+    }
+
+    .icon-recipient {
+      width: 16px;
+      display: block;
+      min-height: 16px;
+      background-image: url('/assets/images/icons/receipt-ligt-grey.svg');
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+    }
+
+    .icon-subscription {
+      width: 16px;
+      display: block;
+      min-height: 16px;
+      background-image: url('/assets/images/icons/receipt_long.svg');
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+    }
+
+    .icon-api-invoice {
+      width: 16px;
+      display: block;
+      min-height: 16px;
+      background-image: url('/assets/images/icons/code_blocks.svg');
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+    }
+
+    .icon-manage-accounts {
+      width: 16px;
+      display: block;
+      min-height: 16px;
+      background-image: url('/assets/images/icons/manage-accounts-grey.svg');
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+    }
+
+    .icon-person-edit {
+      width: 16px;
+      display: block;
+      min-height: 16px;
+      background-image: url('/assets/images/icons/person-edit-grey.svg');
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+    }
+
+    .icon-signature {
+      width: 16px;
+      display: block;
+      min-height: 16px;
+      background-image: url('/assets/images/icons/signature-grey.svg');
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+    }
+
+    .icon-email-config {
+      width: 16px;
+      display: block;
+      min-height: 16px;
+      background-image: url('/assets/images/icons/email-grey.svg');
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+    }
+
+    .icon-department {
+      width: 16px;
+      display: block;
+      min-height: 16px;
+      background-image: url('/assets/images/icons/hierarchy-grey.svg');
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+    }
+
+    .icon-stamp {
+      width: 16px;
+      display: block;
+      min-height: 16px;
+      background-color: var(--surface-neutral-72);
+      -webkit-mask: url('/assets/images/icons/stamp-icon.svg') no-repeat center / contain;
+      mask: url('/assets/images/icons/stamp-icon.svg') no-repeat center / contain;
+    }
+  }
+}
+
+.custom-range-input {
+  display: flex;
+  flex-direction: column;
+  --border-color: var(--grey-level-4);
+
+  .child {
+    padding-right: 0;
+    padding-left: 0;
+    width: unset;
+    flex: 1;
+  }
+
+  .dc-input {
+    border: 0 !important;
+  }
+
+  .child-one {
+    position: relative;
+
+    &::after {
+      content: '';
+      border-left: 2px solid var(--gray-level-12);
+      height: 70%;
+      position: absolute;
+      margin: 0 -3.8px;
+      right: 0;
+      z-index: 201;
+      top: 6px;
+    }
+  }
+
+  .container-input {
+    border: 1px solid var(--border-color);
+    border-radius: 5px;
+
+    &:has(.dc-input.ng-invalid.ng-touched) {
+      border: 1px solid var(--error-red--secondary) !important;
+    }
+
+    &:has(.dc-input:focus) {
+      border: 1px solid var(--primary) !important;
+    }
+  }
+
+  --bs-gutter-x: 0;
+  gap: 0 5px;
+  margin-bottom: 0 !important;
+}
+
+.card-form-shadow {
+  background-color: var(--surface-neutral-99-3) !important;
+  border: 1px solid var(--border);
+  padding: 20px;
+
+  &:not(.card-no-border-radius) {
+    border-radius: 5px;
+  }
+
+  &.card-no-border-radius {
+    border-radius: 0;
+  }
+}
+
+.card-form-shadow_header {
+  border: 1px solid var(--border);
+
+  &:not(.card-no-border-radius) {
+    border-radius: 5px;
+  }
+
+  &.card-no-border-radius {
+    border-radius: 0;
+  }
+}
+
+.header-card-shadow {
+  background-color: var(--surface-neutral-98-2) !important;
+  border-bottom: 1px solid var(--border);
+  padding: 15px 20px;
+
+  &:not(.header-no-border-radius) {
+    border-top-left-radius: 5px !important;
+    border-top-right-radius: 5px !important;
+  }
+
+  &.header-no-border-radius {
+    border-top-left-radius: 0 !important;
+    border-top-right-radius: 0 !important;
+  }
+}
+
+.title-card {
+  font-size: var(--fs-14);
+  font-weight: 700;
+  color: var(--dark-grey);
+}
+
+.sub-title-card {
+  font-size: var(--fs-12);
+  font-weight: 400;
+  color: var(--darrk-black-level-5);
+}
+
+.card-form-body {
+  padding: 15px 20px;
+  background-color: var(--surface) !important;
+  border-bottom-left-radius: 5px !important;
+  border-bottom-right-radius: 5px !important;
+}
+
+.card-form-body-no-border {
+  padding: 15px 20px;
+  background-color: var(--surface) !important;
+}
+
+.page-con {
+  display: flex;
+  flex-direction: column;
+  padding: 0 56px;
+
+  .header-viewer-con {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+}
+
+@media (min-width: 991px) and (max-width: 1439px) {
+  .page-con {
+    padding: 0 24px;
+  }
+}
+
+@media (width < 991px) {
+  .page-con {
+    padding: 0 !important;
+  }
+}

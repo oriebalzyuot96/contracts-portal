@@ -1,0 +1,163 @@
+// Content blocks shared by the PDF library dialogs, so every dialog lays out its body the same way.
+// Theme tokens and logical properties only.
+
+/** A heading for a part of a dialog's body, led by a short brand bar. */
+@mixin section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: var(--fs-13);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--text-strong);
+
+  &::before {
+    content: '';
+    inline-size: 4px;
+    block-size: 14px;
+    background: var(--brand);
+    border-radius: 2px;
+  }
+}
+
+/** A part of a dialog's body that reads as its own card. */
+@mixin section-card {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px;
+  background: var(--surface-page);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+
+/**
+ * The place a file is dropped or picked. Mark it `[data-over='true']` (or `.is-over`) while a file
+ * is dragged over it.
+ */
+@mixin dropzone {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 28px 20px;
+  text-align: center;
+  color: var(--text-secondary);
+  background:
+    radial-gradient(
+      90% 120% at 50% 0%,
+      color-mix(in oklab, var(--brand) 6%, transparent),
+      transparent 70%
+    ),
+    var(--surface-page);
+  border: 2px dashed var(--border-strong);
+  border-radius: 18px;
+  transition:
+    border-color var(--dur-fast),
+    background var(--dur-fast);
+
+  mat-icon {
+    width: 40px;
+    height: 40px;
+    font-size: var(--fs-40);
+    color: var(--brand-text);
+  }
+
+  &[data-over='true'],
+  &.is-over {
+    border-color: var(--brand);
+    background: var(--icon-tile-surface);
+  }
+}
+
+/** Facts about a file as a grid of small tiles: put each fact in a `div` holding a `dt` and a `dd`. */
+@mixin stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+  margin: 0;
+
+  > div {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+    padding: 10px 12px;
+    background: var(--surface-raised);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+
+  dt {
+    font-size: var(--fs-12);
+    color: var(--text-muted);
+  }
+
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+    font-size: var(--fs-14);
+    font-weight: 700;
+    color: var(--text-strong);
+  }
+}
+
+/** The frame around a page preview. */
+@mixin preview-frame {
+  display: grid;
+  place-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 14px;
+  background:
+    repeating-linear-gradient(
+      45deg,
+      color-mix(in oklab, var(--border) 35%, transparent) 0 1px,
+      transparent 1px 10px
+    ),
+    var(--surface-page);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: inset 0 1px 3px var(--shadow-neutral-0-a6);
+}
+
+/** A list of items as rows with dividers, inside a card. */
+@mixin item-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+
+  > li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    padding: 10px 14px;
+
+    + li {
+      border-block-start: 1px solid var(--border);
+    }
+  }
+}
+
+/** A short centred message for when a dialog has nothing to show yet. */
+@mixin empty-state {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 24px 16px;
+  text-align: center;
+  font-size: var(--fs-13);
+  color: var(--text-muted);
+
+  mat-icon {
+    width: 32px;
+    height: 32px;
+    font-size: var(--fs-32);
+    color: var(--text-muted);
+  }
+}

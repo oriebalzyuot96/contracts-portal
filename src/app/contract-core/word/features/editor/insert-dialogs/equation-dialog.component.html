@@ -1,0 +1,30 @@
+<dc-wce-dialog [heading]="'WORD_EDITOR_EQUATION_TITLE' | translate" [closeLabel]="'WORD_EDITOR_CLOSE' | translate" testId="equation-dialog" [width]="560" [full]="true" (closed)="closed.emit()">
+  <section class="wce-group">
+    <dc-wce-segmented class="wce-eq-tabs" [label]="'WORD_EDITOR_EQUATION_PALETTE' | translate" [options]="groupOptions" [value]="group()" (changed)="group.set($event)" />
+    <ul class="wce-eq-palette" [attr.aria-label]="'WORD_EDITOR_EQUATION_PALETTE' | translate" data-testid="equation-palette">
+      @for (item of items(); track item.insert) {
+        <li>
+          <button type="button" class="wce-eq-item" dir="ltr" [class.wce-eq-structure]="!!item.key" [attr.data-testid]="'equation-item-' + $index" [attr.aria-label]="label(item)" [title]="label(item)" (click)="pick(item)">{{ item.show }}</button>
+        </li>
+      }
+    </ul>
+
+    <dc-wce-textarea [label]="'WORD_EDITOR_EQUATION_INPUT' | translate" [caption]="'WORD_EDITOR_EQUATION_INPUT' | translate" testId="equation-input" dir="ltr" [rows]="3" [value]="input()" (valueChange)="input.set($event)" />
+    <p class="wce-hint">{{ 'WORD_EDITOR_EQUATION_HINT' | translate }}</p>
+
+    <div class="wce-eq-preview" [class.wce-eq-display]="display()" data-testid="equation-preview" [attr.data-linear]="linear()" aria-live="polite">
+      <span class="wce-eq-preview-label">{{ 'WORD_EDITOR_EQUATION_PREVIEW' | translate }}</span>
+      <div class="wce-eq-canvas" dir="ltr" #preview></div>
+    </div>
+    @if (invalid()) {
+      <p class="wce-note" role="alert" data-testid="equation-error">{{ 'WORD_EDITOR_EQUATION_ERROR' | translate }}</p>
+    }
+
+    <dc-wce-switch testId="equation-display" [checked]="display()" [hint]="'WORD_EDITOR_EQUATION_DISPLAY_HINT' | translate" (checkedChange)="display.set($event)">{{ 'WORD_EDITOR_EQUATION_DISPLAY' | translate }}</dc-wce-switch>
+  </section>
+
+  <div dialog-footer class="wce-foot">
+    <dc-wce-button testId="equation-cancel" (click)="closed.emit()">{{ 'WORD_EDITOR_CANCEL' | translate }}</dc-wce-button>
+    <dc-wce-button variant="primary" testId="equation-apply" [disabled]="empty() || invalid()" (click)="apply()">{{ (editing ? 'WORD_EDITOR_EQUATION_UPDATE' : 'WORD_EDITOR_INSERT') | translate }}</dc-wce-button>
+  </div>
+</dc-wce-dialog>

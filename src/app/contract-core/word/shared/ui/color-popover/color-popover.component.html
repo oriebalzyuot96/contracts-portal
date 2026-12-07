@@ -1,0 +1,9 @@
+@if (phone()) {
+  <dc-wce-bottom-sheet [label]="label()" testId="color-sheet" (closed)="closed.emit()">
+    <dc-wce-color-picker-panel class="wce-cp-in-sheet" [label]="label()" [value]="value()" [empty]="empty()" [alpha]="alpha()" (picked)="picked.emit($event)" />
+  </dc-wce-bottom-sheet>
+} @else {
+  <div class="wce-cp-pop" role="dialog" aria-modal="true" data-testid="color-popover" [attr.aria-label]="label()" [style]="place()" [class.wce-placed]="!!place()" (keydown)="onKey($event)">
+    <dc-wce-color-picker-panel [label]="label()" [value]="value()" [empty]="empty()" [alpha]="alpha()" (picked)="picked.emit($event)" />
+  </div>
+}

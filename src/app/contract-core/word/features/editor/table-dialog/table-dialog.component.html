@@ -1,0 +1,149 @@
+@let b = borders();
+@let s = sample();
+<dc-wce-dialog
+  [heading]="
+    (mode() === Mode.Insert
+      ? 'WORD_EDITOR_TABLE_INSERT_TITLE'
+      : 'WORD_EDITOR_TABLE_PROPERTIES_TITLE'
+    ) | translate
+  "
+  [closeLabel]="'WORD_EDITOR_CLOSE' | translate"
+  testId="table-dialog"
+  [width]="480"
+  [full]="true"
+  (closed)="closed.emit()"
+>
+  @if (mode() === Mode.Insert) {
+    <section class="wce-group">
+      <div class="wce-grid2">
+        <dc-wce-text-field
+          type="number"
+          dir="ltr"
+          inputMode="numeric"
+          [min]="1"
+          [max]="maxCols"
+          [step]="1"
+          [caption]="'WORD_EDITOR_TABLE_COLUMNS' | translate"
+          [label]="'WORD_EDITOR_TABLE_COLUMNS' | translate"
+          testId="table-cols"
+          [value]="cols()"
+          [autofocus]="true"
+          (committed)="setCols($event)"
+          (valueChange)="setCols($event)"
+        />
+        <dc-wce-text-field
+          type="number"
+          dir="ltr"
+          inputMode="numeric"
+          [min]="1"
+          [max]="maxRows"
+          [step]="1"
+          [caption]="'WORD_EDITOR_TABLE_ROWS' | translate"
+          [label]="'WORD_EDITOR_TABLE_ROWS' | translate"
+          testId="table-rows"
+          [value]="rows()"
+          (committed)="setRows($event)"
+          (valueChange)="setRows($event)"
+        />
+      </div>
+      <div
+        class="wce-table-pic"
+        aria-hidden="true"
+        data-testid="table-picture"
+        [style.--wce-cols]="grid().cols.length"
+      >
+        @for (r of grid().rows; track $index) {
+          @for (c of grid().cols; track $index) {
+            <i></i>
+          }
+        }
+      </div>
+      <p class="wce-hint">
+        {{ 'WORD_EDITOR_TABLE_SIZE' | translate: { cols: cols(), rows: rows() } }}
+      </p>
+    </section>
+  } @else {
+    <section class="wce-group" aria-labelledby="td-borders">
+      <h3 id="td-borders">{{ 'WORD_EDITOR_TABLE_BORDERS_HEADING' | translate }}</h3>
+      <dc-wce-segmented
+        [label]="'WORD_EDITOR_TABLE_BORDERS_HEADING' | translate"
+        [options]="scopeOptions"
+        [value]="b.scope"
+        (changed)="setBorders('scope', $event)"
+      />
+      @if (b.scope !== 'none') {
+        <div class="wce-grid3">
+          <dc-wce-dropdown
+            [label]="'WORD_EDITOR_BORDER_LINE' | translate"
+            testId="table-border-line"
+            [options]="lineOptions"
+            [value]="b.line"
+            (changed)="setBorders('line', $event)"
+          />
+          <dc-wce-dropdown
+            [label]="'WORD_EDITOR_BORDER_WIDTH' | translate"
+            testId="table-border-size"
+            [options]="sizeOptions"
+            [value]="b.size"
+            [placeholder]="b.size / 8 + ' pt'"
+            (changed)="setBorders('size', $event)"
+          />
+          <dc-wce-color-field
+            [label]="'WORD_EDITOR_TABLE_BORDER_COLOR' | translate"
+            testId="table-border-color"
+            [value]="'#' + (b.color === 'auto' ? '000000' : b.color)"
+            (changed)="setBorders('color', hex($event))"
+          />
+        </div>
+      }
+    </section>
+
+    <section class="wce-group" aria-labelledby="td-cells">
+      <h3 id="td-cells">{{ 'WORD_EDITOR_TABLE_CELLS_HEADING' | translate }}</h3>
+      <dc-wce-segmented
+        [label]="'WORD_EDITOR_TABLE_VALIGN' | translate"
+        [options]="alignOptions"
+        [value]="vAlign()"
+        (changed)="vAlign.set($event)"
+      />
+      <div class="wce-row">
+        <dc-wce-checkbox
+          testId="table-shade"
+          [checked]="!!shade()"
+          (checkedChange)="shade.set($event ? defaultShade : null)"
+          >{{ 'WORD_EDITOR_STYLE_SHADING' | translate }}</dc-wce-checkbox
+        >
+        @if (shade(); as fill) {
+          <dc-wce-color-field
+            [label]="'WORD_EDITOR_STYLE_SHADING' | translate"
+            testId="table-shade-color"
+            [value]="'#' + fill"
+            (changed)="shade.set(hex($event))"
+          />
+        }
+      </div>
+    </section>
+
+    <div
+      class="wce-table-sample"
+      aria-hidden="true"
+      data-testid="table-sample"
+      [style.--wce-outer]="s.outer"
+      [style.--wce-inner]="s.inner"
+      [style.--wce-fill]="s.fill"
+      [attr.data-align]="s.align"
+    >
+      <span>{{ 'WORD_EDITOR_TABLE_SAMPLE' | translate }}</span
+      ><span></span><span></span><span></span>
+    </div>
+  }
+
+  <div dialog-footer class="wce-foot">
+    <dc-wce-button testId="table-cancel" (click)="closed.emit()">{{
+      'WORD_EDITOR_CANCEL' | translate
+    }}</dc-wce-button>
+    <dc-wce-button variant="primary" testId="table-apply" (click)="apply()">{{
+      (mode() === Mode.Insert ? 'WORD_EDITOR_INSERT' : 'WORD_EDITOR_APPLY') | translate
+    }}</dc-wce-button>
+  </div>
+</dc-wce-dialog>

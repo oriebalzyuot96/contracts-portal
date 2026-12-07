@@ -1,0 +1,254 @@
+@if (visible()) {
+  <div class="sel-bar" role="toolbar" [attr.aria-label]="'PDF_EDITOR_SEL_TOOLBAR' | translate">
+    @if (progress(); as p) {
+      <span class="sel-text" role="status" aria-live="polite">
+        {{ 'PDF_EDITOR_DETECT_ADDING' | translate: { done: p.done, total: p.total } }}
+      </span>
+    } @else if (suggested() > 0 && !hidden()) {
+      @if (result(); as r) {
+        <span
+          class="sel-text sel-result"
+          role="status"
+          tabindex="0"
+          [ngbTooltip]="r.removed > 0 ? ('PDF_EDITOR_DETECT_REMOVED_HINT' | translate) : ''"
+          container="body"
+          >{{ resultKey(r) | translate: r }}</span
+        >
+        <span class="sel-divider"></span>
+      }
+      @if (detectColor(); as colour) {
+        <span class="sel-swatch" [style.background]="colour" aria-hidden="true"></span>
+      }
+      <span
+        class="sel-text"
+        role="status"
+        tabindex="0"
+        [ngbTooltip]="'PDF_EDITOR_DETECT_TIP' | translate"
+        container="body"
+      >
+        {{ 'PDF_EDITOR_DETECT_FOUND' | translate: { n: suggested() } }}
+      </span>
+      @if (uncertain() > 0) {
+        <span class="sel-text sel-uncertain" data-testid="pdf-detect-uncertain">
+          {{ 'PDF_EDITOR_DETECT_UNCERTAIN' | translate: { n: uncertain() } }}
+        </span>
+      }
+      <button
+        type="button"
+        class="sel-btn"
+        data-testid="pdf-detect-prev"
+        [attr.aria-label]="'PDF_EDITOR_DETECT_PREV' | translate"
+        [ngbTooltip]="'PDF_EDITOR_DETECT_PREV' | translate"
+        container="body"
+        (click)="step(-1)"
+      >
+        <span class="sel-arrow" aria-hidden="true">‹</span>
+      </button>
+      <span class="sel-position" aria-live="polite">{{ position() }}</span>
+      <button
+        type="button"
+        class="sel-btn"
+        data-testid="pdf-detect-next"
+        [attr.aria-label]="'PDF_EDITOR_DETECT_NEXT' | translate"
+        [ngbTooltip]="'PDF_EDITOR_DETECT_NEXT' | translate"
+        container="body"
+        (click)="step(1)"
+      >
+        <span class="sel-arrow" aria-hidden="true">›</span>
+      </button>
+      <span class="sel-divider"></span>
+      @if (reviewing()) {
+        <button
+          type="button"
+          class="sel-action"
+          data-testid="pdf-detect-add-one"
+          (click)="addCurrent()"
+        >
+          {{ 'PDF_EDITOR_DETECT_ADD_THIS' | translate }}
+        </button>
+        <button
+          type="button"
+          class="sel-action sel-quiet"
+          data-testid="pdf-detect-skip"
+          (click)="skipCurrent()"
+        >
+          {{ 'PDF_EDITOR_DETECT_SKIP' | translate }}
+        </button>
+      } @else {
+        <button
+          type="button"
+          class="sel-action"
+          data-testid="pdf-detect-review"
+          [ngbTooltip]="'PDF_EDITOR_DETECT_REVIEW_HINT' | translate"
+          container="body"
+          (click)="step(1)"
+        >
+          {{ 'PDF_EDITOR_DETECT_REVIEW' | translate }}
+        </button>
+      }
+      <button
+        type="button"
+        class="sel-action sel-quiet"
+        data-testid="pdf-detect-accept"
+        [ngbTooltip]="
+          (suggested() > batch ? 'PDF_EDITOR_DETECT_BATCH_HINT' : 'PDF_EDITOR_DETECT_ADD_ALL_HINT')
+            | translate: { n: batch }
+        "
+        container="body"
+        (click)="acceptSuggestions.emit()"
+      >
+        @if (suggested() > batch) {
+          {{ 'PDF_EDITOR_DETECT_ADD_NEXT' | translate: { n: batch } }}
+        } @else {
+          {{ 'PDF_EDITOR_DETECT_ADD_ALL' | translate }}
+        }
+      </button>
+      <span class="sel-divider"></span>
+      <button
+        type="button"
+        class="sel-action sel-quiet"
+        data-testid="pdf-detect-later"
+        [ngbTooltip]="'PDF_EDITOR_DETECT_LATER_HINT' | translate"
+        container="body"
+        (click)="later()"
+      >
+        {{ 'PDF_EDITOR_DETECT_LATER' | translate }}
+      </button>
+      <button
+        type="button"
+        class="sel-action sel-quiet"
+        data-testid="pdf-detect-reject"
+        (click)="dismissSuggestions.emit()"
+      >
+        {{ 'PDF_EDITOR_DETECT_REJECT_ALL' | translate }}
+      </button>
+    } @else if (result(); as r) {
+      <span
+        class="sel-text sel-result"
+        role="status"
+        tabindex="0"
+        [ngbTooltip]="r.removed > 0 ? ('PDF_EDITOR_DETECT_REMOVED_HINT' | translate) : ''"
+        container="body"
+        >{{ resultKey(r) | translate: r }}</span
+      >
+      <button type="button" class="sel-action sel-quiet" (click)="dismissSuggestions.emit()">
+        {{ 'PDF_EDITOR_DETECT_DISMISS' | translate }}
+      </button>
+    } @else if (detectedCount() === 0 && count() === 0) {
+      <span class="sel-text" role="status">{{ 'PDF_EDITOR_DETECT_NONE' | translate }}</span>
+      <button type="button" class="sel-action sel-quiet" (click)="dismissSuggestions.emit()">
+        {{ 'PDF_EDITOR_DETECT_DISMISS' | translate }}
+      </button>
+    } @else if (painting()) {
+      <span class="sel-text" role="status">{{ 'PDF_EDITOR_PAINTER_ON' | translate }}</span>
+      <button
+        type="button"
+        class="sel-btn is-on"
+        [attr.aria-label]="'PDF_EDITOR_SEL_CANCEL' | translate"
+        [ngbTooltip]="'PDF_EDITOR_SEL_CANCEL' | translate"
+        container="body"
+        (click)="painter.emit()"
+      >
+        <dc-inline-svg
+          [svgPath]="'/assets/images/icons/format-painter.svg'"
+          [svgOptions]="{ width: '18', height: '18' }"
+          [fillColor]="'currentColor'"
+        ></dc-inline-svg>
+      </button>
+    } @else {
+      <span
+        class="sel-text"
+        role="status"
+        tabindex="0"
+        [ngbTooltip]="features.multiSelect ? ('PDF_EDITOR_SEL_HINT' | translate) : ''"
+        container="body"
+      >
+        {{ 'PDF_EDITOR_SEL_COUNT' | translate: { n: count() } }}
+      </span>
+      @if (features.align) {
+        <span class="sel-divider"></span>
+        @for (button of aligns; track button.mode) {
+          <button
+            type="button"
+            class="sel-btn"
+            [class.is-muted]="!canAlign()"
+            [attr.aria-disabled]="!canAlign()"
+            [attr.aria-label]="button.label | translate"
+            [ngbTooltip]="(canAlign() ? button.label : 'PDF_EDITOR_ALIGN_NEED_TWO') | translate"
+            container="body"
+            [attr.data-testid]="'pdf-align-' + button.mode"
+            (click)="canAlign() && align.emit(button.mode)"
+          >
+            <dc-inline-svg
+              [svgPath]="button.icon"
+              [svgOptions]="{ width: '18', height: '18' }"
+              [fillColor]="'currentColor'"
+            ></dc-inline-svg>
+          </button>
+        }
+      }
+      @if (features.distribute) {
+        @for (button of distributes; track button.axis) {
+          <button
+            type="button"
+            class="sel-btn"
+            [class.is-muted]="!canDistribute()"
+            [attr.aria-disabled]="!canDistribute()"
+            [attr.aria-label]="button.label | translate"
+            [ngbTooltip]="
+              (canDistribute() ? button.label : 'PDF_EDITOR_DISTRIBUTE_NEED_THREE') | translate
+            "
+            container="body"
+            [attr.data-testid]="'pdf-distribute-' + button.axis"
+            (click)="canDistribute() && distribute.emit(button.axis)"
+          >
+            <dc-inline-svg
+              [svgPath]="button.icon"
+              [svgOptions]="{ width: '18', height: '18' }"
+              [fillColor]="'currentColor'"
+            ></dc-inline-svg>
+          </button>
+        }
+      }
+      <span class="sel-divider"></span>
+      @if (features.lock) {
+        <button
+          type="button"
+          class="sel-btn"
+          [class.is-on]="allLocked()"
+          [attr.aria-pressed]="allLocked()"
+          [attr.aria-label]="(allLocked() ? 'PDF_EDITOR_UNLOCK' : 'PDF_EDITOR_LOCK') | translate"
+          [ngbTooltip]="(allLocked() ? 'PDF_EDITOR_UNLOCK' : 'PDF_EDITOR_LOCK') | translate"
+          container="body"
+          data-testid="pdf-lock"
+          (click)="lock.emit()"
+        >
+          <dc-inline-svg
+            [svgPath]="'/assets/images/icons/lock-outline.svg'"
+            [svgOptions]="{ width: '16', height: '18' }"
+            [fillColor]="'currentColor'"
+          ></dc-inline-svg>
+        </button>
+      }
+      @if (features.formatPainter) {
+        <button
+          type="button"
+          class="sel-btn"
+          [class.is-muted]="!canPaint()"
+          [attr.aria-disabled]="!canPaint()"
+          [attr.aria-label]="'PDF_EDITOR_PAINTER' | translate"
+          [ngbTooltip]="(canPaint() ? 'PDF_EDITOR_PAINTER' : 'PDF_EDITOR_PAINTER_NONE') | translate"
+          container="body"
+          data-testid="pdf-painter"
+          (click)="canPaint() && painter.emit()"
+        >
+          <dc-inline-svg
+            [svgPath]="'/assets/images/icons/format-painter.svg'"
+            [svgOptions]="{ width: '18', height: '18' }"
+            [fillColor]="'currentColor'"
+          ></dc-inline-svg>
+        </button>
+      }
+    }
+  </div>
+}

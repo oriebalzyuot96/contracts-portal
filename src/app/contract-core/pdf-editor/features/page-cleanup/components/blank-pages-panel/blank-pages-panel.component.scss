@@ -1,0 +1,177 @@
+@use '../../../editor-port/dialog-content' as content;
+@use '../../../editor-port/page-tool-blocks' as blocks;
+@use '../../page-cleanup-panel' as pc;
+
+:host {
+  --dialog-icon: 'layers_clear';
+}
+
+@include pc.shell(640px);
+
+.pc-tolerance {
+  max-inline-size: 360px;
+  padding-block-start: 12px;
+  border-block-start: 1px dashed var(--border);
+}
+
+.pc-scan {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--surface-page);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+
+.pc-scan-icon {
+  @include blocks.file-tile;
+}
+
+.pc-scan-text {
+  display: grid;
+  flex: 1;
+  gap: 8px;
+  min-width: 0;
+}
+
+.pc-scan-label {
+  font-size: var(--fs-13);
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.pc-bar {
+  overflow: hidden;
+  block-size: 8px;
+  background: var(--surface-hover);
+  border-radius: 999px;
+}
+
+.pc-bar-fill {
+  display: block;
+  block-size: 100%;
+  background: linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--brand) 70%, var(--on-fill)),
+    var(--brand)
+  );
+  border-radius: inherit;
+  transition: inline-size var(--dur-fast);
+}
+
+.pc-empty {
+  @include content.empty-state;
+  background: var(--surface-page);
+  border: 1px dashed var(--border-strong);
+  border-radius: 16px;
+
+  mat-icon {
+    color: var(--pdf-diff-add-text);
+  }
+}
+
+.pc-empty-text {
+  margin: 0;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.pc-links {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.pc-link {
+  @include blocks.link-button;
+}
+
+.pc-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
+  gap: 12px;
+  max-height: 42vh;
+  margin: 0;
+  padding: 2px;
+  overflow: auto;
+  list-style: none;
+}
+
+.pc-item {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  cursor: pointer;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  transition:
+    border-color var(--dur-fast),
+    box-shadow var(--dur-fast);
+
+  @media (hover: hover) {
+    &:hover {
+      border-color: color-mix(in oklab, var(--brand) 45%, var(--border));
+    }
+  }
+
+  &:has(input:checked) {
+    border-color: var(--brand);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--brand) 14%, transparent);
+  }
+
+  &:has(input:focus-visible) {
+    outline: var(--focus-ring-width, 2px) solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+.pc-item-check {
+  position: absolute;
+  inset-block-start: 16px;
+  inset-inline-start: 16px;
+  z-index: 1;
+  box-shadow: 0 1px 4px var(--shadow-neutral-0-a10);
+}
+
+.pc-item-paper {
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  background: var(--surface-page);
+  border-radius: 10px;
+}
+
+.pc-thumb {
+  inline-size: 72px;
+  aspect-ratio: 210 / 297;
+  box-shadow: 0 2px 8px var(--shadow-neutral-0-a10);
+}
+
+.pc-item-locked {
+  cursor: not-allowed;
+  background: var(--surface-page);
+
+  .pc-item-paper {
+    opacity: 0.7;
+  }
+}
+
+.pc-item-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  text-align: center;
+}
+
+.pc-item-name {
+  font-size: var(--fs-13);
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.pc-item-warn {
+  font-size: var(--fs-12);
+  color: var(--text-amber-46);
+}

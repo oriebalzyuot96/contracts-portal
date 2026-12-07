@@ -1,0 +1,5 @@
+<label class="wce-slider">
+  <span class="wce-lbl">{{ label() }} <output dir="ltr">{{ value() }}{{ unit() }}</output></span>
+  <input type="range" [min]="min()" [max]="max()" [step]="step()" [value]="value()" [attr.data-testid]="testId()"
+    (input)="valueChange.emit(read($event))" (change)="committed.emit(read($event))" />
+</label>

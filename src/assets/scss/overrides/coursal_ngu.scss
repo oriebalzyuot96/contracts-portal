@@ -1,0 +1,121 @@
+.carsoul-con {
+  ngu-tile {
+    .tile {
+      box-shadow: unset !important;
+      border-radius: 12px !important;
+      height: 100% !important;
+    }
+  }
+
+  .ngucarousel-items .item {
+    padding-top: 0 !important;
+    align-items: stretch;
+    padding-bottom: 0 !important;
+  }
+
+  ngu-carousel,
+  .ngucarousel,
+  .ngucarousel .ngucarousel-items {
+    position: unset !important;
+  }
+
+  .leftRsCoursal,
+  .rightRsCoursal {
+    border: none;
+    position: absolute;
+    bottom: 0;
+    top: 70px !important;
+    border-radius: 50% !important;
+    padding: 6px !important;
+    width: 30px !important;
+    height: 30px !important;
+    cursor: pointer !important;
+    transition: background-color 0.15s ease !important;
+    background-color: var(--gray-level-11) !important;
+
+    svg {
+      opacity: 0.7;
+    }
+
+    a {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: -2px;
+      color: var(--secondary) !important;
+    }
+  }
+
+  .leftRsCoursal:disabled,
+  .rightRsCoursal:disabled {
+    a {
+      color: var(--text-strong) !important;
+    }
+  }
+
+  .leftRsCoursal:hover,
+  .leftRsCoursal:focus,
+  .rightRsCoursal:hover,
+  .rightRsCoursal:focus {
+    svg {
+      opacity: 1;
+    }
+  }
+
+  .leftRsCoursal[NguCarouselPrev],
+  .rightRsCoursal[NguCarouselNext] {
+    align-items: center;
+    justify-content: center;
+  }
+
+  .myPoint {
+    list-style-type: none;
+    text-align: center;
+    padding: 12px;
+    margin: 0;
+    white-space: nowrap;
+    overflow: auto;
+    box-sizing: border-box;
+  }
+
+  .myPoint li {
+    cursor: pointer;
+    background-color: var(--surface-violet-86) !important;
+    border: 1px solid var(--border-violet-86) !important;
+    border-radius: 50% !important;
+    width: 8px !important;
+    height: 8px !important;
+    margin: 0 5px !important;
+    display: inline-block;
+    padding: 4px;
+    transition-timing-function: cubic-bezier(0.17, 0.67, 0.83, 0.67);
+    transition: 0.4s;
+  }
+
+  ul li::before {
+    display: none !important;
+  }
+
+  .myPoint li.active {
+    transform: scale(1.2);
+    background-color: var(--surface-indigo-58) !important;
+    border-color: var(--border-indigo-58) !important;
+    width: 37px !important;
+    height: 6px !important;
+    border-radius: 5px !important;
+  }
+
+  .leftRsCoursal[NguCarouselPrev] {
+    right: 67px !important;
+  }
+
+  .rightRsCoursal[NguCarouselNext] {
+    right: 28px !important;
+  }
+
+  @media (max-width: 991px) {
+    .myPoint {
+      white-space: pre-wrap !important;
+    }
+  }
+}

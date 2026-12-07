@@ -1,0 +1,264 @@
+@switch (stage()) {
+  @case (Stage.Idle) {
+    @if (pending()) {
+      <button
+        type="button"
+        class="rd-chip"
+        data-testid="pdf-redaction-review-open"
+        [class.is-rtl]="rtl()"
+        [attr.dir]="rtl() ? 'rtl' : 'ltr'"
+        (click)="review()"
+      >
+        <mat-icon aria-hidden="true">format_strikethrough</mat-icon>
+        {{ 'PDF_EDITOR_REDACTION_REVIEW_N' | translate: { count: pending() } }}
+      </button>
+    }
+  }
+  @case (Stage.Review) {
+    <aside
+      class="rd"
+      data-testid="pdf-redaction-panel"
+      aria-labelledby="rd-title"
+      [class.is-rtl]="rtl()"
+      [attr.dir]="rtl() ? 'rtl' : 'ltr'"
+      (keydown.escape)="close()"
+    >
+      <header class="rd-head">
+        <h3 id="rd-title" class="rd-title">
+          {{ 'PDF_EDITOR_REDACTION_REVIEW_TITLE' | translate }}
+        </h3>
+        <button
+          type="button"
+          class="rd-icon-btn"
+          data-testid="pdf-redaction-close"
+          [attr.aria-label]="'PDF_EDITOR_SHORTCUTS_CLOSE' | translate"
+          (click)="close()"
+        >
+          <mat-icon aria-hidden="true">close</mat-icon>
+        </button>
+      </header>
+      <p class="rd-text">{{ 'PDF_EDITOR_REDACTION_REVIEW_TEXT' | translate }}</p>
+      <ul class="rd-list dc-plain-list" data-testid="pdf-redaction-list">
+        @for (item of items(); track item.id) {
+          <li class="rd-item" [attr.data-testid]="'pdf-redaction-item-' + $index">
+            <button
+              type="button"
+              class="rd-item-main"
+              data-testid="pdf-redaction-reveal"
+              [attr.aria-label]="
+                'PDF_EDITOR_REDACTION_SHOW_BOX' | translate: { n: $index + 1, page: item.page + 1 }
+              "
+              (click)="reveal(item.id)"
+            >
+              <span class="rd-item-n" aria-hidden="true">{{ $index + 1 }}</span>
+              <span class="rd-item-page">{{
+                'PDF_EDITOR_REDACTION_ITEM' | translate: { n: $index + 1, page: item.page + 1 }
+              }}</span>
+              @if (item.text === null) {
+                <span class="rd-item-text rd-soft">{{
+                  'PDF_EDITOR_REDACTION_READING' | translate
+                }}</span>
+              } @else if (item.text) {
+                <span class="rd-item-text" dir="auto" data-testid="pdf-redaction-item-text">{{
+                  item.text
+                }}</span>
+              } @else {
+                <span class="rd-item-text rd-soft" data-testid="pdf-redaction-item-text">{{
+                  'PDF_EDITOR_REDACTION_NO_TEXT' | translate
+                }}</span>
+              }
+            </button>
+            <button
+              type="button"
+              class="rd-icon-btn"
+              data-testid="pdf-redaction-remove"
+              [attr.aria-label]="'PDF_EDITOR_REDACTION_REMOVE_BOX' | translate: { n: $index + 1 }"
+              (click)="remove(item.id)"
+            >
+              <mat-icon aria-hidden="true">delete_outline</mat-icon>
+            </button>
+          </li>
+        }
+      </ul>
+      @if (wholePictures() > 0) {
+        <p class="rd-warning" role="note" data-testid="pdf-redaction-whole-pictures">
+          <mat-icon aria-hidden="true">warning</mat-icon>
+          <span>{{ 'PDF_EDITOR_REDACTION_WHOLE_PICTURES' | translate: { count: wholePictures() } }}</span>
+        </p>
+      }
+      <p class="rd-hint" role="note">
+        <mat-icon aria-hidden="true">undo</mat-icon>
+        <span>{{ 'PDF_EDITOR_REDACTION_UNDO_HINT' | translate }}</span>
+      </p>
+      <footer class="rd-foot">
+        <button
+          type="button"
+          class="rd-btn rd-ghost"
+          data-testid="pdf-redaction-later"
+          (click)="close()"
+        >
+          {{ 'PDF_EDITOR_SIZE_CANCEL' | translate }}
+        </button>
+        <button
+          type="button"
+          class="rd-btn rd-danger"
+          data-testid="pdf-redaction-continue"
+          (click)="askConfirmation()"
+        >
+          {{ 'PDF_EDITOR_REDACTION_CONTINUE' | translate }}
+        </button>
+      </footer>
+    </aside>
+  }
+  @case (Stage.Confirm) {
+    <div class="rd-scrim" aria-hidden="true" (click)="back()"></div>
+    <section
+      class="rd-dialog"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="rd-confirm-title"
+      aria-describedby="rd-confirm-text"
+      data-testid="pdf-redaction-confirm"
+      cdkTrapFocus
+      cdkTrapFocusAutoCapture
+      [class.is-rtl]="rtl()"
+      [attr.dir]="rtl() ? 'rtl' : 'ltr'"
+      (keydown.escape)="back()"
+    >
+      <header class="rd-head">
+        <div class="rd-titles">
+          <h3 id="rd-confirm-title" class="rd-title">
+            {{ 'PDF_EDITOR_REDACTION_CONFIRM_TITLE' | translate }}
+          </h3>
+          <p id="rd-confirm-text" class="rd-text">
+            {{ 'PDF_EDITOR_REDACTION_CONFIRM_TEXT' | translate: confirmParams() }}
+          </p>
+        </div>
+      </header>
+      @if (wholePictures() > 0) {
+        <p class="rd-warning" role="note" data-testid="pdf-redaction-whole-pictures-confirm">
+          <mat-icon aria-hidden="true">warning</mat-icon>
+          <span>{{ 'PDF_EDITOR_REDACTION_WHOLE_PICTURES' | translate: { count: wholePictures() } }}</span>
+        </p>
+      }
+      <p class="rd-warning" role="note" data-testid="pdf-redaction-permanent">
+        <mat-icon aria-hidden="true">lock</mat-icon>
+        <span>{{ 'PDF_EDITOR_REDACTION_PERMANENT' | translate }}</span>
+      </p>
+      <p class="rd-warning" role="note" data-testid="pdf-redaction-history-cleared">
+        <mat-icon aria-hidden="true">history</mat-icon>
+        <span>{{ 'PDF_EDITOR_REDACTION_HISTORY_CLEARED' | translate }}</span>
+      </p>
+      <footer class="rd-foot">
+        <button
+          type="button"
+          class="rd-btn rd-ghost"
+          cdkFocusInitial
+          data-testid="pdf-redaction-back"
+          (click)="back()"
+        >
+          {{ 'PDF_EDITOR_REDACTION_BACK' | translate }}
+        </button>
+        <button
+          type="button"
+          class="rd-btn rd-danger"
+          data-testid="pdf-redaction-apply"
+          (click)="apply()"
+        >
+          <mat-icon aria-hidden="true">format_strikethrough</mat-icon>
+          {{ 'PDF_EDITOR_REDACTION_APPLY' | translate }}
+        </button>
+      </footer>
+    </section>
+  }
+  @case (Stage.Applying) {
+    <div class="rd-scrim" aria-hidden="true"></div>
+    <section
+      class="rd-dialog rd-busy"
+      role="status"
+      aria-live="polite"
+      aria-busy="true"
+      data-testid="pdf-redaction-applying"
+      [class.is-rtl]="rtl()"
+      [attr.dir]="rtl() ? 'rtl' : 'ltr'"
+    >
+      <mat-icon aria-hidden="true">hourglass_top</mat-icon>
+      <p class="rd-text">{{ 'PDF_EDITOR_REDACTION_APPLYING' | translate }}</p>
+    </section>
+  }
+  @case (Stage.Done) {
+    @if (result(); as done) {
+      <section
+        class="rd-result rd-result-ok"
+        role="status"
+        aria-live="polite"
+        data-testid="pdf-redaction-done"
+        [class.is-rtl]="rtl()"
+        [attr.dir]="rtl() ? 'rtl' : 'ltr'"
+        (keydown.escape)="close()"
+      >
+        <mat-icon aria-hidden="true">verified</mat-icon>
+        <div class="rd-result-body">
+          <h3 class="rd-result-title">{{ 'PDF_EDITOR_REDACTION_DONE_TITLE' | translate }}</h3>
+          <p class="rd-result-text" data-testid="pdf-redaction-done-text">
+            {{ 'PDF_EDITOR_REDACTION_DONE_TEXT' | translate: { count: done.checks.length } }}
+          </p>
+          @if (done.summary?.imagesRemovedWhole) {
+            <p class="rd-result-text" data-testid="pdf-redaction-images-note">
+              {{
+                'PDF_EDITOR_REDACTION_IMAGES_WHOLE'
+                  | translate: { count: $safeNavigationMigration(done.summary?.imagesRemovedWhole) }
+              }}
+            </p>
+          }
+        </div>
+        <button
+          type="button"
+          class="rd-icon-btn"
+          data-testid="pdf-redaction-result-close"
+          [attr.aria-label]="'PDF_EDITOR_REPAIR_DISMISS' | translate"
+          (click)="close()"
+        >
+          <mat-icon aria-hidden="true">close</mat-icon>
+        </button>
+      </section>
+    }
+  }
+  @case (Stage.Failed) {
+    <section
+      class="rd-result rd-result-bad"
+      role="alert"
+      data-testid="pdf-redaction-failed"
+      [class.is-rtl]="rtl()"
+      [attr.dir]="rtl() ? 'rtl' : 'ltr'"
+      (keydown.escape)="close()"
+    >
+      <mat-icon aria-hidden="true">error_outline</mat-icon>
+      <div class="rd-result-body">
+        <h3 class="rd-result-title">{{ 'PDF_EDITOR_REDACTION_FAILED_TITLE' | translate }}</h3>
+        @if (failureKey(); as key) {
+          <p class="rd-result-text" data-testid="pdf-redaction-failed-text">
+            {{ key | translate }}
+          </p>
+        }
+        @if (leaked().length) {
+          <ul class="rd-leaks dc-plain-list" data-testid="pdf-redaction-leaks">
+            @for (check of leaked(); track check.id) {
+              <li>{{ 'PDF_EDITOR_REDACTION_LEAK' | translate: { page: check.page + 1 } }}</li>
+            }
+          </ul>
+        }
+        <p class="rd-result-text">{{ 'PDF_EDITOR_REDACTION_FAILED_UNCHANGED' | translate }}</p>
+      </div>
+      <button
+        type="button"
+        class="rd-icon-btn"
+        data-testid="pdf-redaction-result-close"
+        [attr.aria-label]="'PDF_EDITOR_REPAIR_DISMISS' | translate"
+        (click)="close()"
+      >
+        <mat-icon aria-hidden="true">close</mat-icon>
+      </button>
+    </section>
+  }
+}

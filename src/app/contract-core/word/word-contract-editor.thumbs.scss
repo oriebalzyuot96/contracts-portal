@@ -1,0 +1,95 @@
+/* Modern thumbnails: the Pages sheet, a grid of page cards over the document, as on the signing page. */
+.wce-pages-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--wce-z-drawer, 140) - 1);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--wce-scrim);
+  cursor: default;
+}
+
+.wce-pages:not(.wce-pages-modern) {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  background: var(--wce-panel);
+  border-inline-end: 1px solid var(--wce-line);
+
+  dc-wce-thumbs-head {
+    padding: 10px 10px 0;
+  }
+  .wce-rail {
+    min-height: 0;
+    flex: 1;
+    border-inline-end: 0;
+  }
+}
+
+.wce-pages-modern.wce-pages-modern {
+  position: fixed;
+  inset-block-end: 0;
+  inset-inline: 0;
+  z-index: var(--wce-z-drawer, 140);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(760px, 100%);
+  max-height: min(82vh, 720px);
+  margin-inline: auto;
+  padding: 16px 16px max(16px, env(safe-area-inset-bottom));
+  border: 1px solid var(--wce-line);
+  border-radius: 16px 16px 0 0;
+  background: var(--wce-panel);
+  box-shadow: var(--wce-shadow-lg);
+  animation: wce-pages-up calc(0.22s * var(--wce-motion-scale, 1)) var(--wce-ease-out-expo);
+
+  .wce-rail.wce-rail {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
+    gap: 14px;
+    align-content: start;
+    flex: 1;
+    min-height: 0;
+    width: auto;
+    padding: 4px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    border: 0;
+    background: transparent;
+  }
+  // content-visibility clips the card's paint to its box: the inline padding keeps the page's
+  // focus and active rings, drawn outside the page, inside it.
+  .dx-thumb {
+    flex: none;
+    width: auto;
+    margin: 0;
+    padding-inline: 6px;
+    justify-self: center;
+  }
+  .dx-thumb-space {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 901px) {
+  .wce-pages-modern.wce-pages-modern {
+    inset-block: 0;
+    height: fit-content;
+    margin-block: auto;
+    border-radius: 16px;
+  }
+}
+
+@keyframes wce-pages-up {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}

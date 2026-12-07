@@ -7,7 +7,7 @@ html[data-text-size='l'] { font-size: 112%; }
 html[data-text-size='xl'] { font-size: 125%; }
 
 html[data-readable-font='on'] {
-  --font-ui: var(--font-readable);
+  --cp-font-ui: var(--cp-font-readable);
 }
 
 html[data-spacing='relaxed'] {
@@ -33,56 +33,56 @@ html[data-cursor='xl'] * {
 
 html[data-contrast='high'] {
   --text: #000000;
-  --text-secondary: #111111;
-  --text-muted: #2b2b33;
-  --border: #4b5563;
+  --cp-text-secondary: #111111;
+  --cp-text-muted: #2b2b33;
+  --cp-border: #4b5563;
   --border-soft: #6b7280;
-  --border-strong: #000000;
+  --cp-border-strong: #000000;
   --primary-text: #2a14b8;
-  --focus-ring: #000000;
-  --focus-ring-width: 3px;
+  --cp-focus-ring: #000000;
+  --cp-focus-ring-width: 3px;
 }
 
 html[data-theme='dark'][data-contrast='high'] {
-  --surface-page: #000000;
-  --surface: #000000;
-  --surface-raised: #0a0a0a;
+  --cp-surface-page: #000000;
+  --cp-surface: #000000;
+  --cp-surface-raised: #0a0a0a;
   --surface-sunken: #000000;
   --surface-head: #111111;
   --text: #ffffff;
-  --text-secondary: #f1f1f1;
-  --text-muted: #d9d9d9;
-  --border: #d1d5db;
+  --cp-text-secondary: #f1f1f1;
+  --cp-text-muted: #d9d9d9;
+  --cp-border: #d1d5db;
   --border-soft: #9ca3af;
-  --border-strong: #ffffff;
+  --cp-border-strong: #ffffff;
   --primary-text: #d4ceff;
-  --focus-ring: #ffffff;
+  --cp-focus-ring: #ffffff;
 }
 
 html[data-contrast='yellow'] {
   color-scheme: dark;
 
-  --surface-page: #000000;
-  --surface: #000000;
-  --surface-raised: #000000;
+  --cp-surface-page: #000000;
+  --cp-surface: #000000;
+  --cp-surface-raised: #000000;
   --surface-sunken: #000000;
   --surface-head: #141400;
-  --surface-hover: #1a1a00;
+  --cp-surface-hover: #1a1a00;
   --text: #ffea00;
-  --text-secondary: #fff59d;
-  --text-muted: #fff59d;
-  --border: #ffea00;
+  --cp-text-secondary: #fff59d;
+  --cp-text-muted: #fff59d;
+  --cp-border: #ffea00;
   --border-soft: #ffea00;
-  --border-strong: #ffea00;
-  --primary: #ffea00;
+  --cp-border-strong: #ffea00;
+  --cp-primary: #ffea00;
   --primary-strong: #fff176;
   --primary-text: #ffea00;
   --primary-soft: #1a1a00;
   --primary-soft-strong: #262600;
   --primary-line: #ffea00;
   --on-primary: #000000;
-  --focus-ring: #ffffff;
-  --focus-ring-width: 3px;
+  --cp-focus-ring: #ffffff;
+  --cp-focus-ring-width: 3px;
 
   @each $tone in success, warning, caution, danger, neutral, info, brand {
     --#{$tone}-text: #ffea00;
@@ -96,7 +96,7 @@ html[data-contrast='greyscale'] body {
 }
 
 html[data-contrast] :focus-visible {
-  outline: var(--focus-ring-width) solid var(--focus-ring) !important;
+  outline: var(--cp-focus-ring-width) solid var(--cp-focus-ring) !important;
   outline-offset: 2px;
   box-shadow: none !important;
 }

@@ -1,0 +1,15 @@
+<dc-select
+  ngClassExp="pdf-feature-select"
+  appendTo="body"
+  formControlName="value"
+  [parentForm]="form"
+  [items]="items()"
+  [inputId]="inputId()"
+  [ariaDescribedBy]="describedBy()"
+  [hideLabel]="true"
+  [clearable]="false"
+  [searchable]="false"
+  [showCustomSearch]="false"
+  [virtualScroll]="false"
+  (change)="onChange()"
+></dc-select>

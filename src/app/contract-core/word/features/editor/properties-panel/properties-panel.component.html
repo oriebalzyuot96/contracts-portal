@@ -1,0 +1,78 @@
+<aside class="wce-side" data-testid="properties-panel" [attr.aria-label]="'WORD_EDITOR_PROPERTIES_DECK' | translate">
+  <header class="wce-side-head">
+    <h2><dc-wce-icon name="settings" [size]="16" />{{ 'WORD_EDITOR_PROPERTIES_DECK' | translate }}</h2>
+    <dc-wce-icon-button size="sm" icon="x" [iconSize]="16" [label]="'WORD_EDITOR_CLOSE' | translate" (click)="session.toggleSide(Panel.Properties)" />
+  </header>
+  <div class="wce-side-body">
+    <dc-wce-section [heading]="'WORD_EDITOR_PROPERTIES_CHARACTER' | translate" testId="props-character" [open]="true">
+      <div class="wce-props">
+        <dc-wce-dropdown [label]="'WORD_EDITOR_FONT' | translate" testId="props-font" [options]="session.fontOptions()" [value]="session.fmt().font" [placeholder]="session.fmt().font" [disabled]="!editable()" (changed)="commands.setFont($event)" />
+        <dc-wce-text-field type="number" dir="ltr" inputMode="decimal" [min]="1" [max]="400" [step]="0.5" [caption]="'WORD_EDITOR_SIZE' | translate" [label]="'WORD_EDITOR_SIZE' | translate" testId="props-size" [value]="session.fmt().size" [disabled]="!editable()" (committed)="setSize($event)" />
+        <div class="wce-props-row">
+          <dc-wce-icon-button icon="bold" [label]="'WORD_EDITOR_BOLD' | translate" testId="props-bold" [pressed]="session.fmt().bold" [disabled]="!editable()" (click)="commands.bold()" />
+          <dc-wce-icon-button icon="italic" [label]="'WORD_EDITOR_ITALIC' | translate" testId="props-italic" [pressed]="session.fmt().italic" [disabled]="!editable()" (click)="commands.italic()" />
+          <dc-wce-icon-button icon="underline" [label]="'WORD_EDITOR_UNDERLINE' | translate" testId="props-underline" [pressed]="session.fmt().underline" [disabled]="!editable()" (click)="commands.underline()" />
+          <dc-wce-icon-button icon="strike" [label]="'WORD_EDITOR_STRIKE' | translate" testId="props-strike" [pressed]="session.fmt().strike" [disabled]="!editable()" (click)="commands.strike()" />
+        </div>
+        <dc-wce-button size="sm" testId="props-character-dialog" [disabled]="!editable()" (click)="commands.openCharacter()">{{ 'WORD_EDITOR_PROPERTIES_MORE' | translate }}</dc-wce-button>
+      </div>
+    </dc-wce-section>
+
+    <dc-wce-section [heading]="'WORD_EDITOR_PROPERTIES_PARAGRAPH' | translate" testId="props-paragraph" [open]="true">
+      @if (para(); as p) {
+        <div class="wce-props">
+          <dc-wce-dropdown [label]="'WORD_EDITOR_ALIGNMENT' | translate" testId="props-align" [options]="aligns()" [value]="session.fmt().align" [disabled]="!editable()" (changed)="commands.setAlign($event)" />
+          <dc-wce-dropdown [label]="'WORD_EDITOR_LINE_SPACING' | translate" testId="props-line" [options]="lines" [value]="session.fmt().line" [placeholder]="'' + session.fmt().line" [disabled]="!editable()" (changed)="commands.setLine($event)" />
+          <div class="wce-grid2">
+            <dc-wce-text-field type="number" dir="ltr" inputMode="decimal" [min]="0" [step]="1" [caption]="'WORD_EDITOR_PROPERTIES_BEFORE' | translate" [label]="'WORD_EDITOR_PROPERTIES_BEFORE' | translate" testId="props-before" [value]="beforePt()" [disabled]="!editable()" (committed)="setSpace('before', $event)" />
+            <dc-wce-text-field type="number" dir="ltr" inputMode="decimal" [min]="0" [step]="1" [caption]="'WORD_EDITOR_PROPERTIES_AFTER' | translate" [label]="'WORD_EDITOR_PROPERTIES_AFTER' | translate" testId="props-after" [value]="afterPt()" [disabled]="!editable()" (committed)="setSpace('after', $event)" />
+            <dc-wce-text-field type="number" dir="ltr" inputMode="decimal" [min]="0" [step]="0.25" [caption]="'WORD_EDITOR_PROPERTIES_START' | translate" [label]="'WORD_EDITOR_PROPERTIES_START' | translate" testId="props-start" [value]="startCm()" [disabled]="!editable()" (committed)="setSpace('start', $event)" />
+            <dc-wce-text-field type="number" dir="ltr" inputMode="decimal" [min]="0" [step]="0.25" [caption]="'WORD_EDITOR_PROPERTIES_END' | translate" [label]="'WORD_EDITOR_PROPERTIES_END' | translate" testId="props-end" [value]="endCm()" [disabled]="!editable()" (committed)="setSpace('end', $event)" />
+          </div>
+          <dc-wce-button size="sm" testId="props-paragraph-dialog" [disabled]="!editable()" (click)="commands.openParagraph()">{{ 'WORD_EDITOR_PROPERTIES_MORE' | translate }}</dc-wce-button>
+        </div>
+      }
+    </dc-wce-section>
+
+    <dc-wce-section [heading]="'WORD_EDITOR_PROPERTIES_LIST' | translate" testId="props-list" [open]="true">
+      <div class="wce-props">
+        <div class="wce-props-row">
+          <dc-wce-button size="sm" testId="props-bullets" [disabled]="!editable()" (click)="startList(Bullet)">{{ 'WORD_EDITOR_PROPERTIES_BULLETS' | translate }}</dc-wce-button>
+          <dc-wce-button size="sm" testId="props-numbering" [disabled]="!editable()" (click)="startList(Number)">{{ 'WORD_EDITOR_PROPERTIES_NUMBERING' | translate }}</dc-wce-button>
+        </div>
+        @if (inList()) {
+          <div class="wce-props-row">
+            <dc-wce-button size="sm" testId="props-list-restart" [disabled]="!editable()" (click)="listCommand(Restart)">{{ 'WORD_EDITOR_LIST_RESTART' | translate }}</dc-wce-button>
+            <dc-wce-button size="sm" testId="props-list-continue" [disabled]="!editable()" (click)="listCommand(Continue)">{{ 'WORD_EDITOR_LIST_CONTINUE' | translate }}</dc-wce-button>
+          </div>
+        }
+      </div>
+    </dc-wce-section>
+
+    <dc-wce-section [heading]="'WORD_EDITOR_PROPERTIES_PAGE' | translate" testId="props-page" [open]="true">
+      <div class="wce-props">
+        @if (page(); as pg) {
+          <p class="wce-hint" data-testid="props-page-size" dir="ltr">{{ pg.w }} × {{ pg.h }} cm</p>
+          <p class="wce-hint" data-testid="props-page-orientation">{{ (pg.landscape ? 'WORD_EDITOR_PROPERTIES_LANDSCAPE' : 'WORD_EDITOR_PROPERTIES_PORTRAIT') | translate }}</p>
+        }
+        <dc-wce-button size="sm" testId="props-page-setup" (click)="commands.pageAction(Setup)">{{ 'WORD_EDITOR_PROPERTIES_PAGE_SETUP' | translate }}</dc-wce-button>
+      </div>
+    </dc-wce-section>
+
+    <dc-wce-section [heading]="'WORD_EDITOR_PROPERTIES_CONTEXT' | translate" testId="props-context" [open]="true">
+      <div class="wce-props">
+        @if (inTable()) {
+          <dc-wce-button size="sm" testId="props-table" [disabled]="!editable()" (click)="commands.tableAction(Table.Properties)">{{ 'WORD_EDITOR_PROPERTIES_TABLE' | translate }}</dc-wce-button>
+          <dc-wce-button size="sm" testId="props-table-size" [disabled]="!editable()" (click)="commands.tableAction(Table.Size)">{{ 'WORD_EDITOR_PROPERTIES_TABLE_SIZE' | translate }}</dc-wce-button>
+        }
+        @if (session.isPicture() || session.isShape()) {
+          <p class="wce-hint" data-testid="props-object">{{ (session.isPicture() ? 'WORD_EDITOR_PROPERTIES_PICTURE' : 'WORD_EDITOR_PROPERTIES_SHAPE') | translate }}</p>
+          <dc-wce-dropdown [label]="'WORD_EDITOR_WRAP' | translate" testId="props-wrap" [options]="wraps" [value]="session.wrapValue()" [disabled]="!editable()" (changed)="commands.setWrap($event)" />
+        }
+        @if (!inTable() && !session.isPicture() && !session.isShape()) {
+          <p class="wce-hint" data-testid="props-none">{{ 'WORD_EDITOR_PROPERTIES_NONE' | translate }}</p>
+        }
+      </div>
+    </dc-wce-section>
+  </div>
+</aside>

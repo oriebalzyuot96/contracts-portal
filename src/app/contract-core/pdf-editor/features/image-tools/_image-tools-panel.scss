@@ -1,0 +1,235 @@
+@use '../editor-port/feature-panel' as panel;
+
+// The look of the four picture tool dialogs (pictures to PDF, PDF to pictures, pictures in the
+// PDF, split by ranges). Each component includes it once for its own view.
+@mixin styles($width: 640px) {
+  .it-scrim {
+    @include panel.scrim;
+  }
+
+  .it-dialog {
+    @include panel.dialog($width);
+  }
+
+  .it-head {
+    @include panel.head;
+  }
+
+  .it-title {
+    @include panel.title;
+  }
+
+  .it-close {
+    @include panel.icon-button;
+  }
+
+  .it-subtitle {
+    margin: 0;
+    font-size: var(--fs-15);
+    font-weight: 700;
+    color: var(--text-strong);
+  }
+
+  .it-label {
+    @include panel.label;
+  }
+
+  .it-input {
+    @include panel.input;
+  }
+
+  .it-hint,
+  .it-status {
+    @include panel.body-text;
+    font-size: var(--fs-13);
+  }
+
+  .it-status {
+    min-height: 1.5em;
+  }
+
+  .it-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+
+    @media (max-width: 560px) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .it-field {
+    min-width: 0;
+  }
+
+  .it-choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .it-choice {
+    @include panel.tab;
+  }
+
+  .it-radio {
+    @include panel.visually-hidden;
+  }
+
+  .it-section {
+    display: grid;
+    gap: 8px;
+  }
+
+  .it-list {
+    display: grid;
+    gap: 6px;
+    max-height: 36vh;
+    margin: 0;
+    padding-block: 0;
+    padding-inline-start: 0;
+    overflow: auto;
+    list-style: none;
+  }
+
+  .it-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    padding-block: 8px;
+    padding-inline: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+
+  .it-row[draggable='true'] {
+    cursor: grab;
+  }
+
+  .it-row-over {
+    border-color: var(--brand);
+  }
+
+  .it-thumb {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    overflow: hidden;
+    color: var(--text-secondary);
+    background: var(--surface-hover);
+    border-radius: 6px;
+
+    img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+  }
+
+  .it-row-text {
+    display: grid;
+    flex: 1;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .it-file {
+    font-size: var(--fs-14);
+    font-weight: 600;
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+  }
+
+  .it-meta {
+    font-size: var(--fs-13);
+    color: var(--text-secondary);
+  }
+
+  .it-row-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+  }
+
+  .it-check {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--brand);
+  }
+
+  .it-range {
+    width: 100%;
+    accent-color: var(--brand);
+  }
+
+  .it-notice {
+    @include panel.notice;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+
+    mat-icon {
+      flex-shrink: 0;
+      width: 18px;
+      height: 18px;
+      font-size: var(--fs-18);
+    }
+  }
+
+  .it-notice-warning {
+    @include panel.tone-warning;
+  }
+
+  .it-notice-info {
+    @include panel.tone-info;
+  }
+
+  .it-notice-danger {
+    @include panel.tone-danger;
+  }
+
+  .it-progress {
+    display: grid;
+    gap: 4px;
+
+    progress {
+      width: 100%;
+      height: 8px;
+      accent-color: var(--brand);
+    }
+  }
+
+  .it-drop {
+    @include panel.notice;
+    text-align: center;
+    border: 1px dashed var(--border-strong);
+  }
+
+  .it-footer {
+    @include panel.footer;
+  }
+
+  .it-btn {
+    @include panel.button;
+  }
+
+  .it-btn-small {
+    min-height: 36px;
+    padding-inline: 12px;
+  }
+
+  .it-btn-primary {
+    @include panel.button-primary;
+  }
+
+  .it-hidden {
+    @include panel.visually-hidden;
+  }
+}

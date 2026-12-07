@@ -1,0 +1,108 @@
+:root {
+  --read-aloud-sentence: color-mix(in oklab, var(--brand) 14%, transparent);
+  --read-aloud-word: color-mix(in oklab, var(--brand) 38%, transparent);
+  --read-aloud-word-line: var(--brand);
+  --reader-view-page: var(--surface);
+  --reader-view-ink: var(--text-strong);
+  --reader-view-badge: color-mix(in oklab, var(--brand) 12%, var(--surface));
+  --reader-view-track: color-mix(in oklab, var(--text-strong) 6%, var(--surface));
+  --reader-view-scrim: rgba(0, 0, 0, 0.4);
+}
+
+html[data-contrast='yellow'] {
+  --read-aloud-sentence: rgba(255, 255, 0, 0.18);
+  --read-aloud-word: rgba(255, 255, 0, 0.55);
+  --read-aloud-word-line: #ffff00;
+}
+
+// Marks drawn over the page while it is read aloud; they sit above the canvas and under the fields.
+.pdfViewer .page .pdf-read-aloud-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+
+  > span {
+    position: absolute;
+    border-radius: 3px;
+  }
+
+  .pdf-read-aloud-layer__sentence {
+    background: var(--read-aloud-sentence);
+  }
+
+  .pdf-read-aloud-layer__word {
+    background: var(--read-aloud-word);
+    box-shadow: inset 0 -2px 0 var(--read-aloud-word-line);
+    transition:
+      left 0.08s linear,
+      width 0.08s linear;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pdfViewer .page .pdf-read-aloud-layer__word {
+    transition: none;
+  }
+}
+
+:root {
+  --reading-ruler-band: color-mix(in oklab, var(--brand) 12%, transparent);
+  --reading-ruler-line: color-mix(in oklab, var(--brand) 70%, transparent);
+  --reading-ruler-shade: rgba(0, 0, 0, 0.42);
+  --contract-link-line: var(--brand);
+}
+
+html[data-contrast='yellow'] {
+  --reading-ruler-band: rgba(255, 255, 0, 0.16);
+  --reading-ruler-line: #ffff00;
+  --contract-link-line: #ffff00;
+}
+
+// The reading ruler of the page look menu: a band at the pointer, or the band with the rest of
+// the screen shaded. It never takes a click.
+.dc-reading-ruler {
+  --reading-ruler-height: 2.6em;
+
+  position: fixed;
+  inset-inline: 0;
+  inset-block-start: calc(var(--reading-ruler-y, -100px) - var(--reading-ruler-height) / 2);
+  z-index: 2147483000;
+  block-size: var(--reading-ruler-height);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--dur-base, 0.2s);
+
+  &.is-shown {
+    opacity: 1;
+  }
+}
+
+.dc-reading-ruler--line {
+  background: var(--reading-ruler-band);
+  border-block: 2px solid var(--reading-ruler-line);
+}
+
+.dc-reading-ruler--focus {
+  box-shadow: 0 0 0 100vmax var(--reading-ruler-shade);
+  border-block: 2px solid var(--reading-ruler-line);
+}
+
+// Underlined links inside the contract pages, from the Reading tab.
+html[data-contract-links='on'] {
+  .pdfViewer .annotationLayer .linkAnnotation > a {
+    border-block-end: 2px solid var(--contract-link-line);
+  }
+
+  .wce-root [contenteditable] a[href] {
+    text-decoration: underline !important;
+    text-decoration-color: var(--contract-link-line);
+    text-underline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dc-reading-ruler {
+    transition: none;
+  }
+}

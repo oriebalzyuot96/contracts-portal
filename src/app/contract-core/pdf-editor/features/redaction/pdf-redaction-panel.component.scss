@@ -1,0 +1,329 @@
+@use '../editor-port/feature-panel' as panel;
+@use '../editor-port/dialog-content' as content;
+
+:host {
+  display: contents;
+}
+
+@mixin danger-button {
+  color: var(--on-fill);
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--pdf-danger-fill) 88%, var(--on-fill)),
+    var(--pdf-danger-fill)
+  );
+  border-color: transparent;
+  box-shadow: 0 6px 16px color-mix(in oklab, var(--pdf-danger-fill) 30%, transparent);
+
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      background: var(--pdf-danger-fill-hover);
+    }
+  }
+}
+
+.rd-chip {
+  position: absolute;
+  inset-block-end: 64px;
+  inset-inline-end: 12px;
+  z-index: 8;
+  @include panel.button;
+  @include danger-button;
+  min-height: 40px;
+  padding-inline: 14px 18px;
+  border-radius: 999px;
+}
+
+.rd {
+  position: absolute;
+  inset-block: calc(12px + var(--pdf-text-bar, 0px)) 12px;
+  inset-inline-end: 12px;
+  z-index: 9;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: min(380px, calc(100% - 24px));
+  padding: 18px;
+  max-height: calc(100dvh - 120px);
+  color: var(--text-primary);
+  background:
+    radial-gradient(
+      120% 40% at 50% -10%,
+      color-mix(in oklab, var(--pdf-danger-text) 6%, transparent),
+      transparent 62%
+    ),
+    var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow:
+    0 28px 64px var(--shadow-neutral-0-a25),
+    0 8px 20px var(--shadow-neutral-0-a10);
+}
+
+.rd-scrim {
+  @include panel.scrim;
+}
+
+.rd-dialog {
+  @include panel.dialog(480px);
+}
+
+.rd-busy {
+  justify-items: center;
+  align-items: center;
+  text-align: center;
+
+  > mat-icon {
+    width: 48px;
+    height: 48px;
+    font-size: var(--fs-28);
+    line-height: 48px;
+    color: var(--brand-text);
+    background: var(--icon-tile-surface);
+    border-radius: 16px;
+    animation: rd-turn calc(1.6s * var(--motion-scale, 1)) ease-in-out infinite;
+  }
+}
+
+@keyframes rd-turn {
+  50% {
+    transform: rotate(180deg);
+  }
+  100% {
+    transform: rotate(180deg);
+  }
+}
+
+.rd-head {
+  @include panel.head;
+  --dialog-icon: 'format_strikethrough';
+  gap: 12px;
+  align-items: flex-start;
+
+  &::before {
+    color: var(--pdf-danger-text);
+    background: var(--pdf-danger-surface);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--pdf-danger-text) 22%, transparent);
+  }
+}
+
+.rd .rd-head {
+  align-items: center;
+  padding-block-end: 14px;
+
+  &::before {
+    inline-size: 38px;
+    block-size: 38px;
+    font-size: var(--fs-20);
+    border-radius: 12px;
+  }
+}
+
+.rd-dialog .rd-head {
+  --dialog-icon: 'warning_amber';
+}
+
+.rd-titles {
+  display: grid;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+  padding-block-start: 2px;
+}
+
+.rd-title {
+  @include panel.title;
+}
+
+.rd .rd-title {
+  font-size: var(--fs-16);
+}
+
+.rd-text {
+  @include panel.body-text;
+}
+
+.rd-icon-btn {
+  @include panel.icon-button;
+
+  @media (hover: hover) {
+    &[data-testid='pdf-redaction-remove']:hover {
+      color: var(--pdf-danger-text);
+      background: var(--pdf-danger-surface);
+    }
+  }
+}
+
+.rd-list {
+  @include content.item-list;
+  flex: 1;
+  align-content: start;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+
+  > li.rd-item {
+    gap: 4px;
+    padding: 6px;
+  }
+}
+
+.rd-item-main {
+  display: grid;
+  flex: 1;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 10px;
+  row-gap: 2px;
+  align-items: center;
+  min-width: 0;
+  padding: 6px 8px;
+  font: inherit;
+  text-align: start;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background var(--dur-fast);
+  @include panel.focus-ring;
+
+  @media (hover: hover) {
+    &:hover {
+      background: var(--surface-hover);
+    }
+  }
+}
+
+.rd-item-n {
+  display: grid;
+  grid-row: span 2;
+  place-items: center;
+  inline-size: 28px;
+  block-size: 28px;
+  font-size: var(--fs-12);
+  font-weight: 700;
+  color: var(--on-fill);
+  background: var(--pdf-paper-ink);
+  border-radius: 8px;
+}
+
+.rd-item-page {
+  font-size: var(--fs-12);
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.rd-item-text {
+  overflow: hidden;
+  font-size: var(--fs-13);
+  color: var(--text-strong);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rd-soft {
+  font-style: italic;
+  color: var(--text-muted);
+}
+
+.rd-hint,
+.rd-warning {
+  @include panel.notice;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+
+  mat-icon {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    font-size: var(--fs-18);
+  }
+}
+
+.rd-hint {
+  @include panel.tone-info;
+}
+
+.rd-warning {
+  font-weight: 600;
+  @include panel.tone-danger;
+}
+
+.rd-foot {
+  @include panel.footer;
+}
+
+.rd-btn {
+  @include panel.button;
+}
+
+.rd-danger {
+  @include danger-button;
+}
+
+.rd-result {
+  @include panel.notice;
+  position: absolute;
+  inset-block-start: 12px;
+  inset-inline-end: 12px;
+  z-index: 9;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  width: min(420px, calc(100% - 24px));
+  padding: 14px;
+  border-radius: 16px;
+  box-shadow: 0 20px 44px var(--shadow-neutral-0-a15);
+
+  > mat-icon {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    font-size: var(--fs-20);
+    line-height: 32px;
+    text-align: center;
+    background: var(--surface-raised);
+    border-radius: 10px;
+  }
+}
+
+.rd-result-ok {
+  @include panel.tone-success;
+}
+
+.rd-result-bad {
+  @include panel.tone-danger;
+}
+
+.rd-result-body {
+  display: grid;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+}
+
+.rd-result-title {
+  margin: 0;
+  font-size: var(--fs-14);
+  font-weight: 700;
+  color: inherit;
+}
+
+.rd-result-text,
+.rd-leaks {
+  margin: 0;
+  font-size: var(--fs-13);
+  line-height: 1.5;
+  color: var(--text-primary);
+}
+
+.rd-leaks {
+  padding-inline-start: 18px;
+}
+
+@media (max-width: 520px) {
+  .rd-foot .rd-btn {
+    flex: 1;
+  }
+}

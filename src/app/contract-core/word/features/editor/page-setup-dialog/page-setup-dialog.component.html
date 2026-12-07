@@ -1,0 +1,86 @@
+@let v = values();
+<dc-wce-dialog [heading]="'WORD_EDITOR_PAGE_SETUP' | translate" [closeLabel]="'WORD_EDITOR_CLOSE' | translate" testId="page-setup-dialog" [width]="520" (closed)="closed.emit()">
+  <section class="wce-group" aria-labelledby="ps-paper">
+    <h3 id="ps-paper">{{ 'WORD_EDITOR_PAGE_SETUP_PAPER' | translate }}</h3>
+    <dc-wce-dropdown [label]="'WORD_EDITOR_PAGE_SETUP_PAPER' | translate" testId="paper-size" [options]="paperOptions" [value]="paper()" (changed)="setPaper($event)" />
+    <div class="wce-grid2">
+      <dc-wce-text-field type="number" dir="ltr" [step]="0.01" inputMode="decimal" [caption]="'WORD_EDITOR_PAGE_SETUP_WIDTH_CM' | translate" [label]="'WORD_EDITOR_PAGE_SETUP_WIDTH_CM' | translate" testId="paper-width"
+        [value]="v.paperWidth" (committed)="setNumber(Field.PaperWidth, $event)" />
+      <dc-wce-text-field type="number" dir="ltr" [step]="0.01" inputMode="decimal" [caption]="'WORD_EDITOR_PAGE_SETUP_HEIGHT_CM' | translate" [label]="'WORD_EDITOR_PAGE_SETUP_HEIGHT_CM' | translate" testId="paper-height"
+        [value]="v.paperHeight" (committed)="setNumber(Field.PaperHeight, $event)" />
+    </div>
+    <dc-wce-segmented [label]="'WORD_EDITOR_PAGE_ORIENTATION' | translate" [options]="orientationOptions" [value]="orientation()" (changed)="setOrientation($event)" />
+  </section>
+
+  <section class="wce-group" aria-labelledby="ps-margins">
+    <h3 id="ps-margins">{{ 'WORD_EDITOR_PAGE_MARGINS' | translate }}</h3>
+    <dc-wce-dropdown [label]="'WORD_EDITOR_PAGE_MARGINS' | translate" testId="margin-preset" [options]="marginOptions" [value]="margins()" (changed)="setMargins($event)" />
+    <div class="wce-grid2">
+      <dc-wce-text-field type="number" dir="ltr" [step]="0.01" inputMode="decimal" [caption]="'WORD_EDITOR_PAGE_MARGIN_TOP' | translate" [label]="'WORD_EDITOR_PAGE_MARGIN_TOP' | translate" testId="margin-top"
+        [value]="v.top" (committed)="setNumber(Field.Top, $event)" />
+      <dc-wce-text-field type="number" dir="ltr" [step]="0.01" inputMode="decimal" [caption]="'WORD_EDITOR_PAGE_MARGIN_BOTTOM' | translate" [label]="'WORD_EDITOR_PAGE_MARGIN_BOTTOM' | translate" testId="margin-bottom"
+        [value]="v.bottom" (committed)="setNumber(Field.Bottom, $event)" />
+      <dc-wce-text-field type="number" dir="ltr" [step]="0.01" inputMode="decimal" [caption]="startLabel() | translate: { side: (sides().start | translate) }" [label]="startLabel() | translate: { side: (sides().start | translate) }"
+        testId="margin-start" [value]="v.start" (committed)="setNumber(Field.Start, $event)" />
+      <dc-wce-text-field type="number" dir="ltr" [step]="0.01" inputMode="decimal" [caption]="endLabel() | translate: { side: (sides().end | translate) }" [label]="endLabel() | translate: { side: (sides().end | translate) }"
+        testId="margin-end" [value]="v.end" (committed)="setNumber(Field.End, $event)" />
+      <dc-wce-text-field type="number" dir="ltr" [step]="0.01" inputMode="decimal" [caption]="'WORD_EDITOR_PAGE_MARGIN_GUTTER' | translate" [label]="'WORD_EDITOR_PAGE_MARGIN_GUTTER' | translate" testId="margin-gutter"
+        [value]="v.gutter" (committed)="setNumber(Field.Gutter, $event)" />
+    </div>
+    <dc-wce-segmented [label]="'WORD_EDITOR_PAGE_GUTTER_POSITION' | translate" [options]="gutterOptions" [value]="v.gutterPosition" (changed)="setLayout('gutterPosition', $event)" />
+    <dc-wce-checkbox testId="page-mirror" [checked]="v.mirror" (checkedChange)="setLayout('mirror', $event)">{{ 'WORD_EDITOR_PAGE_MIRROR_MARGINS' | translate }}</dc-wce-checkbox>
+  </section>
+
+  <section class="wce-group" aria-labelledby="ps-layout">
+    <h3 id="ps-layout">{{ 'WORD_EDITOR_PAGE_LAYOUT' | translate }}</h3>
+    <dc-wce-segmented [label]="'WORD_EDITOR_PAGE_COLUMNS' | translate" [options]="columnOptions" [value]="v.columns" (changed)="setLayout('columns', $event)" />
+    <dc-wce-dropdown [label]="'WORD_EDITOR_PAGE_VALIGN' | translate" testId="page-valign" [options]="vAlignOptions" [value]="v.vAlign" (changed)="setLayout('vAlign', $event)" />
+    <span class="wce-field-name" id="ps-line-numbers">{{ 'WORD_EDITOR_LINE_NUMBERS' | translate }}</span>
+    <dc-wce-dropdown [label]="'WORD_EDITOR_LINE_NUMBERS' | translate" testId="line-numbers" [options]="lineNumberOptions" [value]="v.lineNumbers" (changed)="setLayout('lineNumbers', $event)" />
+    @if (v.lineNumbers !== 'none') {
+      <dc-wce-text-field type="number" dir="ltr" inputMode="numeric" [min]="1" [step]="1" [label]="'WORD_EDITOR_LINE_NUMBERS_STEP' | translate" [caption]="'WORD_EDITOR_LINE_NUMBERS_STEP' | translate" testId="line-numbers-step" [value]="v.lineNumberStep ?? 1" (committed)="setLineStep($event)" />
+      <dc-wce-text-field type="number" dir="ltr" inputMode="numeric" [min]="1" [step]="1" [label]="'WORD_EDITOR_LINE_NUMBERS_START' | translate" [caption]="'WORD_EDITOR_LINE_NUMBERS_START' | translate" testId="line-numbers-start" [value]="v.lineNumberStart ?? 1" (committed)="setLineStart($event)" />
+    }
+    <div class="wce-row">
+      <dc-wce-checkbox testId="page-border" [checked]="!!v.border" (checkedChange)="setLayout('border', $event ? '000000' : null)">{{ 'WORD_EDITOR_PAGE_BORDER' | translate }}</dc-wce-checkbox>
+      @if (v.border; as color) {
+        <dc-wce-color-field [label]="'WORD_EDITOR_PAGE_BORDER' | translate" testId="page-border-color" [value]="'#' + color" (changed)="setLayout('border', hex($event))" />
+      }
+    </div>
+  </section>
+
+  <section class="wce-group" aria-labelledby="ps-numbers">
+    <h3 id="ps-numbers">{{ 'WORD_EDITOR_PAGE_NUMBERS' | translate }}</h3>
+    <dc-wce-dropdown [label]="'WORD_EDITOR_PAGE_NUMBER_FORMAT' | translate" testId="page-number-format" [options]="numberFormatOptions" [value]="v.pageFormat" (changed)="setLayout('pageFormat', $event)" />
+    <dc-wce-checkbox testId="page-number-restart" [checked]="v.pageStart !== null" (checkedChange)="setLayout('pageStart', $event ? 1 : null)">{{ 'WORD_EDITOR_PAGE_NUMBER_RESTART' | translate }}</dc-wce-checkbox>
+    @if (v.pageStart !== null) {
+      <dc-wce-text-field type="number" dir="ltr" inputMode="numeric" [min]="0" [step]="1" [label]="'WORD_EDITOR_PAGE_NUMBER_START' | translate" [caption]="'WORD_EDITOR_PAGE_NUMBER_START' | translate" testId="page-number-start" [value]="v.pageStart" (committed)="setPageStart($event)" />
+    }
+  </section>
+
+  <section class="wce-group" aria-labelledby="ps-page-color">
+    <h3 id="ps-page-color">{{ 'WORD_EDITOR_PAGE_COLOR' | translate }}</h3>
+    <div class="wce-row">
+      <dc-wce-color-field [label]="'WORD_EDITOR_PAGE_COLOR' | translate" testId="page-setup-page-color" [value]="'#' + (pageColor() || 'FFFFFF')" (changed)="setPageColor($event)" />
+      <dc-wce-button size="sm" variant="plain" testId="page-setup-page-color-none" [disabled]="!pageColor()" (click)="setPageColor('')">{{ 'WORD_EDITOR_PAGE_COLOR_NONE' | translate }}</dc-wce-button>
+    </div>
+    <dc-wce-page-fill />
+    <p class="wce-hint">{{ 'WORD_EDITOR_PAGE_COLOR_DOCUMENT_HINT' | translate }}</p>
+  </section>
+
+  <section class="wce-group" aria-labelledby="ps-scope">
+    <h3 id="ps-scope">{{ 'WORD_EDITOR_PAGE_SETUP_APPLY_TO' | translate }}</h3>
+    <dc-wce-dropdown [label]="'WORD_EDITOR_PAGE_SETUP_APPLY_TO' | translate" testId="page-setup-scope" [options]="scopeOptions()" [value]="scope()" (changed)="scope.set($event)" />
+  </section>
+
+  @if (error(); as e) {
+    <p class="wce-alert wce-error" role="alert" data-testid="page-setup-error">{{ e | translate }}</p>
+  } @else if (outside()) {
+    <p class="wce-alert" role="status" data-testid="page-setup-fields-warning">{{ 'WORD_EDITOR_PAGE_SETUP_FIELDS_WARNING' | translate: { n: outside() } }}</p>
+  }
+
+  <div dialog-footer class="wce-foot">
+    <dc-wce-button testId="page-setup-cancel" (click)="closed.emit()">{{ 'WORD_EDITOR_CANCEL' | translate }}</dc-wce-button>
+    <dc-wce-button variant="primary" testId="page-setup-apply" [disabled]="!!error()" (click)="apply()">{{ 'WORD_EDITOR_APPLY' | translate }}</dc-wce-button>
+  </div>
+</dc-wce-dialog>

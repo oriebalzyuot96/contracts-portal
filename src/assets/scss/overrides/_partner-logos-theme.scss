@@ -1,0 +1,6 @@
+// Partner logos drawn in their brand colours sink into a dark ground, so they show as plain white there.
+html:is([data-theme='dark'], [data-contrast='yellow']) {
+  img[src$='recipient/nafith.svg'] {
+    filter: brightness(0) invert(1);
+  }
+}

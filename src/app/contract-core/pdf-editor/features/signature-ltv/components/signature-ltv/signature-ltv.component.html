@@ -1,0 +1,116 @@
+@if (info(); as ltv) {
+  <section
+    class="lt"
+    data-testid="pdf-signature-ltv"
+    [class.is-rtl]="rtl()"
+    [attr.dir]="rtl() ? 'rtl' : 'ltr'"
+    [attr.data-standing]="ltv.standing"
+    [attr.aria-label]="'PDF_EDITOR_LTV_TITLE' | translate"
+  >
+    <h4 class="lt-title">{{ 'PDF_EDITOR_LTV_TITLE' | translate }}</h4>
+
+    @if (ltv.kind === LtvEntryKind.Unsigned) {
+      <p class="lt-line" data-testid="pdf-ltv-unsigned">
+        <mat-icon aria-hidden="true">edit_off</mat-icon>
+        <span>{{ 'PDF_EDITOR_LTV_UNSIGNED' | translate }}</span>
+      </p>
+    } @else {
+      <p class="lt-standing" data-testid="pdf-ltv-standing">
+        <mat-icon aria-hidden="true">{{ standingIcons[ltv.standing] }}</mat-icon>
+        <span>{{ standingKeys[ltv.standing] | translate }}</span>
+      </p>
+
+      <ul class="lt-list dc-plain-list">
+        <li
+          class="lt-line"
+          data-testid="pdf-ltv-timestamp"
+          [class.lt-yes]="!!ltv.timestamp && ltv.timestamp.check !== TimestampCheck.DoesNotMatch"
+          [class.lt-no]="!ltv.timestamp"
+          [class.lt-bad]="ltv.timestamp?.check === TimestampCheck.DoesNotMatch"
+        >
+          @if (ltv.timestamp; as timestamp) {
+            <mat-icon aria-hidden="true">
+              {{ timestamp.check === TimestampCheck.DoesNotMatch ? 'error_outline' : 'schedule' }}
+            </mat-icon>
+            <span>
+              @if (ltv.kind === LtvEntryKind.DocumentTimestamp) {
+                {{ 'PDF_EDITOR_LTV_IS_DOCUMENT_TIMESTAMP' | translate }}
+              }
+              @if (timestampTime(); as time) {
+                {{ 'PDF_EDITOR_LTV_TIMESTAMP_AT' | translate }}
+                <time dir="ltr" [attr.datetime]="timestamp.time?.toISOString()">{{ time }}</time>
+              } @else {
+                {{ 'PDF_EDITOR_LTV_TIMESTAMP_NO_TIME' | translate }}
+              }
+              @if (timestamp.authority) {
+                {{ 'PDF_EDITOR_LTV_TIMESTAMP_BY' | translate }}
+                <bdi data-testid="pdf-ltv-authority">{{ timestamp.authority }}</bdi>
+              }
+              @switch (timestamp.check) {
+                @case (TimestampCheck.DoesNotMatch) {
+                  <span class="lt-note" data-testid="pdf-ltv-mismatch">
+                    {{ 'PDF_EDITOR_LTV_TIMESTAMP_MISMATCH' | translate }}
+                  </span>
+                }
+                @case (TimestampCheck.NotChecked) {
+                  <span class="lt-note">{{
+                    'PDF_EDITOR_LTV_TIMESTAMP_UNCHECKED' | translate
+                  }}</span>
+                }
+              }
+            </span>
+          } @else {
+            <mat-icon aria-hidden="true">timer_off</mat-icon>
+            <span>{{ 'PDF_EDITOR_LTV_NO_TIMESTAMP' | translate }}</span>
+          }
+        </li>
+
+        @if (documentTimestampTime(); as time) {
+          <li class="lt-line lt-yes" data-testid="pdf-ltv-document-timestamp">
+            <mat-icon aria-hidden="true">inventory_2</mat-icon>
+            <span>
+              {{ 'PDF_EDITOR_LTV_COVERED_AT' | translate }}
+              <time dir="ltr" [attr.datetime]="ltv.documentTimestampAt?.toISOString()">{{
+                time
+              }}</time>
+            </span>
+          </li>
+        }
+
+        @if (ltv.kind === LtvEntryKind.Signature) {
+          <li
+            class="lt-line"
+            data-testid="pdf-ltv-revocation"
+            [class.lt-yes]="ltv.revocation.embedded"
+            [class.lt-no]="!ltv.revocation.embedded"
+          >
+            @if (ltv.revocation.embedded) {
+              <mat-icon aria-hidden="true">fact_check</mat-icon>
+              <span>
+                {{
+                  'PDF_EDITOR_LTV_REVOCATION_EMBEDDED'
+                    | translate
+                      : {
+                          ocsp: ltv.revocation.ocspResponses,
+                          crl: ltv.revocation.revocationLists,
+                        }
+                }}
+              </span>
+            } @else {
+              <mat-icon aria-hidden="true">cloud_off</mat-icon>
+              <span>{{ 'PDF_EDITOR_LTV_REVOCATION_MISSING' | translate }}</span>
+            }
+          </li>
+        }
+      </ul>
+
+      @if (ltv.incomplete) {
+        <p class="lt-note" role="status" data-testid="pdf-ltv-incomplete">
+          {{ 'PDF_EDITOR_LTV_INCOMPLETE' | translate }}
+        </p>
+      }
+      <p class="lt-note">{{ 'PDF_EDITOR_LTV_NOT_TRUST' | translate }}</p>
+
+    }
+  </section>
+}

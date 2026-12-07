@@ -1,0 +1,27 @@
+<div class="wce-floating">
+  @if (session.mode() === Mode.Sign) {
+    @defer (on immediate) { <dc-wce-signing-bar /> }
+  } @else if (session.fieldModes()) {
+    <div class="wce-chip-bar" data-testid="signing-bar" role="toolbar" [attr.aria-label]="'WORD_EDITOR_MODE_REVIEW_TITLE' | translate">
+      <dc-wce-icon-button icon="up" [label]="'WORD_EDITOR_PREV_FIELD' | translate" testId="prev-field" (click)="signing.stepField(Step.Back)" />
+      <span class="wce-stat">{{ 'WORD_EDITOR_SIGN_PROGRESS' | translate: { done: reviewProgress().done, total: reviewProgress().total } }}</span>
+      <dc-wce-icon-button icon="down" [label]="'WORD_EDITOR_NEXT_FIELD' | translate" testId="next-field" (click)="signing.stepField(Step.Forward)" />
+    </div>
+  } @else if (showReview()) {
+    <div class="wce-chip-bar" data-testid="review-bar" role="toolbar" [attr.aria-label]="'WORD_EDITOR_REVIEW_NAV' | translate">
+      <span class="wce-role-tag" [attr.data-mode]="session.mode()">{{ session.author() }}</span>
+      <dc-wce-icon-button icon="prevChange" [label]="'WORD_EDITOR_PREV_CHANGE' | translate" testId="prev-change" (click)="review.stepChange(Step.Back)" />
+      <span class="wce-stat" [title]="'WORD_EDITOR_TRACKED_CHANGES' | translate"><dc-wce-icon name="track" [size]="14" />{{ session.revisions().length }}</span>
+      <dc-wce-icon-button icon="nextChange" [label]="'WORD_EDITOR_NEXT_CHANGE' | translate" testId="next-change" (click)="review.stepChange(Step.Forward)" />
+      <span class="wce-sep" aria-hidden="true"></span>
+      <dc-wce-icon-button icon="up" [label]="'WORD_EDITOR_PREV_COMMENT' | translate" testId="prev-comment" (click)="comments.step(Step.Back)" />
+      <span class="wce-stat" [title]="'WORD_EDITOR_COMMENTS' | translate"><dc-wce-icon name="comment" [size]="14" />{{ session.comments().length }}</span>
+      <dc-wce-icon-button icon="down" [label]="'WORD_EDITOR_NEXT_COMMENT' | translate" testId="next-comment" (click)="comments.step(Step.Forward)" />
+      @if (session.canResolve() && session.revisions().length) {
+        <span class="wce-sep" aria-hidden="true"></span>
+        <dc-wce-icon-button icon="acceptAll" tone="ok" [label]="'WORD_EDITOR_ACCEPT_ALL' | translate" testId="bar-accept-all" (click)="review.resolveAll(true)" />
+        <dc-wce-icon-button icon="rejectAll" tone="danger" [label]="'WORD_EDITOR_REJECT_ALL' | translate" testId="bar-reject-all" (click)="review.resolveAll(false)" />
+      }
+    </div>
+  }
+</div>

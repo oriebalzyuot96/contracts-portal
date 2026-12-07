@@ -1,0 +1,65 @@
+.wce-paste-chip {
+  position: fixed;
+  z-index: 40;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  max-width: calc(100vw - 16px);
+  padding: 4px 6px;
+  border: 1px solid var(--wce-line-strong);
+  border-radius: 999px;
+  background: var(--wce-surface);
+  box-shadow: var(--wce-shadow-md);
+  color: var(--wce-ink);
+  font-size: var(--fs-12);
+  animation: wce-paste-in var(--dur-fast) ease-out;
+}
+
+.wce-paste-title {
+  padding-inline: 2px 4px;
+  color: var(--wce-muted);
+}
+
+.wce-paste-option {
+  padding: 2px 8px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: background var(--dur-fast);
+
+  &:hover,
+  &:focus-visible {
+    background: var(--wce-hover);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--wce-accent);
+    outline-offset: 1px;
+  }
+  &[aria-pressed='true'] {
+    border-color: var(--wce-accent);
+    background: var(--wce-accent-soft);
+    color: var(--wce-accent);
+  }
+}
+
+.wce-paste-close {
+  display: inline-flex;
+  padding: 3px;
+}
+
+@keyframes wce-paste-in {
+  from {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wce-paste-chip {
+    animation: none;
+  }
+}

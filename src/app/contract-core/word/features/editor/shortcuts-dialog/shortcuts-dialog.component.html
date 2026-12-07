@@ -1,0 +1,17 @@
+<dc-wce-dialog [heading]="'WORD_EDITOR_SHORTCUTS_TITLE' | translate" [closeLabel]="'WORD_EDITOR_CLOSE' | translate" testId="shortcuts-dialog" [width]="480" (closed)="closed.emit()">
+  <dc-wce-text-field type="search" icon="search" [compact]="true" [label]="'WORD_EDITOR_SHORTCUT_FILTER' | translate" [placeholder]="'WORD_EDITOR_SHORTCUT_FILTER' | translate" testId="shortcut-filter"
+    [value]="query()" (valueChange)="query.set($event)" />
+  @if (shortcuts().length) {
+    <table class="wce-keys">
+      <thead><tr><th scope="col">{{ 'WORD_EDITOR_SHORTCUT_ACTION' | translate }}</th><th scope="col" class="wce-keycell">{{ 'WORD_EDITOR_SHORTCUT_KEYS' | translate }}</th></tr></thead>
+      <tbody>
+        @for (s of shortcuts(); track $index) {
+          <tr data-testid="shortcut"><td class="wce-action">{{ s.label | translate }}</td><td class="wce-keycell"><span class="wce-keycaps" dir="ltr">@for (alt of alternatives(s.keys); track $index) {@if ($index) {<span class="wce-or" aria-hidden="true">/</span>}<kbd>{{ alt }}</kbd>}</span></td></tr>
+        }
+      </tbody>
+    </table>
+  } @else {
+    <dc-wce-empty-state icon="keyboard" testId="shortcuts-empty" [heading]="'WORD_EDITOR_FIND_NONE' | translate" [hint]="'WORD_EDITOR_EMPTY_SEARCH_HINT' | translate" />
+  }
+  <p class="wce-hint">{{ 'WORD_EDITOR_SHORTCUTS_NOTE' | translate }}</p>
+</dc-wce-dialog>

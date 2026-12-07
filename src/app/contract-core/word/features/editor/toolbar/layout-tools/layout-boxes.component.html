@@ -1,0 +1,20 @@
+@let s = layout.state();
+<div class="wce-boxes" role="group" data-testid="layout-boxes" [attr.aria-label]="'WORD_EDITOR_LAYOUT_BOXES' | translate">
+  <span class="wce-boxes-title">{{ 'WORD_EDITOR_PARA_INDENTS' | translate }}</span>
+  <dc-wce-text-field class="wce-box" type="number" dir="ltr" inputMode="decimal" [compact]="true" [step]="0.25"
+    [caption]="'WORD_EDITOR_LAYOUT_INDENT_START' | translate" [label]="'WORD_EDITOR_LAYOUT_INDENT_START' | translate" testId="layout-indent-start"
+    [value]="s.start" (committed)="layout.setParagraphBox(Box.Start, $event)" />
+  <dc-wce-text-field class="wce-box" type="number" dir="ltr" inputMode="decimal" [compact]="true" [step]="0.25"
+    [caption]="'WORD_EDITOR_LAYOUT_INDENT_END' | translate" [label]="'WORD_EDITOR_LAYOUT_INDENT_END' | translate" testId="layout-indent-end"
+    [value]="s.end" (committed)="layout.setParagraphBox(Box.End, $event)" />
+  <span class="wce-boxes-title">{{ 'WORD_EDITOR_PARA_SPACING' | translate }}</span>
+  <dc-wce-text-field class="wce-box" type="number" dir="ltr" inputMode="decimal" [compact]="true" [min]="0" [step]="6"
+    [caption]="'WORD_EDITOR_LAYOUT_SPACE_BEFORE' | translate" [label]="'WORD_EDITOR_LAYOUT_SPACE_BEFORE' | translate" testId="layout-space-before"
+    [value]="s.before" (committed)="layout.setParagraphBox(Box.Before, $event)" />
+  <dc-wce-text-field class="wce-box" type="number" dir="ltr" inputMode="decimal" [compact]="true" [min]="0" [step]="6"
+    [caption]="'WORD_EDITOR_LAYOUT_SPACE_AFTER' | translate" [label]="'WORD_EDITOR_LAYOUT_SPACE_AFTER' | translate" testId="layout-space-after"
+    [value]="s.after" (committed)="layout.setParagraphBox(Box.After, $event)" />
+  <span class="wce-boxes-gap"></span>
+  <dc-wce-icon-button size="sm" icon="x" [iconSize]="16" testId="layout-boxes-close" [label]="'WORD_EDITOR_CLOSE' | translate"
+    (mousedown)="keepFocus($event)" (click)="layout.boxesOpen.set(false)" />
+</div>

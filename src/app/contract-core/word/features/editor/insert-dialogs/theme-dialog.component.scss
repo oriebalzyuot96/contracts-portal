@@ -1,0 +1,136 @@
+:host {
+  display: contents;
+}
+.wce-theme-layout {
+  display: grid;
+  gap: 14px;
+  margin-block-start: 12px;
+}
+.wce-theme-main {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  min-width: 0;
+}
+.wce-theme-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 8px;
+}
+.wce-theme-card,
+.wce-theme-choice {
+  border: 1px solid transparent;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--wce-hover);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--wce-accent);
+    outline-offset: 1px;
+  }
+  &[aria-checked='true'] {
+    border-color: var(--wce-accent);
+    background: color-mix(in oklab, var(--wce-accent) 10%, transparent);
+  }
+}
+.wce-theme-card {
+  display: grid;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 10px;
+}
+.wce-theme-card-face {
+  display: grid;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid var(--wce-line);
+  border-radius: 6px;
+}
+.wce-theme-card-title {
+  font-size: var(--fs-20);
+  line-height: 1.2;
+}
+.wce-theme-card-name {
+  font-size: var(--fs-13);
+  font-weight: 600;
+}
+.wce-theme-list {
+  display: grid;
+  gap: 4px;
+  max-height: 260px;
+  overflow-y: auto;
+}
+.wce-theme-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.wce-theme-choice {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 6px 8px;
+  border-radius: 8px;
+}
+.wce-theme-name {
+  min-width: 72px;
+  font-weight: 600;
+}
+.wce-theme-sample {
+  font-size: var(--fs-13);
+  color: var(--wce-muted);
+}
+.wce-theme-swatches {
+  display: inline-flex;
+  gap: 2px;
+}
+.wce-theme-swatch {
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--wce-line);
+  border-radius: 4px;
+}
+.wce-theme-slots,
+.wce-theme-faces {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+}
+.wce-theme-face {
+  display: grid;
+  gap: 4px;
+}
+.wce-theme-preview {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  padding: 16px;
+  border: 1px solid var(--wce-line);
+  border-radius: 8px;
+
+  p {
+    margin: 0;
+  }
+}
+.wce-theme-preview-title {
+  font-size: var(--fs-20);
+  line-height: 1.3;
+}
+.wce-theme-preview-body {
+  font-size: var(--fs-13);
+  line-height: 1.5;
+}
+@media (min-width: 720px) {
+  .wce-theme-layout {
+    grid-template-columns: minmax(0, 1fr) 230px;
+    align-items: start;
+  }
+}

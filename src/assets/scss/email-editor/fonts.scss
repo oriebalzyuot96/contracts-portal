@@ -1,0 +1,59 @@
+// Aliased so these never collide with the contract editor's declarations of the same families,
+// whose bold cuts carry no Latin. Regular only, apart from Almarai, so bold is synthesised from a
+// face that has both scripts. Names must match `editorFontAlias()`.
+
+@font-face {
+  font-family: 'Almarai Email';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/assets/fonts/AlmaraiRegular.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Almarai Email';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/assets/fonts/AlmaraiBold.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Cairo Email';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/assets/fonts/Cairo-Regular.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Tajawal Email';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/assets/fonts/Tajawal-Regular.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Amiri Email';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/assets/fonts/Amiri-Regular.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Noto Naskh Arabic Email';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/assets/fonts/NotoNaskhArabic-Regular.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Lalezar Email';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/assets/fonts/Lalezar-Regular.woff2') format('woff2');
+}

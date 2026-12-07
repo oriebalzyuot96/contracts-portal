@@ -1,0 +1,32 @@
+<dc-wce-dialog [heading]="'WORD_EDITOR_ZOOM_DIALOG_TITLE' | translate" [closeLabel]="'WORD_EDITOR_CLOSE' | translate" testId="zoom-dialog" icon="search" [width]="460" (closed)="closed.emit()">
+  <div class="wce-group">
+    <h3>{{ 'WORD_EDITOR_ZOOM_TO' | translate }}</h3>
+    <dc-wce-segmented [label]="'WORD_EDITOR_ZOOM_TO' | translate" [columns]="3" [options]="options" [value]="picked()" (changed)="pick($event)" />
+  </div>
+  <div class="wce-group wce-zoom-row">
+    <dc-wce-text-field class="wce-zoom-percent" type="number" dir="ltr" testId="zoom-percent-input" [caption]="'WORD_EDITOR_ZOOM_PERCENT' | translate" [label]="'WORD_EDITOR_ZOOM_PERCENT' | translate"
+      [min]="min" [max]="max" [step]="5" [value]="percent()" [invalid]="invalid()" describedBy="zoom-range" (valueChange)="type($event)" />
+    <p id="zoom-range" class="wce-hint" [class.wce-bad]="invalid()" data-testid="zoom-range">{{ 'WORD_EDITOR_ZOOM_RANGE' | translate: { min, max } }}</p>
+  </div>
+  @if (choice() === Choice.ManyPages) {
+    <div class="wce-group" data-testid="zoom-count">
+      <h3 id="zoom-count-title">{{ 'WORD_EDITOR_ZOOM_PAGES_ACROSS' | translate }}</h3>
+      <div class="wce-zoom-counts" role="radiogroup" aria-labelledby="zoom-count-title" (keydown)="countKey($event)">
+        @for (n of counts; track n) {
+          <button type="button" role="radio" class="wce-zoom-count" [class.wce-on]="n === count()" [attr.aria-checked]="n === count()" [attr.tabindex]="n === count() ? 0 : -1"
+            [attr.data-count]="n" [attr.data-testid]="'zoom-count-' + n" [attr.aria-label]="'WORD_EDITOR_ZOOM_PAGES_N' | translate: { n }" (click)="pickCount(n)">
+            <span class="wce-zoom-sheets" aria-hidden="true">
+              @for (sheet of counts.slice(0, n - 1); track sheet) { <i></i> }
+              <i></i>
+            </span>
+            <span>{{ n }}</span>
+          </button>
+        }
+      </div>
+    </div>
+  }
+  <div dialog-footer class="wce-foot">
+    <dc-wce-button testId="zoom-cancel" (click)="closed.emit()">{{ 'WORD_EDITOR_CANCEL' | translate }}</dc-wce-button>
+    <dc-wce-button variant="primary" testId="zoom-apply" [disabled]="invalid()" (click)="apply()">{{ 'WORD_EDITOR_APPLY' | translate }}</dc-wce-button>
+  </div>
+</dc-wce-dialog>

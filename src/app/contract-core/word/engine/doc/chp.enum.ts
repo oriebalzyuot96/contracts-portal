@@ -1,0 +1,15 @@
+export enum ToggleKey {
+  Bold = 'bold',
+  Italic = 'italic',
+  Strike = 'strike',
+  Outline = 'outline',
+  Shadow = 'shadow',
+  SmallCaps = 'smallCaps',
+  Caps = 'caps',
+  Vanish = 'vanish',
+  Emboss = 'emboss',
+  Imprint = 'imprint',
+  Dstrike = 'dstrike',
+  BoldCs = 'boldCs',
+  ItalicCs = 'italicCs',
+}

@@ -1,0 +1,196 @@
+<div class="pc-scrim" (click)="close()"></div>
+<form
+  class="pc-dialog"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="pdf-crop-title"
+  data-testid="pdf-crop-panel"
+  novalidate
+  (submit)="$event.preventDefault(); apply()"
+  (keydown)="onKeydown($event)"
+>
+  <header class="pc-head">
+    <h2 id="pdf-crop-title" class="pc-title" tabindex="-1" data-dialog-title>
+      {{ 'PDF_EDITOR_CROP_TITLE' | translate }}
+    </h2>
+    <button
+      type="button"
+      class="pc-close"
+      data-testid="pdf-crop-close"
+      [attr.aria-label]="'PDF_EDITOR_FEATURE_CLOSE' | translate"
+      (click)="close()"
+    >
+      <mat-icon aria-hidden="true">close</mat-icon>
+    </button>
+  </header>
+
+  <div class="pc-body">
+    <div class="pc-form">
+      <section class="pc-card">
+        <div class="pc-unit">
+          <label class="pc-label" for="pdf-crop-unit">{{
+            'PDF_EDITOR_CROP_UNIT' | translate
+          }}</label>
+          <dc-pdf-feature-select
+            inputId="pdf-crop-unit"
+            data-testid="pdf-crop-unit"
+            [options]="unitOptions"
+            [value]="service.unit()"
+            (picked)="onUnit($event)"
+          />
+        </div>
+
+        <div class="pc-margins" dir="ltr">
+          <span class="pc-margins-page" aria-hidden="true">
+            <mat-icon>crop_free</mat-icon>
+          </span>
+          @for (side of sides; track side) {
+            <div class="pc-field pc-side" [attr.data-side]="side">
+              <label class="pc-label" dir="auto" [for]="'pdf-crop-' + side">{{
+                sideKeys[side] | translate
+              }}</label>
+              <input
+                class="pc-input"
+                type="number"
+                min="0"
+                inputmode="decimal"
+                dir="ltr"
+                [id]="'pdf-crop-' + side"
+                [attr.data-testid]="'pdf-crop-' + side"
+                [attr.step]="step()"
+                [attr.aria-invalid]="service.error() === 'PDF_EDITOR_CROP_INVALID' ? 'true' : null"
+                [value]="service.shown(side)"
+                (input)="onSide(side, $event)"
+              />
+            </div>
+          }
+        </div>
+
+        <div class="pc-auto">
+          <button
+            type="button"
+            class="pc-btn"
+            data-testid="pdf-crop-auto"
+            [disabled]="service.detecting() || !service.pages()"
+            (click)="autoCrop()"
+          >
+            <mat-icon aria-hidden="true">auto_fix_high</mat-icon>
+            {{ 'PDF_EDITOR_CROP_AUTO' | translate }}
+          </button>
+          <p class="pc-hint" role="status" data-testid="pdf-crop-auto-status">
+            @if (service.detecting()) {
+              {{ 'PDF_EDITOR_CROP_AUTO_WORKING' | translate }}
+            } @else if (service.detectFailed()) {
+              {{ 'PDF_EDITOR_CROP_AUTO_NONE' | translate }}
+            } @else {
+              {{ 'PDF_EDITOR_CROP_AUTO_HINT' | translate }}
+            }
+          </p>
+        </div>
+      </section>
+
+      @if (problem(); as key) {
+        <p class="pc-error" role="alert" data-testid="pdf-crop-error">
+          {{ key | translate }}
+        </p>
+      }
+
+      <dc-pdf-page-scope
+        name="pdf-crop"
+        [scope]="service.scope()"
+        [range]="service.range()"
+        [pageCount]="service.total()"
+        [error]="service.error()"
+        [showError]="showError()"
+        (scopeChange)="service.scope.set($event)"
+        (rangeChange)="service.range.set($event)"
+      />
+
+      <section class="pc-card pc-check" [class.pc-check-on]="service.permanent()">
+        <label class="pc-choice">
+          <input
+            type="checkbox"
+            data-testid="pdf-crop-permanent"
+            [checked]="service.permanent()"
+            (change)="service.permanent.set(checked($event))"
+          />
+          {{ 'PDF_EDITOR_CROP_PERMANENT' | translate }}
+        </label>
+        <p class="pc-hint">
+          {{
+            (service.permanent() ? 'PDF_EDITOR_CROP_PERMANENT_HINT' : 'PDF_EDITOR_CROP_HIDDEN_HINT')
+              | translate
+          }}
+        </p>
+      </section>
+    </div>
+
+    <div class="pc-preview">
+      <div
+        class="pc-page"
+        dir="ltr"
+        role="img"
+        data-testid="pdf-crop-preview"
+        [style.aspect-ratio]="ratio()"
+        [attr.aria-label]="
+          'PDF_EDITOR_CROP_PREVIEW_LABEL' | translate: { n: service.currentPage() + 1 }
+        "
+      >
+        <dc-pdf-page-thumb class="pc-thumb" [page]="service.currentPage()" [width]="300" />
+        @if (cut(); as c) {
+          <span class="pc-shade pc-shade-top" [style.height.%]="c.top"></span>
+          <span class="pc-shade pc-shade-bottom" [style.height.%]="c.bottom"></span>
+          <span
+            class="pc-shade pc-shade-left"
+            [style.width.%]="c.left"
+            [style.top.%]="c.top"
+            [style.bottom.%]="c.bottom"
+          ></span>
+          <span
+            class="pc-shade pc-shade-right"
+            [style.width.%]="c.right"
+            [style.top.%]="c.top"
+            [style.bottom.%]="c.bottom"
+          ></span>
+          <span
+            class="pc-frame"
+            data-testid="pdf-crop-frame"
+            [style.left.%]="c.left"
+            [style.right.%]="c.right"
+            [style.top.%]="c.top"
+            [style.bottom.%]="c.bottom"
+          ></span>
+        }
+      </div>
+      <span class="pc-caption">{{
+        'PDF_EDITOR_BLANK_PAGE' | translate: { n: service.currentPage() + 1 }
+      }}</span>
+    </div>
+  </div>
+
+  @if (service.fieldsCut() > 0) {
+    <p class="pc-warning" role="status" data-testid="pdf-crop-fields">
+      {{ 'PDF_EDITOR_CROP_FIELDS_CUT' | translate: { n: service.fieldsCut() } }}
+    </p>
+  }
+  @if (service.failed()) {
+    <p class="pc-error" role="alert" data-testid="pdf-crop-failed">
+      {{ 'PDF_EDITOR_CROP_FAILED' | translate }}
+    </p>
+  }
+
+  <footer class="pc-footer">
+    <button type="button" class="pc-btn" data-testid="pdf-crop-cancel" (click)="close()">
+      {{ 'PDF_EDITOR_FEATURE_CANCEL' | translate }}
+    </button>
+    <button
+      type="submit"
+      class="pc-btn pc-btn-primary"
+      data-testid="pdf-crop-apply"
+      [attr.aria-disabled]="service.busy() ? 'true' : null"
+    >
+      <mat-icon aria-hidden="true">crop</mat-icon>
+      {{ 'PDF_EDITOR_CROP_APPLY' | translate }}
+    </button>
+  </footer>
+</form>

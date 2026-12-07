@@ -1,0 +1,76 @@
+<aside class="wce-side" data-testid="find-panel" [attr.aria-label]="'WORD_EDITOR_FIND_REPLACE' | translate">
+  <header class="wce-side-head">
+    <h2><dc-wce-icon name="search" [size]="16" />{{ 'WORD_EDITOR_FIND_REPLACE' | translate }}</h2>
+    <dc-wce-icon-button size="sm" icon="x" [iconSize]="16" [label]="'WORD_EDITOR_CLOSE' | translate" (click)="session.toggleSide(Panel.Find)" />
+  </header>
+  <div class="wce-side-body wce-find">
+    <div (keydown)="onFindKey($event)">
+      <dc-wce-text-field [caption]="'WORD_EDITOR_FIND' | translate" [label]="'WORD_EDITOR_FIND' | translate" testId="find-text" [autofocus]="true"
+        [value]="session.findQuery()" (valueChange)="setQuery($event)" />
+    </div>
+
+    <div class="wce-find-options">
+      <dc-wce-switch testId="find-match-case" [checked]="matchCase()" (checkedChange)="setOption('matchCase', $event)">{{ 'WORD_EDITOR_FIND_MATCH_CASE' | translate }}</dc-wce-switch>
+      <dc-wce-switch testId="find-whole-word" [checked]="wholeWord()" (checkedChange)="setOption('wholeWord', $event)">{{ 'WORD_EDITOR_FIND_WHOLE_WORD' | translate }}</dc-wce-switch>
+      <dc-wce-switch testId="find-ignore-diacritics" [checked]="ignoreDiacritics()" (checkedChange)="setOption('ignoreDiacritics', $event)">{{ 'WORD_EDITOR_FIND_IGNORE_DIACRITICS' | translate }}</dc-wce-switch>
+      <dc-wce-switch testId="find-regex" [checked]="regex()" (checkedChange)="setOption('regex', $event)">{{ 'WORD_EDITOR_FIND_REGEX' | translate }}</dc-wce-switch>
+      @if (regex()) { <p class="wce-hint" [class.wce-bad]="badPattern()" role="status" data-testid="find-regex-hint">{{ patternHint() | translate }}</p> }
+    </div>
+
+    <dc-wce-switch testId="find-by-format" [checked]="byFormat()" (checkedChange)="toggleByFormat($event)">{{ 'WORD_EDITOR_FIND_BY_FORMAT' | translate }}</dc-wce-switch>
+    @if (byFormat()) {
+      <div class="wce-find-options" data-testid="find-format">
+        @for (s of formatSwitches; track s[0]) {
+          <dc-wce-switch [testId]="'find-format-' + s[0]" [checked]="!!format()[s[0]]" (checkedChange)="setFlag(s[0], $event)">{{ s[1] | translate }}</dc-wce-switch>
+        }
+        <dc-wce-text-field [caption]="'WORD_EDITOR_FIND_FORMAT_FONT' | translate" [label]="'WORD_EDITOR_FIND_FORMAT_FONT' | translate" testId="find-format-font" [value]="format().font ?? ''" (committed)="setFormat({ font: $event })" />
+        <dc-wce-dropdown [label]="'WORD_EDITOR_FIND_FORMAT_STYLE' | translate" testId="find-format-style" [options]="styleChoices()" [value]="format().style ?? ''" (changed)="setFormat({ style: $event })" />
+      </div>
+    }
+
+    <div class="wce-find-status">
+      <p class="wce-hint" role="status" data-testid="find-count">{{ 'WORD_EDITOR_FIND_COUNT' | translate: { n: count() } }}</p>
+      @if (count() && index() >= 0) {
+        <span class="wce-find-position" data-testid="find-position">{{ 'WORD_EDITOR_FIND_POSITION' | translate: { i: index() + 1, n: count() } }}</span>
+      }
+    </div>
+    @if ((session.findQuery() || formatOn()) && !count()) { <dc-wce-empty-state icon="search" testId="find-empty" [heading]="'WORD_EDITOR_FIND_NONE' | translate" [hint]="'WORD_EDITOR_EMPTY_SEARCH_HINT' | translate" /> }
+    <div class="wce-pair">
+      <dc-wce-button size="sm" icon="up" [iconSize]="15" testId="find-prev" [disabled]="!count()" [title]="'WORD_EDITOR_FIND_PREV_TITLE' | translate" (click)="move(Step.Back)">{{ 'WORD_EDITOR_PREVIOUS' | translate }}</dc-wce-button>
+      <dc-wce-button size="sm" icon="down" [iconSize]="15" testId="find-next" [disabled]="!count()" [title]="'WORD_EDITOR_FIND_NEXT_TITLE' | translate" (click)="move(Step.Forward)">{{ 'WORD_EDITOR_NEXT' | translate }}</dc-wce-button>
+      <dc-wce-button size="sm" testId="find-select-all" [disabled]="!count()" [title]="'WORD_EDITOR_FIND_SELECT_ALL_TITLE' | translate" (click)="selectAll()">{{ 'WORD_EDITOR_FIND_SELECT_ALL' | translate }}</dc-wce-button>
+    </div>
+
+    @if (results().length) {
+      <ol class="wce-find-results" data-testid="find-results" [attr.aria-label]="'WORD_EDITOR_FIND_RESULTS' | translate">
+        @for (r of results(); track r.index) {
+          <li>
+            <button type="button" class="wce-find-result" [class.wce-current]="r.index === index()" [attr.aria-current]="r.index === index() ? 'true' : null"
+              [attr.data-testid]="'find-result-' + r.index" (click)="goTo(r.index)">
+              <span dir="auto">{{ r.before }}<mark>{{ r.match }}</mark>{{ r.after }}</span>
+            </button>
+          </li>
+        }
+      </ol>
+      @if (count() > maxResults) {
+        <p class="wce-hint" data-testid="find-more">{{ 'WORD_EDITOR_FIND_MORE' | translate: { n: maxResults } }}</p>
+      }
+    }
+
+    <dc-wce-text-field class="wce-gap" [caption]="'WORD_EDITOR_REPLACE_WITH' | translate" [label]="'WORD_EDITOR_REPLACE_WITH' | translate" testId="replace-text" [value]="replacement()" (valueChange)="replacement.set($event)" />
+    <div class="wce-pair">
+      <dc-wce-button size="sm" testId="replace-one" [disabled]="!count() || !session.findQuery()" (click)="replaceCurrent()">{{ 'WORD_EDITOR_REPLACE' | translate }}</dc-wce-button>
+      <dc-wce-button size="sm" testId="replace-all" [disabled]="!count() || !session.findQuery()" (click)="replaceAll()">{{ 'WORD_EDITOR_REPLACE_ALL' | translate }}</dc-wce-button>
+    </div>
+
+    <section class="wce-tidy" aria-labelledby="find-tidy">
+      <h3 id="find-tidy">{{ 'WORD_EDITOR_TIDY' | translate }}</h3>
+      <p class="wce-hint">{{ 'WORD_EDITOR_TIDY_HINT' | translate }}</p>
+      <div class="wce-tidy-actions">
+        <dc-wce-button size="sm" testId="tidy-empty" (click)="tidy('emptyParagraphs')">{{ 'WORD_EDITOR_TIDY_EMPTY' | translate }}</dc-wce-button>
+        <dc-wce-button size="sm" testId="tidy-spaces" (click)="tidy('spaces')">{{ 'WORD_EDITOR_TIDY_SPACES' | translate }}</dc-wce-button>
+        <dc-wce-button size="sm" testId="tidy-trailing" (click)="tidy('trailing')">{{ 'WORD_EDITOR_TIDY_TRAILING' | translate }}</dc-wce-button>
+      </div>
+    </section>
+  </div>
+</aside>

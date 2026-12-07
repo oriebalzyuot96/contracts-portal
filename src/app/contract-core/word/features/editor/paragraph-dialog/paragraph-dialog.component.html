@@ -1,0 +1,191 @@
+@let v = shown();
+@let p = f();
+<dc-wce-dialog
+  [heading]="'WORD_EDITOR_PARAGRAPH_TITLE' | translate"
+  [closeLabel]="'WORD_EDITOR_CLOSE' | translate"
+  testId="paragraph-dialog"
+  [width]="520"
+  [full]="true"
+  (closed)="closed.emit()"
+>
+  <section class="wce-group" aria-labelledby="pd-indent">
+    <h3 id="pd-indent">{{ 'WORD_EDITOR_PARA_INDENTS' | translate }}</h3>
+    <div class="wce-grid2">
+      <dc-wce-text-field
+        type="number"
+        dir="ltr"
+        inputMode="decimal"
+        [step]="0.1"
+        [min]="0"
+        [caption]="'WORD_EDITOR_INDENT_START' | translate"
+        [label]="'WORD_EDITOR_INDENT_START' | translate"
+        testId="para-start"
+        [value]="v.start"
+        (committed)="setLength(Length.Start, $event)"
+      />
+      <dc-wce-text-field
+        type="number"
+        dir="ltr"
+        inputMode="decimal"
+        [step]="0.1"
+        [min]="0"
+        [caption]="'WORD_EDITOR_INDENT_END' | translate"
+        [label]="'WORD_EDITOR_INDENT_END' | translate"
+        testId="para-end"
+        [value]="v.end"
+        (committed)="setLength(Length.End, $event)"
+      />
+    </div>
+    <dc-wce-segmented
+      [label]="'WORD_EDITOR_PARA_SPECIAL' | translate"
+      [options]="specialOptions"
+      [value]="special()"
+      (changed)="setSpecial($event)"
+    />
+    @if (special() !== Special.None) {
+      <dc-wce-text-field
+        class="wce-num"
+        type="number"
+        dir="ltr"
+        inputMode="decimal"
+        [step]="0.1"
+        [min]="0"
+        [caption]="'WORD_EDITOR_PARA_BY' | translate"
+        [label]="'WORD_EDITOR_PARA_BY' | translate"
+        testId="para-by"
+        [value]="v.by"
+        (committed)="setLength(Length.By, $event)"
+      />
+    }
+  </section>
+
+  <section class="wce-group" aria-labelledby="pd-spacing">
+    <h3 id="pd-spacing">{{ 'WORD_EDITOR_PARA_SPACING' | translate }}</h3>
+    <div class="wce-grid3">
+      <dc-wce-text-field
+        type="number"
+        dir="ltr"
+        inputMode="decimal"
+        [step]="1"
+        [min]="0"
+        [caption]="'WORD_EDITOR_SPACING_BEFORE' | translate"
+        [label]="'WORD_EDITOR_SPACING_BEFORE' | translate"
+        testId="para-before"
+        [value]="v.before"
+        (committed)="setLength(Length.Before, $event)"
+      />
+      <dc-wce-text-field
+        type="number"
+        dir="ltr"
+        inputMode="decimal"
+        [step]="1"
+        [min]="0"
+        [caption]="'WORD_EDITOR_SPACING_AFTER' | translate"
+        [label]="'WORD_EDITOR_SPACING_AFTER' | translate"
+        testId="para-after"
+        [value]="v.after"
+        (committed)="setLength(Length.After, $event)"
+      />
+      <dc-wce-dropdown
+        [label]="'WORD_EDITOR_LINE_SPACING' | translate"
+        testId="para-line"
+        [options]="lineOptions"
+        [value]="p.line"
+        [placeholder]="'' + p.line / 240"
+        (changed)="set('line', $event)"
+      />
+    </div>
+  </section>
+
+  <section class="wce-group" aria-labelledby="pd-pages">
+    <h3 id="pd-pages">{{ 'WORD_EDITOR_PARA_PAGINATION' | translate }}</h3>
+    <div class="wce-checks">
+      <dc-wce-checkbox
+        testId="para-keep-next"
+        [checked]="p.keepNext"
+        (checkedChange)="set('keepNext', $event)"
+        >{{ 'WORD_EDITOR_KEEP_WITH_NEXT' | translate }}</dc-wce-checkbox
+      >
+      <dc-wce-checkbox
+        testId="para-keep-lines"
+        [checked]="p.keepLines"
+        (checkedChange)="set('keepLines', $event)"
+        >{{ 'WORD_EDITOR_PARA_KEEP_LINES' | translate }}</dc-wce-checkbox
+      >
+      <dc-wce-checkbox
+        testId="para-break-before"
+        [checked]="p.pageBreakBefore"
+        (checkedChange)="set('pageBreakBefore', $event)"
+        >{{ 'WORD_EDITOR_PARA_BREAK_BEFORE' | translate }}</dc-wce-checkbox
+      >
+      <dc-wce-checkbox
+        testId="para-widow"
+        [checked]="p.widowControl"
+        (checkedChange)="set('widowControl', $event)"
+        >{{ 'WORD_EDITOR_PARA_WIDOW' | translate }}</dc-wce-checkbox
+      >
+    </div>
+  </section>
+
+  <section class="wce-group" aria-labelledby="pd-borders">
+    <h3 id="pd-borders">{{ 'WORD_EDITOR_PARA_BORDERS' | translate }}</h3>
+    <div class="wce-row">
+      <dc-wce-checkbox
+        testId="para-border"
+        [checked]="!!p.border"
+        (checkedChange)="set('border', $event ? '000000' : null)"
+        >{{ 'WORD_EDITOR_STYLE_BORDER' | translate }}</dc-wce-checkbox
+      >
+      @if (p.border; as color) {
+        <dc-wce-color-field
+          [label]="'WORD_EDITOR_STYLE_BORDER' | translate"
+          testId="para-border-color"
+          [value]="'#' + color"
+          (changed)="set('border', hex($event))"
+        />
+      }
+    </div>
+    <div class="wce-row">
+      <dc-wce-checkbox
+        testId="para-shading"
+        [checked]="!!p.shading"
+        (checkedChange)="set('shading', $event ? 'F2F2F2' : null)"
+        >{{ 'WORD_EDITOR_STYLE_SHADING' | translate }}</dc-wce-checkbox
+      >
+      @if (p.shading; as fill) {
+        <dc-wce-color-field
+          [label]="'WORD_EDITOR_STYLE_SHADING' | translate"
+          testId="para-shading-color"
+          [value]="'#' + fill"
+          (changed)="set('shading', hex($event))"
+        />
+      }
+    </div>
+  </section>
+
+  <div
+    class="wce-preview"
+    aria-hidden="true"
+    data-testid="para-preview"
+    [attr.dir]="rtl ? 'rtl' : 'ltr'"
+  >
+    <p class="wce-preview-ghost">{{ 'WORD_EDITOR_PARA_PREVIEW_OTHER' | translate }}</p>
+    <p class="wce-preview-text" [style]="look()">
+      {{ 'WORD_EDITOR_STYLE_PREVIEW_TEXT' | translate }}
+    </p>
+    <p class="wce-preview-ghost">{{ 'WORD_EDITOR_PARA_PREVIEW_OTHER' | translate }}</p>
+  </div>
+
+  <div dialog-footer class="wce-foot">
+    <dc-wce-button testId="para-cancel" (click)="closed.emit()">{{
+      'WORD_EDITOR_CANCEL' | translate
+    }}</dc-wce-button>
+    <dc-wce-button
+      variant="primary"
+      testId="para-apply"
+      [disabled]="!changed()"
+      (click)="apply()"
+      >{{ 'WORD_EDITOR_APPLY' | translate }}</dc-wce-button
+    >
+  </div>
+</dc-wce-dialog>

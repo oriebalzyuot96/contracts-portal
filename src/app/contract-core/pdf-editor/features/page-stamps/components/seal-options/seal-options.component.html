@@ -1,0 +1,72 @@
+@let seal = service.seal();
+<label class="so-option">
+  <input
+    type="checkbox"
+    data-testid="pdf-stamps-seal"
+    [checked]="seal.enabled"
+    (change)="onEnabled($event)"
+  />
+  {{ 'PDF_EDITOR_SEAL_ACROSS' | translate }}
+</label>
+@if (seal.enabled) {
+  <p class="so-hint">{{ 'PDF_EDITOR_SEAL_HINT' | translate }}</p>
+  <div class="so-field">
+    <label class="so-label" for="pdf-stamps-seal-width">
+      {{ 'PDF_EDITOR_SEAL_WIDTH' | translate }}
+    </label>
+    <input
+      id="pdf-stamps-seal-width"
+      class="so-input"
+      type="number"
+      min="20"
+      max="600"
+      step="10"
+      data-testid="pdf-stamps-seal-width"
+      [value]="seal.width"
+      (input)="onWidth($event)"
+    />
+  </div>
+  <div class="so-field">
+    <label class="so-label" for="pdf-stamps-seal-height">
+      {{ 'PDF_EDITOR_SEAL_HEIGHT' | translate }}
+    </label>
+    <input
+      id="pdf-stamps-seal-height"
+      class="so-range"
+      type="range"
+      min="0"
+      max="100"
+      step="5"
+      data-testid="pdf-stamps-seal-height"
+      [value]="seal.centerY * 100"
+      (input)="onHeight($event)"
+    />
+  </div>
+  <fieldset class="so-group">
+    <legend class="so-label">{{ 'PDF_EDITOR_SEAL_PAGES' | translate }}</legend>
+    <div class="so-row">
+      @for (pages of pageChoices; track pages) {
+        <label class="so-choice">
+          <input
+            type="radio"
+            name="pdf-stamps-seal-pages"
+            [value]="pages"
+            [checked]="pages === seal.pages"
+            [attr.data-testid]="'pdf-stamps-seal-pages-' + pages"
+            (change)="onPages($event)"
+          />
+          {{ pageKeys[pages] | translate }}
+        </label>
+      }
+    </div>
+  </fieldset>
+  <label class="so-option">
+    <input
+      type="checkbox"
+      data-testid="pdf-stamps-seal-rtl"
+      [checked]="seal.rtl"
+      (change)="onRtl($event)"
+    />
+    {{ 'PDF_EDITOR_SEAL_RTL' | translate }}
+  </label>
+}

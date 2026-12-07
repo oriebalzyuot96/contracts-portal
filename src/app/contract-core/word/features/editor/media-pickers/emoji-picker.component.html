@@ -1,0 +1,122 @@
+@if (open()) {
+  <div
+    #panel
+    class="emoji-panel"
+    role="dialog"
+    aria-modal="false"
+    [attr.aria-label]="'EMOJI_PICKER' | translate"
+  >
+    <header class="emoji-panel__head">
+      <span class="emoji-panel__grip" aria-hidden="true"></span>
+      <div class="emoji-panel__search">
+        <dc-wce-icon
+          class="emoji-panel__search-icon"
+          [name]="icons.Search"
+          [size]="15"
+          aria-hidden="true"
+        />
+        <input
+          #search
+          type="search"
+          class="emoji-panel__input"
+          autocomplete="off"
+          spellcheck="false"
+          [placeholder]="'EMOJI_SEARCH' | translate"
+          [attr.aria-label]="'EMOJI_SEARCH' | translate"
+          [value]="query()"
+          (input)="onSearch($event)"
+          (keydown)="onSearchKey($event)"
+        />
+        @if (query()) {
+          <button
+            type="button"
+            class="emoji-panel__clear"
+            [attr.aria-label]="'CLEAR' | translate"
+            (click)="clearSearch()"
+          >
+            <dc-wce-icon [name]="icons.X" [size]="13" aria-hidden="true" />
+          </button>
+        }
+      </div>
+
+      <div
+        class="emoji-panel__cats"
+        role="toolbar"
+        [class.is-dimmed]="searching()"
+        [style.--cats]="categories().length"
+        [attr.aria-label]="'EMOJI_CATEGORIES' | translate"
+      >
+        @for (cat of categories(); track cat.id) {
+          <button
+            type="button"
+            class="emoji-panel__cat"
+            [attr.data-cat]="cat.id"
+            [class.is-active]="!searching() && categoryId() === cat.id"
+            [attr.aria-current]="!searching() && categoryId() === cat.id ? true : null"
+            [attr.tabindex]="categoryId() === cat.id ? 0 : -1"
+            [attr.aria-label]="cat.labelKey | translate"
+            [attr.title]="cat.labelKey | translate"
+            (click)="setCategory(cat.id)"
+            (keydown)="onCategoryKey($event, cat.id)"
+          >
+            <span class="emoji-panel__cat-glyph" aria-hidden="true">{{ cat.icon }}</span>
+          </button>
+        }
+      </div>
+    </header>
+
+    <div
+      #body
+      class="emoji-panel__body"
+      (scroll)="onBodyScroll()"
+      (keydown)="onGridKey($event)"
+      (pointerleave)="onCellHover(null)"
+    >
+      @for (section of sections(); track section.id) {
+        <section class="emoji-panel__section" [attr.data-section]="section.id">
+          <h3 class="emoji-panel__heading">{{ section.labelKey | translate }}</h3>
+          <div
+            class="emoji-panel__grid"
+            role="listbox"
+            [attr.aria-label]="section.labelKey | translate"
+          >
+            @for (item of section.items; track item.char) {
+              <button
+                type="button"
+                class="emoji-panel__item"
+                role="option"
+                aria-selected="false"
+                [attr.tabindex]="tabStopKey() === keyOf(section.id, item) ? 0 : -1"
+                [attr.aria-label]="item.name"
+                (focus)="onCellFocus(section.id, item)"
+                (pointerenter)="onCellHover(item)"
+                (click)="pick(item)"
+              >
+                {{ item.char }}
+              </button>
+            } @empty {
+              <div class="emoji-panel__empty" role="status">
+                <span class="emoji-panel__empty-icon" aria-hidden="true">
+                  <dc-wce-icon [name]="icons.Search" [size]="20" />
+                </span>
+                <p class="emoji-panel__empty-text">{{ 'EMOJI_EMPTY' | translate }}</p>
+              </div>
+            }
+          </div>
+        </section>
+      }
+    </div>
+
+    <footer class="emoji-panel__foot" aria-hidden="true">
+      @if (previewItem(); as item) {
+        <span class="emoji-panel__preview-glyph">{{ item.char }}</span>
+        <span class="emoji-panel__preview-name">{{ item.name }}</span>
+      } @else {
+        <span class="emoji-panel__preview-glyph is-idle">🙂</span>
+        <span class="emoji-panel__preview-name is-idle">{{
+          'EMOJI_PREVIEW_HINT' | translate
+        }}</span>
+      }
+    </footer>
+  </div>
+}

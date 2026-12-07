@@ -1,0 +1,188 @@
+<div class="it-scrim" (click)="close()"></div>
+<section
+  class="it-dialog"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="pdf-insertpdf-title"
+  aria-describedby="pdf-insertpdf-intro"
+  data-testid="pdf-insertpdf-panel"
+  [attr.aria-busy]="service.busy()"
+  (keydown)="onKeydown($event)"
+>
+  <header class="it-head">
+    <h2 id="pdf-insertpdf-title" class="it-title" tabindex="-1" data-dialog-title>
+      {{ 'PDF_EDITOR_INSERT_PDF_TITLE' | translate }}
+    </h2>
+    <button
+      type="button"
+      class="it-close"
+      data-testid="pdf-insertpdf-close"
+      [attr.aria-label]="'PDF_EDITOR_FEATURE_CLOSE' | translate"
+      (click)="close()"
+    >
+      <mat-icon aria-hidden="true">close</mat-icon>
+    </button>
+  </header>
+
+  <p id="pdf-insertpdf-intro" class="it-hint">{{ 'PDF_EDITOR_INSERT_PDF_INTRO' | translate }}</p>
+
+  <div
+    class="ip-file"
+    data-testid="pdf-insertpdf-file"
+    [class.ip-file-blocked]="!!service.blocked()"
+    [class.ip-file-reading]="service.stage() === Stage.Preparing"
+  >
+    <span class="ip-file-tile" aria-hidden="true">
+      <mat-icon>{{ service.blocked() ? 'error_outline' : 'picture_as_pdf' }}</mat-icon>
+    </span>
+    <span class="ip-file-text">
+      <span class="ip-file-name" dir="auto" data-testid="pdf-insertpdf-name">{{
+        service.fileName()
+      }}</span>
+      <span class="ip-file-pages" data-testid="pdf-insertpdf-pages">
+        @if (service.source(); as source) {
+          @if (source.pages === 1) {
+            {{ 'PDF_EDITOR_INSERT_PDF_FILE_ONE_PAGE' | translate }}
+          } @else {
+            {{ 'PDF_EDITOR_INSERT_PDF_FILE_PAGES' | translate: { n: source.pages } }}
+          }
+        } @else if (service.stage() === Stage.Preparing) {
+          {{ 'PDF_EDITOR_INSERT_PDF_READING' | translate }}
+        }
+      </span>
+    </span>
+  </div>
+
+  @if (service.blocked(); as reason) {
+    <p class="it-notice it-notice-warning" role="alert" data-testid="pdf-insertpdf-blocked">
+      <mat-icon aria-hidden="true">block</mat-icon>
+      <span>{{ blockKeys[reason] | translate }}</span>
+    </p>
+  } @else if (service.source(); as source) {
+    @if (source.repaired) {
+      <p class="it-notice it-notice-info" data-testid="pdf-insertpdf-repaired">
+        <mat-icon aria-hidden="true">build</mat-icon>
+        <span>{{ 'PDF_EDITOR_INSERT_PDF_REPAIRED' | translate }}</span>
+      </p>
+    }
+
+    <section class="ip-card">
+      <div class="ip-field" role="group" aria-labelledby="pdf-insertpdf-scope-label">
+        <span id="pdf-insertpdf-scope-label" class="ip-card-title">{{
+          'PDF_EDITOR_INSERT_PDF_SCOPE' | translate
+        }}</span>
+        <div class="ip-segments">
+          @for (scope of scopes; track scope) {
+            <button
+              type="button"
+              class="ip-segment"
+              [attr.data-testid]="'pdf-insertpdf-scope-' + scope"
+              [attr.aria-pressed]="service.scope() === scope"
+              (click)="service.scope.set(scope)"
+            >
+              <mat-icon aria-hidden="true">{{
+                scope === Scope.All ? 'library_books' : 'filter_list'
+              }}</mat-icon>
+              {{ scopeKeys[scope] | translate }}
+            </button>
+          }
+        </div>
+      </div>
+
+      @if (service.scope() === Scope.Pages) {
+        <div class="ip-field ip-ranges">
+          <label class="it-label" for="pdf-insertpdf-ranges">{{
+            'PDF_EDITOR_INSERT_PDF_RANGES' | translate
+          }}</label>
+          <input
+            #ranges
+            id="pdf-insertpdf-ranges"
+            class="it-input"
+            type="text"
+            inputmode="text"
+            autocomplete="off"
+            dir="ltr"
+            data-testid="pdf-insertpdf-ranges"
+            aria-describedby="pdf-insertpdf-ranges-hint"
+            [value]="service.ranges()"
+            [attr.aria-invalid]="!!service.pick().problem"
+            (input)="onRanges(ranges)"
+            (keydown.enter)="onRangesEnter($event)"
+          />
+          <p
+            id="pdf-insertpdf-ranges-hint"
+            class="ip-hint"
+            [class.ip-problem]="!!service.pick().problem"
+          >
+            @if (service.pick().problem; as problem) {
+              <span data-testid="pdf-insertpdf-problem">{{
+                (service.pick().reversed
+                  ? 'PDF_EDITOR_INSERT_PDF_PROBLEM_REVERSED'
+                  : problemKeys[problem]
+                ) | translate: { token: service.pick().token, n: source.pages }
+              }}</span>
+            } @else {
+              {{ 'PDF_EDITOR_INSERT_PDF_RANGES_HINT' | translate: { n: source.pages } }}
+            }
+          </p>
+        </div>
+      }
+
+      <div class="ip-where">
+        <span class="ip-where-tile" aria-hidden="true"><mat-icon>place</mat-icon></span>
+        <p class="ip-where-text" data-testid="pdf-insertpdf-where">
+          <span class="ip-where-label">{{ 'PDF_EDITOR_INSERT_PDF_WHERE' | translate }}</span>
+          @if (service.at() === 0) {
+            {{ 'PDF_EDITOR_INSERT_PDF_START' | translate }}
+          } @else {
+            {{ 'PDF_EDITOR_INSERT_PDF_AFTER' | translate: { n: service.at() } }}
+          }
+        </p>
+      </div>
+    </section>
+  }
+
+  <p class="ip-status" role="status" aria-live="polite" data-testid="pdf-insertpdf-status">
+    @switch (service.stage()) {
+      @case (Stage.Working) {
+        {{ 'PDF_EDITOR_INSERT_PDF_WORKING' | translate }}
+      }
+      @case (Stage.Failed) {
+        {{ 'PDF_EDITOR_INSERT_PDF_FAILED' | translate }}
+      }
+      @case (Stage.Ready) {
+        @if (service.source()) {
+          @switch (service.count()) {
+            @case (0) {
+              {{ 'PDF_EDITOR_INSERT_PDF_COUNT_NONE' | translate }}
+            }
+            @case (1) {
+              {{ 'PDF_EDITOR_INSERT_PDF_COUNT_ONE' | translate }}
+            }
+            @default {
+              {{ 'PDF_EDITOR_INSERT_PDF_COUNT' | translate: { n: service.count() } }}
+            }
+          }
+        }
+      }
+    }
+  </p>
+
+  <footer class="it-footer">
+    <button type="button" class="it-btn" data-testid="pdf-insertpdf-cancel" (click)="close()">
+      {{ 'PDF_EDITOR_FEATURE_CANCEL' | translate }}
+    </button>
+    @if (!service.blocked()) {
+      <button
+        type="button"
+        class="it-btn it-btn-primary"
+        data-testid="pdf-insertpdf-insert"
+        [attr.aria-disabled]="!service.canInsert()"
+        (click)="insert()"
+      >
+        <mat-icon aria-hidden="true">note_add</mat-icon>
+        {{ 'PDF_EDITOR_INSERT' | translate }}
+      </button>
+    }
+  </footer>
+</section>

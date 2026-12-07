@@ -1,0 +1,10 @@
+<div class="wce-seg" role="radiogroup" [attr.aria-label]="label()" [class.wce-grid]="columns() > 0" [style.--wce-seg-cols]="columns() || null">
+  @for (o of options(); track o.value; let i = $index) {
+    <button type="button" role="radio" [attr.aria-checked]="o.value === value()" [attr.tabindex]="o.value === value() ? 0 : -1" [disabled]="o.disabled ?? false"
+      [attr.data-testid]="o.testId ?? null" [attr.lang]="o.lang ?? null" [attr.aria-label]="o.iconOnly ? o.label : null" [attr.title]="o.iconOnly ? o.label : null"
+      (click)="changed.emit(o.value)" (keydown)="onKey($event, i)">
+      @if (o.icon) { <dc-wce-icon [name]="o.icon" [size]="16" /> }
+      @if (!o.iconOnly) { <span>{{ o.label }}</span> }
+    </button>
+  }
+</div>

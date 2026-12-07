@@ -1,0 +1,37 @@
+<div class="wce-banner" data-testid="read-aloud-bar">
+  <dc-wce-icon name="volume" [size]="16" />
+  <span class="wce-banner-title" role="status">{{
+    (reader.status() === ReadStatus.Paused ? 'WORD_EDITOR_READ_PAUSED' : 'WORD_EDITOR_READ_READING')
+      | translate
+  }}</span>
+  <span class="wce-banner-gap"></span>
+  <dc-wce-button
+    size="sm"
+    [icon]="reader.status() === ReadStatus.Paused ? 'play' : 'pause'"
+    testId="read-play-pause"
+    (mousedown)="keepFocus($event)"
+    (click)="playPause()"
+  >
+    {{
+      (reader.status() === ReadStatus.Paused ? 'WORD_EDITOR_READ_RESUME' : 'WORD_EDITOR_READ_PAUSE')
+        | translate
+    }}
+  </dc-wce-button>
+  <dc-wce-dropdown
+    class="wce-rate"
+    [label]="'WORD_EDITOR_READ_SPEED' | translate"
+    testId="read-rate"
+    [options]="rateOptions"
+    [value]="reader.rate()"
+    (changed)="reader.setRate($event)"
+  />
+  <dc-wce-button
+    size="sm"
+    variant="primary"
+    icon="stop"
+    testId="read-stop"
+    (mousedown)="keepFocus($event)"
+    (click)="reader.stop()"
+    >{{ 'WORD_EDITOR_READ_STOP' | translate }}</dc-wce-button
+  >
+</div>

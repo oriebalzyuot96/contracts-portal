@@ -1,0 +1,302 @@
+// The fields placed on the pages, loaded inside the :where(.wce-root) block of
+// word-contract-editor.document.scss, so every rule here is nested under it. Their handles,
+// guides and drag ghosts stay in that sheet, at the engine's physical coordinates.
+/* ---- fields ---- */
+/*
+ * Placed fields on the pages, drawn by the engine (scene maths: physical left/top come from the
+ * engine). Chrome that should keep its screen size (handles, chips, outlines) divides by --zoom.
+ */
+.dx-field {
+  --z: var(--zoom, 1);
+  --fink: var(--wce-field-ink);
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35em;
+  min-width: 0;
+  font-family: var(--wce-font-ui);
+  font-weight: 500;
+  line-height: 1.15;
+  color: color-mix(in oklab, var(--signer) 70%, var(--wce-field-ink));
+  border: calc(1.5px / var(--z)) solid color-mix(in oklab, var(--signer) 55%, transparent);
+  border-radius: calc(4px / var(--z));
+  background-color: color-mix(in oklab, var(--signer) 9%, var(--wce-field-bg));
+  container-type: size;
+  pointer-events: auto;
+  outline: none;
+  user-select: none;
+  transition:
+    box-shadow var(--wce-dur-fast) var(--wce-ease),
+    background-color var(--wce-dur-fast) var(--wce-ease),
+    border-color var(--wce-dur-fast) var(--wce-ease),
+    opacity var(--wce-dur-fast) var(--wce-ease);
+}
+.dx-field[style*='--border'] {
+  border-color: var(--border);
+}
+.dx-field.dx-round {
+  border-radius: 50%;
+}
+
+/* Placing: dashed, grabbable; a swipe over a field on touch still scrolls until the field is held. */
+.dx-field.dx-edit {
+  cursor: grab;
+  touch-action: none;
+  border-style: dashed;
+}
+.dx-field.dx-edit:hover,
+.dx-field.dx-edit:focus-visible {
+  background-color: color-mix(in oklab, var(--signer) 16%, var(--wce-field-bg));
+  box-shadow: 0 calc(2px / var(--z)) calc(10px / var(--z)) calc(-2px / var(--z))
+    color-mix(in oklab, var(--signer) 35%, transparent);
+}
+.dx-field.dx-active {
+  z-index: 2;
+  border-style: solid;
+  border-color: var(--signer);
+  box-shadow:
+    0 0 0 calc(3px / var(--z)) color-mix(in oklab, var(--signer) 22%, transparent),
+    0 calc(6px / var(--z)) calc(18px / var(--z)) calc(-6px / var(--z))
+      color-mix(in oklab, var(--signer) 45%, transparent);
+}
+.dx-field:focus-visible {
+  z-index: 3;
+  box-shadow: 0 0 0 calc(3px / var(--z)) var(--wce-focus);
+}
+.dx-field.dx-dragging {
+  z-index: 4;
+  cursor: grabbing;
+  transition: none;
+  box-shadow: 0 calc(14px / var(--z)) calc(30px / var(--z)) calc(-10px / var(--z))
+    color-mix(in oklab, var(--signer) 55%, transparent);
+}
+.dx-field.dx-locked.dx-edit {
+  cursor: default;
+}
+.dx-field.dx-locked.dx-edit::after {
+  content: '';
+  position: absolute;
+  inset-block-start: calc(2px / var(--z));
+  inset-inline-end: calc(2px / var(--z));
+  width: calc(6px / var(--z));
+  height: calc(6px / var(--z));
+  border-radius: 50%;
+  background: var(--signer);
+}
+.dx-field.dx-faded {
+  opacity: 0.55;
+  filter: saturate(0.6);
+  cursor: default;
+}
+.dx-field.dx-mine {
+  cursor: pointer;
+  animation: wce-dx-breathe 2.6s var(--wce-ease) infinite;
+}
+.dx-field.dx-filled {
+  animation: none;
+  border-style: solid;
+  border-color: color-mix(in oklab, var(--signer) 28%, transparent);
+  background-color: color-mix(in oklab, var(--signer) 5%, transparent);
+}
+.dx-field.dx-missing-field {
+  border-color: var(--wce-danger);
+  background-color: color-mix(in oklab, var(--wce-danger) 10%, var(--wce-field-bg));
+  box-shadow: 0 0 0 calc(2px / var(--z)) color-mix(in oklab, var(--wce-danger) 25%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .dx-field.dx-mine {
+    animation: none;
+  }
+}
+
+/* Text always fits the box: the field is a size container and its text is capped by its height. */
+.dx-tag,
+.dx-placeholder,
+.dx-value,
+.dx-check-label {
+  font-size: min(1em, 62cqh);
+}
+.dx-tag,
+.dx-placeholder {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  max-width: 100%;
+  min-width: 0;
+  padding: 0 0.4em;
+  overflow: hidden;
+  white-space: nowrap;
+  line-height: 1.1;
+}
+.dx-placeholder {
+  font-weight: 600;
+}
+.dx-tag-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dx-req {
+  color: var(--wce-danger);
+  font-weight: 700;
+}
+.dx-glyph,
+.dx-check-edit {
+  flex: none;
+  width: min(1em, 18px);
+  height: min(1em, 18px);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.dx-value {
+  width: 100%;
+  padding: 0 0.4em;
+  overflow: hidden;
+  color: var(--fink);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-align: start;
+}
+.dx-align-center .dx-value {
+  text-align: center;
+}
+.dx-align-end .dx-value {
+  text-align: end;
+}
+.dx-b {
+  font-weight: 700;
+}
+.dx-i {
+  font-style: italic;
+}
+.dx-u .dx-value {
+  text-decoration: underline;
+}
+.dx-field img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* Checkboxes: the box itself, with the label beside it as on paper. */
+.dx-field.dx-type-checkbox {
+  overflow: visible;
+  container-type: normal;
+}
+.dx-check-edit {
+  width: 70%;
+  max-width: 14px;
+  height: 70%;
+  color: var(--signer);
+}
+.dx-check {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: var(--wce-on-solid);
+}
+.dx-check.dx-on {
+  background: var(--signer);
+}
+.dx-check .dx-glyph {
+  width: 80%;
+  height: 80%;
+}
+.dx-check-label {
+  position: absolute;
+  inset-inline-start: calc(100% + 0.5em);
+  color: var(--fink);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* One choice and several choices. */
+.dx-options {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 0 0.3em;
+  overflow: hidden;
+}
+.dx-option {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.1em 0;
+  color: var(--wce-field-ink);
+  white-space: nowrap;
+}
+.dx-dot {
+  display: grid;
+  place-items: center;
+  width: 0.8em;
+  height: 0.8em;
+  flex: none;
+  border: 1.5px solid var(--signer);
+  border-radius: 50%;
+  color: var(--wce-on-solid);
+}
+.dx-option.dx-on .dx-dot {
+  background: radial-gradient(var(--signer) 45%, transparent 50%);
+}
+.dx-multi .dx-dot {
+  border-radius: 3px;
+}
+.dx-multi .dx-option.dx-on .dx-dot {
+  background: var(--signer);
+}
+.dx-dot .dx-glyph {
+  width: 100%;
+  height: 100%;
+}
+
+.dx-code {
+  width: 86%;
+  height: 76%;
+  opacity: 0.75;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--wce-field-ink) 0 2px,
+    transparent 2px 4px,
+    var(--wce-field-ink) 4px 5px,
+    transparent 5px 8px
+  );
+}
+.dx-code.dx-qr {
+  width: auto;
+  height: 80%;
+  aspect-ratio: 1;
+  background: conic-gradient(
+      var(--wce-field-ink) 25%,
+      transparent 0 50%,
+      var(--wce-field-ink) 0 75%,
+      transparent 0
+    )
+    0 0 / 25% 25%;
+}
+
+/* "Tap to fill" over the signer's empty required fields. */
+.dx-flag {
+  position: absolute;
+  inset-block-end: calc(100% + 4px / var(--z));
+  inset-inline-start: 0;
+  padding: calc(2px / var(--z)) calc(8px / var(--z));
+  border-radius: 999px;
+  background: var(--signer);
+  color: var(--wce-on-solid);
+  font: 600 calc(var(--fs-11) / var(--z)) / 1.4 var(--wce-font-ui);
+  font-style: normal;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 calc(4px / var(--z)) calc(12px / var(--z)) calc(-4px / var(--z))
+    color-mix(in oklab, var(--signer) 60%, transparent);
+}

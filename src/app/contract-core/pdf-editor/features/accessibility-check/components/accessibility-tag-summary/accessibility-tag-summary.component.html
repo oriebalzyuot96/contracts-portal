@@ -1,0 +1,91 @@
+@if (service.tagSummary(); as summary) {
+  @let figures = service.pendingFigures();
+  <section
+    class="ts"
+    aria-labelledby="pdf-a11y-tag-summary-title"
+    data-testid="pdf-a11y-tag-summary"
+  >
+    <h3 id="pdf-a11y-tag-summary-title" class="ts-title" tabindex="-1">
+      {{ 'PDF_EDITOR_A11Y_TAG_SUMMARY_TITLE' | translate }}
+    </h3>
+    <ul class="ts-list dc-plain-list" role="list">
+      <li data-testid="pdf-a11y-tag-elements">
+        {{ 'PDF_EDITOR_A11Y_TAG_ELEMENTS' | translate: { n: summary.elements } }}
+      </li>
+      @if (summary.language) {
+        <li data-testid="pdf-a11y-tag-language">
+          {{
+            'PDF_EDITOR_A11Y_TAG_LANGUAGE' | translate: { language: languageName(summary.language) }
+          }}
+        </li>
+      }
+      @if (summary.bookmarks) {
+        <li data-testid="pdf-a11y-tag-bookmarks">
+          {{ 'PDF_EDITOR_A11Y_TAG_BOOKMARKS' | translate: { n: summary.bookmarks } }}
+        </li>
+      }
+      <li data-testid="pdf-a11y-tag-ocr">
+        @if (summary.ocrPages.length) {
+          {{
+            'PDF_EDITOR_A11Y_TAG_OCR' | translate: { n: summary.ocrPages.length, pages: ocrPages() }
+          }}
+        } @else {
+          {{ 'PDF_EDITOR_A11Y_TAG_OCR_NONE' | translate }}
+        }
+      </li>
+      <li data-testid="pdf-a11y-tag-figures">
+        @if (figures.length) {
+          {{ 'PDF_EDITOR_A11Y_TAG_FIGURES' | translate: { n: figures.length } }}
+          <ul class="ts-figures dc-plain-list" role="list">
+            @for (figure of figures; track $index) {
+              <li class="ts-figure" data-testid="pdf-a11y-tag-figure">
+                <span>{{
+                  'PDF_EDITOR_A11Y_TAG_FIGURE_PAGE' | translate: { n: figure.page + 1 }
+                }}</span>
+                @if (figure.findingId) {
+                  <button
+                    type="button"
+                    class="ts-btn"
+                    data-testid="pdf-a11y-tag-describe"
+                    [attr.aria-label]="
+                      'PDF_EDITOR_A11Y_TAG_DESCRIBE_LABEL' | translate: { n: figure.page + 1 }
+                    "
+                    (click)="describe(figure)"
+                  >
+                    {{ 'PDF_EDITOR_A11Y_TAG_DESCRIBE' | translate }}
+                  </button>
+                } @else {
+                  <button
+                    type="button"
+                    class="ts-btn"
+                    data-testid="pdf-a11y-tag-figure-page"
+                    [attr.aria-label]="
+                      'PDF_EDITOR_A11Y_TAG_FIGURE_GO_LABEL' | translate: { n: figure.page + 1 }
+                    "
+                    (click)="describe(figure)"
+                  >
+                    {{ 'PDF_EDITOR_A11Y_GO_TO_PAGE' | translate: { n: figure.page + 1 } }}
+                  </button>
+                }
+              </li>
+            }
+          </ul>
+        } @else {
+          {{ 'PDF_EDITOR_A11Y_TAG_FIGURES_NONE' | translate }}
+        }
+      </li>
+      @if (summary.warnings.length) {
+        <li data-testid="pdf-a11y-tag-warnings">
+          {{ 'PDF_EDITOR_A11Y_TAG_WARNINGS' | translate }}
+          <ul class="ts-warnings dc-plain-list" role="list">
+            @for (warning of summary.warnings; track warning.code) {
+              <li [attr.data-code]="warning.code">
+                {{ warningKeys[warning.code] | translate: { n: warning.count } }}
+              </li>
+            }
+          </ul>
+        </li>
+      }
+    </ul>
+  </section>
+}

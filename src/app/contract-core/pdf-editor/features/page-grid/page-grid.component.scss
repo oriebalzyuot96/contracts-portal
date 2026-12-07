@@ -1,0 +1,324 @@
+@use '../editor-port/feature-panel' as panel;
+@use '../../shared/pdf-motion' as motion;
+
+:host {
+  display: contents;
+}
+
+.pg {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: flex;
+  flex-direction: column;
+  color: var(--text-primary);
+  background: var(--surface-page);
+  @include motion.backdrop-in;
+
+  &:focus-visible {
+    outline: none;
+  }
+}
+
+.pg-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  padding: 12px 20px;
+  background: var(--surface-raised);
+  border-block-end: 1px solid var(--border);
+}
+
+h3 {
+  margin: 0;
+  font-size: var(--fs-18);
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.pg-count {
+  min-width: 140px;
+  margin: 0;
+  font-size: var(--fs-14);
+  color: var(--text-secondary);
+}
+
+.pg-actions {
+  display: flex;
+  gap: 4px;
+  margin-inline-start: auto;
+}
+
+.pg-action,
+.pg-close {
+  @include panel.icon-button;
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.4;
+  }
+}
+
+.pg-action {
+  border: 1px solid var(--border);
+}
+
+.pg-action-danger:not(:disabled) {
+  color: var(--text-red-55);
+}
+
+.pg-size {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-muted);
+
+  mat-icon {
+    width: 20px;
+    height: 20px;
+    font-size: var(--fs-20);
+  }
+}
+
+.pg-size input[type='range'] {
+  width: 140px;
+  height: 20px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  appearance: none;
+  accent-color: var(--brand);
+
+  &::-webkit-slider-runnable-track {
+    height: 4px;
+    background: var(--border-strong);
+    border-radius: 2px;
+  }
+
+  &::-moz-range-track {
+    height: 4px;
+    background: var(--border-strong);
+    border-radius: 2px;
+  }
+
+  &::-webkit-slider-thumb {
+    width: 16px;
+    height: 16px;
+    margin-block-start: -6px;
+    background: var(--brand);
+    border: 2px solid var(--surface-raised);
+    border-radius: 50%;
+    box-shadow: 0 1px 4px var(--shadow-neutral-0-a25);
+    appearance: none;
+  }
+
+  &::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+    background: var(--brand);
+    border: 2px solid var(--surface-raised);
+    border-radius: 50%;
+  }
+
+  @include panel.focus-ring;
+}
+
+.pg-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 10px 20px;
+  font-size: var(--fs-14);
+  color: var(--text-primary);
+  background: color-mix(in oklab, var(--text-red-55) 10%, var(--surface-raised));
+  border-block-end: 1px solid var(--border);
+
+  mat-icon {
+    color: var(--text-red-55);
+  }
+
+  span {
+    margin-inline-end: auto;
+  }
+}
+
+.pg-btn {
+  @include panel.button;
+  min-height: 34px;
+}
+
+.pg-btn-danger {
+  color: var(--on-fill);
+  background: var(--text-red-55);
+  border-color: transparent;
+
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      background: color-mix(in oklab, var(--text-red-55) 86%, var(--text-strong));
+    }
+  }
+}
+
+.pg-scroll {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.pg-surface {
+  position: relative;
+  min-height: 100%;
+  user-select: none;
+  touch-action: pan-y;
+  -webkit-touch-callout: none;
+
+  &:focus-visible {
+    outline: var(--focus-ring-width, 2px) solid var(--focus-ring);
+    outline-offset: -2px;
+  }
+}
+
+.pg-dragging {
+  cursor: grabbing;
+}
+
+.pg-tile {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding-block-end: 2px;
+  cursor: pointer;
+  background: transparent;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  transition:
+    background var(--dur-fast),
+    border-color var(--dur-fast),
+    opacity var(--dur-fast);
+}
+
+.pg-selected {
+  background: color-mix(in oklab, var(--brand) 12%, transparent);
+  border-color: var(--brand);
+}
+
+.pg-focus {
+  box-shadow: 0 0 0 2px var(--focus-ring);
+}
+
+.pg-moving {
+  opacity: 0.45;
+}
+
+.pg-frame {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 0;
+  padding: 8px;
+}
+
+.pg-canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  background: var(--pdf-paper);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  box-shadow: 0 2px 8px var(--shadow-neutral-0-a10);
+}
+
+.pg-number {
+  font-size: var(--fs-13);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+.pg-selected .pg-number {
+  font-weight: 700;
+  color: var(--brand-text);
+}
+
+.pg-marker {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  background: var(--brand);
+  border-radius: 2px;
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--brand) 25%, transparent);
+}
+
+.pg-band {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  background: color-mix(in oklab, var(--brand) 14%, transparent);
+  border: 1px solid var(--brand);
+  border-radius: 2px;
+}
+
+.pg-hint {
+  margin: 0;
+  padding: 8px 20px;
+  font-size: var(--fs-12);
+  color: var(--text-muted);
+  background: var(--surface-raised);
+  border-block-start: 1px solid var(--border);
+}
+
+// Hidden until measured, then faded in, so the pages do not jump from one column into the grid.
+.pg-scroll {
+  opacity: 0;
+}
+
+.pg-scroll.pg-ready {
+  opacity: 1;
+  transition: opacity var(--dur-fast, 0.15s) ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pg-scroll.pg-ready {
+    transition: none;
+  }
+}
+
+.pg-save {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 40px;
+  padding-inline: 16px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--brand);
+  color: var(--white);
+  font-size: var(--fs-14);
+  font-weight: 700;
+  cursor: pointer;
+
+  mat-icon {
+    inline-size: 20px;
+    block-size: 20px;
+    font-size: 20px;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring-width, 2px) solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+}

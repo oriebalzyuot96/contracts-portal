@@ -1,0 +1,8 @@
+// Shared by dc-pdf-editor and the toolbar. The menu and overlay
+// rules live in assets/scss/overrides/_pdf-editor-menus.scss.
+@use 'styles/editor-base';
+@use 'styles/editor-canvas';
+@use 'styles/editor-toolbar';
+@use 'styles/editor-responsive';
+@use 'styles/editor-rtl';
+@use 'styles/editor-viewer';

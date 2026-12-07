@@ -1,0 +1,70 @@
+@if (state(); as s) {
+  <form
+    #panel
+    class="pdf-repeat"
+    role="dialog"
+    aria-modal="false"
+    data-testid="pdf-repeat-panel"
+    [attr.aria-label]="'PDF_EDITOR_REPEAT_TITLE' | translate"
+    [style.left.px]="position().left"
+    [style.top.px]="position().top"
+    (submit)="$event.preventDefault(); apply()"
+    (keydown.escape)="close()"
+  >
+    <h3>{{ 'PDF_EDITOR_REPEAT_TITLE' | translate }}</h3>
+    <label class="pdf-repeat-option">
+      <input
+        type="radio"
+        name="pdf-repeat-choice"
+        data-testid="pdf-repeat-all"
+        [checked]="choice() === RepeatChoice.All"
+        (change)="choice.set(RepeatChoice.All)"
+      />
+      <span>{{ 'PDF_EDITOR_REPEAT_ALL' | translate: { n: pageCount() - 1 } }}</span>
+    </label>
+    <label class="pdf-repeat-option">
+      <input
+        type="radio"
+        name="pdf-repeat-choice"
+        data-testid="pdf-repeat-some"
+        [checked]="choice() === RepeatChoice.Pages"
+        (change)="choice.set(RepeatChoice.Pages)"
+      />
+      <span>{{ 'PDF_EDITOR_REPEAT_PAGES' | translate }}</span>
+    </label>
+    <input
+      #pagesInput
+      class="pdf-repeat-input"
+      type="text"
+      dir="ltr"
+      inputmode="numeric"
+      data-testid="pdf-repeat-input"
+      [attr.aria-label]="'PDF_EDITOR_REPEAT_PAGES' | translate"
+      [placeholder]="'PDF_EDITOR_REPEAT_HINT' | translate"
+      [value]="text()"
+      (focus)="choice.set(RepeatChoice.Pages)"
+      (input)="text.set($any($event.target).value)"
+    />
+    <p class="pdf-repeat-note">
+      {{ 'PDF_EDITOR_REPEAT_NOTE' | translate: { page: ownPage() + 1 } }}
+    </p>
+    @if (result().error; as e) {
+      <p class="pdf-repeat-error" role="alert" data-testid="pdf-repeat-error">
+        {{ e | translate }}
+      </p>
+    }
+    <div class="pdf-repeat-foot">
+      <button type="button" class="pdf-repeat-btn" (click)="close()">
+        {{ 'PDF_EDITOR_SIZE_CANCEL' | translate }}
+      </button>
+      <button
+        type="submit"
+        class="pdf-repeat-btn pdf-repeat-primary"
+        data-testid="pdf-repeat-apply"
+        [disabled]="!!result().error"
+      >
+        {{ 'PDF_EDITOR_REPEAT_APPLY_PAGES' | translate: { pages: result().pages.length | pdfPages } }}
+      </button>
+    </div>
+  </form>
+}

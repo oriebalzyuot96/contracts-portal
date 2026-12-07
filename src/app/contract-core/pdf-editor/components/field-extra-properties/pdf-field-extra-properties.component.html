@@ -1,0 +1,155 @@
+@if (id()) {
+  <div class="extra">
+    @if (has('label') && label(); as labelControl) {
+      <div class="extra-block">
+        <label class="label-field" [for]="'fieldLabel__' + id()">{{
+          'PDF_EDITOR_PROPS_LABEL' | translate
+        }}</label>
+        <input
+          type="text"
+          class="dc-input"
+          [id]="'fieldLabel__' + id()"
+          [formControl]="labelControl"
+        />
+      </div>
+    }
+
+    @if (has('style') && showStyle()) {
+      <div class="extra-block">
+        <span class="label-field" [id]="'fieldStyleLabel__' + id()">{{
+          'PDF_EDITOR_PROPS_STYLE' | translate
+        }}</span>
+        <div
+          class="extra-segmented"
+          role="group"
+          [attr.aria-labelledby]="'fieldStyleLabel__' + id()"
+        >
+          @for (key of styleKeys; track key) {
+            <button
+              type="button"
+              class="extra-segment"
+              [attr.data-style]="key"
+              [id]="'fieldStyle__' + key + '__' + id()"
+              [attr.aria-pressed]="style[key]"
+              [attr.aria-label]="styleLabels[key] | translate"
+              [attr.title]="styleLabels[key] | translate"
+              (click)="setStyle(key, !style[key])"
+            >
+              {{ styleGlyphs[key] }}
+            </button>
+          }
+        </div>
+      </div>
+    }
+
+    @if (has('lock') && handler && canLock) {
+      <label class="extra-switch">
+        <span class="extra-switch-text">{{ 'PDF_EDITOR_PROPS_LOCKED' | translate }}</span>
+        <input
+          type="checkbox"
+          role="switch"
+          class="extra-switch-input"
+          [id]="'fieldLocked__' + id()"
+          [checked]="locked"
+          (change)="setLocked(checked($event))"
+        />
+      </label>
+    }
+
+    @if (has('signer') && uploadMoveResize) {
+      @if (moveable(); as moveControl) {
+        <label class="extra-switch">
+          <span class="extra-switch-text">{{ 'MRA_FIELD_PROPS_SIGNER_CAN_MOVE' | translate }}</span>
+          <input
+            type="checkbox"
+            role="switch"
+            class="extra-switch-input"
+            [id]="'fieldSignerMove__' + id()"
+            [formControl]="moveControl"
+            (change)="setSignerRight('moveable', $event)"
+          />
+        </label>
+        <p class="extra-note">{{ 'MRA_FIELD_PROPS_SIGNER_MOVE_NOTE' | translate }}</p>
+      }
+      @if (resizableType && resizeable(); as resizeControl) {
+        <label class="extra-switch">
+          <span class="extra-switch-text">{{
+            'MRA_FIELD_PROPS_SIGNER_CAN_RESIZE' | translate
+          }}</span>
+          <input
+            type="checkbox"
+            role="switch"
+            class="extra-switch-input"
+            [id]="'fieldSignerResize__' + id()"
+            [formControl]="resizeControl"
+            (change)="setSignerRight('resizeable', $event)"
+          />
+        </label>
+      }
+    }
+
+    @if (has('geometry') && box; as current) {
+      <dc-props-section
+        key="position"
+        title="PDF_EDITOR_PROPS_POSITION_SIZE"
+        [defaultOpen]="false"
+        [summary]="summary(current)"
+      >
+        <fieldset class="extra-geometry" [disabled]="locked">
+          <legend class="visually-hidden">
+            {{ 'PDF_EDITOR_PROPS_POSITION_SIZE' | translate }}
+          </legend>
+          <div class="extra-axes">
+            <label class="extra-axis">
+              <span>X</span>
+              <input
+                type="number"
+                class="dc-input"
+                [value]="round(current.x)"
+                (change)="move('x', $event)"
+                (keydown.enter)="commit($event)"
+              />
+            </label>
+            <label class="extra-axis">
+              <span>Y</span>
+              <input
+                type="number"
+                class="dc-input"
+                [value]="round(current.y)"
+                (change)="move('y', $event)"
+                (keydown.enter)="commit($event)"
+              />
+            </label>
+            <label class="extra-axis">
+              <span>W</span>
+              <input
+                type="number"
+                class="dc-input"
+                min="1"
+                [value]="round(current.width)"
+                (change)="move('width', $event)"
+                (keydown.enter)="commit($event)"
+              />
+            </label>
+            <label class="extra-axis">
+              <span>H</span>
+              <input
+                type="number"
+                class="dc-input"
+                min="1"
+                [value]="round(current.height)"
+                (change)="move('height', $event)"
+                (keydown.enter)="commit($event)"
+              />
+            </label>
+          </div>
+          @if (error(); as message) {
+            <div class="error-container">
+              <div class="error-message">{{ message | translate }}</div>
+            </div>
+          }
+        </fieldset>
+      </dc-props-section>
+    }
+  </div>
+}

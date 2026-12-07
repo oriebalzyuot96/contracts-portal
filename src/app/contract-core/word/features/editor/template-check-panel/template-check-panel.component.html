@@ -1,0 +1,32 @@
+<aside class="wce-side" data-testid="template-check-panel" [attr.aria-label]="'WORD_EDITOR_TEMPLATE_CHECK' | translate">
+  <header class="wce-side-head">
+    <h2><dc-wce-icon name="check" [size]="16" />{{ 'WORD_EDITOR_TEMPLATE_CHECK' | translate }}</h2>
+    <dc-wce-icon-button size="sm" icon="x" [iconSize]="16" [label]="'WORD_EDITOR_CLOSE' | translate" (click)="session.toggleSide(Panel.TemplateCheck)" />
+  </header>
+  <div class="wce-side-body">
+    <div class="wce-a11y-actions">
+      <dc-wce-button size="sm" variant="primary" testId="template-check-run" (click)="recheck()">{{ 'WORD_EDITOR_CHECK_RUN' | translate }}</dc-wce-button>
+    </div>
+    @if (issues().length) {
+      <p class="wce-a11y-count" role="status" data-testid="template-check-count">{{ 'WORD_EDITOR_CHECK_COUNT' | translate: { n: issues().length, errors: errors() } }}</p>
+      <ul class="wce-a11y-list" data-testid="template-check-list">
+        @for (i of issues(); track i.key) {
+          <li class="wce-a11y-item wce-check-item" [class.wce-check-warning]="i.severity === 'warning'" [attr.data-rule]="i.rule" [attr.data-testid]="'check-' + i.rule">
+            <strong>
+              <dc-wce-icon [name]="i.severity === 'error' ? 'alert' : 'info'" [size]="14" />
+              {{ titles[i.rule] | translate: { subject: i.subject } }}
+            </strong>
+            <span class="wce-a11y-hint">{{ (i.severity === 'error' ? 'WORD_EDITOR_CHECK_ERROR' : 'WORD_EDITOR_CHECK_WARNING') | translate }}</span>
+            @if (i.pid !== null) {
+              <div class="wce-a11y-actions">
+                <dc-wce-button size="sm" testId="template-check-go" (click)="go(i)">{{ 'WORD_EDITOR_A11Y_GO' | translate }}</dc-wce-button>
+              </div>
+            }
+          </li>
+        }
+      </ul>
+    } @else {
+      <dc-wce-empty-state icon="check" testId="template-check-empty" [heading]="'WORD_EDITOR_CHECK_NONE' | translate" [hint]="'WORD_EDITOR_CHECK_NONE_HINT' | translate" />
+    }
+  </div>
+</aside>

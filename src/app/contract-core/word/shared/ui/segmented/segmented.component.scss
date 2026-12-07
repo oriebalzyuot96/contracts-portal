@@ -1,0 +1,56 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+.wce-seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--wce-chip);
+}
+.wce-seg.wce-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--wce-seg-cols), minmax(0, 1fr));
+}
+button {
+  flex: 1 0 auto;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--wce-seg-height, 30px);
+  padding: 0 8px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--wce-muted);
+  font: 600 var(--fs-12-5) var(--wce-font-ui);
+  cursor: pointer;
+  transition:
+    background-color var(--wce-dur-fast) var(--wce-ease),
+    color var(--wce-dur-fast) var(--wce-ease),
+    box-shadow var(--wce-dur-fast) var(--wce-ease);
+}
+button span {
+  white-space: nowrap;
+}
+.wce-grid button span {
+  white-space: normal;
+  text-align: center;
+}
+button:hover:not(:disabled),
+button:focus-visible:not(:disabled) {
+  color: var(--wce-ink);
+}
+button[aria-checked='true'] {
+  background: var(--wce-surface);
+  color: var(--wce-ink);
+  box-shadow: var(--wce-shadow-sm);
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}

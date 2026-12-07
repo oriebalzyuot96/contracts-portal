@@ -1,0 +1,100 @@
+@let s = state();
+<dc-wce-dropdown
+  icon="fit"
+  [label]="'WORD_EDITOR_PAGE_MARGINS' | translate"
+  testId="layout-margins"
+  [options]="marginOptions"
+  [value]="s.margins"
+  (changed)="layout.setMargins($event)"
+/>
+<dc-wce-dropdown
+  icon="rotateRight"
+  [label]="'WORD_EDITOR_PAGE_ORIENTATION' | translate"
+  testId="layout-orientation"
+  [options]="orientationOptions"
+  [value]="s.orientation"
+  (changed)="layout.setOrientation($event)"
+/>
+<dc-wce-dropdown
+  icon="page"
+  [label]="'WORD_EDITOR_PAGE_SETUP_PAPER' | translate"
+  testId="layout-size"
+  [options]="sizeOptions"
+  [value]="s.paper"
+  (changed)="layout.setPaper($event)"
+/>
+<dc-wce-dropdown
+  icon="splitView"
+  [label]="'WORD_EDITOR_PAGE_COLUMNS' | translate"
+  testId="layout-columns"
+  [options]="columnOptions()"
+  [value]="s.columns || none"
+  (changed)="layout.setColumns($event)"
+/>
+<dc-wce-dropdown
+  icon="breakPage"
+  [label]="'WORD_EDITOR_LAYOUT_BREAKS' | translate"
+  testId="layout-breaks"
+  [options]="breakOptions"
+  [value]="none"
+  (changed)="layout.insertBreak($event)"
+/>
+<dc-wce-dropdown
+  icon="listNumber"
+  [label]="'WORD_EDITOR_LINE_NUMBERS' | translate"
+  testId="layout-line-numbers"
+  [options]="lineNumberOptions()"
+  [value]="lineNumbersValue()"
+  (changed)="layout.setLineNumbers($event)"
+/>
+<dc-wce-icon-button
+  icon="ruler"
+  [label]="'WORD_EDITOR_LAYOUT_BOXES' | translate"
+  [tooltip]="'WORD_EDITOR_LAYOUT_BOXES' | translate"
+  testId="layout-boxes-toggle"
+  [pressed]="layout.boxesOpen()"
+  (click)="layout.boxesOpen.set(!layout.boxesOpen())"
+/>
+@if (session.objectSelected()) {
+  <dc-wce-dropdown
+    icon="layers"
+    [label]="'WORD_EDITOR_LAYOUT_POSITION' | translate"
+    testId="layout-position"
+    [options]="positionOptions"
+    [value]="none"
+    (changed)="layout.position($event)"
+  />
+  <dc-wce-dropdown
+    icon="alignLeft"
+    [label]="'WORD_EDITOR_LAYOUT_ALIGN' | translate"
+    testId="layout-align"
+    [options]="alignOptions()"
+    [value]="none"
+    (changed)="pickAlign($event)"
+  />
+  <dc-wce-icon-button
+    icon="pen"
+    [label]="'WORD_EDITOR_LAYOUT_WRAP_POINTS' | translate"
+    [tooltip]="'WORD_EDITOR_LAYOUT_WRAP_POINTS_TITLE' | translate"
+    testId="layout-wrap-points"
+    [pressed]="layout.wrapEditing()"
+    (click)="layout.toggleWrapPoints()"
+  />
+  @if (session.objectTurnable()) {
+    <dc-wce-text-field
+      class="wce-layout-angle"
+      type="number"
+      dir="ltr"
+      inputMode="decimal"
+      [compact]="true"
+      [min]="0"
+      [max]="359"
+      [step]="1"
+      [label]="'WORD_EDITOR_LAYOUT_ROTATION' | translate"
+      [title]="'WORD_EDITOR_LAYOUT_ROTATION' | translate"
+      testId="layout-rotation"
+      [value]="rotation()"
+      (committed)="layout.rotateTo($event)"
+    />
+  }
+}

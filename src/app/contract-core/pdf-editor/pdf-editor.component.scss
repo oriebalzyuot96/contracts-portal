@@ -1,0 +1,660 @@
+.pdf-marquee {
+  position: absolute;
+  z-index: 7;
+  background: var(--surface-hover);
+  border: 1px dashed var(--brand);
+  pointer-events: none;
+}
+
+// Draw mode: a crosshair over the pages, touch drags draw instead of scrolling, and the box being
+// drawn shows the brand.
+// The pages are made by the viewer, outside this component's style scope, hence ::ng-deep. A finger
+// pans only where every ancestor allows it, so the scrolling container stops panning too; pinching
+// still zooms.
+.canvas-container-1.is-drawing {
+  touch-action: pinch-zoom;
+
+  ::ng-deep .page {
+    cursor:
+      url('/assets/images/icons/field-draw-cursor.svg') 10 10,
+      crosshair;
+    touch-action: pinch-zoom;
+  }
+}
+
+.pdf-draw-box {
+  position: absolute;
+  z-index: 7;
+  border: 2px dashed var(--mr-brand, var(--brand));
+  border-radius: 4px;
+  background: color-mix(in oklab, var(--mr-brand, var(--brand)) 12%, transparent);
+  pointer-events: none;
+}
+
+.pdf-draw-hint {
+  position: absolute;
+  z-index: 8;
+  inset-block-end: 20px;
+  left: 50%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 10px;
+  max-inline-size: calc(100% - 32px);
+  padding: 6px 6px 6px 14px;
+  border: 1px solid var(--mr-line, var(--border));
+  border-radius: 24px;
+  background: var(--mr-surface, var(--surface-raised));
+  box-shadow: 0 10px 30px var(--shadow-neutral-0-a15);
+  color: var(--mr-text-strong, var(--text-primary));
+  font-size: var(--fs-13);
+  font-weight: 600;
+  transform: translateX(-50%);
+  animation: pdf-draw-hint-in calc(0.3s * var(--motion-scale, 1)) cubic-bezier(0.16, 1, 0.3, 1) both;
+
+  dc-inline-svg,
+  svg {
+    display: block;
+    flex: none;
+    inline-size: 18px;
+    block-size: 18px;
+    color: var(--mr-brand-text, var(--brand-text));
+  }
+}
+
+body.lang-ar .pdf-draw-hint {
+  padding: 6px 14px 6px 6px;
+}
+
+// Phones: the editor runs under the screen's fixed footer, so the hint is held above it and above
+// the field dock that sits on the footer.
+@media (max-width: 767.98px) {
+  .pdf-draw-hint {
+    position: fixed;
+    inset-block-end: calc(var(--footer-fixed-height, 112px) + 124px);
+  }
+}
+
+.pdf-draw-hint__text {
+  min-inline-size: 0;
+}
+
+// The page shows a crosshair while a picked field waits for its tap.
+.parent:has(.pdf-tap-hint) .page {
+  cursor: crosshair;
+}
+
+// Phones: one slim line held above the field bar, so the page stays in view for the tap.
+@media (max-width: 767.98px) {
+  .pdf-tap-hint.pdf-tap-hint {
+    inset-inline: 12px;
+    left: auto;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 6px;
+    max-inline-size: none;
+    padding: 6px;
+    padding-inline-start: 12px;
+    border-radius: 14px;
+    font-size: var(--fs-12);
+    transform: none;
+    animation-name: pdf-tap-hint-in;
+
+    .pdf-draw-hint__text {
+      flex: 1 1 auto;
+      line-height: 1.3;
+    }
+
+    .pdf-draw-hint__done,
+    .pdf-tap-hint__middle {
+      min-block-size: 34px;
+      padding-inline: 10px;
+      white-space: nowrap;
+    }
+  }
+}
+
+.pdf-tap-hint__middle {
+  flex: none;
+  min-block-size: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--mr-line, var(--border));
+  border-radius: 999px;
+  background: var(--mr-surface, var(--surface));
+  color: var(--mr-brand-text, var(--brand-text));
+  font: inherit;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: var(--focus-ring-width, 2px) solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+.pdf-draw-scope {
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--mr-line, var(--border));
+  border-radius: 999px;
+}
+
+.pdf-draw-scope__option {
+  min-block-size: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--mr-text-secondary, var(--text-secondary));
+  font: inherit;
+  font-size: var(--fs-12);
+  white-space: nowrap;
+  cursor: pointer;
+
+  &.is-on {
+    background: var(--mr-brand-soft, var(--brand-soft));
+    color: var(--mr-brand-text, var(--brand-text));
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring-width, 2px) solid var(--focus-ring);
+    outline-offset: 1px;
+  }
+}
+
+.pdf-draw-scope__range {
+  flex: none;
+  inline-size: 112px;
+  min-block-size: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--mr-line, var(--border));
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--fs-12);
+
+  &.is-invalid {
+    border-color: var(--mr-danger, var(--danger));
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring-width, 2px) solid var(--focus-ring);
+    outline-offset: 1px;
+  }
+}
+
+.pdf-draw-hint__done {
+  flex: none;
+  min-block-size: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--mr-brand, var(--brand));
+  color: var(--mr-on-brand, var(--surface));
+  font: inherit;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: var(--focus-ring-width, 2px) solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+@keyframes pdf-tap-hint-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes pdf-draw-hint-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 12px);
+  }
+}
+
+.is-painting .canvas-container-1 {
+  cursor: copy;
+}
+
+.rulers-on .canvas-container-1 {
+  box-sizing: border-box;
+  padding-top: 20px;
+  padding-inline-start: 20px;
+}
+
+// The pages scroller takes focus so the arrow and page keys scroll it. It draws no ring: focus
+// returns to it after every panel and search closes, and a frame around the whole document then
+// stays on screen while the person scrolls.
+.canvas-container-1:focus,
+.canvas-container-1:focus-visible {
+  outline: none;
+}
+
+// The pages scroller is absolutely positioned, so it gives this column no width of its own.
+#pdf-view-content {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+// Stacks the signing progress bar above the PDF scroller (the scroller must not cover it).
+.pdf-viewer-column {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  align-self: stretch;
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 0;
+}
+
+.pdf-viewer-column--signing {
+  .canvas-slot.viewer-renderer {
+    flex: 1 1 auto;
+    min-block-size: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .canvas-container-1.viewer-renderer {
+    position: relative;
+    inset: unset;
+    flex: 1 1 auto;
+    min-block-size: 0;
+    block-size: auto;
+    margin-block: 0;
+    margin-inline: 0;
+  }
+}
+
+@media (max-width: 991px) {
+  .pdf-viewer-column--signing {
+    height: 100% !important;
+    max-height: 100%;
+    min-height: 0;
+    overflow: hidden;
+
+    .canvas-slot.viewer-renderer {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+    }
+
+    .canvas-container-1.viewer-renderer {
+      position: relative !important;
+      inset: unset !important;
+      flex: 1 1 auto;
+      min-height: 0;
+      height: 100% !important;
+      max-height: 100%;
+      overflow-x: auto !important;
+      overflow-y: auto !important;
+      scrollbar-gutter: stable;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x pan-y;
+    }
+  }
+
+  .pdf-viewer-column:not(.pdf-viewer-column--signing) {
+    height: calc(100% + 78px);
+  }
+}
+
+.is-presentation {
+  position: fixed;
+  inset: 0;
+  z-index: 1001;
+  background: var(--surface);
+}
+
+.is-presentation-stage {
+  background:
+    radial-gradient(120% 80% at 50% 0%, var(--pdf-stage-glow), transparent 60%), var(--pdf-stage);
+
+  .container-without-toolbar,
+  #pdf-view-content,
+  .pdf-viewer-column,
+  .canvas-slot,
+  .canvas-container-1 {
+    flex: 1 1 auto;
+    inline-size: 100%;
+    min-inline-size: 0;
+    block-size: 100%;
+  }
+
+  .canvas-slot,
+  .canvas-slot[data-bg] {
+    --pdf-canvas-backdrop: transparent;
+  }
+
+  .canvas-slot[data-bg] .canvas-container-1 {
+    background-image: none;
+  }
+
+  ::ng-deep .pdfViewer {
+    padding-block: 40vh;
+  }
+
+  .canvas-container-1 {
+    background: transparent;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  :is(.thumbnail-container, .pdf-history, dc-pdf-search-bar) {
+    display: none;
+  }
+
+  ::ng-deep .pdfViewer .page {
+    border: 0;
+    box-shadow: var(--pdf-stage-page-shadow);
+  }
+
+  ::ng-deep dc-pdf-field-view {
+    pointer-events: none;
+  }
+}
+
+.is-presentation-idle,
+.is-presentation-idle * {
+  cursor: none;
+}
+
+.exit-presentation {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+  padding: 10px 0;
+}
+
+// The text layer only carries search hits: no selection, no pointer, so fields stay draggable.
+:host ::ng-deep .pdfViewer {
+  .textLayer .highlight {
+    --highlight-bg-color: var(--pdf-find-highlight);
+    --highlight-selected-bg-color: var(--pdf-find-highlight-current);
+  }
+
+  .textLayer,
+  .textLayer * {
+    pointer-events: none;
+    user-select: none;
+  }
+}
+
+// A page of text adds a span for every run of words, over a thousand on a dense page, and the
+// browser styles and lays them all out the moment the page is drawn. Each page keeps its layout
+// to itself, and only the pages the engine marks (in view, once the view has rested) render
+// their text layer; a search renders them all, since pdf.js scrolls to a hit by its span.
+:host ::ng-deep .pdfViewer .page {
+  contain: layout style;
+}
+
+// That containment makes each page its own stacking context, so the + menu under a page would
+// paint beneath the next page; the page whose menu is open is lifted over its neighbours.
+:host ::ng-deep .pdfViewer .page:has(.has-insert-open) {
+  z-index: 3;
+}
+
+:host ::ng-deep .pdfViewer:not([data-text-all]) .page:not([data-text-near]) .textLayer {
+  display: none;
+}
+
+// A page carries a light picture of itself (`--pdf-page-preview`) under its canvas. While the
+// page is marked `shown`, its canvas is still being drawn and stays out of sight until complete.
+:host ::ng-deep .pdfViewer .page[data-page-preview] {
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-image: var(--pdf-page-preview);
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+    pointer-events: none;
+  }
+
+  &[data-page-preview='shown'] .canvasWrapper canvas {
+    visibility: hidden;
+  }
+}
+
+// What a page's box shows is in `data-page-state`. pdf.js draws its own spinner in `::after`;
+// a marked page shows the loader mark there instead, and only while it has nothing else to show.
+:host ::ng-deep .pdfViewer .page[data-page-state] {
+  &::after {
+    display: none;
+    transition: none;
+  }
+
+  &[data-page-state='loading']::after {
+    --pdf-page-loader-ink: var(--mr-brand-text, var(--brand-text));
+
+    display: block;
+    background:
+      url('/assets/images/logo-mark.svg') center / 44px auto no-repeat,
+      radial-gradient(
+          closest-side,
+          color-mix(in srgb, var(--pdf-page-loader-ink) 22%, transparent),
+          transparent
+        )
+        center / 88px 88px no-repeat;
+    animation: pdf-page-loader-breathe 2s ease-in-out infinite;
+    pointer-events: none;
+  }
+}
+
+:host-context(html[data-motion='reduce'])
+  ::ng-deep
+  .pdfViewer
+  .page[data-page-state='loading']::after {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host-context(html:not([data-motion='full']))
+    ::ng-deep
+    .pdfViewer
+    .page[data-page-state='loading']::after {
+    animation: none;
+  }
+}
+
+@keyframes pdf-page-loader-breathe {
+  0%,
+  100% {
+    opacity: 0.7;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+// Phones: dims the document under the pages sheet; a tap on it closes the sheet.
+.pdf-sheet-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--pdf-sheet-z) - 1);
+  background: var(--pdf-sheet-scrim);
+  animation: pdf-scrim-in calc(0.26s * var(--motion-scale, 1)) ease-out both;
+
+  &.is-closing {
+    animation: pdf-scrim-out calc(0.2s * var(--motion-scale, 1)) ease-in both;
+  }
+}
+
+@keyframes pdf-scrim-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes pdf-scrim-out {
+  to {
+    opacity: 0;
+  }
+}
+
+// While pages are rewritten (turn, move, delete, insert, edited text): a calm skeleton over the
+// pages instead of a full-screen loader.
+.pdf-page-skeleton {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 18px;
+  padding: 24px 16px;
+  overflow: hidden;
+  background: var(--surface-page);
+  animation: pdf-skeleton-in var(--dur-base) ease-out;
+}
+
+.pdf-skeleton-sheet {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  width: min(var(--pdf-skeleton-width, 100%), 100%);
+  aspect-ratio: 595 / 842;
+  padding: 7% 8%;
+  background: var(--pdf-paper);
+  border-radius: 6px;
+  box-shadow: 0 6px 24px var(--shadow-neutral-0-a12);
+}
+
+.pdf-skeleton-line,
+.pdf-skeleton-block {
+  display: block;
+  height: 10px;
+  background: linear-gradient(
+    90deg,
+    var(--pdf-paper-ink-soft) 0%,
+    var(--pdf-text-hover) 50%,
+    var(--pdf-paper-ink-soft) 100%
+  );
+  background-size: 200% 100%;
+  border-radius: 5px;
+  opacity: 0.45;
+  animation: pdf-skeleton-shimmer calc(1.3s * var(--motion-scale, 1)) linear infinite;
+}
+
+.pdf-skeleton-title {
+  width: 55%;
+  height: 16px;
+  margin-bottom: 8px;
+}
+
+.pdf-skeleton-short {
+  width: 62%;
+}
+
+.pdf-skeleton-block {
+  height: 90px;
+  margin-block: 10px;
+  border-radius: 8px;
+}
+
+.pdf-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@keyframes pdf-skeleton-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes pdf-skeleton-in {
+  from {
+    opacity: 0;
+  }
+}
+
+// The area behind the pages: white by default, or a soft tint, dots or grid lines. The pages
+// themselves stay paper.
+.canvas-slot {
+  --pdf-canvas-backdrop: var(--pdf-canvas-white);
+}
+
+.canvas-slot[data-bg='grey'] {
+  --pdf-canvas-backdrop: var(--pdf-canvas-grey);
+}
+
+.canvas-slot[data-bg='tint'] {
+  --pdf-canvas-backdrop: var(--pdf-canvas-tint);
+}
+
+.canvas-slot[data-bg='dots'] {
+  --pdf-canvas-backdrop: var(--pdf-canvas-grey);
+}
+
+.canvas-slot .canvas-container-1 {
+  background-color: var(--pdf-canvas-backdrop) !important;
+}
+
+.canvas-slot[data-bg='dots'] .canvas-container-1 {
+  background-image: radial-gradient(var(--pdf-canvas-pattern) 1.2px, transparent 1.4px);
+  background-size: 18px 18px;
+  background-attachment: local;
+}
+
+.canvas-slot[data-bg='lines'] .canvas-container-1 {
+  background-image:
+    linear-gradient(var(--pdf-canvas-pattern) 1px, transparent 1px),
+    linear-gradient(90deg, var(--pdf-canvas-pattern) 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-attachment: local;
+}
+
+// A short outcome message (optimised, restored, flattened) over the pages.
+.pdf-notice {
+  position: fixed;
+  inset-block-end: 72px;
+  inset-inline-start: 50%;
+  z-index: 1200;
+  max-width: calc(100% - 32px);
+  padding: 10px 16px;
+  font-size: var(--fs-13);
+  font-weight: 600;
+  color: var(--on-fill);
+  background: var(--text-strong);
+  border-radius: 999px;
+  box-shadow: 0 12px 28px var(--shadow-neutral-0-a15);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+:host-context([dir='rtl']) .pdf-notice {
+  transform: translateX(50%);
+}
+
+// The shared tour takes its colours from the page that hosts it.
+.pdf-editor-tour {
+  --wce-tour-surface: var(--surface-raised);
+  --wce-tour-ink: var(--text-primary);
+  --wce-tour-muted: var(--text-secondary);
+  --wce-tour-line: var(--border);
+  --wce-tour-accent: var(--brand);
+  --wce-tour-on-accent: var(--on-fill);
+  --wce-tour-hover: var(--surface-hover);
+  --wce-tour-scrim: var(--fill-sheet-scrim);
+  --wce-tour-ring: var(--focus-ring);
+  --wce-tour-shadow: 0 10px 30px var(--fill-sheet-shadow);
+  --wce-tour-z: 1200;
+}

@@ -1,0 +1,155 @@
+<p class="lt-text">{{ 'PDF_EDITOR_LABELS_INTRO' | translate }}</p>
+
+@if (service.readFailed()) {
+  <p class="lt-notice lt-error" role="alert" data-testid="pdf-labels-read-failed">
+    {{ 'PDF_EDITOR_LABELS_READ_FAILED' | translate }}
+  </p>
+}
+
+<div class="lt-body">
+  <section class="lt-card" aria-labelledby="pdf-labels-ranges-title">
+    <h3 id="pdf-labels-ranges-title" class="lt-subtitle">
+      {{ 'PDF_EDITOR_LABELS_RANGES' | translate }}
+    </h3>
+    <div class="lt-rows" role="group" [attr.aria-label]="'PDF_EDITOR_LABELS_RANGES' | translate">
+      @for (row of service.rows(); track row.id; let index = $index) {
+        <div class="lt-row" [attr.data-testid]="'pdf-labels-row-' + index">
+          <span class="lt-index" aria-hidden="true">{{ index + 1 }}</span>
+          <div class="lt-fields">
+            <div class="lt-field">
+              <label class="lt-label" [attr.for]="'pdf-labels-from-' + row.id">{{
+                'PDF_EDITOR_LABELS_FROM' | translate
+              }}</label>
+              <input
+                class="lt-input"
+                type="text"
+                inputmode="numeric"
+                dir="ltr"
+                autocomplete="off"
+                [id]="'pdf-labels-from-' + row.id"
+                [attr.data-testid]="'pdf-labels-from-' + index"
+                [value]="shown(row, 'startPage')"
+                [disabled]="index === 0"
+                (input)="setNumber(row, 'startPage', $event)"
+              />
+            </div>
+            <div class="lt-field lt-field-wide">
+              <label class="lt-label" [attr.for]="'pdf-labels-style-' + row.id">{{
+                'PDF_EDITOR_LABELS_STYLE' | translate
+              }}</label>
+              <select
+                class="lt-input"
+                [id]="'pdf-labels-style-' + row.id"
+                [attr.data-testid]="'pdf-labels-style-' + index"
+                (change)="setStyle(row, $event)"
+              >
+                @for (style of styles; track style) {
+                  <option [value]="style" [selected]="style === row.style">
+                    {{ styleKeys[style] | translate }}
+                  </option>
+                }
+              </select>
+            </div>
+            <div class="lt-field">
+              <label class="lt-label" [attr.for]="'pdf-labels-prefix-' + row.id">{{
+                'PDF_EDITOR_LABELS_PREFIX' | translate
+              }}</label>
+              <input
+                class="lt-input"
+                type="text"
+                dir="auto"
+                autocomplete="off"
+                [id]="'pdf-labels-prefix-' + row.id"
+                [attr.data-testid]="'pdf-labels-prefix-' + index"
+                [value]="row.prefix"
+                (input)="setPrefix(row, $event)"
+              />
+            </div>
+            <div class="lt-field">
+              <label class="lt-label" [attr.for]="'pdf-labels-start-' + row.id">{{
+                'PDF_EDITOR_LABELS_START' | translate
+              }}</label>
+              <input
+                class="lt-input"
+                type="text"
+                inputmode="numeric"
+                dir="ltr"
+                autocomplete="off"
+                [id]="'pdf-labels-start-' + row.id"
+                [attr.data-testid]="'pdf-labels-start-' + index"
+                [value]="shown(row, 'start')"
+                (input)="setNumber(row, 'start', $event)"
+              />
+            </div>
+          </div>
+          <button
+            type="button"
+            class="lt-icon"
+            [attr.data-testid]="'pdf-labels-remove-' + index"
+            [attr.aria-label]="'PDF_EDITOR_LABELS_REMOVE' | translate"
+            [attr.title]="'PDF_EDITOR_LABELS_REMOVE' | translate"
+            [disabled]="index === 0"
+            (click)="service.removeRow(row.id)"
+          >
+            <mat-icon aria-hidden="true">delete</mat-icon>
+          </button>
+        </div>
+      }
+    </div>
+
+    <div class="lt-actions">
+      <button type="button" class="lt-button" data-testid="pdf-labels-add" (click)="service.addRow()">
+        <mat-icon aria-hidden="true">add</mat-icon>
+        {{ 'PDF_EDITOR_LABELS_ADD' | translate }}
+      </button>
+      <button
+        type="button"
+        class="lt-button"
+        data-testid="pdf-labels-front-matter"
+        (click)="service.useFrontMatter()"
+      >
+        <mat-icon aria-hidden="true">auto_stories</mat-icon>
+        {{ 'PDF_EDITOR_LABELS_FRONT_MATTER' | translate }}
+      </button>
+    </div>
+    <p class="lt-hint">{{ 'PDF_EDITOR_LABELS_FRONT_MATTER_HINT' | translate }}</p>
+  </section>
+
+  @if (issueKey(); as key) {
+    <p class="lt-notice lt-error" role="alert" data-testid="pdf-labels-issue">
+      {{ key | translate: { total: total() } }}
+    </p>
+  } @else {
+    <section class="lt-card lt-preview" aria-labelledby="pdf-labels-preview-title">
+      <h3 id="pdf-labels-preview-title" class="lt-subtitle">
+        {{ 'PDF_EDITOR_LABELS_PREVIEW' | translate }}
+      </h3>
+      <ol class="lt-chips" dir="ltr" data-testid="pdf-labels-preview">
+        @for (label of service.preview(); track $index) {
+          <li class="lt-chip">
+            <span class="lt-chip-label">{{ label || '-' }}</span>
+            <span class="lt-chip-page">{{ $index + 1 }}</span>
+          </li>
+        }
+      </ol>
+      @if (service.previewCut()) {
+        <p class="lt-hint">{{ 'PDF_EDITOR_LABELS_PREVIEW_CUT' | translate }}</p>
+      }
+    </section>
+  }
+</div>
+
+<div class="lt-actions lt-end">
+  <button
+    type="button"
+    class="lt-button lt-primary"
+    data-testid="pdf-labels-apply"
+    [disabled]="!service.canApply()"
+    (click)="apply()"
+  >
+    <mat-icon aria-hidden="true">format_list_numbered</mat-icon>
+    {{
+      (commit.confirming() ? 'PDF_EDITOR_NUMBERING_CONFIRM' : 'PDF_EDITOR_LABELS_APPLY') | translate
+    }}
+  </button>
+</div>

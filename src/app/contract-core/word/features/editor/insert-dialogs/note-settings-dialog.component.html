@@ -1,0 +1,19 @@
+<dc-wce-dialog [heading]="'WORD_EDITOR_NOTE_SETTINGS_TITLE' | translate" [closeLabel]="'WORD_EDITOR_CLOSE' | translate" testId="note-settings-dialog" [width]="460" (closed)="closed.emit()">
+  @for (kind of kinds; track kind.id) {
+    <section class="wce-group" [attr.aria-labelledby]="'note-settings-' + kind.id">
+      <h3 [id]="'note-settings-' + kind.id">{{ kind.title | translate }}</h3>
+      <div class="wce-grid2">
+        <dc-wce-dropdown [label]="'WORD_EDITOR_NOTE_SETTINGS_FORMAT' | translate" [testId]="'note-format-' + kind.id" [options]="formats" [value]="kind.state().fmt" (changed)="set(kind.id, { fmt: $event })" />
+        <dc-wce-text-field type="number" dir="ltr" inputMode="numeric" [min]="1" [max]="9999" [step]="1" [caption]="'WORD_EDITOR_NOTE_SETTINGS_START' | translate" [label]="'WORD_EDITOR_NOTE_SETTINGS_START' | translate" [testId]="'note-start-' + kind.id" [value]="kind.state().start" (committed)="setStart(kind.id, $event)" />
+      </div>
+      <dc-wce-dropdown [label]="'WORD_EDITOR_NOTE_SETTINGS_RESTART' | translate" [testId]="'note-restart-' + kind.id" [options]="kind.id === 'foot' ? restartsFoot : restarts" [value]="kind.state().restart" (changed)="setRestart(kind.id, $event)" />
+      <dc-wce-dropdown [label]="'WORD_EDITOR_NOTE_SETTINGS_POSITION' | translate" [testId]="'note-position-' + kind.id" [options]="positions[kind.id]" [value]="kind.state().pos" (changed)="setPos(kind.id, $event)" />
+    </section>
+  }
+  <p class="wce-hint">{{ 'WORD_EDITOR_NOTE_SETTINGS_HINT' | translate }}</p>
+
+  <div dialog-footer class="wce-foot">
+    <dc-wce-button testId="note-settings-cancel" (click)="closed.emit()">{{ 'WORD_EDITOR_CANCEL' | translate }}</dc-wce-button>
+    <dc-wce-button variant="primary" testId="note-settings-apply" (click)="apply()">{{ 'WORD_EDITOR_APPLY' | translate }}</dc-wce-button>
+  </div>
+</dc-wce-dialog>

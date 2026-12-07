@@ -1,0 +1,231 @@
+:host {
+  display: block;
+}
+
+.fa {
+  display: grid;
+  gap: 10px;
+}
+
+.fa-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.fa-title {
+  margin: 0;
+  font-size: var(--fs-12);
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.fa-reset {
+  padding: 2px 6px;
+  font-size: var(--fs-12);
+  font-weight: 600;
+  color: var(--link);
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.fa-reset:hover {
+  background: var(--surface-hover);
+}
+
+// The page under the preview stays paper in every theme, like the pages themselves.
+.fa-preview {
+  display: grid;
+  place-items: center;
+  min-height: 84px;
+  padding: 10px;
+  overflow: hidden;
+  contain: layout paint;
+  background: var(--pdf-paper);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.fa-stage {
+  position: relative;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.fa-group {
+  display: grid;
+  gap: 6px;
+}
+
+.fa-label {
+  font-size: var(--fs-12);
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.fa-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.fa-chips-even > * {
+  flex: 1 1 0;
+}
+
+.fa-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 32px;
+  min-height: 30px;
+  padding: 0 8px;
+  font-size: var(--fs-12);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  transition:
+    background var(--dur-fast),
+    border-color var(--dur-fast),
+    color var(--dur-fast);
+}
+
+.fa-chip:hover:not(:disabled) {
+  background: var(--surface-hover);
+}
+
+.fa-chip[aria-checked='true'] {
+  color: var(--brand-text);
+  background: var(--pdf-ribbon-on-surface);
+  border-color: var(--brand);
+}
+
+.fa-corner {
+  width: 12px;
+  height: 12px;
+  border-block-start: 2px solid currentColor;
+  border-inline-start: 2px solid currentColor;
+  border-start-start-radius: var(--fa-corner, 0);
+}
+
+.fa-chip-edge {
+  min-height: 30px;
+}
+
+.fa-line {
+  display: block;
+  width: 100%;
+  max-width: 34px;
+  border-block-start: 2px solid currentColor;
+}
+
+.fa-line[data-edge='none'] {
+  border-block-start-color: transparent;
+  outline: 1px dashed var(--border-strong);
+  outline-offset: 2px;
+  opacity: 0.6;
+}
+
+.fa-line[data-edge='dashed'] {
+  border-block-start-style: dashed;
+}
+
+.fa-line[data-edge='dotted'] {
+  border-block-start-style: dotted;
+}
+
+.fa-swatch {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  background: var(--fa-swatch);
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--border);
+  cursor: pointer;
+  transition: transform var(--dur-fast);
+}
+
+.fa-swatch:hover:not(:disabled) {
+  transform: scale(1.1);
+}
+
+.fa-swatch[aria-checked='true'] {
+  box-shadow: 0 0 0 2px var(--brand);
+}
+
+// The recipient's own colour: no fixed colour to show, so a ring with a slash.
+.fa-swatch-default {
+  background: linear-gradient(
+    135deg,
+    transparent 45%,
+    var(--border-strong) 45%,
+    var(--border-strong) 55%,
+    transparent 55%
+  );
+}
+
+// Any colour: the system picker sits invisibly over a rainbow ring, which turns into the
+// chosen colour once one is picked.
+.fa-swatch-custom {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  background: conic-gradient(
+    var(--chart-series-14),
+    var(--chart-series-13),
+    var(--chart-series-15),
+    var(--chart-series-19),
+    var(--chart-series-17),
+    var(--chart-series-18),
+    var(--chart-series-14)
+  );
+
+  &.is-chosen {
+    background: var(--fa-swatch);
+    box-shadow: 0 0 0 2px var(--brand);
+  }
+
+  &:focus-within {
+    outline: 2px solid var(--focus-ring, var(--brand));
+    outline-offset: 2px;
+  }
+
+  &.is-disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
+.fa-swatch-custom__input {
+  position: absolute;
+  inset: -4px;
+  inline-size: calc(100% + 8px);
+  block-size: calc(100% + 8px);
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--focus-ring, var(--brand));
+  outline-offset: 2px;
+}

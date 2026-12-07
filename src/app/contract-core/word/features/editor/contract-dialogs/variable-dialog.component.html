@@ -1,0 +1,32 @@
+<dc-wce-dialog [heading]="'WORD_EDITOR_VAR_TITLE' | translate: { key: key() }" [closeLabel]="'WORD_EDITOR_CLOSE' | translate" testId="variable-dialog" [width]="520" [full]="true" (closed)="closed.emit()">
+  <section class="wce-group">
+    <div class="wce-grid2">
+      <dc-wce-dropdown [label]="'WORD_EDITOR_VAR_TYPE' | translate" testId="var-type" [options]="typeOptions" [value]="type()" (changed)="setType($event)" />
+      <dc-wce-checkbox testId="var-required" [checked]="required()" (checkedChange)="required.set($event)">{{ 'WORD_EDITOR_VAR_REQUIRED' | translate }}</dc-wce-checkbox>
+    </div>
+    @if (type() === 'date') {
+      <dc-wce-segmented [label]="'WORD_EDITOR_VAR_CALENDAR' | translate" [options]="calendarOptions" [value]="calendar()" (changed)="calendar.set($event)" />
+      <dc-wce-text-field dir="ltr" [caption]="'WORD_EDITOR_VAR_FORMAT' | translate" [label]="'WORD_EDITOR_VAR_FORMAT' | translate" testId="var-date-format" placeholder="dd/MM/yyyy"
+        [maxLength]="20" [value]="format()" (valueChange)="format.set($event)" />
+    }
+    @if (type() === 'amount') {
+      <dc-wce-dropdown [label]="'WORD_EDITOR_VAR_FORMAT' | translate" testId="var-amount-format" [options]="amountOptions" [value]="format()" (changed)="format.set($event)" />
+    }
+    @if (type() === 'list') {
+      <dc-wce-textarea [caption]="'WORD_EDITOR_VAR_OPTIONS' | translate" [label]="'WORD_EDITOR_VAR_OPTIONS' | translate" testId="var-options" [value]="options()" (valueChange)="options.set($event)" />
+    }
+    <dc-wce-text-field [caption]="'WORD_EDITOR_VAR_DEFAULT' | translate" [label]="'WORD_EDITOR_VAR_DEFAULT' | translate" testId="var-default" [maxLength]="500"
+      [invalid]="!!defaultError()" [value]="defaultValue()" (valueChange)="defaultValue.set($event)" />
+    @if (defaultError(); as err) { <p class="wce-hint wce-warn" role="alert" data-testid="var-default-error">{{ err | translate }}</p> }
+    <dc-wce-text-field [caption]="'WORD_EDITOR_VAR_HELP' | translate" [label]="'WORD_EDITOR_VAR_HELP' | translate" testId="var-help" [maxLength]="300" [value]="help()" (valueChange)="help.set($event)" />
+    <p class="wce-cap-sample" data-testid="var-sample" dir="auto">{{ 'WORD_EDITOR_VAR_SAMPLE' | translate }} {{ sample() }}</p>
+  </section>
+
+  <div dialog-footer class="wce-foot">
+    @if (existing()) {
+      <dc-wce-button testId="var-remove" (click)="remove()">{{ 'WORD_EDITOR_VAR_REMOVE' | translate }}</dc-wce-button>
+    }
+    <dc-wce-button testId="var-cancel" (click)="closed.emit()">{{ 'WORD_EDITOR_CANCEL' | translate }}</dc-wce-button>
+    <dc-wce-button variant="primary" testId="var-save" [disabled]="!!defaultError()" (click)="save()">{{ 'WORD_EDITOR_SAVE' | translate }}</dc-wce-button>
+  </div>
+</dc-wce-dialog>

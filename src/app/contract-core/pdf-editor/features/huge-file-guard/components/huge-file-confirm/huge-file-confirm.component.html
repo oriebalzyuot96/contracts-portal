@@ -1,0 +1,32 @@
+<div class="hf-scrim" (click)="guard.cancel()"></div>
+<section
+  class="hf-dialog"
+  role="alertdialog"
+  aria-modal="true"
+  aria-labelledby="pdf-huge-title"
+  aria-describedby="pdf-huge-text"
+  data-testid="pdf-huge-confirm"
+  (keydown)="onKeydown($event)"
+>
+  <header class="hf-head">
+    <h2 id="pdf-huge-title" class="hf-title" tabindex="-1" data-dialog-title>
+      {{ 'PDF_EDITOR_HUGE_TITLE' | translate }}
+    </h2>
+  </header>
+  <p id="pdf-huge-text" class="hf-text">
+    {{ 'PDF_EDITOR_HUGE_TEXT' | translate: { pages: guard.pageCount(), seconds: guard.seconds() } }}
+  </p>
+  <footer class="hf-footer">
+    <button type="button" class="hf-btn" data-testid="pdf-huge-cancel" (click)="guard.cancel()">
+      {{ 'PDF_EDITOR_FEATURE_CANCEL' | translate }}
+    </button>
+    <button
+      type="button"
+      class="hf-btn hf-btn-primary"
+      data-testid="pdf-huge-continue"
+      (click)="guard.confirm()"
+    >
+      {{ 'PDF_EDITOR_HUGE_CONTINUE' | translate }}
+    </button>
+  </footer>
+</section>

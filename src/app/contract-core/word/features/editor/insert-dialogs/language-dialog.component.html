@@ -1,0 +1,12 @@
+<dc-wce-dialog [heading]="'WORD_EDITOR_LANGUAGE_TITLE' | translate" [closeLabel]="'WORD_EDITOR_CLOSE' | translate" testId="language-dialog" [width]="420" [full]="true" (closed)="closed.emit()">
+  <section class="wce-group">
+    <dc-wce-dropdown [label]="'WORD_EDITOR_LANGUAGE_PICK' | translate" testId="language-pick" [options]="options" [value]="tag()" (changed)="tag.set($event)" />
+    <dc-wce-segmented [label]="'WORD_EDITOR_LANGUAGE_APPLY_TO' | translate" [options]="scopeOptions" [value]="scope()" (changed)="scope.set($event)" />
+    <p class="wce-hint">{{ 'WORD_EDITOR_LANGUAGE_HINT' | translate }}</p>
+  </section>
+
+  <div dialog-footer class="wce-foot">
+    <dc-wce-button testId="language-cancel" (click)="closed.emit()">{{ 'WORD_EDITOR_CANCEL' | translate }}</dc-wce-button>
+    <dc-wce-button variant="primary" testId="language-apply" (click)="apply()">{{ 'WORD_EDITOR_APPLY' | translate }}</dc-wce-button>
+  </div>
+</dc-wce-dialog>

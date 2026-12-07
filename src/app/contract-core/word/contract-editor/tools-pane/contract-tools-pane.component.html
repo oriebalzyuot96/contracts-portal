@@ -1,0 +1,190 @@
+<aside
+  class="wce-contract-tools"
+  data-testid="contract-tools"
+  [class.wce-contract-tools-open]="!!session.side()"
+  [attr.aria-label]="'WORD_EDITOR_CONTRACT_TOOLS' | translate"
+>
+  <nav
+    class="wce-contract-tabs"
+    role="tablist"
+    [attr.aria-label]="'WORD_EDITOR_CONTRACT_TOOLS' | translate"
+  >
+    @for (t of host.toolTabs(); track t.panel) {
+      <button
+        type="button"
+        class="wce-contract-tab"
+        role="tab"
+        [attr.data-testid]="t.testId"
+        [attr.aria-selected]="session.side() === t.panel"
+        [title]="t.label | translate"
+        (click)="session.side() === t.panel ? host.closeSide() : host.openTab(t.panel)"
+      >
+        <dc-wce-icon [name]="t.icon" [size]="17" />
+        <span class="wce-contract-tab-label">{{ t.label | translate }}</span>
+        @if (t.panel === host.Panel.Placeholders && host.fieldCount()) {
+          <i class="wce-contract-tab-badge">{{ host.fieldCount() }}</i>
+        }
+        @if (t.panel === host.Panel.Comments && session.openCommentCount()) {
+          <i class="wce-contract-tab-badge" data-testid="comments-badge">{{
+            session.openCommentCount()
+          }}</i>
+        }
+      </button>
+    }
+  </nav>
+
+  <ng-template #panel>
+    @switch (session.side()) {
+      @case (host.Panel.Placeholders) {
+        @defer (on immediate) {
+          <dc-wce-placeholders-panel
+            [fieldsFirst]="true"
+            [fillable]="false"
+            [insertable]="!host.readonly()"
+          />
+        } @loading {
+          <dc-wce-skeleton kind="panel" testId="panel-skeleton" />
+        } @placeholder {
+          <dc-wce-skeleton kind="panel" testId="panel-skeleton" />
+        }
+      }
+      @case (host.Panel.Signatures) {
+        @defer (on immediate) {
+          <dc-wce-fields-panel />
+        } @loading {
+          <dc-wce-skeleton kind="panel" testId="panel-skeleton" />
+        } @placeholder {
+          <dc-wce-skeleton kind="panel" testId="panel-skeleton" />
+        }
+      }
+      @case (host.Panel.Find) {
+        @defer (on immediate) {
+          <dc-wce-find-panel />
+        } @loading {
+          <dc-wce-skeleton kind="panel" testId="panel-skeleton" />
+        } @placeholder {
+          <dc-wce-skeleton kind="panel" testId="panel-skeleton" />
+        }
+      }
+      @case (host.Panel.Comments) {
+        @defer (on immediate) {
+          <dc-wce-comments-panel />
+        } @loading {
+          <dc-wce-skeleton kind="panel" testId="panel-skeleton" />
+        } @placeholder {
+          <dc-wce-skeleton kind="panel" testId="panel-skeleton" />
+        }
+      }
+      @case (host.Panel.Properties) {
+        @defer (on immediate) {
+          <dc-wce-properties-panel />
+        } @loading {
+          <dc-wce-skeleton kind="panel" testId="panel-skeleton" />
+        } @placeholder {
+          <dc-wce-skeleton kind="panel" testId="panel-skeleton" />
+        }
+      }
+      @case (host.Panel.Styles) {
+        @defer (on immediate) {
+          <dc-wce-styles-panel />
+        } @loading {
+          <dc-wce-skeleton kind="panel" testId="panel-skeleton" />
+        } @placeholder {
+          <dc-wce-skeleton kind="panel" testId="panel-skeleton" />
+        }
+      }
+      @case (host.Panel.Outline) {
+        @defer (on immediate) {
+          <dc-wce-outline-panel />
+        } @loading {
+          <dc-wce-skeleton kind="panel" testId="panel-skeleton" />
+        } @placeholder {
+          <dc-wce-skeleton kind="panel" testId="panel-skeleton" />
+        }
+      }
+      @case (host.Panel.Accessibility) {
+        @defer (on immediate) {
+          <dc-wce-accessibility-panel />
+        } @loading {
+          <dc-wce-skeleton kind="panel" testId="panel-skeleton" />
+        } @placeholder {
+          <dc-wce-skeleton kind="panel" testId="panel-skeleton" />
+        }
+      }
+      @case (host.Panel.Gallery) {
+        @defer (on immediate) {
+          <dc-wce-gallery-panel />
+        } @loading {
+          <dc-wce-skeleton kind="panel" testId="panel-skeleton" />
+        } @placeholder {
+          <dc-wce-skeleton kind="panel" testId="panel-skeleton" />
+        }
+      }
+      @case (host.Panel.TemplateCheck) {
+        @defer (on immediate) {
+          <dc-wce-template-check-panel />
+        } @loading {
+          <dc-wce-skeleton kind="panel" testId="panel-skeleton" />
+        } @placeholder {
+          <dc-wce-skeleton kind="panel" testId="panel-skeleton" />
+        }
+      }
+      @case (host.Panel.ClauseLibrary) {
+        @defer (on immediate) {
+          <dc-wce-clause-library-panel />
+        } @loading {
+          <dc-wce-skeleton kind="panel" testId="panel-skeleton" />
+        } @placeholder {
+          <dc-wce-skeleton kind="panel" testId="panel-skeleton" />
+        }
+      }
+      @case (host.Panel.Shortcuts) {
+        @defer (on immediate) {
+          <dc-wce-shortcuts-panel />
+        } @loading {
+          <dc-wce-skeleton kind="panel" testId="panel-skeleton" />
+        } @placeholder {
+          <dc-wce-skeleton kind="panel" testId="panel-skeleton" />
+        }
+      }
+      @case (host.Panel.Review) {
+        @defer (on immediate) {
+          <dc-wce-review-panel />
+        } @loading {
+          <dc-wce-skeleton kind="panel" testId="panel-skeleton" />
+        } @placeholder {
+          <dc-wce-skeleton kind="panel" testId="panel-skeleton" />
+        }
+      }
+      @case (host.Panel.Versions) {
+        @defer (on immediate) {
+          <dc-wce-versions-panel
+            (opened)="host.openVersion($event)"
+            (compared)="host.compareVersion($event)"
+          />
+        } @loading {
+          <dc-wce-skeleton kind="panel" testId="panel-skeleton" />
+        } @placeholder {
+          <dc-wce-skeleton kind="panel" testId="panel-skeleton" />
+        }
+      }
+    }
+  </ng-template>
+
+  @if (session.side()) {
+    @if (viewport.phone()) {
+      <dc-wce-bottom-sheet
+        [label]="host.tabLabel() | translate"
+        testId="side-sheet"
+        [heading]="viewport.compact()"
+        [lockScroll]="viewport.compact()"
+        [closeLabel]="'WORD_EDITOR_CLOSE' | translate"
+        (closed)="host.closeSide()"
+      >
+        <ng-container [ngTemplateOutlet]="panel" />
+      </dc-wce-bottom-sheet>
+    } @else {
+      <div class="wce-contract-panel"><ng-container [ngTemplateOutlet]="panel" /></div>
+    }
+  }
+</aside>

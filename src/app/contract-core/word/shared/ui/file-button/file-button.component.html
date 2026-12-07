@@ -1,0 +1,5 @@
+<label [class]="boxClass()" [class.wce-busy]="busy()" [attr.title]="title() ?? (look() === Look.Icon ? label() : null)" [attr.data-testid]="boxTestId()">
+  @if (icon(); as name) { <dc-wce-icon [name]="name" [size]="look() === Look.Area ? 26 : look() === Look.Icon ? 18 : 16" /> }
+  <ng-content />
+  <input type="file" [accept]="accept()" [multiple]="multiple()" [attr.capture]="capture()" [disabled]="disabled()" [attr.data-testid]="testId()" [attr.aria-label]="label()" (change)="read($event)" />
+</label>

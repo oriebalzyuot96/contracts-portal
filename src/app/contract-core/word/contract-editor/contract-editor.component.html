@@ -1,0 +1,416 @@
+<header class="wce-contract-header" data-testid="contract-header">
+  <ng-content select="[ceHeaderStart]" />
+  @if (logoSrc(); as logo) {
+    <span class="wce-contract-doc-mark wce-contract-doc-logo"
+      ><img
+        [src]="logo"
+        [alt]="'WORD_EDITOR_CONTRACT_LOGO' | translate"
+        data-testid="contract-logo"
+    /></span>
+  } @else {
+    <span class="wce-contract-doc-mark" aria-hidden="true"
+      ><dc-wce-icon name="file" [size]="18"
+    /></span>
+  }
+  <div class="wce-contract-doc">
+    <div class="wce-contract-doc-title">
+      <h2
+        class="wce-contract-doc-name"
+        [title]="session.fileName() || fileName()"
+        data-testid="contract-file-name"
+      >
+        <bdi>{{ docName().name }}</bdi>
+      </h2>
+      @if (docName().ext) {
+        <span class="wce-contract-doc-ext" dir="ltr">{{ docName().ext }}</span>
+      }
+      @if (session.ready()) {
+        <span
+          class="wce-contract-status"
+          role="status"
+          data-testid="contract-status"
+          [attr.data-tone]="status().tone"
+          [title]="status().label | translate"
+        >
+          <i class="wce-contract-status-dot" aria-hidden="true"></i
+          ><span class="wce-contract-status-label">{{ status().label | translate }}</span>
+        </span>
+      }
+    </div>
+    <ul class="wce-contract-facts" [attr.aria-label]="'WORD_EDITOR_CONTRACT_FACTS' | translate">
+      <li class="wce-contract-doc-kind">{{ 'WORD_EDITOR_CONTRACT_KIND' | translate }}</li>
+      @if (session.ready()) {
+        <li>
+          <span class="wce-contract-fact-value" data-testid="contract-pages">{{
+            session.pageCount()
+          }}</span>
+          {{ (session.pageCount() === 1 ? 'WORD_EDITOR_CONTRACT_PAGE_ONE' : 'WORD_EDITOR_CONTRACT_PAGES') | translate }}
+        </li>
+        <li>
+          <span class="wce-contract-fact-value" data-testid="contract-fields">{{
+            fieldCount()
+          }}</span>
+          {{ (fieldCount() === 1 ? 'WORD_EDITOR_CONTRACT_FIELD_ONE' : 'WORD_EDITOR_CONTRACT_FIELDS') | translate }}
+        </li>
+        <li class="wce-contract-hide-sm">
+          <span class="wce-contract-fact-value">{{ session.stats().words }}</span>
+          {{ (session.stats().words === 1 ? 'WORD_EDITOR_CONTRACT_WORD_ONE' : 'WORD_EDITOR_CONTRACT_WORDS') | translate }}
+        </li>
+      }
+    </ul>
+  </div>
+
+  <div class="wce-contract-actions">
+    <dc-wce-contract-header-actions />
+    <ng-content select="[ceHeaderEnd]" />
+    @if (viewport.compact()) { <dc-wce-contract-phone-menu /> }
+  </div>
+</header>
+
+@if (!readonly()) {
+  <div class="wce-contract-toolbar-wrap">
+    @if (viewport.compact()) { <dc-wce-contract-phone-bar /> }
+    <dc-wce-toolbar (commentRequested)="comments.start()" />
+    @if (!viewport.compact()) { <dc-wce-mini-toolbar (commentRequested)="comments.start()" /> }
+  </div>
+  <dc-wce-contract-overlays />
+} @else {
+  <div class="wce-contract-readonly-note" role="note" data-testid="contract-view-note">
+    <dc-wce-icon name="eye" [size]="15" />{{ 'WORD_EDITOR_CONTRACT_VIEW_NOTE' | translate }}
+  </div>
+}
+
+<main #work class="wce-work wce-contract-work" [attr.aria-busy]="opening()">
+  @if (thumbsOpen()) {
+    @if (viewport.phone() || thumbStyle.modern()) {
+      <button
+        type="button"
+        class="wce-contract-sheet-scrim"
+        data-testid="pages-scrim"
+        tabindex="-1"
+        [attr.aria-label]="'WORD_EDITOR_PAGES_HIDE' | translate"
+        (click)="toggleThumbs()"
+      ></button>
+    }
+    <aside
+      class="wce-contract-pages"
+      [class.wce-contract-pages-sheet]="viewport.phone() && !thumbStyle.modern()"
+      [class.wce-pages-modern]="thumbStyle.modern()"
+      data-testid="pages-pane"
+      [attr.role]="viewport.phone() || thumbStyle.modern() ? 'dialog' : null"
+      [attr.aria-label]="'WORD_EDITOR_PAGE_THUMBNAILS' | translate"
+    >
+      <header class="wce-contract-pane-head">
+        @if (viewport.phone() && !thumbStyle.modern()) {
+          <span class="wce-contract-sheet-grip" aria-hidden="true"></span>
+        }
+        <dc-wce-thumbs-head titleKey="WORD_EDITOR_CONTRACT_PAGES_RAIL" (closed)="toggleThumbs()" />
+      </header>
+      <ng-content select="[cePagesTop]" />
+      <div
+        #rail
+        class="wce-rail wce-contract-rail"
+        data-testid="thumbnail-rail"
+        role="group"
+        [attr.aria-label]="'WORD_EDITOR_CONTRACT_PAGES_RAIL' | translate"
+        (click)="onRailClick($event)"
+      ></div>
+      <ng-content select="[cePagesBottom]" />
+    </aside>
+  }
+
+  <section class="wce-shell-stage wce-contract-stage">
+    <div
+      #surface
+      class="wce-surface wce-contract-surface"
+      data-testid="surface"
+      [class.wce-painting]="!!session.painter()"
+      [attr.data-mode]="session.mode()"
+    ></div>
+    <dc-wce-comment-balloons />
+    <dc-wce-condition-badges />
+
+    @if (session.painter(); as p) {
+      <div class="wce-painter-pill" role="status" data-testid="painter-pill">
+        <dc-wce-icon name="brush" [size]="16" />{{
+          (p.sticky ? 'WORD_EDITOR_PAINTER_STICKY_PILL' : 'WORD_EDITOR_PAINTER_PILL') | translate
+        }}
+        <dc-wce-button class="wce-pill-stop" variant="plain" (click)="session.painter.set(null)">{{
+          'WORD_EDITOR_STOP' | translate
+        }}</dc-wce-button>
+      </div>
+    }
+
+    @if (!session.ready()) {
+      <div class="wce-shell-empty wce-contract-loading">
+        @if (appearance.advanced()) {
+          <dc-wce-look-scene [busy]="true" />
+        }
+        <div class="wce-contract-paper-skeleton" data-testid="loading-skeleton" aria-hidden="true">
+          <i class="wce-contract-sk-title"></i><i></i><i></i><i class="wce-short"></i><i></i><i></i
+          ><i class="wce-short"></i>
+        </div>
+        @if (opening() || embedded()) {
+          <p class="wce-loading" role="status">{{ 'WORD_EDITOR_LOADING' | translate }}</p>
+        }
+      </div>
+    }
+  </section>
+
+  @if (session.ready()) {
+    <dc-wce-contract-tools-pane />
+  }
+</main>
+
+<dc-wce-contract-footer
+  [thumbsOpen]="thumbsOpen()"
+  [showGrid]="showGrid()"
+  [showRulers]="showRulers()"
+  [showMarks]="showMarks()"
+  [snapOn]="snapOn()"
+  (thumbs)="toggleThumbs()"
+  (grid)="toggleGrid()"
+  (rulers)="toggleRulers()"
+  (marks)="toggleMarks()"
+  (snap)="toggleSnap()"
+  (fitWidth)="toggleFitWidth()"
+  (fullscreen)="fullscreen()"
+/>
+
+@if (displayOpen()) {
+  @defer (on immediate) {
+    <dc-wce-display-panel (closed)="displayOpen.set(false)" />
+  } @loading {
+    <dc-wce-skeleton kind="panel" testId="panel-skeleton" />
+  } @placeholder {
+    <dc-wce-skeleton kind="panel" testId="panel-skeleton" />
+  }
+}
+
+@if (menu(); as m) {
+  @defer (on immediate) {
+    <dc-wce-context-menu
+      [x]="m.x"
+      [y]="m.y"
+      [items]="m.items"
+      [label]="'WORD_EDITOR_MENU' | translate"
+      (picked)="menuAction($event)"
+      (closed)="closeMenu()"
+      (dismissed)="menu.set(null)"
+    />
+  }
+}
+
+@if (pageSetup.request(); as r) {
+  @defer (on immediate) {
+    <dc-wce-page-setup-dialog [request]="r" (closed)="pageSetup.close()" />
+  }
+}
+
+@if (watermark.request(); as r) {
+  @defer (on immediate) {
+    <dc-wce-watermark-dialog [request]="r" (closed)="watermark.close()" />
+  }
+}
+
+@if (formControls.request(); as r) {
+  @defer (on immediate) {
+    @if (r.mode === 'properties') {
+      <dc-wce-control-props-dialog
+        [pos]="r.pos"
+        [kind]="r.kind"
+        [initial]="r.props"
+        (closed)="formControls.close()"
+      />
+    } @else {
+      <dc-wce-control-dialog [request]="r" (closed)="formControls.close()" />
+    }
+  }
+}
+
+@if (secure.request()) {
+  @defer (on immediate) {
+    <dc-wce-file-password-dialog />
+  }
+}
+
+@if (registry.paletteOpen()) {
+  @defer (on immediate) {
+    <dc-wce-command-palette (closed)="registry.paletteOpen.set(false); session.focus()" />
+  }
+}
+
+@if (files.pdfRequest(); as kind) {
+  @defer (on immediate) {
+    <dc-wce-pdf-export-dialog
+      [kind]="kind"
+      (closed)="files.pdfRequest.set(null); session.focus()"
+    />
+  }
+}
+
+@if (pdfImport.isOpen()) {
+  @defer (on immediate) {
+    <dc-wce-pdf-import-dialog />
+  }
+}
+
+@if (compareDocs.isOpen()) {
+  @defer (on immediate) {
+    <dc-wce-compare-dialog />
+  }
+}
+
+@if (wordOcr.isOpen()) {
+  @defer (on immediate) {
+    <dc-wce-ocr-dialog />
+  }
+}
+
+@if (locks.unlockAsk()) {
+  @defer (on immediate) {
+    <dc-wce-clause-unlock-dialog />
+  }
+}
+
+<dc-wce-paste-options-chip />
+<dc-wce-focus-exit />
+
+@if (session.paragraphOpen()) {
+  @defer (on immediate) {
+    <dc-wce-paragraph-dialog (closed)="session.paragraphOpen.set(false)" />
+  }
+}
+@if (session.characterOpen()) {
+  @defer (on immediate) {
+    <dc-wce-character-dialog (closed)="session.characterOpen.set(false); session.focus()" />
+  }
+}
+@if (session.propertiesOpen()) {
+  @defer (on immediate) {
+    <dc-wce-properties-dialog (closed)="session.propertiesOpen.set(false); session.focus()" />
+  }
+}
+
+@if (session.tableDialog(); as mode) {
+  @defer (on immediate) {
+    <dc-wce-table-dialog [mode]="mode" (closed)="session.tableDialog.set(null)" />
+  }
+}
+@if (session.insertDialog()) {
+  @defer (on immediate) {
+    <dc-wce-insert-dialogs />
+  }
+}
+@if (tools.conditionOpen()) {
+  @defer (on immediate) {
+    <dc-wce-condition-dialog (closed)="tools.conditionOpen.set(false); session.focus()" />
+  }
+}
+@if (tools.variableKey(); as key) {
+  @defer (on immediate) {
+    <dc-wce-variable-dialog [key]="key" (closed)="tools.variableKey.set(null); session.focus()" />
+  }
+}
+@if (session.referencesDialog()) {
+  @defer (on immediate) {
+    <dc-wce-references-dialogs />
+  }
+}
+
+@if (session.insertPicture(); as req) {
+  @defer (on immediate) {
+    <dc-wce-insert-picture-dialog
+      [file]="req.file"
+      [at]="req.at"
+      (closed)="session.insertPicture.set(null); session.focus()"
+    />
+  }
+}
+@if (session.pictureDialog(); as ref) {
+  @defer (on immediate) {
+    <dc-wce-picture-dialog [picture]="ref" (closed)="session.pictureDialog.set(null)" />
+  }
+}
+
+@if (session.shapeDialog(); as ref) {
+  @defer (on immediate) {
+    <dc-wce-shape-dialog [shape]="ref" (closed)="session.shapeDialog.set(null); session.focus()" />
+  }
+}
+@if (session.formulaDialog(); as formula) {
+  @defer (on immediate) {
+    <dc-wce-formula-dialog [formula]="formula" (closed)="session.formulaDialog.set(null); session.focus()" />
+  }
+}
+@if (session.chartDialog(); as request) {
+  @defer (on immediate) {
+    <dc-wce-chart-dialog [request]="request" (closed)="session.chartDialog.set(null); session.focus()" />
+  }
+}
+@if (session.fontworkDialog(); as request) {
+  @defer (on immediate) {
+    <dc-wce-fontwork-dialog [request]="request" (closed)="session.fontworkDialog.set(null); session.focus()" />
+  }
+}
+@if (mailMerge.opened()) {
+  @defer (on immediate) {
+    <dc-wce-mail-merge-dialog />
+  }
+}
+
+@if (session.selectionPane()) {
+  @defer (on immediate) {
+    <dc-wce-selection-pane (closed)="session.selectionPane.set(false); session.focus()" />
+  } @loading {
+    <dc-wce-skeleton kind="panel" testId="panel-skeleton" />
+  } @placeholder {
+    <dc-wce-skeleton kind="panel" testId="panel-skeleton" />
+  }
+}
+
+@if (session.referenceDialog(); as mode) {
+  @defer (on immediate) {
+    <dc-wce-reference-dialog [mode]="mode" (closed)="session.referenceDialog.set(null)" />
+  }
+}
+
+@if (styles.dialog(); as r) {
+  @defer (on immediate) {
+    <dc-wce-style-dialog [request]="r" (closed)="styles.closeDialog()" />
+  }
+}
+
+@if (lists.dialog(); as r) {
+  @defer (on immediate) {
+    <dc-wce-list-dialog [request]="r" (closed)="lists.closeDialog()" />
+  }
+}
+
+@if (lists.valueDialog()) {
+  @defer (on immediate) {
+    <dc-wce-list-value-dialog (closed)="lists.closeDialog()" />
+  }
+}
+
+@if (countOpen(); as c) {
+  @defer (on immediate) {
+    <dc-wce-word-count-dialog [summary]="c" (closed)="closeCount()" />
+  }
+}
+
+<dc-wce-feedback-toasts />
+
+@if (guideOpen()) {
+  @defer (on immediate) {
+    <dc-wce-feature-guide-dialog (closed)="guideOpen.set(false); session.focus()" (tour)="startTour()" />
+  }
+}
+
+@if (tourOpen()) {
+  <dc-wce-tour [steps]="tourSteps" [root]="element.nativeElement" (closed)="endTour()" />
+}
+
+@if (bookReader.isOpen()) {
+  <dc-wce-book-reader />
+}

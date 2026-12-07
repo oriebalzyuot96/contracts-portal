@@ -1,0 +1,2945 @@
+<div
+  class="toolbar-editor"
+  [class.toolbar-editor-reverse]="shouldReverseToolbar()"
+  [class.toolbar-editor--approval]="approvalLayout()"
+  [class.toolbar-editor--editing]="approvalLayout() && !isApprovalMode()"
+  [class.toolbar-editor--touch]="isSmallScreen()"
+  id="toolbar"
+  data-tour="pdf-toolbar"
+>
+  @if (approvalLayout()) {
+    <div
+      class="approval-toolbar"
+      data-testid="pdf-approval-toolbar"
+      [class.is-tight]="tight() > 0"
+      [class.is-tightest]="tight() > 1"
+      [class.is-packed]="tight() > 2"
+    >
+      <div class="approval-toolbar__group">
+        @if (pagesSheet.available() && viewTools().thumbnails) {
+          <button
+            type="button"
+            class="approval-toolbar__btn approval-toolbar__btn--outlined approval-toolbar__pages"
+            data-testid="pdf-toolbar-pages-sheet"
+            aria-haspopup="dialog"
+            [attr.aria-label]="'WORD_EDITOR_PAGES' | translate"
+            [ngbTooltip]="'WORD_EDITOR_PAGES' | translate"
+            [tooltipClass]="'editor-tooltip'"
+            container="body"
+            (click)="pagesSheet.open()"
+          >
+            <dc-inline-svg
+              aria-hidden="true"
+              [fillColor]="'currentColor'"
+              svgPath="/assets/images/icons/mra-pages.svg"
+              [svgOptions]="{ width: '20', height: '20' }"
+            ></dc-inline-svg>
+          </button>
+        }
+        @if (isApprovalMode() && isThumbnailDataReady() && !isSmallScreen() && viewTools().thumbnails) {
+          <button
+            type="button"
+            class="approval-toolbar__btn"
+            data-testid="pdf-toolbar-documents-rail"
+            [attr.aria-label]="'DOCUMENTS' | translate"
+            [ngbTooltip]="'DOCUMENTS' | translate"
+            [tooltipClass]="'editor-tooltip'"
+            container="body"
+            (click)="onToggleThumbnail()"
+          >
+            <dc-inline-svg
+              [fillColor]="'currentColor'"
+              svgPath="/assets/images/azm/approval/thumbnail_bar.svg"
+            ></dc-inline-svg>
+          </button>
+        }
+        <button
+          type="button"
+          class="approval-toolbar__btn"
+          [class.approval-toolbar__aside-last]="!isApprovalMode()"
+          data-testid="pdf-toolbar-zoom-out"
+          [attr.aria-label]="'PDF_TOOLBAR_ZOOM_OUT' | translate"
+          [ngbTooltip]="'PDF_TOOLBAR_ZOOM_OUT' | translate"
+          [tooltipClass]="'editor-tooltip'"
+          container="body"
+          [style.display]="viewTools().zoom ? null : 'none'"
+          (click)="zoomOut.emit()"
+        >
+          <mat-icon aria-hidden="true">remove</mat-icon>
+        </button>
+        <button
+          type="button"
+          class="approval-toolbar__btn approval-toolbar__zoom approval-toolbar__zoom-menu"
+          data-testid="pdf-toolbar-zoom-menu"
+          aria-haspopup="menu"
+          [style.display]="viewTools().zoom ? null : 'none'"
+          [matMenuTriggerFor]="zoomMenu"
+          [attr.aria-label]="('PDF_TOOLBAR_ZOOM_OPTIONS' | translate) + ', ' + zoomInputValue()"
+          [ngbTooltip]="'PDF_TOOLBAR_ZOOM_OPTIONS' | translate"
+          [tooltipClass]="'editor-tooltip'"
+          container="body"
+        >
+          <span aria-live="polite">{{ zoomInputValue() }}</span>
+          <mat-icon class="approval-toolbar__zoom-caret" aria-hidden="true"
+            >arrow_drop_down</mat-icon
+          >
+        </button>
+        <mat-menu #zoomMenu="matMenu" class="approval-zoom-menu" xPosition="before">
+          <!-- Both fits sit beside this menu in the bar, so it holds the zoom steps and sizes only;
+               the signing bar also shows the steps, so its menu lists sizes only. -->
+          @if (!isApprovalMode()) {
+            <div class="approval-zoom-menu__steps" role="group">
+              <button
+                type="button"
+                class="approval-zoom-menu__step"
+                [attr.aria-label]="'PDF_TOOLBAR_ZOOM_OUT' | translate"
+                (click)="$event.stopPropagation(); zoomOut.emit()"
+              >
+                <mat-icon aria-hidden="true">remove</mat-icon>
+              </button>
+              <span class="approval-zoom-menu__value" aria-hidden="true">{{ zoomInputValue() }}</span>
+              <button
+                type="button"
+                class="approval-zoom-menu__step"
+                [attr.aria-label]="'PDF_TOOLBAR_ZOOM_IN' | translate"
+                (click)="$event.stopPropagation(); zoomIn.emit()"
+              >
+                <mat-icon aria-hidden="true">add</mat-icon>
+              </button>
+            </div>
+            <mat-divider></mat-divider>
+          }
+          @for (percent of zoomPresets; track percent) {
+            <button
+              mat-menu-item
+              class="approval-zoom-menu__item"
+              [class.is-on]="!zoomFit() && zoomInputValue() === percent + '%'"
+              (click)="zoomTo.emit(percent)"
+            >
+              <span dir="ltr">{{ percent }}%</span>
+            </button>
+          }
+        </mat-menu>
+        <button
+          type="button"
+          class="approval-toolbar__btn"
+          [class.approval-toolbar__aside-last]="!isApprovalMode()"
+          data-testid="pdf-toolbar-zoom-in"
+          [attr.aria-label]="'PDF_TOOLBAR_ZOOM_IN' | translate"
+          [ngbTooltip]="'PDF_TOOLBAR_ZOOM_IN' | translate"
+          [tooltipClass]="'editor-tooltip'"
+          container="body"
+          [style.display]="viewTools().zoom ? null : 'none'"
+          (click)="zoomIn.emit()"
+        >
+          <mat-icon aria-hidden="true">add</mat-icon>
+        </button>
+        <!-- The signing bar always shows zoom out, zoom in and both fits. The editors' bar keeps
+             the zoom steps while the row has room; the zoom menu still has them once they step aside. -->
+        @if (viewTools().zoom) {
+          <button
+            type="button"
+            class="approval-toolbar__btn"
+            data-testid="pdf-toolbar-fit-width"
+            [class.is-on]="zoomFit() === 'width'"
+            [attr.aria-pressed]="zoomFit() === 'width'"
+            [attr.aria-label]="'WORD_EDITOR_ZOOM_FIT_WIDTH' | translate"
+            [ngbTooltip]="'WORD_EDITOR_ZOOM_FIT_WIDTH' | translate"
+            [tooltipClass]="'editor-tooltip'"
+            container="body"
+            (click)="fullWidth.emit()"
+          >
+            <mat-icon aria-hidden="true">width_full</mat-icon>
+          </button>
+          <button
+            type="button"
+            class="approval-toolbar__btn"
+            [class.approval-toolbar__aside-last]="!isApprovalMode()"
+            data-testid="pdf-toolbar-fit-page"
+            [class.is-on]="zoomFit() === 'page'"
+            [attr.aria-pressed]="zoomFit() === 'page'"
+            [attr.aria-label]="'WORD_EDITOR_FIT_PAGE' | translate"
+            [ngbTooltip]="'WORD_EDITOR_FIT_PAGE' | translate"
+            [tooltipClass]="'editor-tooltip'"
+            container="body"
+            (click)="fullView.emit()"
+          >
+            <mat-icon aria-hidden="true">fit_screen</mat-icon>
+          </button>
+        }
+        @if (sidePanels.state(); as panels) {
+          @if (panels.start !== undefined) {
+          <button
+            type="button"
+            class="approval-toolbar__btn approval-toolbar__btn--panel"
+            [class.is-on]="panels.start"
+            [attr.aria-pressed]="panels.start"
+            [attr.aria-label]="'CONTRACT_DETAILS' | translate"
+            [ngbTooltip]="'CONTRACT_DETAILS' | translate"
+            [tooltipClass]="'editor-tooltip'"
+            container="body"
+            (click)="sidePanels.toggle('start')"
+          >
+            <dc-inline-svg [svgPath]="'/assets/images/icons/sign-sidebar.svg'"></dc-inline-svg>
+          </button>
+          }
+        }
+        @if (!hideNavigationButtons() && presentationOffered()) {
+          <button
+            type="button"
+            class="approval-toolbar__btn approval-toolbar__aside-last"
+            data-testid="pdf-toolbar-presentation"
+            [attr.aria-label]="'PRESENTATION_MODE' | translate"
+            [ngbTooltip]="'PRESENTATION_MODE' | translate"
+            [tooltipClass]="'editor-tooltip'"
+            container="body"
+            (click)="presentationMode.emit()"
+          >
+            <mat-icon aria-hidden="true">fullscreen</mat-icon>
+          </button>
+        } @else if (!hideNavigationButtons() && fullScreenSwitchOffered) {
+          <button
+            type="button"
+            class="approval-toolbar__btn approval-toolbar__aside-last"
+            data-testid="pdf-toolbar-full-screen-switch"
+            [attr.aria-pressed]="fullScreenOn()"
+            [attr.aria-label]="
+              (fullScreenOn() ? 'MRA_EXIT_FULLSCREEN' : 'MRA_FULLSCREEN') | translate
+            "
+            [ngbTooltip]="(fullScreenOn() ? 'MRA_EXIT_FULLSCREEN' : 'MRA_FULLSCREEN') | translate"
+            [tooltipClass]="'editor-tooltip'"
+            container="body"
+            (click)="toggleFullScreen()"
+          >
+            <dc-inline-svg
+              aria-hidden="true"
+              [svgPath]="
+                fullScreenOn()
+                  ? '/assets/images/icons/mra-fullscreen-exit.svg'
+                  : '/assets/images/icons/mra-fullscreen.svg'
+              "
+              [fillColor]="'currentColor'"
+              [svgOptions]="{ width: '20', height: '20' }"
+            ></dc-inline-svg>
+          </button>
+        }
+        @if (sidePanels.state(); as panels) {
+          <button
+            type="button"
+            class="approval-toolbar__btn approval-toolbar__btn--panel approval-toolbar__btn--panel-end"
+            [class.is-on]="panels.end"
+            [attr.aria-pressed]="panels.end"
+            data-testid="pdf-toolbar-end-panel"
+            [disabled]="panels.endLocked"
+            [attr.aria-label]="panels.endLabel ?? 'YOUR_DECISION' | translate"
+            [ngbTooltip]="panels.endLabel ?? 'YOUR_DECISION' | translate"
+            [tooltipClass]="'editor-tooltip'"
+            container="body"
+            (click)="sidePanels.toggle('end')"
+          >
+            <dc-inline-svg [svgPath]="'/assets/images/icons/sign-sidebar.svg'"></dc-inline-svg>
+          </button>
+        }
+      </div>
+
+      <div class="approval-toolbar__group">
+        <button
+          type="button"
+          class="approval-toolbar__btn approval-toolbar__aside"
+          data-testid="pdf-toolbar-first-page"
+          [disabled]="currentPageDuplicate() <= 1"
+          [attr.aria-label]="'FIRST_PAGE' | translate"
+          [ngbTooltip]="'FIRST_PAGE' | translate"
+          [tooltipClass]="'editor-tooltip'"
+          container="body"
+          [style.display]="viewTools().pageNavigation ? null : 'none'"
+          (click)="goToFirstPage.emit()"
+        >
+          <mat-icon class="rtl-flip-icon" aria-hidden="true">first_page</mat-icon>
+        </button>
+        <button
+          type="button"
+          class="approval-toolbar__btn"
+          data-testid="pdf-toolbar-prev-page"
+          [disabled]="currentPageDuplicate() <= 1"
+          [attr.aria-label]="'PDF_EDITOR_PRESENT_PREVIOUS' | translate"
+          [ngbTooltip]="'PDF_EDITOR_PRESENT_PREVIOUS' | translate"
+          [tooltipClass]="'editor-tooltip'"
+          container="body"
+          [style.display]="viewTools().pageNavigation ? null : 'none'"
+          (click)="gotoPreviousPage.emit()"
+        >
+          <mat-icon class="rtl-flip-icon" aria-hidden="true">chevron_left</mat-icon>
+        </button>
+        <span class="approval-toolbar__page">
+          <input
+            class="approval-toolbar__page-input page-input"
+            type="text"
+            inputmode="numeric"
+            enterkeyhint="go"
+            data-testid="pdf-toolbar-page-input"
+            [attr.maxlength]="pageDigits()"
+            [class.is-invalid]="pageOutOfRange()"
+            [attr.aria-invalid]="pageOutOfRange()"
+            [attr.aria-describedby]="pageOutOfRange() ? 'pdf-page-range-hint' : null"
+            [attr.aria-label]="'PDF_TOOLBAR_PAGE_NUMBER' | translate"
+            [disabled]="!pagesLength()"
+            [value]="pagerCurrent()"
+            (focus)="selectPageInput($event)"
+            (paste)="onPageInputPaste.emit($event)"
+            (keydown)="onPageInputKeyDown.emit($event)"
+            (change)="pagerInputChange($event)"
+            (blur)="onPageInputBlur.emit()"
+          />
+          / {{ pagerTotal() }}
+          @if (pageOutOfRange()) {
+            <span class="approval-toolbar__page-hint" id="pdf-page-range-hint" role="status">
+              {{ 'PDF_TOOLBAR_PAGE_RANGE' | translate: { total: pagesLength() } }}
+            </span>
+          }
+          @if (pageLabel(); as label) {
+            <bdi class="page-label" data-testid="pdf-page-label">({{ label }})</bdi>
+          }
+        </span>
+        <button
+          type="button"
+          class="approval-toolbar__btn"
+          data-testid="pdf-toolbar-next-page"
+          [disabled]="currentPageDuplicate() >= pagesLength()"
+          [attr.aria-label]="'PDF_EDITOR_PRESENT_NEXT' | translate"
+          [ngbTooltip]="'PDF_EDITOR_PRESENT_NEXT' | translate"
+          [tooltipClass]="'editor-tooltip'"
+          container="body"
+          [style.display]="viewTools().pageNavigation ? null : 'none'"
+          (click)="gotoNextPage.emit()"
+        >
+          <mat-icon class="rtl-flip-icon" aria-hidden="true">chevron_right</mat-icon>
+        </button>
+        <button
+          type="button"
+          class="approval-toolbar__btn approval-toolbar__aside"
+          data-testid="pdf-toolbar-last-page"
+          [disabled]="currentPageDuplicate() >= pagesLength()"
+          [attr.aria-label]="'LAST_PAGE' | translate"
+          [ngbTooltip]="'LAST_PAGE' | translate"
+          [tooltipClass]="'editor-tooltip'"
+          container="body"
+          [style.display]="viewTools().pageNavigation ? null : 'none'"
+          (click)="goToLastPage.emit()"
+        >
+          <mat-icon class="rtl-flip-icon" aria-hidden="true">last_page</mat-icon>
+        </button>
+      </div>
+
+      @if (!hideFieldNavigation()) {
+        <div class="approval-toolbar__group approval-toolbar__fields" id="tour-field-nav-approval">
+          <button
+            type="button"
+            class="approval-toolbar__btn approval-toolbar__btn--outlined"
+            [disabled]="!fieldNavigationEnabled()"
+            [attr.aria-label]="'WORD_EDITOR_PREV_FIELD' | translate"
+            [ngbTooltip]="'WORD_EDITOR_PREV_FIELD' | translate"
+            [tooltipClass]="'editor-tooltip'"
+            container="body"
+            [style.display]="viewTools().fieldNavigation ? null : 'none'"
+            (click)="goToPreviousField.emit()"
+          >
+            <dc-inline-svg
+              class="rtl-flip-icon approval-toolbar__field-icon"
+              aria-hidden="true"
+              [fillColor]="'currentColor'"
+              svgPath="/assets/images/icons/mra-field-prev.svg"
+            ></dc-inline-svg>
+            @if (!isApprovalMode() && tight() < 1) {
+              <span class="approval-toolbar__btn-label">{{
+                'WORD_EDITOR_PREV_FIELD' | translate
+              }}</span>
+            }
+          </button>
+          <span class="approval-toolbar__fields-label" aria-hidden="true">
+            <dc-inline-svg
+              [fillColor]="'currentColor'"
+              svgPath="/assets/images/icons/sign-field-pen.svg"
+              [svgOptions]="{ width: '16', height: '16' }"
+            ></dc-inline-svg>
+            <span>{{ 'FIELDS' | translate }}</span>
+          </span>
+          @if (!isApprovalMode()) {
+            <!-- The editor counts the fields placed on the document beside the field steps. -->
+            <span
+              class="approval-toolbar__fields-count"
+              role="status"
+              dir="ltr"
+              [attr.title]="'EDITOR_FIELDS_ON_DOCUMENT' | translate: { count: fieldsOnDocument() }"
+              [attr.aria-label]="'EDITOR_FIELDS_ON_DOCUMENT' | translate: { count: fieldsOnDocument() }"
+              >{{ fieldsOnDocument() }}</span
+            >
+          }
+          <button
+            type="button"
+            class="approval-toolbar__btn approval-toolbar__btn--outlined"
+            [disabled]="!fieldNavigationEnabled()"
+            [attr.aria-label]="'WORD_EDITOR_NEXT_FIELD' | translate"
+            [ngbTooltip]="'WORD_EDITOR_NEXT_FIELD' | translate"
+            [tooltipClass]="'editor-tooltip'"
+            container="body"
+            [style.display]="viewTools().fieldNavigation ? null : 'none'"
+            (click)="goToNextField.emit()"
+          >
+            @if (!isApprovalMode() && tight() < 1) {
+              <span class="approval-toolbar__btn-label">{{
+                'WORD_EDITOR_NEXT_FIELD' | translate
+              }}</span>
+            }
+            <dc-inline-svg
+              class="rtl-flip-icon approval-toolbar__field-icon"
+              aria-hidden="true"
+              [fillColor]="'currentColor'"
+              svgPath="/assets/images/icons/mra-field-next.svg"
+            ></dc-inline-svg>
+          </button>
+        </div>
+      }
+
+      @if (attachmentsBadge.count(); as count) {
+        <div class="approval-toolbar__group">
+          <button
+            type="button"
+            class="approval-toolbar__files"
+            data-testid="pdf-approval-files-badge"
+            [attr.aria-label]="'APPROVAL_TOOLBAR_GO_TO_ATTACHMENTS' | translate"
+            (click)="attachmentsBadge.jump()"
+          >
+            <dc-inline-svg
+              [svgPath]="'/assets/images/icons/sign-paperclip.svg'"
+              [svgOptions]="{ width: '14', height: '14' }"
+            ></dc-inline-svg>
+            {{
+              count === 1
+                ? ('APPROVAL_FILE_ONE' | translate)
+                : ('APPROVAL_FILES_COUNT' | translate: { count: count })
+            }}
+          </button>
+        </div>
+      }
+
+      @if (!isApprovalMode()) {
+        <div
+          class="approval-toolbar__group approval-toolbar__group--edit"
+          data-testid="pdf-toolbar-edit-group"
+        >
+          @if (showEditTools() && canDetect()) {
+            <button
+              type="button"
+              class="approval-toolbar__btn"
+              data-testid="pdf-toolbar-detect"
+              [disabled]="detecting()"
+              [attr.aria-busy]="detecting()"
+              [attr.aria-label]="'PDF_EDITOR_DETECT' | translate"
+              [ngbTooltip]="'PDF_EDITOR_DETECT_HINT' | translate"
+              [tooltipClass]="'editor-tooltip'"
+              container="body"
+              (click)="detect.emit()"
+            >
+              <dc-inline-svg
+                aria-hidden="true"
+                [fillColor]="'currentColor'"
+                svgPath="/assets/images/icons/detect-fields.svg"
+                [svgOptions]="{ width: '20', height: '20' }"
+              ></dc-inline-svg>
+            </button>
+          }
+          @if (showEditTools() && canDraw()) {
+            <button
+              type="button"
+              class="approval-toolbar__btn approval-toolbar__btn--outlined approval-toolbar__edit pdf-draw-toggle"
+              data-testid="pdf-toolbar-draw-field"
+              data-tour="pdf-draw-field"
+              [class.is-on]="drawOn()"
+              [attr.aria-pressed]="drawOn()"
+              [attr.aria-label]="'PDF_EDITOR_DRAW_FIELD' | translate"
+              [ngbTooltip]="'PDF_EDITOR_DRAW_FIELD_TIP' | translate"
+              [tooltipClass]="'editor-tooltip'"
+              container="body"
+              (click)="toggleDraw.emit()"
+            >
+              <dc-inline-svg
+                aria-hidden="true"
+                [fillColor]="'currentColor'"
+                svgPath="/assets/images/icons/mra-pen.svg"
+                [svgOptions]="{ width: '20', height: '20' }"
+              ></dc-inline-svg>
+              @if (tight() < 1) {
+                <span class="approval-toolbar__edit-label">{{
+                  'PDF_EDITOR_DRAW_FIELD' | translate
+                }}</span>
+              }
+            </button>
+          }
+          @if (showPageTools() && pageExtras().pageGrid) {
+            <button
+              type="button"
+              class="approval-toolbar__btn"
+              data-testid="pdf-toolbar-page-grid"
+              [disabled]="pageToolsBusy()"
+              [attr.aria-label]="'PDF_EDITOR_PAGE_GRID_OPEN' | translate"
+              [ngbTooltip]="'PDF_EDITOR_PAGE_GRID_OPEN' | translate"
+              [tooltipClass]="'editor-tooltip'"
+              container="body"
+              (click)="pageTool.emit('pageGrid')"
+            >
+              <mat-icon aria-hidden="true">grid_view</mat-icon>
+            </button>
+          }
+          @if (pageExtras().ocr) {
+            <button
+              type="button"
+              class="approval-toolbar__btn approval-toolbar__btn--outlined approval-toolbar__edit"
+              data-testid="pdf-toolbar-ocr"
+              data-tour="pdf-ocr"
+              aria-haspopup="dialog"
+              [disabled]="pageToolsBusy()"
+              [attr.aria-label]="'PDF_EDITOR_OCR_MENU' | translate"
+              [ngbTooltip]="'PDF_EDITOR_OCR_INTRO' | translate"
+              [tooltipClass]="'editor-tooltip'"
+              container="body"
+              (click)="pageTool.emit('ocr')"
+            >
+              <dc-inline-svg
+                aria-hidden="true"
+                [fillColor]="'currentColor'"
+                svgPath="/assets/images/icons/word-contract-editor/scan-text.svg"
+                [svgOptions]="{ width: '20', height: '20' }"
+              ></dc-inline-svg>
+              @if (tight() < 1) {
+                <span class="approval-toolbar__edit-label">{{
+                  'PDF_EDITOR_OCR_SHORT' | translate
+                }}</span>
+              }
+            </button>
+          }
+          <button
+            type="button"
+            class="approval-toolbar__btn approval-toolbar__btn--outlined approval-toolbar__edit pdf-tour-entry"
+            data-testid="pdf-toolbar-tour"
+            [attr.aria-label]="'PDF_EDITOR_TOUR_BUTTON_HINT' | translate"
+            [ngbTooltip]="'PDF_EDITOR_TOUR_BUTTON_HINT' | translate"
+            [tooltipClass]="'editor-tooltip'"
+            container="body"
+            (click)="pageTool.emit('tour')"
+          >
+            <dc-inline-svg
+              aria-hidden="true"
+              [fillColor]="'currentColor'"
+              svgPath="/assets/images/icons/sign-help.svg"
+              [svgOptions]="{ width: '20', height: '20' }"
+            ></dc-inline-svg>
+            @if (tight() < 1) {
+              <span class="approval-toolbar__edit-label">{{
+                'PDF_EDITOR_TOUR_BUTTON' | translate
+              }}</span>
+            }
+          </button>
+          @if (showTextTools()) {
+            <button
+              type="button"
+              class="approval-toolbar__btn approval-toolbar__btn--outlined approval-toolbar__edit"
+              data-testid="pdf-toolbar-edit-pdf"
+              data-tour="pdf-edit-toggle"
+              aria-keyshortcuts="Control+Shift+E"
+              [class.is-on]="textEditing()"
+              [attr.aria-pressed]="textEditing()"
+              [attr.aria-label]="'PDF_EDITOR_EDIT_PDF' | translate"
+              [disabled]="pageToolsBusy()"
+              [ngbTooltip]="('PDF_EDITOR_EDIT_PDF_HINT' | translate) + ' (' + editPdfShortcut + ')'"
+              [tooltipClass]="'editor-tooltip'"
+              container="body"
+              (click)="pageTool.emit('editText')"
+            >
+              <dc-inline-svg
+                aria-hidden="true"
+                [fillColor]="'currentColor'"
+                svgPath="/assets/images/icons/edit_square.svg"
+                [svgOptions]="{ width: '20', height: '20' }"
+              ></dc-inline-svg>
+              @if (tight() < 1) {
+                <span class="approval-toolbar__edit-label">{{
+                  'PDF_EDITOR_EDIT_PDF' | translate
+                }}</span>
+              }
+            </button>
+          }
+        </div>
+      }
+      <div class="approval-toolbar__group approval-toolbar__group--end">
+        @if (showHistory()) {
+          <button
+            type="button"
+            class="approval-toolbar__btn approval-toolbar__aside-last"
+            data-testid="pdf-toolbar-undo"
+            [disabled]="!canUndo()"
+            [attr.aria-label]="'PDF_EDITOR_UNDO' | translate"
+            [ngbTooltip]="('PDF_EDITOR_UNDO' | translate) + ' (Ctrl+Z)'"
+            [tooltipClass]="'editor-tooltip'"
+            container="body"
+            (click)="canUndo() && undo.emit()"
+          >
+            <mat-icon class="rtl-flip-icon" aria-hidden="true">undo</mat-icon>
+          </button>
+          <button
+            type="button"
+            class="approval-toolbar__btn approval-toolbar__aside-last"
+            data-testid="pdf-toolbar-redo"
+            [disabled]="!canRedo()"
+            [attr.aria-label]="'PDF_EDITOR_REDO' | translate"
+            [ngbTooltip]="('PDF_EDITOR_REDO' | translate) + ' (Ctrl+Y)'"
+            [tooltipClass]="'editor-tooltip'"
+            container="body"
+            (click)="canRedo() && redo.emit()"
+          >
+            <mat-icon class="rtl-flip-icon" aria-hidden="true">redo</mat-icon>
+          </button>
+          <span class="approval-toolbar__divider approval-toolbar__aside-last" aria-hidden="true"></span>
+        }
+        @if (readAloudOffered()) {
+          <button
+            type="button"
+            class="approval-toolbar__btn approval-toolbar__aside"
+            data-testid="pdf-toolbar-read-aloud"
+            data-tour="read-aloud"
+            [class.is-on]="reader.open()"
+            [attr.aria-pressed]="reader.open()"
+            [attr.aria-label]="'PDF_READ_ALOUD_TITLE' | translate"
+            [ngbTooltip]="'PDF_READ_ALOUD_TITLE' | translate"
+            [tooltipClass]="'editor-tooltip'"
+            container="body"
+            (click)="reader.toggle()"
+          >
+            <mat-icon aria-hidden="true">record_voice_over</mat-icon>
+          </button>
+        }
+        @if (readerViewOffered()) {
+          <button
+            type="button"
+            class="approval-toolbar__btn approval-toolbar__aside"
+            data-testid="pdf-toolbar-reader-view"
+            data-tour="reader-view"
+            [attr.aria-label]="'PDF_READER_VIEW_TITLE' | translate"
+            [ngbTooltip]="'PDF_READER_VIEW_TITLE' | translate"
+            [tooltipClass]="'editor-tooltip'"
+            container="body"
+            (click)="readerViewRequested.emit()"
+          >
+            <mat-icon aria-hidden="true">chrome_reader_mode</mat-icon>
+          </button>
+        }
+        @if (sheetLookOn) {
+          <button
+            type="button"
+            class="approval-toolbar__btn"
+            [class.approval-toolbar__aside]="!isApprovalMode()"
+            data-testid="pdf-toolbar-sheet-theme"
+            data-tour="sheet-theme"
+            aria-haspopup="menu"
+            [attr.aria-label]="'SHEET_THEME_TITLE' | translate"
+            [ngbTooltip]="'SHEET_THEME_TITLE' | translate"
+            [tooltipClass]="'editor-tooltip'"
+            container="body"
+            [matMenuTriggerFor]="sheetLookMenu()!.menu()"
+          >
+            <dc-inline-svg
+              [fillColor]="'currentColor'"
+              svgPath="/assets/images/icons/sheet-theme.svg"
+              [svgOptions]="{ width: '20', height: '20' }"
+            ></dc-inline-svg>
+          </button>
+        }
+        <button
+          type="button"
+          class="approval-toolbar__btn approval-toolbar__aside"
+          data-testid="pdf-toolbar-search"
+          [class.is-on]="searchOpen()"
+          [attr.aria-pressed]="searchOpen()"
+          [attr.aria-label]="'PDF_EDITOR_SHORTCUT_SEARCH' | translate"
+          [ngbTooltip]="'PDF_EDITOR_SHORTCUT_SEARCH' | translate"
+          [tooltipClass]="'editor-tooltip'"
+          container="body"
+          (pointerdown)="searchPress($event)"
+          (keydown)="searchKey()"
+          [style.display]="viewTools().search ? null : 'none'"
+          (click)="searchClick()"
+        >
+          <mat-icon aria-hidden="true">search</mat-icon>
+        </button>
+        <button
+          type="button"
+          class="approval-toolbar__btn"
+          data-testid="pdf-toolbar-menu"
+          aria-haspopup="menu"
+          [attr.aria-label]="'PDF_EDITOR_MENU_TRIGGER' | translate"
+          [matMenuTriggerFor]="menu"
+          #approvalMenuTrigger="matMenuTrigger"
+          (keydown.enter)="openMenuWithEnter($event, approvalMenuTrigger)"
+          (menuOpened)="onMenuOpened(approvalMenuTrigger)"
+        >
+          <mat-icon aria-hidden="true">more_horiz</mat-icon>
+        </button>
+        <span class="approval-toolbar__divider" aria-hidden="true"></span>
+        <button
+          type="button"
+          class="approval-toolbar__btn approval-toolbar__btn--outlined approval-toolbar__btn--wide"
+          data-testid="pdf-toolbar-download"
+          [attr.aria-label]="'APPROVAL_TOOLBAR_DOWNLOAD_PDF' | translate"
+          [ngbTooltip]="'APPROVAL_TOOLBAR_DOWNLOAD_PDF' | translate"
+          [tooltipClass]="'editor-tooltip'"
+          container="body"
+          [style.display]="viewTools().download ? null : 'none'"
+          (click)="externalDownload.emit()"
+        >
+          <mat-icon aria-hidden="true">download</mat-icon>
+        </button>
+        <button
+          type="button"
+          class="approval-toolbar__btn approval-toolbar__btn--outlined approval-toolbar__btn--wide"
+          id="action-btn-print-pdf"
+          data-testid="pdf-toolbar-print"
+          [attr.aria-label]="'PRINT' | translate"
+          [ngbTooltip]="'PRINT' | translate"
+          [tooltipClass]="'editor-tooltip'"
+          container="body"
+          [style.display]="viewTools().print ? null : 'none'"
+          (click)="externalPrint.emit()"
+        >
+          <mat-icon aria-hidden="true">print</mat-icon>
+        </button>
+      </div>
+    </div>
+  }
+  @if (isThumbnailDataReady() && !isSmallScreen() && !isApprovalMode()) {
+    <div
+      class="thumbnails-view"
+      [style.width.px]="documentsColumnWidthPx() > 0 ? documentsColumnWidthPx() : null"
+    >
+      <div
+        role="button"
+        tabindex="0"
+        [attr.aria-label]="'DOCUMENTS' | translate"
+        (keydown.enter)="onToggleThumbnail()"
+        (keydown.space)="$event.preventDefault(); onToggleThumbnail()"
+        (focus)="onHover('thumnails', true)"
+        (blur)="onHover('thumnails', false)"
+        class="button-thumbnails action-btn"
+        (mouseenter)="onHover('thumnails', true)"
+        (mouseleave)="onHover('thumnails', false)"
+        [style.display]="viewTools().thumbnails ? null : 'none'"
+        (click)="onToggleThumbnail()"
+      >
+        <dc-inline-svg
+          [fillColor]="getBrandingColor('thumnails')"
+          svgPath="/assets/images/azm/approval/thumbnail_bar.svg"
+        ></dc-inline-svg>
+      </div>
+      <div>{{ 'DOCUMENTS' | translate }}</div>
+    </div>
+    <div class="thumbnails-dvider"></div>
+  }
+  <div
+    class="actions-bar-editor"
+    id="actions-bar"
+    [class.has-phone-field-row]="phoneFieldRow()"
+    [class.toolbar-tight]="tight() > 0"
+    [class.toolbar-tightest]="tight() > 1"
+    [style.width]="actionsBarWidth()"
+  >
+    @if (!isSmallScreen()) {
+      <div class="actions-view-pdf">
+        <!-- The two fits stay in the bar while it has room; once it is trimmed they move to More. -->
+        @if (tight() < 1) {
+          <div
+            role="button"
+            tabindex="0"
+            [attr.aria-label]="'ZOOM_CONTROL' | translate"
+            (keydown.enter)="fullView.emit()"
+            (keydown.space)="$event.preventDefault(); fullView.emit()"
+            (focus)="onHover('fullView', true)"
+            (blur)="onHover('fullView', false)"
+            class="action-btn"
+            (mouseenter)="onHover('fullView', true)"
+            (mouseleave)="onHover('fullView', false)"
+            [style.display]="viewTools().zoom ? null : 'none'"
+            (click)="fullView.emit()"
+            ngbTooltip="{{ 'ZOOM_CONTROL' | translate }}"
+            [tooltipClass]="'editor-tooltip'"
+            [placement]="'top'"
+            container="body"
+          >
+            <dc-inline-svg
+              [fillColor]="getBrandingColor('fullView')"
+              svgPath="/assets/images/azm/approval/arrows_output.svg"
+            ></dc-inline-svg>
+          </div>
+          <div
+            role="button"
+            tabindex="0"
+            [attr.aria-label]="'FULL_ZOOM' | translate"
+            (keydown.enter)="fullWidth.emit()"
+            (keydown.space)="$event.preventDefault(); fullWidth.emit()"
+            (focus)="onHover('fullZoom', true)"
+            (blur)="onHover('fullZoom', false)"
+            class="action-btn"
+            (mouseenter)="onHover('fullZoom', true)"
+            (mouseleave)="onHover('fullZoom', false)"
+            [style.display]="viewTools().zoom ? null : 'none'"
+            (click)="fullWidth.emit()"
+            ngbTooltip="{{ 'FULL_ZOOM' | translate }}"
+            [tooltipClass]="'editor-tooltip'"
+            [placement]="'top'"
+            container="body"
+          >
+            <dc-inline-svg
+              [fillColor]="getBrandingColor('fullZoom')"
+              svgPath="/assets/images/azm/approval/arrows_outward.svg"
+            ></dc-inline-svg>
+          </div>
+        }
+      </div>
+    }
+    @if (isSmallScreen() && isApprovalMode()) {
+      <span class="toolbar-pages-slot" aria-hidden="true"></span>
+    }
+    @if (isSmallScreen() && isThumbnailDataReady() && !isApprovalMode()) {
+      <button
+        type="button"
+        class="action-btn toolbar-icon-btn"
+        data-testid="pdf-toolbar-pages"
+        data-tour="pdf-pages-toggle"
+        [class.is-on]="thumbnailsOpen()"
+        [attr.aria-pressed]="thumbnailsOpen()"
+        [attr.aria-label]="'DOCUMENTS' | translate"
+        [style.display]="viewTools().thumbnails ? null : 'none'"
+        (click)="onToggleThumbnail()"
+      >
+        <dc-inline-svg
+          [fillColor]="'currentColor'"
+          svgPath="/assets/images/azm/approval/thumbnail_bar.svg"
+        ></dc-inline-svg>
+      </button>
+    }
+    <div class="actions-view-pdf actions-view-pdf-sec">
+      @if (isApprovalMode() && !isSmallScreen() && !mediumScreen() && numOfPages() > 0) {
+        <div class="child-editor-1">
+          <div
+            role="button"
+            tabindex="0"
+            aria-haspopup="dialog"
+            data-testid="pdf-approval-rotate-more"
+            [attr.aria-label]="'PDF_EDITOR_PAGE_ROTATE_MORE' | translate"
+            (keydown.enter)="rotateMore.emit()"
+            (keydown.space)="$event.preventDefault(); rotateMore.emit()"
+            class="action-btn"
+            [style.display]="viewTools().viewRotate ? null : 'none'"
+            (click)="rotateMore.emit()"
+            ngbTooltip="{{ 'PDF_EDITOR_PAGE_ROTATE_MORE' | translate }}"
+            [tooltipClass]="'editor-tooltip'"
+            [placement]="'top'"
+            container="body"
+          >
+            <mat-icon aria-hidden="true">screen_rotation</mat-icon>
+          </div>
+        </div>
+        <div class="actions-dvider"></div>
+      }
+      <div class="child-editor-1" data-tour="pdf-page-nav">
+        @if (numOfPages() > 1) {
+          <button
+            type="button"
+            class="editor-page-action-small"
+            data-testid="pdf-toolbar-previous-page"
+            [style.display]="viewTools().pageNavigation ? null : 'none'"
+            (click)="gotoPreviousPage.emit()"
+            [attr.aria-label]="'PREVIOUS_PAGE' | translate"
+            ngbTooltip="{{ 'PREVIOUS_PAGE' | translate }}"
+            [tooltipClass]="'editor-tooltip'"
+            [placement]="'top'"
+            container="body"
+          >
+            <dc-inline-svg
+              class="rtl-flip-icon"
+              [fillColor]="'var(--icon-neutral-18)'"
+              svgPath="/assets/images/azm/approval/prev-editor.svg"
+            ></dc-inline-svg>
+          </button>
+          @if (!isSmallScreen() && isLargeWidthScreen()) {
+            <button
+              type="button"
+              [class.editor-page-action]="!isApprovalMode()"
+              [class.editor-page-action-small]="isApprovalMode()"
+              [style.display]="viewTools().pageNavigation ? null : 'none'"
+              (click)="goToFirstPage.emit()"
+              [attr.aria-label]="'FIRST_PAGE' | translate"
+              ngbTooltip="{{ 'FIRST_PAGE' | translate }}"
+              [tooltipClass]="'editor-tooltip'"
+              [placement]="'top'"
+              container="body"
+            >
+              <dc-inline-svg
+                class="rtl-flip-icon"
+                [fillColor]="'var(--icon-neutral-18)'"
+                svgPath="/assets/images/azm/approval/keyboard_double_arrow_left.svg"
+              ></dc-inline-svg>
+              @if (!isApprovalMode()) {
+                <div>{{ 'FIRST_PAGE_TEXT' | translate }}</div>
+              }
+            </button>
+          }
+          <div class="space-btn">
+            <div class="icon-container-editor page-input-div">
+              <span>
+                <input
+                  [class.page-input]="!approvalLayout()"
+                  type="text"
+                  inputmode="numeric"
+                  pattern="[0-9]*"
+                  enterkeyhint="go"
+                  autocomplete="off"
+                  [attr.data-testid]="approvalLayout() ? null : 'pdf-toolbar-page-input'"
+                  [attr.aria-label]="'PDF_TOOLBAR_PAGE_NUMBER' | translate"
+                  [value]="pagerCurrent()"
+                  (focus)="selectPageInput($event)"
+                  (paste)="onPageInputPaste.emit($event)"
+                  (keydown)="onPageInputKeyDown.emit($event)"
+                  (change)="pagerInputChange($event)"
+                  (blur)="onPageInputBlur.emit()"
+                />
+                <span class="page-total" data-testid="pdf-toolbar-page-total"
+                  >/ {{ pagerTotal() }}</span
+                >
+                @if (pageLabel(); as label) {
+                  <bdi class="page-label" data-testid="pdf-page-label">({{ label }})</bdi>
+                }
+              </span>
+            </div>
+          </div>
+          @if (!isSmallScreen() && isLargeWidthScreen()) {
+            <button
+              type="button"
+              [class.editor-page-action]="!isApprovalMode()"
+              [class.editor-page-action-small]="isApprovalMode()"
+              [style.display]="viewTools().pageNavigation ? null : 'none'"
+              (click)="goToLastPage.emit()"
+              [attr.aria-label]="'LAST_PAGE' | translate"
+              ngbTooltip="{{ 'LAST_PAGE' | translate }}"
+              [tooltipClass]="'editor-tooltip'"
+              [placement]="'top'"
+              container="body"
+            >
+              @if (!isApprovalMode()) {
+                <div>{{ 'LAST_PAGE_TEXT' | translate }}</div>
+              }
+              <dc-inline-svg
+                class="rtl-flip-icon"
+                [fillColor]="'var(--icon-neutral-18)'"
+                svgPath="/assets/images/azm/approval/keyboard_double_arrow_right.svg"
+              ></dc-inline-svg>
+            </button>
+          }
+          <button
+            type="button"
+            class="editor-page-action-small"
+            data-testid="pdf-toolbar-next-page"
+            [style.display]="viewTools().pageNavigation ? null : 'none'"
+            (click)="gotoNextPage.emit()"
+            [attr.aria-label]="'NEXT_PAGE' | translate"
+            ngbTooltip="{{ 'NEXT_PAGE' | translate }}"
+            [tooltipClass]="'editor-tooltip'"
+            [placement]="'top'"
+            container="body"
+          >
+            <dc-inline-svg
+              class="rtl-flip-icon"
+              [fillColor]="'var(--icon-neutral-18)'"
+              svgPath="/assets/images/azm/approval/next-editor.svg"
+            ></dc-inline-svg>
+          </button>
+        }
+      </div>
+      @if (phoneFieldRow()) {
+        <button
+          type="button"
+          class="editor-page-action-small phone-field-step"
+          data-testid="pdf-toolbar-phone-prev-field"
+          [style.display]="viewTools().fieldNavigation ? null : 'none'"
+          [attr.aria-label]="'WORD_EDITOR_PREV_FIELD' | translate"
+          [attr.title]="'WORD_EDITOR_PREV_FIELD' | translate"
+          (click)="goToPreviousField.emit()"
+        >
+          <dc-inline-svg
+            class="mra-field-dir"
+            [fillColor]="'currentColor'"
+            svgPath="/assets/images/icons/mra-field-prev.svg"
+          ></dc-inline-svg>
+          <span class="phone-field-step__label">{{ 'PREVIOUS' | translate }}</span>
+        </button>
+        <button
+          type="button"
+          class="editor-page-action-small phone-field-step"
+          data-testid="pdf-toolbar-phone-next-field"
+          [style.display]="viewTools().fieldNavigation ? null : 'none'"
+          [attr.aria-label]="'WORD_EDITOR_NEXT_FIELD' | translate"
+          [attr.title]="'WORD_EDITOR_NEXT_FIELD' | translate"
+          (click)="goToNextField.emit()"
+        >
+          <span class="phone-field-step__label">{{ 'NEXT' | translate }}</span>
+          <dc-inline-svg
+            class="mra-field-dir"
+            [fillColor]="'currentColor'"
+            svgPath="/assets/images/icons/mra-field-next.svg"
+          ></dc-inline-svg>
+        </button>
+        <button
+          type="button"
+          class="editor-page-action-small phone-field-nav-toggle"
+          data-testid="pdf-toolbar-phone-fields-toggle"
+          aria-controls="pdf-toolbar-phone-view"
+          [class.is-open]="phoneFieldNavOpen()"
+          [attr.aria-expanded]="phoneFieldNavOpen()"
+          [attr.aria-label]="(phoneFieldNavOpen() ? 'APPROVAL_FILL_LESS' : 'APPROVAL_FILL_MORE') | translate"
+          [attr.title]="(phoneFieldNavOpen() ? 'APPROVAL_FILL_LESS' : 'APPROVAL_FILL_MORE') | translate"
+          (click)="togglePhoneFieldNav()"
+        >
+          <dc-inline-svg
+            [fillColor]="'currentColor'"
+            svgPath="/assets/images/icons/mra-toggle.svg"
+          ></dc-inline-svg>
+        </button>
+        @if (phoneFieldNavOpen()) {
+          <div
+            class="child-editor-1 phone-field-nav"
+            id="pdf-toolbar-phone-view"
+            data-testid="pdf-toolbar-phone-fields"
+          >
+            <button
+              type="button"
+              class="editor-page-action-small phone-view-tool"
+              data-testid="pdf-toolbar-phone-zoom-out"
+              [style.display]="viewTools().zoom ? null : 'none'"
+              [attr.aria-label]="'PDF_TOOLBAR_ZOOM_OUT' | translate"
+              (click)="zoomOut.emit()"
+            >
+              <dc-inline-svg
+                [fillColor]="'currentColor'"
+                svgPath="/assets/images/azm/approval/zoom-out.svg"
+              ></dc-inline-svg>
+            </button>
+            <span class="phone-view-zoom" role="status" aria-live="polite" dir="ltr">{{
+              zoomInputValue()
+            }}</span>
+            <button
+              type="button"
+              class="editor-page-action-small phone-view-tool"
+              data-testid="pdf-toolbar-phone-zoom-in"
+              [style.display]="viewTools().zoom ? null : 'none'"
+              [attr.aria-label]="'PDF_TOOLBAR_ZOOM_IN' | translate"
+              (click)="zoomIn.emit()"
+            >
+              <dc-inline-svg
+                [fillColor]="'currentColor'"
+                svgPath="/assets/images/azm/approval/zoom.svg"
+              ></dc-inline-svg>
+            </button>
+            <button
+              type="button"
+              class="editor-page-action-small phone-view-tool"
+              data-testid="pdf-toolbar-phone-fit-width"
+              [style.display]="viewTools().zoom ? null : 'none'"
+              [class.is-on]="zoomFit() === 'width'"
+              [attr.aria-pressed]="zoomFit() === 'width'"
+              [attr.aria-label]="'WORD_EDITOR_ZOOM_FIT_WIDTH' | translate"
+              [attr.title]="'WORD_EDITOR_ZOOM_FIT_WIDTH' | translate"
+              (click)="fullWidth.emit()"
+            >
+              <mat-icon aria-hidden="true">width_full</mat-icon>
+            </button>
+            <button
+              type="button"
+              class="editor-page-action-small phone-view-tool"
+              data-testid="pdf-toolbar-phone-fit-page"
+              [style.display]="viewTools().zoom ? null : 'none'"
+              [class.is-on]="zoomFit() === 'page'"
+              [attr.aria-pressed]="zoomFit() === 'page'"
+              [attr.aria-label]="'WORD_EDITOR_FIT_PAGE' | translate"
+              [attr.title]="'WORD_EDITOR_FIT_PAGE' | translate"
+              (click)="fullView.emit()"
+            >
+              <mat-icon aria-hidden="true">crop_portrait</mat-icon>
+            </button>
+            @if (fullScreenSwitchOffered) {
+              <button
+                type="button"
+                class="editor-page-action-small phone-view-tool phone-fullscreen"
+                data-testid="pdf-toolbar-phone-full-screen"
+                [attr.aria-pressed]="fullScreenOn()"
+                [attr.aria-label]="fullScreenLabelKey | translate"
+                (click)="toggleFullScreen()"
+              >
+                <mat-icon aria-hidden="true">{{
+                  fullScreenOn() ? 'close_fullscreen' : 'open_in_full'
+                }}</mat-icon>
+              </button>
+            }
+          </div>
+        }
+      } @else if (isSmallScreen() && isApprovalMode() && !hideNavigationButtons()) {
+        <!-- A file without fields (the promissory note) keeps the same view tools in its one row. -->
+        <button
+          type="button"
+          class="editor-page-action-small phone-view-tool"
+          data-testid="pdf-toolbar-phone-fit-width"
+          [style.display]="viewTools().zoom ? null : 'none'"
+          [class.is-on]="zoomFit() === 'width'"
+          [attr.aria-pressed]="zoomFit() === 'width'"
+          [attr.aria-label]="'WORD_EDITOR_ZOOM_FIT_WIDTH' | translate"
+          [attr.title]="'WORD_EDITOR_ZOOM_FIT_WIDTH' | translate"
+          (click)="fullWidth.emit()"
+        >
+          <mat-icon aria-hidden="true">width_full</mat-icon>
+        </button>
+        <button
+          type="button"
+          class="editor-page-action-small phone-view-tool"
+          data-testid="pdf-toolbar-phone-fit-page"
+          [style.display]="viewTools().zoom ? null : 'none'"
+          [class.is-on]="zoomFit() === 'page'"
+          [attr.aria-pressed]="zoomFit() === 'page'"
+          [attr.aria-label]="'WORD_EDITOR_FIT_PAGE' | translate"
+          [attr.title]="'WORD_EDITOR_FIT_PAGE' | translate"
+          (click)="fullView.emit()"
+        >
+          <mat-icon aria-hidden="true">crop_portrait</mat-icon>
+        </button>
+        @if (fullScreenSwitchOffered) {
+          <button
+            type="button"
+            class="editor-page-action-small phone-fullscreen"
+            data-testid="pdf-toolbar-phone-full-screen"
+            [attr.aria-pressed]="fullScreenOn()"
+            [attr.aria-label]="fullScreenLabelKey | translate"
+            (click)="toggleFullScreen()"
+          >
+            <mat-icon aria-hidden="true">{{
+              fullScreenOn() ? 'close_fullscreen' : 'open_in_full'
+            }}</mat-icon>
+          </button>
+        }
+      }
+      @if (numOfPages() > 1) {
+        <div class="actions-dvider"></div>
+      }
+      <div class="child-editor-2" data-tour="pdf-zoom">
+        <button
+          type="button"
+          class="icon-container-editor zoom-action"
+          data-testid="pdf-toolbar-zoom-out"
+          [attr.aria-label]="'PDF_TOOLBAR_ZOOM_OUT' | translate"
+          [style.display]="viewTools().zoom ? null : 'none'"
+          (click)="zoomOut.emit()"
+        >
+          <dc-inline-svg
+            [fillColor]="'var(--icon-neutral-18)'"
+            svgPath="/assets/images/azm/approval/zoom-out.svg"
+          ></dc-inline-svg>
+        </button>
+        <div class="icon-container-editor space-btn zoom-value" role="status" aria-live="polite">
+          <span
+            [attr.aria-label]="('PDF_TOOLBAR_ZOOM_LEVEL' | translate) + ' ' + zoomInputValue()"
+            >{{ zoomInputValue() }}</span
+          >
+        </div>
+        <button
+          type="button"
+          class="icon-container-editor zoom-action"
+          data-testid="pdf-toolbar-zoom-in"
+          [attr.aria-label]="'PDF_TOOLBAR_ZOOM_IN' | translate"
+          [style.display]="viewTools().zoom ? null : 'none'"
+          (click)="zoomIn.emit()"
+        >
+          <dc-inline-svg
+            [fillColor]="'var(--icon-neutral-18)'"
+            svgPath="/assets/images/azm/approval/zoom.svg"
+          ></dc-inline-svg>
+        </button>
+      </div>
+      @if (!isSmallScreen()) {
+        @if (isPrevNextVisible()) {
+          <div
+            class="actions-dvider"
+            [hidden]="
+              (isApprovalMode() && !existingFieldsLength()) ||
+              (!isApprovalMode() && activeDocument() !== 'uploaded')
+            "
+          ></div>
+        }
+        @if (
+          isPrevNextVisible() &&
+          ((isApprovalMode() && existingFieldsLength()) || !isApprovalMode()) &&
+          !hideNavigationButtons()
+        ) {
+          <div class="child-editor-2 field-actions">
+            @if (!mediumScreen()) {
+              <div
+                role="button"
+                tabindex="0"
+                (keydown.enter)="goToPreviousField.emit()"
+                (keydown.space)="$event.preventDefault(); goToPreviousField.emit()"
+                (focus)="onHover('prevField', true)"
+                (blur)="onHover('prevField', false)"
+                class="navigate-page-action"
+                [style.display]="viewTools().fieldNavigation ? null : 'none'"
+                (click)="goToPreviousField.emit()"
+                id="action-btn-pdf"
+                [attr.aria-label]="'PREVIOUS_FIELD' | translate"
+                ngbTooltip="{{ !isPrevNextEnabled() ? ('NO_FIELDS_MSG' | translate) : '' }}"
+                [tooltipClass]="'editor-tooltip'"
+                [placement]="'top'"
+                (mouseenter)="onHover('prevField', true)"
+                (mouseleave)="onHover('prevField', false)"
+              >
+                <div class="icon-field">
+                  <dc-inline-svg
+                    class="rtl-flip-icon"
+                    [fillColor]="getPrevNextColor('prevField')"
+                    svgPath="/assets/images/azm/approval/prev-filed.svg"
+                  ></dc-inline-svg>
+                </div>
+                @if (!isApprovalMode()) {
+                  <div>{{ 'PREVIOUS_FIELD' | translate }}</div>
+                }
+              </div>
+              <div
+                role="button"
+                tabindex="0"
+                (keydown.enter)="goToNextField.emit()"
+                (keydown.space)="$event.preventDefault(); goToNextField.emit()"
+                (focus)="onHover('nextField', true)"
+                (blur)="onHover('nextField', false)"
+                class="navigate-page-action"
+                [style.display]="viewTools().fieldNavigation ? null : 'none'"
+                (click)="goToNextField.emit()"
+                [attr.aria-label]="'NEXT_FIELD' | translate"
+                ngbTooltip="{{ !isPrevNextEnabled() ? ('NO_FIELDS_MSG' | translate) : '' }}"
+                [tooltipClass]="'editor-tooltip'"
+                [placement]="'top'"
+                (mouseenter)="onHover('nextField', true)"
+                (mouseleave)="onHover('nextField', false)"
+              >
+                @if (!isApprovalMode()) {
+                  <div>{{ 'NEXT_FIELD' | translate }}</div>
+                }
+                <div class="icon-field">
+                  <dc-inline-svg
+                    class="rtl-flip-icon"
+                    [fillColor]="getPrevNextColor('nextField')"
+                    svgPath="/assets/images/azm/approval/next-filed.svg"
+                  ></dc-inline-svg>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      }
+    </div>
+    <div class="actions-view-pdf actions-view-pdf-primary">
+      @if (!isSmallScreen() && tight() < 1) {
+        <button
+          type="button"
+          class="action-btn toolbar-icon-btn"
+          [class.is-on]="searchOpen()"
+          [attr.aria-pressed]="searchOpen()"
+          [attr.aria-label]="'PDF_EDITOR_SEARCH' | translate"
+          [attr.data-testid]="'pdf-toolbar-search'"
+          (mouseenter)="onHover('search', true)"
+          (mouseleave)="onHover('search', false)"
+          (pointerdown)="searchPress($event)"
+          (keydown)="searchKey()"
+          [style.display]="viewTools().search ? null : 'none'"
+          (click)="searchClick()"
+          ngbTooltip="{{ 'PDF_EDITOR_SEARCH' | translate }}"
+          [tooltipClass]="'editor-tooltip'"
+          [placement]="'top'"
+          container="body"
+        >
+          <dc-inline-svg
+            [fillColor]="getBrandingColor('search')"
+            svgPath="/assets/images/icons/search.svg"
+            [svgOptions]="{ width: '20', height: '20' }"
+          ></dc-inline-svg>
+        </button>
+        @if (showHistory()) {
+          <button
+            type="button"
+            class="action-btn toolbar-icon-btn"
+            [disabled]="!canUndo()"
+            [attr.aria-label]="'PDF_EDITOR_UNDO' | translate"
+            [attr.data-testid]="'pdf-toolbar-undo'"
+            (mouseenter)="onHover('undo', true)"
+            (mouseleave)="onHover('undo', false)"
+            (click)="canUndo() && undo.emit()"
+            ngbTooltip="{{ ('PDF_EDITOR_UNDO' | translate) + ' (Ctrl+Z)' }}"
+            [tooltipClass]="'editor-tooltip'"
+            [placement]="'top'"
+            container="body"
+          >
+            <mat-icon class="toolbar-mat-icon rtl-flip-icon" [style.color]="getBrandingColor('undo')"
+              >undo</mat-icon
+            >
+          </button>
+          <button
+            type="button"
+            class="action-btn toolbar-icon-btn"
+            [disabled]="!canRedo()"
+            [attr.aria-label]="'PDF_EDITOR_REDO' | translate"
+            [attr.data-testid]="'pdf-toolbar-redo'"
+            (mouseenter)="onHover('redo', true)"
+            (mouseleave)="onHover('redo', false)"
+            (click)="canRedo() && redo.emit()"
+            ngbTooltip="{{ ('PDF_EDITOR_REDO' | translate) + ' (Ctrl+Y)' }}"
+            [tooltipClass]="'editor-tooltip'"
+            [placement]="'top'"
+            container="body"
+          >
+            <mat-icon class="toolbar-mat-icon rtl-flip-icon" [style.color]="getBrandingColor('redo')"
+              >redo</mat-icon
+            >
+          </button>
+        }
+        @if (showEditTools()) {
+          @if (canDraw()) {
+            <button
+              type="button"
+              class="action-btn toolbar-icon-btn pdf-draw-toggle"
+              data-testid="pdf-toolbar-draw-field"
+              data-tour="pdf-draw-field"
+              [class.is-on]="drawOn()"
+              [attr.aria-pressed]="drawOn()"
+              [attr.aria-label]="'PDF_EDITOR_DRAW_FIELD' | translate"
+              (click)="toggleDraw.emit()"
+              ngbTooltip="{{ 'PDF_EDITOR_DRAW_FIELD_TIP' | translate }}"
+              [tooltipClass]="'editor-tooltip'"
+              [placement]="'top'"
+              container="body"
+            >
+              <dc-inline-svg
+                [fillColor]="'currentColor'"
+                svgPath="/assets/images/icons/mra-pen.svg"
+                [svgOptions]="{ width: '20', height: '20' }"
+              ></dc-inline-svg>
+            </button>
+          }
+          @if (canDetect()) {
+            <button
+              type="button"
+              class="action-btn toolbar-icon-btn"
+              [disabled]="detecting()"
+              [attr.aria-label]="'PDF_EDITOR_DETECT' | translate"
+              [attr.aria-busy]="detecting()"
+              data-testid="pdf-toolbar-detect"
+              (mouseenter)="onHover('detect', true)"
+              (mouseleave)="onHover('detect', false)"
+              (click)="detect.emit()"
+              ngbTooltip="{{ 'PDF_EDITOR_DETECT_HINT' | translate }}"
+              [tooltipClass]="'editor-tooltip'"
+              [placement]="'top'"
+              container="body"
+            >
+              <dc-inline-svg
+                [fillColor]="getBrandingColor('detect')"
+                svgPath="/assets/images/icons/detect-fields.svg"
+                [svgOptions]="{ width: '20', height: '20' }"
+              ></dc-inline-svg>
+            </button>
+          }
+        }
+        <div class="actions-dvider"></div>
+      }
+      @if (!isSmallScreen() && !mediumScreen()) {
+        <div
+          role="button"
+          tabindex="0"
+          [attr.aria-label]="'DOWNLOAD' | translate"
+          (keydown.enter)="externalDownload.emit()"
+          (keydown.space)="$event.preventDefault(); externalDownload.emit()"
+          (focus)="onHover('download', true)"
+          (blur)="onHover('download', false)"
+          class="action-btn"
+          (mouseenter)="onHover('download', true)"
+          (mouseleave)="onHover('download', false)"
+          [style.display]="viewTools().download ? null : 'none'"
+          (click)="externalDownload.emit()"
+          ngbTooltip="{{ 'DOWNLOAD' | translate }}"
+          [tooltipClass]="'editor-tooltip'"
+          [placement]="'top'"
+          container="body"
+        >
+          <dc-inline-svg
+            [fillColor]="getBrandingColor('download')"
+            svgPath="/assets/images/azm/approval/download-editor.svg"
+          ></dc-inline-svg>
+        </div>
+        <div
+          role="button"
+          tabindex="0"
+          [attr.aria-label]="'PRINT' | translate"
+          (keydown.enter)="externalPrint.emit()"
+          (keydown.space)="$event.preventDefault(); externalPrint.emit()"
+          (focus)="onHover('print', true)"
+          (blur)="onHover('print', false)"
+          class="action-btn"
+          [id]="'action-btn-print-pdf'"
+          (mouseenter)="onHover('print', true)"
+          (mouseleave)="onHover('print', false)"
+          [style.display]="viewTools().print ? null : 'none'"
+          (click)="externalPrint.emit()"
+          ngbTooltip="{{ 'PRINT' | translate }}"
+          [tooltipClass]="'editor-tooltip'"
+          [placement]="'top'"
+          container="body"
+        >
+          <dc-inline-svg
+            [fillColor]="getBrandingColor('print')"
+            svgPath="/assets/images/azm/approval/Print Icon.svg"
+          ></dc-inline-svg>
+        </div>
+      }
+      @if (showPageTools() && pageExtras().pageGrid) {
+        <button
+          type="button"
+          class="action-btn icon-container toolbar-icon-btn"
+          data-testid="pdf-toolbar-page-grid"
+          [attr.aria-label]="'PDF_EDITOR_PAGE_GRID_OPEN' | translate"
+          [disabled]="pageToolsBusy()"
+          (click)="pageTool.emit('pageGrid')"
+          ngbTooltip="{{ 'PDF_EDITOR_PAGE_GRID_OPEN' | translate }}"
+          [tooltipClass]="'editor-tooltip'"
+          [placement]="'top'"
+          container="body"
+        >
+          <mat-icon aria-hidden="true">grid_view</mat-icon>
+        </button>
+      }
+      @if (!isApprovalMode() && !isSmallScreen() && tight() < 2) {
+        <button
+          type="button"
+          class="action-btn edit-pdf-toggle pdf-tour-entry"
+          data-testid="pdf-toolbar-tour"
+          [class.edit-pdf-toggle--compact]="tight() > 0"
+          [attr.aria-label]="'PDF_EDITOR_TOUR_BUTTON_HINT' | translate"
+          (click)="pageTool.emit('tour')"
+          ngbTooltip="{{ 'PDF_EDITOR_TOUR_BUTTON_HINT' | translate }}"
+          [tooltipClass]="'editor-tooltip'"
+          [placement]="'top'"
+          container="body"
+        >
+          <dc-inline-svg
+            aria-hidden="true"
+            svgPath="/assets/images/icons/sign-help.svg"
+            [svgOptions]="{ width: '18', height: '18' }"
+          ></dc-inline-svg>
+          @if (tight() < 1) {
+            <span class="edit-pdf-toggle__label">{{ 'PDF_EDITOR_TOUR_BUTTON' | translate }}</span>
+          }
+        </button>
+      }
+      @if (pageExtras().ocr && !isSmallScreen() && tight() < 2) {
+        <button
+          type="button"
+          class="action-btn edit-pdf-toggle pdf-ocr-entry"
+          data-testid="pdf-toolbar-ocr"
+          data-tour="pdf-ocr"
+          aria-haspopup="dialog"
+          [class.edit-pdf-toggle--compact]="tight() > 0"
+          [attr.aria-label]="'PDF_EDITOR_OCR_MENU' | translate"
+          [disabled]="pageToolsBusy()"
+          (click)="pageTool.emit('ocr')"
+          ngbTooltip="{{ 'PDF_EDITOR_OCR_INTRO' | translate }}"
+          [tooltipClass]="'editor-tooltip'"
+          [placement]="'top'"
+          container="body"
+        >
+          <dc-inline-svg
+            aria-hidden="true"
+            svgPath="/assets/images/icons/word-contract-editor/scan-text.svg"
+            [svgOptions]="{ width: '18', height: '18' }"
+          ></dc-inline-svg>
+          @if (tight() < 1) {
+            <span class="edit-pdf-toggle__label">{{ 'PDF_EDITOR_OCR_SHORT' | translate }}</span>
+          }
+        </button>
+      }
+      @if (isSmallScreen() && showEditTools() && canDraw()) {
+        <button
+          type="button"
+          class="action-btn toolbar-icon-btn pdf-draw-toggle"
+          data-testid="pdf-toolbar-draw-field-compact"
+          data-tour="pdf-draw-field"
+          [class.is-on]="drawOn()"
+          [attr.aria-pressed]="drawOn()"
+          [attr.aria-label]="'PDF_EDITOR_DRAW_FIELD' | translate"
+          (click)="toggleDraw.emit()"
+        >
+          <dc-inline-svg
+            aria-hidden="true"
+            [fillColor]="'currentColor'"
+            svgPath="/assets/images/icons/mra-pen.svg"
+            [svgOptions]="{ width: '20', height: '20' }"
+          ></dc-inline-svg>
+        </button>
+      }
+      @if (isSmallScreen() && !isApprovalMode()) {
+        @if (showHistory()) {
+          <button
+            type="button"
+            class="action-btn toolbar-icon-btn"
+            data-testid="pdf-toolbar-undo"
+            [disabled]="!canUndo()"
+            [attr.aria-label]="'PDF_EDITOR_UNDO' | translate"
+            (click)="canUndo() && undo.emit()"
+          >
+            <mat-icon class="toolbar-mat-icon rtl-flip-icon" aria-hidden="true">undo</mat-icon>
+          </button>
+          <button
+            type="button"
+            class="action-btn toolbar-icon-btn"
+            data-testid="pdf-toolbar-redo"
+            [disabled]="!canRedo()"
+            [attr.aria-label]="'PDF_EDITOR_REDO' | translate"
+            (click)="canRedo() && redo.emit()"
+          >
+            <mat-icon class="toolbar-mat-icon rtl-flip-icon" aria-hidden="true">redo</mat-icon>
+          </button>
+        }
+      }
+      @if (showTextTools()) {
+        <button
+          type="button"
+          class="action-btn edit-pdf-toggle"
+          data-testid="pdf-toolbar-edit-pdf"
+          data-tour="pdf-edit-toggle"
+          aria-keyshortcuts="Control+Shift+E"
+          [class.is-on]="textEditing()"
+          [class.edit-pdf-toggle--compact]="isSmallScreen() || tight() > 0"
+          [attr.aria-pressed]="textEditing()"
+          [attr.aria-label]="'PDF_EDITOR_EDIT_PDF' | translate"
+          [disabled]="pageToolsBusy()"
+          (click)="pageTool.emit('editText')"
+          ngbTooltip="{{ ('PDF_EDITOR_EDIT_PDF_HINT' | translate) + ' (' + editPdfShortcut + ')' }}"
+          [tooltipClass]="'editor-tooltip'"
+          [placement]="'top'"
+          container="body"
+        >
+          <dc-inline-svg
+            aria-hidden="true"
+            [fillColor]="'currentColor'"
+            svgPath="/assets/images/icons/edit_square.svg"
+            [svgOptions]="{ width: '18', height: '18' }"
+          ></dc-inline-svg>
+          @if (!isSmallScreen() && tight() < 1) {
+            <span class="edit-pdf-toggle__label">{{ 'PDF_EDITOR_EDIT_PDF' | translate }}</span>
+          }
+        </button>
+      }
+      @if (readAloudOffered()) {
+        <button
+          type="button"
+          class="action-btn icon-container toolbar-icon-btn"
+          data-testid="pdf-toolbar-read-aloud"
+          data-tour="read-aloud"
+          [class.is-on]="reader.open()"
+          [attr.aria-pressed]="reader.open()"
+          [attr.aria-label]="'PDF_READ_ALOUD_TITLE' | translate"
+          ngbTooltip="{{ 'PDF_READ_ALOUD_TITLE' | translate }}"
+          [tooltipClass]="'editor-tooltip'"
+          [placement]="'top'"
+          container="body"
+          (click)="reader.toggle()"
+        >
+          <mat-icon aria-hidden="true">record_voice_over</mat-icon>
+        </button>
+      }
+      @if (readerViewOffered()) {
+        <button
+          type="button"
+          class="action-btn icon-container toolbar-icon-btn"
+          data-testid="pdf-toolbar-reader-view"
+          data-tour="reader-view"
+          [attr.aria-label]="'PDF_READER_VIEW_TITLE' | translate"
+          ngbTooltip="{{ 'PDF_READER_VIEW_TITLE' | translate }}"
+          [tooltipClass]="'editor-tooltip'"
+          [placement]="'top'"
+          container="body"
+          (click)="readerViewRequested.emit()"
+        >
+          <mat-icon aria-hidden="true">chrome_reader_mode</mat-icon>
+        </button>
+      }
+      @if (sheetLookOn) {
+        <button
+          type="button"
+          class="action-btn icon-container toolbar-icon-btn"
+          data-testid="pdf-toolbar-sheet-theme"
+          data-tour="sheet-theme"
+          aria-haspopup="menu"
+          [attr.aria-label]="'SHEET_THEME_TITLE' | translate"
+          ngbTooltip="{{ 'SHEET_THEME_TITLE' | translate }}"
+          [tooltipClass]="'editor-tooltip'"
+          [placement]="'top'"
+          container="body"
+          (mouseenter)="onHover('sheetTheme', true)"
+          (mouseleave)="onHover('sheetTheme', false)"
+          [matMenuTriggerFor]="sheetLookMenu()!.menu()"
+        >
+          <dc-inline-svg
+            [fillColor]="getBrandingColor('sheetTheme')"
+            svgPath="/assets/images/icons/sheet-theme.svg"
+            [svgOptions]="{ width: '20', height: '20' }"
+          ></dc-inline-svg>
+        </button>
+      }
+      <button
+        type="button"
+        class="action-btn icon-container toolbar-icon-btn"
+        data-testid="pdf-toolbar-menu"
+        data-tour="pdf-menu"
+        aria-haspopup="menu"
+        [attr.aria-label]="'PDF_EDITOR_MENU_TRIGGER' | translate"
+        (mouseenter)="onHover('mneue', true)"
+        (mouseleave)="onHover('mneue', false)"
+        [matMenuTriggerFor]="menu"
+        #menuTrigger="matMenuTrigger"
+        (keydown.enter)="openMenuWithEnter($event, menuTrigger)"
+        (menuOpened)="onMenuOpened(menuTrigger)"
+      >
+        <dc-inline-svg
+          aria-hidden="true"
+          [fillColor]="getBrandingColor('mneue')"
+          svgPath="/assets/images/azm/approval/menu-editor.svg"
+        ></dc-inline-svg>
+      </button>
+      <mat-menu
+        #menu="matMenu"
+        [overlapTrigger]="false"
+        yPosition="below"
+        xPosition="before"
+        class="custom-menu"
+        (closed)="openSubmenu.set(null); resetMenuSearch()"
+      >
+        @if (isApprovalMode()) {
+          <div class="pdf-menu-sheet-title" role="presentation">
+            {{ 'MRA_DOC_MENU_TITLE' | translate }}
+          </div>
+        }
+        <div class="pdf-menu-search" role="presentation" (click)="$event.stopPropagation()">
+          <dc-inline-svg
+            aria-hidden="true"
+            class="pdf-menu-search__icon"
+            [fillColor]="'currentColor'"
+            svgPath="/assets/images/icons/search.svg"
+            [svgOptions]="{ width: '16', height: '16' }"
+          ></dc-inline-svg>
+          <input
+            #menuSearch
+            type="search"
+            class="pdf-menu-search__input"
+            data-testid="pdf-toolbar-menu-search"
+            autocomplete="off"
+            spellcheck="false"
+            [attr.aria-label]="'PDF_EDITOR_MENU_SEARCH' | translate"
+            [placeholder]="'PDF_EDITOR_MENU_SEARCH' | translate"
+            [value]="menuQuery()"
+            (input)="filterMenu($any($event.target).value)"
+            (keydown)="onMenuSearchKey($event)"
+          />
+        </div>
+        @if (menuQuery() && !menuShown()) {
+          <div class="pdf-menu-empty" role="status" data-testid="pdf-toolbar-menu-empty">
+            {{ 'PDF_EDITOR_MENU_SEARCH_NONE' | translate }}
+          </div>
+        }
+        <div
+          #menuBody
+          class="pdf-menu-body"
+          role="menu"
+          [class.pdf-menu-body--filtering]="!!menuQuery()"
+        >
+          @for (group of contextMenu(); track group.kind) {
+            <div
+              class="pdf-menu-group"
+              role="group"
+              [attr.aria-label]="group.label | translate"
+              [attr.data-testid]="'pdf-toolbar-group-' + group.kind"
+            >
+              <div class="pdf-menu-section" role="presentation">
+                {{ group.label | translate }}
+              </div>
+              @for (entry of group.entries; track entry.id) {
+                @if (entry.item.separatorBefore && !$first) {
+                  <mat-divider class="custom-menu"></mat-divider>
+                }
+                @if (entry.item.kind === 'heading') {
+                  <div class="pdf-menu-subheading" role="presentation">
+                    {{ entry.item.label | translate: entry.item.params ?? {} }}
+                  </div>
+                } @else if (entry.recipient; as recipient) {
+                  <button
+                    mat-menu-item
+                    class="pdf-menu-toggle"
+                    [role]="entry.item.chipAction === 'move' ? 'menuitem' : 'menuitemradio'"
+                    [attr.aria-checked]="
+                      entry.item.chipAction === 'move' ? null : recipient.current
+                    "
+                    [attr.data-testid]="'pdf-toolbar-ctx-' + entry.id"
+                    [disabled]="entry.item.disabled"
+                    (click)="contextAction.emit(entry)"
+                  >
+                    <span
+                      class="pdf-menu-dot"
+                      aria-hidden="true"
+                      [style.--chip-color]="recipient.color"
+                    ></span>
+                    <span class="pdf-menu-toggle__label">{{
+                      (entry.item.chipAction === 'move'
+                        ? 'PDF_EDITOR_MENU_MOVE_TO_NAME'
+                        : 'PDF_EDITOR_MENU_ADD_FOR_NAME'
+                      ) | translate: { name: recipient.name }
+                    }}</span>
+                    @if (entry.item.chipAction !== 'move' && recipient.current) {
+                      <span class="pdf-menu-toggle__check material-icons" aria-hidden="true"
+                        >check</span
+                      >
+                    }
+                  </button>
+                } @else if (entry.item.action === 'drawField') {
+                  <button
+                    mat-menu-item
+                    role="menuitemcheckbox"
+                    class="pdf-menu-toggle"
+                    [attr.aria-checked]="drawOn()"
+                    [attr.data-testid]="'pdf-toolbar-ctx-' + entry.id"
+                    [disabled]="entry.item.disabled"
+                    (click)="contextAction.emit(entry)"
+                  >
+                    <span class="pdf-menu-toggle__label">{{ entry.item.label | translate }}</span>
+                    @if (drawOn()) {
+                      <span class="pdf-menu-toggle__check material-icons" aria-hidden="true"
+                        >check</span
+                      >
+                    }
+                  </button>
+                } @else if (entry.item.action === 'fieldsList') {
+                  <button
+                    mat-menu-item
+                    role="menuitemcheckbox"
+                    class="pdf-menu-toggle"
+                    [attr.aria-checked]="fieldsListOn()"
+                    [attr.data-testid]="'pdf-toolbar-ctx-' + entry.id"
+                    [disabled]="entry.item.disabled"
+                    (click)="contextAction.emit(entry)"
+                  >
+                    <span class="pdf-menu-toggle__label">{{ entry.item.label | translate }}</span>
+                    @if (fieldsListOn()) {
+                      <span class="pdf-menu-toggle__check material-icons" aria-hidden="true"
+                        >check</span
+                      >
+                    }
+                  </button>
+                } @else {
+                  <button
+                    mat-menu-item
+                    class="pdf-menu-toggle"
+                    [class.pdf-menu-danger]="entry.item.danger"
+                    [attr.aria-keyshortcuts]="entry.item.shortcut ?? null"
+                    [attr.data-testid]="'pdf-toolbar-ctx-' + entry.id"
+                    [disabled]="entry.item.disabled"
+                    (click)="contextAction.emit(entry)"
+                  >
+                    <span class="pdf-menu-toggle__label">{{
+                      entry.item.label
+                        | translate
+                          : {
+                              type: entry.item.typeLabel ?? '' | translate,
+                              n: entry.item.params?.['n'] ?? '',
+                            }
+                    }}</span>
+                    @if (entry.item.shortcut) {
+                      <kbd class="pdf-menu-kbd" aria-hidden="true">{{ entry.item.shortcut }}</kbd>
+                    }
+                  </button>
+                }
+              }
+            </div>
+            <mat-divider class="custom-menu"></mat-divider>
+          }
+          @if (
+            featureItems().length || documentToolExtras() || measureOffered() || bookmarksToRead()
+          ) {
+            <div
+              class="pdf-menu-group"
+              role="group"
+              data-testid="pdf-toolbar-group-tools"
+              [attr.aria-label]="'PDF_EDITOR_FEATURES_GROUP' | translate"
+            >
+              <div class="pdf-menu-section" role="presentation">
+                {{ 'PDF_EDITOR_FEATURES_GROUP' | translate }}
+              </div>
+              @for (item of featureItems(); track item.panel) {
+                <button
+                  mat-menu-item
+                  aria-haspopup="dialog"
+                  [attr.data-testid]="'pdf-feature-open-' + item.panel"
+                  (click)="featurePanel.emit(item.panel)"
+                >
+                  <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
+                  <span>{{ item.labelKey | translate }}</span>
+                </button>
+              }
+              @if (documentToolExtras()) {
+                @if (pageExtras().properties) {
+                  <button
+                    mat-menu-item
+                    aria-haspopup="dialog"
+                    data-testid="pdf-tools-properties"
+                    (click)="pageTool.emit('properties')"
+                  >
+                    <mat-icon>description</mat-icon
+                    ><span>{{ 'PDF_EDITOR_PROPS_MENU' | translate }}</span>
+                  </button>
+                }
+                @if (pageExtras().bates) {
+                  <button
+                    mat-menu-item
+                    aria-haspopup="dialog"
+                    data-testid="pdf-tools-bates"
+                    (click)="pageTool.emit('bates')"
+                  >
+                    <mat-icon>pin</mat-icon><span>{{ 'PDF_EDITOR_BATES_MENU' | translate }}</span>
+                  </button>
+                }
+                @if (pageExtras().ocr) {
+                  <button
+                    mat-menu-item
+                    aria-haspopup="dialog"
+                    data-testid="pdf-tools-ocr"
+                    (click)="pageTool.emit('ocr')"
+                  >
+                    <mat-icon>document_scanner</mat-icon
+                    ><span>{{ 'PDF_EDITOR_OCR_MENU' | translate }}</span>
+                  </button>
+                }
+                @if (pageExtras().bookmarks) {
+                  <button
+                    mat-menu-item
+                    data-testid="pdf-tools-bookmarks"
+                    (click)="pageTool.emit('bookmarks')"
+                  >
+                    <mat-icon>bookmarks</mat-icon
+                    ><span>{{ 'PDF_EDITOR_TOOLS_bookmarks' | translate }}</span>
+                  </button>
+                }
+                @if (pageExtras().comments) {
+                  <button
+                    mat-menu-item
+                    data-testid="pdf-tools-comments"
+                    (click)="pageTool.emit('comments')"
+                  >
+                    <mat-icon>forum</mat-icon
+                    ><span>{{ 'PDF_EDITOR_TOOLS_comments' | translate }}</span>
+                  </button>
+                }
+                @if (pageExtras().versions) {
+                  <button
+                    mat-menu-item
+                    data-testid="pdf-tools-versions"
+                    (click)="pageTool.emit('versions')"
+                  >
+                    <mat-icon>history</mat-icon
+                    ><span>{{ 'PDF_EDITOR_TOOLS_versions' | translate }}</span>
+                  </button>
+                }
+                @if (pageExtras().compare) {
+                  <button
+                    mat-menu-item
+                    data-testid="pdf-tools-compare"
+                    (click)="pageTool.emit('compare')"
+                  >
+                    <mat-icon>compare</mat-icon
+                    ><span>{{ 'PDF_EDITOR_TOOLS_compare' | translate }}</span>
+                  </button>
+                }
+                @if (pageExtras().extract) {
+                  <button
+                    mat-menu-item
+                    data-testid="pdf-tools-extract"
+                    (click)="pageTool.emit('extract')"
+                  >
+                    <mat-icon>file_download</mat-icon
+                    ><span>{{ 'PDF_EDITOR_TOOLS_extract' | translate }}</span>
+                  </button>
+                }
+                @if (pageExtras().optimize) {
+                  <button
+                    mat-menu-item
+                    data-testid="pdf-tools-optimize"
+                    [disabled]="pageToolsBusy()"
+                    (click)="pageTool.emit('optimize')"
+                  >
+                    <mat-icon>compress</mat-icon
+                    ><span>{{ 'PDF_EDITOR_OPTIMIZE_MENU' | translate }}</span>
+                  </button>
+                }
+                @if (pageExtras().removeBlank) {
+                  <button
+                    mat-menu-item
+                    data-testid="pdf-tools-remove-blank"
+                    [disabled]="pageToolsBusy()"
+                    (click)="pageTool.emit('removeBlank')"
+                  >
+                    <mat-icon>layers_clear</mat-icon
+                    ><span>{{ 'PDF_EDITOR_BLANK_MENU' | translate }}</span>
+                  </button>
+                }
+                @if (pageExtras().crop) {
+                  <button
+                    mat-menu-item
+                    data-testid="pdf-tools-crop"
+                    [disabled]="pageToolsBusy()"
+                    (click)="pageTool.emit('crop')"
+                  >
+                    <mat-icon>crop</mat-icon><span>{{ 'PDF_EDITOR_CROP_MENU' | translate }}</span>
+                  </button>
+                }
+                @if (pageExtras().resize) {
+                  <button
+                    mat-menu-item
+                    data-testid="pdf-tools-resize"
+                    [disabled]="pageToolsBusy()"
+                    (click)="pageTool.emit('resize')"
+                  >
+                    <mat-icon>aspect_ratio</mat-icon
+                    ><span>{{ 'PDF_EDITOR_RESIZE_MENU' | translate }}</span>
+                  </button>
+                }
+                @if (pageExtras().imagesToPdf) {
+                  <button
+                    mat-menu-item
+                    data-testid="pdf-tools-images-to-pdf"
+                    [disabled]="pageToolsBusy()"
+                    (click)="pageTool.emit('imagesToPdf')"
+                  >
+                    <mat-icon>add_photo_alternate</mat-icon
+                    ><span>{{ 'PDF_EDITOR_IMG2PDF_MENU' | translate }}</span>
+                  </button>
+                }
+                @if (pageExtras().pdfToImages) {
+                  <button
+                    mat-menu-item
+                    data-testid="pdf-tools-pdf-to-images"
+                    [disabled]="pageToolsBusy()"
+                    (click)="pageTool.emit('pdfToImages')"
+                  >
+                    <mat-icon>photo_library</mat-icon
+                    ><span>{{ 'PDF_EDITOR_PDF2IMG_MENU' | translate }}</span>
+                  </button>
+                }
+                @if (pageExtras().extractImages) {
+                  <button
+                    mat-menu-item
+                    data-testid="pdf-tools-extract-images"
+                    [disabled]="pageToolsBusy()"
+                    (click)="pageTool.emit('extractImages')"
+                  >
+                    <mat-icon>image_search</mat-icon
+                    ><span>{{ 'PDF_EDITOR_EXTRACT_IMG_MENU' | translate }}</span>
+                  </button>
+                }
+                @if (pageExtras().splitRanges) {
+                  <button
+                    mat-menu-item
+                    data-testid="pdf-tools-split-ranges"
+                    [disabled]="pageToolsBusy()"
+                    (click)="pageTool.emit('splitRanges')"
+                  >
+                    <mat-icon>call_split</mat-icon
+                    ><span>{{ 'PDF_EDITOR_SPLIT_RANGE_MENU' | translate }}</span>
+                  </button>
+                }
+                @if (pageExtras().pageGrid) {
+                  <button
+                    mat-menu-item
+                    data-testid="pdf-tools-page-grid"
+                    [disabled]="pageToolsBusy()"
+                    (click)="pageTool.emit('pageGrid')"
+                  >
+                    <mat-icon>grid_view</mat-icon
+                    ><span>{{ 'PDF_EDITOR_PAGE_GRID_MENU' | translate }}</span>
+                  </button>
+                }
+                @if (pageExtras().mergePdfs) {
+                  <button
+                    mat-menu-item
+                    data-testid="pdf-tools-merge-pdfs"
+                    [disabled]="pageToolsBusy()"
+                    (click)="pageTool.emit('mergePdfs')"
+                  >
+                    <mat-icon>merge_type</mat-icon
+                    ><span>{{ 'PDF_EDITOR_MERGE_PDF_MENU' | translate }}</span>
+                  </button>
+                }
+                @if (pageExtras().fillable) {
+                  <button
+                    mat-menu-item
+                    data-testid="pdf-tools-fillable"
+                    (click)="pageTool.emit('fillable')"
+                  >
+                    <mat-icon>dynamic_form</mat-icon
+                    ><span>{{ 'PDF_EDITOR_FILLABLE_MENU' | translate }}</span>
+                  </button>
+                }
+              }
+              @if (bookmarksToRead()) {
+                <button
+                  mat-menu-item
+                  data-testid="pdf-tools-bookmarks-read"
+                  (click)="pageTool.emit('bookmarks')"
+                >
+                  <mat-icon>bookmarks</mat-icon
+                  ><span>{{ 'PDF_EDITOR_TOOLS_bookmarks' | translate }}</span>
+                </button>
+              }
+              @if (measureOffered()) {
+                <button
+                  mat-menu-item
+                  data-testid="pdf-tools-measure"
+                  (click)="pageTool.emit('measure')"
+                >
+                  <mat-icon>straighten</mat-icon
+                  ><span>{{ 'PDF_EDITOR_MEASURE_MENU' | translate }}</span>
+                </button>
+              }
+            </div>
+            <mat-divider class="custom-menu"></mat-divider>
+          }
+          @if (showTextTools()) {
+            <div class="pdf-menu-section" role="presentation">
+              {{ 'PDF_EDITOR_TEXT_SECTION' | translate }}
+            </div>
+            <button
+              mat-menu-item
+              role="menuitemcheckbox"
+              class="pdf-menu-toggle"
+              data-testid="pdf-page-editText"
+              [attr.aria-checked]="textEditing()"
+              [disabled]="pageToolsBusy()"
+              (click)="pageTool.emit('editText')"
+            >
+              <span class="pdf-menu-icon material-icons" aria-hidden="true">edit_note</span>
+              <span class="pdf-menu-toggle__label">{{ 'PDF_EDITOR_TEXT_MENU' | translate }}</span>
+              @if (textEditing()) {
+                <span class="pdf-menu-toggle__check material-icons" aria-hidden="true">check</span>
+              }
+            </button>
+            @if (showTextCheck()) {
+              <button
+                mat-menu-item
+                class="pdf-menu-toggle"
+                data-testid="pdf-page-checkText"
+                [disabled]="pageToolsBusy()"
+                (click)="pageTool.emit('checkText')"
+              >
+                <span class="pdf-menu-icon material-icons" aria-hidden="true">spellcheck</span>
+                <span class="pdf-menu-toggle__label">{{
+                  'PDF_EDITOR_CHECK_MENU' | translate
+                }}</span>
+              </button>
+            }
+            <mat-divider class="custom-menu"></mat-divider>
+          }
+          @if (showPageTools()) {
+            <div class="pdf-menu-section" role="presentation">
+              {{ 'PDF_EDITOR_PAGE_TOOLS' | translate }}
+            </div>
+            <button
+              mat-menu-item
+              data-testid="pdf-page-rotateRight"
+              [disabled]="pageToolsBusy()"
+              (click)="pageTool.emit('rotateRight')"
+            >
+              <mat-icon>rotate_right</mat-icon>
+              <span>{{ 'PDF_EDITOR_PAGE_ROTATE_RIGHT' | translate }}</span>
+            </button>
+            <button
+              mat-menu-item
+              data-testid="pdf-page-rotateLeft"
+              [disabled]="pageToolsBusy()"
+              (click)="pageTool.emit('rotateLeft')"
+            >
+              <mat-icon>rotate_left</mat-icon>
+              <span>{{ 'PDF_EDITOR_PAGE_ROTATE_LEFT' | translate }}</span>
+            </button>
+            <button
+              mat-menu-item
+              aria-haspopup="dialog"
+              data-testid="pdf-page-rotatePages"
+              [disabled]="pageToolsBusy()"
+              (click)="pageTool.emit('rotatePages')"
+            >
+              <mat-icon>screen_rotation</mat-icon>
+              <span>{{ 'PDF_EDITOR_PAGE_ROTATE_MORE' | translate }}</span>
+            </button>
+            <button
+              mat-menu-item
+              data-testid="pdf-page-moveFirst"
+              [disabled]="pageToolsBusy() || !canMovePageUp()"
+              (click)="pageTool.emit('moveFirst')"
+            >
+              <mat-icon>vertical_align_top</mat-icon>
+              <span>{{ 'PDF_EDITOR_PAGE_MOVE_FIRST' | translate }}</span>
+            </button>
+            <button
+              mat-menu-item
+              data-testid="pdf-page-moveUp"
+              [disabled]="pageToolsBusy() || !canMovePageUp()"
+              (click)="pageTool.emit('moveUp')"
+            >
+              <mat-icon>arrow_upward</mat-icon>
+              <span>{{ 'PDF_EDITOR_PAGE_MOVE_UP' | translate }}</span>
+            </button>
+            <button
+              mat-menu-item
+              data-testid="pdf-page-moveDown"
+              [disabled]="pageToolsBusy() || !canMovePageDown()"
+              (click)="pageTool.emit('moveDown')"
+            >
+              <mat-icon>arrow_downward</mat-icon>
+              <span>{{ 'PDF_EDITOR_PAGE_MOVE_DOWN' | translate }}</span>
+            </button>
+            <button
+              mat-menu-item
+              data-testid="pdf-page-moveLast"
+              [disabled]="pageToolsBusy() || !canMovePageDown()"
+              (click)="pageTool.emit('moveLast')"
+            >
+              <mat-icon>vertical_align_bottom</mat-icon>
+              <span>{{ 'PDF_EDITOR_PAGE_MOVE_LAST' | translate }}</span>
+            </button>
+            @if (pageExtras().duplicate) {
+              <button
+                mat-menu-item
+                data-testid="pdf-page-duplicate"
+                [disabled]="pageToolsBusy()"
+                (click)="pageTool.emit('duplicate')"
+              >
+                <mat-icon>content_copy</mat-icon>
+                <span>{{ 'PDF_EDITOR_PAGE_DUPLICATE' | translate }}</span>
+              </button>
+            }
+            @if (pageExtras().watermark) {
+              <button
+                mat-menu-item
+                data-testid="pdf-page-watermark"
+                [disabled]="pageToolsBusy()"
+                (click)="pageTool.emit('watermark')"
+              >
+                <mat-icon>branding_watermark</mat-icon>
+                <span>{{ 'PDF_EDITOR_WM_MENU' | translate }}</span>
+              </button>
+            }
+            @if (pageExtras().pageNumbers) {
+              <button
+                mat-menu-item
+                data-testid="pdf-page-numbers"
+                [disabled]="pageToolsBusy()"
+                (click)="pageTool.emit('pageNumbers')"
+              >
+                <mat-icon>format_list_numbered</mat-icon>
+                <span>{{ 'PDF_EDITOR_PN_MENU' | translate }}</span>
+              </button>
+            }
+            @if (pageExtras().headerFooter) {
+              <button
+                mat-menu-item
+                data-testid="pdf-page-header-footer"
+                [disabled]="pageToolsBusy()"
+                (click)="pageTool.emit('headerFooter')"
+              >
+                <mat-icon>view_day</mat-icon>
+                <span>{{ 'PDF_EDITOR_HF_MENU' | translate }}</span>
+              </button>
+            }
+            @if (pageExtras().flatten) {
+              <button
+                mat-menu-item
+                data-testid="pdf-page-flatten"
+                [disabled]="pageToolsBusy()"
+                (click)="pageTool.emit('flatten')"
+              >
+                <mat-icon>layers_clear</mat-icon>
+                <span>{{ 'PDF_EDITOR_FLATTEN_MENU' | translate }}</span>
+              </button>
+            }
+            <button
+              mat-menu-item
+              data-testid="pdf-page-signatures"
+              [disabled]="pageToolsBusy()"
+              (click)="pageTool.emit('signatures')"
+            >
+              <mat-icon>draw</mat-icon>
+              <span>{{ 'PDF_EDITOR_SIGN_PAGE_MENU' | translate }}</span>
+            </button>
+            <button
+              mat-menu-item
+              data-testid="pdf-page-delete"
+              [disabled]="pageToolsBusy() || !canDeletePage()"
+              (click)="pageTool.emit('delete')"
+              class="pdf-menu-danger"
+            >
+              <mat-icon>delete_outline</mat-icon>
+              <span>{{ 'PDF_EDITOR_PAGE_DELETE_MENU' | translate }}</span>
+            </button>
+            <mat-divider class="custom-menu"></mat-divider>
+          }
+          @if (
+            showEditTools() && (showGridToggle() || showRulersToggle() || showFieldsListToggle())
+          ) {
+            @if (showFieldsListToggle() && !fieldsListInMenu()) {
+              <button
+                mat-menu-item
+                role="menuitemcheckbox"
+                class="pdf-menu-toggle"
+                [attr.aria-checked]="fieldsListOn()"
+                data-testid="pdf-toolbar-fields-list"
+                (click)="toggleFieldsList.emit()"
+              >
+                <dc-inline-svg
+                  [fillColor]="'currentColor'"
+                  svgPath="/assets/images/icons/fields-list.svg"
+                  [svgOptions]="{ width: '20', height: '20' }"
+                ></dc-inline-svg>
+                <span class="pdf-menu-toggle__label">{{
+                  'PDF_EDITOR_FIELDS_LIST' | translate
+                }}</span>
+                @if (fieldsListOn()) {
+                  <span class="pdf-menu-toggle__check material-icons" aria-hidden="true"
+                    >check</span
+                  >
+                }
+              </button>
+            }
+            @if (showGridToggle()) {
+              <button
+                mat-menu-item
+                role="menuitemcheckbox"
+                class="pdf-menu-toggle"
+                [attr.aria-checked]="gridOn()"
+                data-testid="pdf-toolbar-grid"
+                (click)="toggleGrid.emit()"
+              >
+                <dc-inline-svg
+                  [fillColor]="'currentColor'"
+                  svgPath="/assets/images/icons/grid-lines.svg"
+                  [svgOptions]="{ width: '20', height: '20' }"
+                ></dc-inline-svg>
+                <span class="pdf-menu-toggle__label">{{ 'PDF_EDITOR_GRID' | translate }}</span>
+                @if (gridOn()) {
+                  <span class="pdf-menu-toggle__check material-icons" aria-hidden="true"
+                    >check</span
+                  >
+                }
+              </button>
+              @if (gridOn()) {
+                <button
+                  mat-menu-item
+                  role="menuitemcheckbox"
+                  class="pdf-menu-toggle pdf-menu-sub"
+                  [attr.aria-checked]="snapToGrid()"
+                  data-testid="pdf-toolbar-snap"
+                  (click)="toggleSnap.emit()"
+                >
+                  <span class="pdf-menu-toggle__label">{{
+                    'PDF_EDITOR_SNAP_TO_GRID' | translate
+                  }}</span>
+                  @if (snapToGrid()) {
+                    <span class="pdf-menu-toggle__check material-icons" aria-hidden="true"
+                      >check</span
+                    >
+                  }
+                </button>
+                <button
+                  mat-menu-item
+                  class="pdf-menu-toggle pdf-menu-sub pdf-menu-expander"
+                  [class.pdf-menu-expander--open]="openSubmenu() === Submenu.GridSize"
+                  data-testid="pdf-toolbar-grid-size"
+                  [attr.aria-expanded]="openSubmenu() === Submenu.GridSize"
+                  (click)="$event.stopPropagation(); toggleSubmenu(Submenu.GridSize, $event)"
+                >
+                  <span class="pdf-menu-toggle__label">{{
+                    'PDF_EDITOR_GRID_SIZE' | translate
+                  }}</span>
+                  <span class="pdf-menu-value" dir="ltr">{{ gridStepLabel(gridStepMm()) }}</span>
+                  <span class="pdf-menu-chevron material-icons" aria-hidden="true"
+                    >expand_more</span
+                  >
+                </button>
+                @if (openSubmenu() === Submenu.GridSize) {
+                  <div
+                    class="pdf-menu-tiles"
+                    role="group"
+                    [attr.aria-label]="'PDF_EDITOR_GRID_SIZE' | translate"
+                  >
+                    @for (step of gridSteps(); track step) {
+                      <button
+                        mat-menu-item
+                        role="menuitemradio"
+                        class="pdf-menu-inline pdf-menu-tile"
+                        [attr.aria-checked]="gridStepMm() === step"
+                        [attr.data-testid]="'pdf-toolbar-grid-' + step"
+                        (click)="gridStep.emit(step)"
+                      >
+                        <span
+                          class="pdf-tile-swatch pdf-grid-swatch"
+                          [style.background-size]="gridPreviewCell(step)"
+                          aria-hidden="true"
+                        ></span>
+                        <span class="pdf-menu-tile__label" dir="ltr">{{
+                          gridStepLabel(step)
+                        }}</span>
+                        @if (gridStepMm() === step) {
+                          <span
+                            class="pdf-menu-toggle__check pdf-menu-tile__badge material-icons"
+                            aria-hidden="true"
+                            >check</span
+                          >
+                        }
+                      </button>
+                    }
+                  </div>
+                }
+              }
+            }
+            @if (showRulersToggle()) {
+              <button
+                mat-menu-item
+                role="menuitemcheckbox"
+                class="pdf-menu-toggle"
+                [attr.aria-checked]="rulersOn()"
+                data-testid="pdf-toolbar-rulers"
+                (click)="toggleRulers.emit()"
+              >
+                <dc-inline-svg
+                  [fillColor]="'currentColor'"
+                  svgPath="/assets/images/icons/ruler.svg"
+                  [svgOptions]="{ width: '20', height: '20' }"
+                ></dc-inline-svg>
+                <span class="pdf-menu-toggle__label">{{ 'PDF_EDITOR_RULERS' | translate }}</span>
+                @if (rulersOn()) {
+                  <span class="pdf-menu-toggle__check material-icons" aria-hidden="true"
+                    >check</span
+                  >
+                }
+              </button>
+              @if (rulersOn()) {
+                <button
+                  mat-menu-item
+                  class="pdf-menu-sub"
+                  data-testid="pdf-toolbar-clear-guides"
+                  [disabled]="!hasGuides()"
+                  (click)="clearGuides.emit()"
+                >
+                  <span>{{ 'PDF_EDITOR_CLEAR_GUIDES' | translate }}</span>
+                </button>
+              }
+            }
+            <mat-divider class="custom-menu"></mat-divider>
+          }
+          @if ((showEditTools() || isApprovalMode()) && canvasBackgrounds().length) {
+            <button
+              mat-menu-item
+              class="pdf-menu-toggle pdf-menu-expander"
+              [class.pdf-menu-expander--open]="openSubmenu() === Submenu.Background"
+              data-testid="pdf-toolbar-background"
+              [attr.aria-expanded]="openSubmenu() === Submenu.Background"
+              (click)="$event.stopPropagation(); toggleSubmenu(Submenu.Background, $event)"
+            >
+              <span class="pdf-menu-icon material-icons" aria-hidden="true">wallpaper</span>
+              <span class="pdf-menu-toggle__label">{{ 'PDF_EDITOR_BG' | translate }}</span>
+              <span class="pdf-menu-value">{{
+                'PDF_EDITOR_BG_' + canvasBackground() | translate
+              }}</span>
+              <span class="pdf-menu-chevron material-icons" aria-hidden="true">expand_more</span>
+            </button>
+            @if (openSubmenu() === Submenu.Background) {
+              <div
+                class="pdf-menu-tiles"
+                role="group"
+                [attr.aria-label]="'PDF_EDITOR_BG' | translate"
+              >
+                @for (bg of canvasBackgrounds(); track bg) {
+                  <button
+                    mat-menu-item
+                    role="menuitemradio"
+                    class="pdf-menu-inline pdf-menu-tile"
+                    [attr.aria-checked]="canvasBackground() === bg"
+                    [attr.data-testid]="'pdf-toolbar-bg-' + bg"
+                    (click)="canvasBackgroundChange.emit(bg)"
+                  >
+                    <span
+                      [class]="'pdf-tile-swatch pdf-bg-swatch pdf-bg-swatch-' + bg"
+                      aria-hidden="true"
+                    ></span>
+                    <span class="pdf-menu-tile__label">{{
+                      'PDF_EDITOR_BG_' + bg | translate
+                    }}</span>
+                    @if (canvasBackground() === bg) {
+                      <span
+                        class="pdf-menu-toggle__check pdf-menu-tile__badge material-icons"
+                        aria-hidden="true"
+                        >check</span
+                      >
+                    }
+                  </button>
+                }
+              </div>
+            }
+          }
+          @if (showEditTools() && fieldRadii().length) {
+            <button
+              mat-menu-item
+              class="pdf-menu-toggle pdf-menu-expander"
+              [class.pdf-menu-expander--open]="openSubmenu() === Submenu.FieldRadius"
+              data-testid="pdf-toolbar-field-radius"
+              [attr.aria-expanded]="openSubmenu() === Submenu.FieldRadius"
+              (click)="$event.stopPropagation(); toggleSubmenu(Submenu.FieldRadius, $event)"
+            >
+              <span class="pdf-menu-icon material-icons" aria-hidden="true">rounded_corner</span>
+              <span class="pdf-menu-toggle__label">{{
+                'PDF_EDITOR_FIELD_RADIUS' | translate
+              }}</span>
+              <span class="pdf-menu-value" [attr.dir]="fieldRadius() === 0 ? null : 'ltr'">{{
+                fieldRadius() === 0
+                  ? ('PDF_EDITOR_FIELD_RADIUS_SQUARE' | translate)
+                  : fieldRadius() + ' px'
+              }}</span>
+              <span class="pdf-menu-chevron material-icons" aria-hidden="true">expand_more</span>
+            </button>
+            @if (openSubmenu() === Submenu.FieldRadius) {
+              <div
+                class="pdf-menu-tiles"
+                role="group"
+                [attr.aria-label]="'PDF_EDITOR_FIELD_RADIUS' | translate"
+              >
+                @for (r of fieldRadii(); track r) {
+                  <button
+                    mat-menu-item
+                    role="menuitemradio"
+                    class="pdf-menu-inline pdf-menu-tile"
+                    [attr.aria-checked]="fieldRadius() === r"
+                    [attr.data-testid]="'pdf-toolbar-radius-' + r"
+                    (click)="fieldRadiusChange.emit(r)"
+                  >
+                    <span class="pdf-tile-swatch pdf-radius-swatch" aria-hidden="true">
+                      <span class="pdf-radius-swatch__field" [style.border-radius.px]="r"></span>
+                    </span>
+                    <span class="pdf-menu-tile__label" [attr.dir]="r === 0 ? null : 'ltr'">{{
+                      r === 0 ? ('PDF_EDITOR_FIELD_RADIUS_SQUARE' | translate) : r + ' px'
+                    }}</span>
+                    @if (fieldRadius() === r) {
+                      <span
+                        class="pdf-menu-toggle__check pdf-menu-tile__badge material-icons"
+                        aria-hidden="true"
+                        >check</span
+                      >
+                    }
+                  </button>
+                }
+              </div>
+            }
+          }
+          @if (showEditTools() && showResizeHandles()) {
+            <button
+              mat-menu-item
+              class="pdf-menu-toggle"
+              role="menuitemcheckbox"
+              data-testid="pdf-toolbar-handles"
+              [attr.aria-checked]="circleHandles()"
+              (click)="toggleHandles.emit()"
+            >
+              <span class="pdf-menu-icon material-icons" aria-hidden="true">open_in_full</span>
+              <span class="pdf-menu-toggle__label">{{
+                'PDF_EDITOR_RESIZE_CIRCLES' | translate
+              }}</span>
+              @if (circleHandles()) {
+                <span class="pdf-menu-toggle__check material-icons" aria-hidden="true">check</span>
+              }
+            </button>
+          }
+          @if (showEditTools() && showShortcuts()) {
+            <button
+              mat-menu-item
+              class="pdf-menu-toggle"
+              data-testid="pdf-toolbar-shortcuts"
+              (click)="shortcuts.emit()"
+            >
+              <span class="pdf-menu-icon material-icons" aria-hidden="true">keyboard</span>
+              <span class="pdf-menu-toggle__label">{{
+                'PDF_EDITOR_SHORTCUTS_TITLE' | translate
+              }}</span>
+              <kbd class="pdf-menu-kbd" aria-hidden="true">?</kbd>
+            </button>
+            <mat-divider class="custom-menu"></mat-divider>
+          }
+          @if (highlightOffered()) {
+            <div class="pdf-menu-section" role="presentation">
+              {{ 'MRA_EDITOR_HIGHLIGHT_SECTION' | translate }}
+            </div>
+            <button
+              mat-menu-item
+              role="menuitemcheckbox"
+              class="pdf-menu-toggle"
+              data-testid="pdf-toolbar-highlight-all"
+              [attr.aria-checked]="highlightAllOn()"
+              [style.display]="
+                viewTools().highlightFields && viewTools().highlightAllFields ? null : 'none'
+              "
+              (click)="highlightAll.emit()"
+            >
+              <dc-inline-svg
+                class="pdf-menu-icon"
+                aria-hidden="true"
+                svgPath="/assets/images/icons/mra-target.svg"
+                [fillColor]="'currentColor'"
+                [svgOptions]="{ width: '20', height: '20' }"
+              ></dc-inline-svg>
+              <span class="pdf-menu-toggle__label">{{
+                'MRA_EDITOR_HIGHLIGHT_ALL' | translate
+              }}</span>
+              @if (highlightAllOn()) {
+                <span class="pdf-menu-toggle__check material-icons" aria-hidden="true">check</span>
+              }
+            </button>
+            <button
+              mat-menu-item
+              role="menuitemcheckbox"
+              class="pdf-menu-toggle"
+              data-testid="pdf-toolbar-highlight-empty"
+              [attr.aria-checked]="highlightEmptyOn()"
+              [style.display]="
+                viewTools().highlightFields && viewTools().highlightEmptyFields ? null : 'none'
+              "
+              (click)="highlightEmpty.emit()"
+            >
+              <dc-inline-svg
+                class="pdf-menu-icon"
+                aria-hidden="true"
+                svgPath="/assets/images/icons/mra-ring.svg"
+                [fillColor]="'currentColor'"
+                [svgOptions]="{ width: '20', height: '20' }"
+              ></dc-inline-svg>
+              <span class="pdf-menu-toggle__label">{{
+                'MRA_EDITOR_HIGHLIGHT_EMPTY_REQUIRED' | translate
+              }}</span>
+              @if (highlightEmptyOn()) {
+                <span class="pdf-menu-toggle__check material-icons" aria-hidden="true">check</span>
+              }
+            </button>
+            <mat-divider class="custom-menu"></mat-divider>
+          }
+          @if (approvalLayout() && !isApprovalMode() && !isSmallScreen() && tight() > 1) {
+            <button
+              mat-menu-item
+              class="pdf-menu-toggle"
+              data-testid="pdf-menu-tour"
+              (click)="pageTool.emit('tour')"
+            >
+              <dc-inline-svg
+                [fillColor]="'currentColor'"
+                svgPath="/assets/images/icons/sign-help.svg"
+                [svgOptions]="{ width: '20', height: '20' }"
+              ></dc-inline-svg>
+              <span class="pdf-menu-toggle__label">{{ 'PDF_EDITOR_TOUR_BUTTON' | translate }}</span>
+            </button>
+          }
+          @if (!hideNavigationButtons() && presentationOffered()) {
+            <button mat-menu-item class="pdf-menu-toggle" (click)="presentationMode.emit()">
+              <dc-inline-svg
+                svgPath="/assets/images/azm/approval/slideshow.svg"
+                [svgOptions]="{ width: '20', height: '20' }"
+              ></dc-inline-svg>
+              <span class="pdf-menu-toggle__label">{{ 'PRESENTATION_MODE' | translate }}</span>
+            </button>
+          }
+          <!-- Items the signing bar already shows are listed here only once it drops them. -->
+          @if (
+            !hideNavigationButtons() &&
+            fullScreenSwitchOffered &&
+            !(isSmallScreen() && isApprovalMode()) &&
+            (focusSwitchOffered || !presentationOffered()) &&
+            (!approvalLayout() || isSmallScreen() || tight() > 1)
+          ) {
+            <button
+              mat-menu-item
+              role="menuitemcheckbox"
+              class="pdf-menu-toggle pdf-menu-switch-row"
+              data-testid="pdf-toolbar-full-screen"
+              [attr.aria-checked]="fullScreenOn()"
+              (click)="toggleFullScreen()"
+            >
+              <dc-inline-svg
+                class="pdf-menu-icon"
+                aria-hidden="true"
+                svgPath="/assets/images/icons/mra-fullscreen.svg"
+                [fillColor]="'currentColor'"
+                [svgOptions]="{ width: '20', height: '20' }"
+              ></dc-inline-svg>
+              <span class="pdf-menu-toggle__label">{{ fullScreenLabelKey | translate }}</span>
+              <span class="pdf-menu-switch" aria-hidden="true"></span>
+            </button>
+          }
+          @if (isSmallScreen() || tight() > 0) {
+            <mat-divider class="custom-menu"></mat-divider>
+            @if (
+              pagesSheet.available() && viewTools().thumbnails && (!approvalLayout() || isSmallScreen())
+            ) {
+              <button mat-menu-item data-testid="pdf-menu-pages" (click)="pagesSheet.open()">
+                <dc-inline-svg
+                  class="pdf-menu-icon"
+                  aria-hidden="true"
+                  svgPath="/assets/images/icons/mra-pages.svg"
+                  [fillColor]="'currentColor'"
+                  [svgOptions]="{ width: '20', height: '20' }"
+                ></dc-inline-svg>
+                <span>{{ 'WORD_EDITOR_PAGES' | translate }}</span>
+              </button>
+            }
+            <button
+              [style.display]="viewTools().search ? null : 'none'"
+              mat-menu-item
+              data-testid="pdf-menu-search"
+              (click)="toggleSearch.emit()"
+            >
+              <dc-inline-svg
+                [fillColor]="'currentColor'"
+                svgPath="/assets/images/icons/search.svg"
+                [svgOptions]="{ width: '20', height: '20' }"
+              ></dc-inline-svg>
+              {{ 'PDF_EDITOR_SEARCH' | translate }}
+            </button>
+            <!-- The signing bar keeps Undo and Redo through its first trim; every other bar lists
+                 them here once it is trimmed. -->
+            @if (showHistory() && (!approvalLayout() || isSmallScreen() || tight() > 1)) {
+              <button
+                mat-menu-item
+                data-testid="pdf-menu-undo"
+                (click)="undo.emit()"
+                [disabled]="!canUndo()"
+              >
+                <mat-icon class="rtl-flip-icon">undo</mat-icon>
+                {{ 'PDF_EDITOR_UNDO' | translate }}
+              </button>
+              <button
+                mat-menu-item
+                data-testid="pdf-menu-redo"
+                (click)="redo.emit()"
+                [disabled]="!canRedo()"
+              >
+                <mat-icon class="rtl-flip-icon">redo</mat-icon>
+                {{ 'PDF_EDITOR_REDO' | translate }}
+              </button>
+            }
+            @if (tight() > 0 || isSmallScreen()) {
+              @if (readAloudOffered()) {
+                <button mat-menu-item data-testid="pdf-menu-read-aloud" (click)="reader.toggle()">
+                  <mat-icon aria-hidden="true">record_voice_over</mat-icon>
+                  {{
+                    (reader.open() ? 'SHEET_READING_STOP_READING' : 'PDF_READ_ALOUD_TITLE')
+                      | translate
+                  }}
+                </button>
+              }
+              @if (readerViewOffered()) {
+                <button
+                  mat-menu-item
+                  data-testid="pdf-menu-reader-view"
+                  (click)="readerViewRequested.emit()"
+                >
+                  <mat-icon aria-hidden="true">chrome_reader_mode</mat-icon>
+                  {{ 'PDF_READER_VIEW_TITLE' | translate }}
+                </button>
+              }
+              @if (sheetLookOn) {
+                <button
+                  mat-menu-item
+                  data-testid="pdf-menu-sheet-theme"
+                  [matMenuTriggerFor]="sheetLookMenu()!.menu()"
+                >
+                  <dc-inline-svg
+                    [fillColor]="'currentColor'"
+                    svgPath="/assets/images/icons/sheet-theme.svg"
+                    [svgOptions]="{ width: '20', height: '20' }"
+                  ></dc-inline-svg>
+                  {{ 'SHEET_THEME_TITLE' | translate }}
+                </button>
+              }
+            }
+          }
+          @if (isSmallScreen() && showPageTools()) {
+            <button
+              mat-menu-item
+              data-testid="pdf-menu-page-rotate"
+              [disabled]="pageToolsBusy()"
+              (click)="pageTool.emit('rotateRight')"
+            >
+              <mat-icon aria-hidden="true">rotate_right</mat-icon>
+              {{ 'PDF_EDITOR_PAGE_ROTATE_RIGHT' | translate }}
+            </button>
+          }
+          @if ((isApprovalMode() || approvalLayout()) && numOfPages() > 0) {
+            @if (!isSmallScreen()) {
+              <mat-divider class="custom-menu"></mat-divider>
+            }
+            <button
+              [style.display]="viewTools().viewRotate ? null : 'none'"
+              mat-menu-item
+              data-testid="pdf-menu-rotate-left"
+              (click)="rotateLeft.emit()"
+            >
+              <mat-icon aria-hidden="true">rotate_left</mat-icon>
+              {{ 'PDF_EDITOR_PAGE_ROTATE_LEFT' | translate }}
+            </button>
+            <button
+              [style.display]="viewTools().viewRotate ? null : 'none'"
+              mat-menu-item
+              data-testid="pdf-menu-rotate-right"
+              (click)="rotateRight.emit()"
+            >
+              <mat-icon aria-hidden="true">rotate_right</mat-icon>
+              {{ 'PDF_EDITOR_PAGE_ROTATE_RIGHT' | translate }}
+            </button>
+            <button
+              mat-menu-item
+              aria-haspopup="dialog"
+              data-testid="pdf-menu-rotate-more"
+              [style.display]="viewTools().viewRotate ? null : 'none'"
+              (click)="rotateMore.emit()"
+            >
+              <mat-icon aria-hidden="true">screen_rotation</mat-icon>
+              {{ 'PDF_EDITOR_PAGE_ROTATE_MORE' | translate }}
+            </button>
+          }
+          @if (
+            numOfPages() > 1 &&
+            (!isLargeWidthScreen() || isSmallScreen() || isApprovalMode() || approvalLayout()) &&
+            (!approvalLayout() || isSmallScreen() || tight() > 0)
+          ) {
+            <mat-divider class="custom-menu"></mat-divider>
+            <div class="pdf-menu-subheading" role="presentation">
+              {{ 'PDF_EDITOR_MENU_GROUP_PAGES' | translate }}
+            </div>
+            <button
+              [style.display]="viewTools().pageNavigation ? null : 'none'"
+              mat-menu-item
+              class="action-small-page"
+              (click)="goToFirstPage.emit()"
+            >
+              <dc-inline-svg
+                [fillColor]="'var(--icon-neutral-18)'"
+                svgPath="/assets/images/azm/approval/keyboard_double_arrow_left.svg"
+              ></dc-inline-svg>
+              <span>{{ 'FIRST_PAGE_TEXT' | translate }}</span>
+            </button>
+            <button
+              [style.display]="viewTools().pageNavigation ? null : 'none'"
+              mat-menu-item
+              class="action-small-page"
+              (click)="goToLastPage.emit()"
+            >
+              <dc-inline-svg
+                [fillColor]="'var(--icon-neutral-18)'"
+                svgPath="/assets/images/azm/approval/keyboard_double_arrow_right.svg"
+              ></dc-inline-svg>
+              <span>{{ 'LAST_PAGE_TEXT' | translate }}</span>
+            </button>
+          }
+          @if (mediumScreen() || isSmallScreen() || isApprovalMode() || approvalLayout()) {
+            <!-- The modern toolbar has its own zoom menu; the older one keeps the fits here once
+                 the bar is trimmed and they no longer fit in it. -->
+            @if (!approvalLayout() && (tight() > 0 || isSmallScreen()) && !phoneFieldRow()) {
+              <mat-divider class="custom-menu"></mat-divider>
+              <div class="pdf-menu-subheading" role="presentation">
+                {{ 'PDF_EDITOR_MENU_GROUP_VIEW' | translate }}
+              </div>
+              <button
+                [style.display]="viewTools().zoom ? null : 'none'"
+                mat-menu-item
+                (click)="fullWidth.emit()"
+              >
+                <dc-inline-svg
+                  [fillColor]="'var(--icon-neutral-18)'"
+                  svgPath="/assets/images/azm/approval/arrows_output.svg"
+                ></dc-inline-svg>
+                <div>{{ 'FULL_ZOOM' | translate }}</div>
+              </button>
+              <button
+                [style.display]="viewTools().zoom ? null : 'none'"
+                mat-menu-item
+                (click)="fullView.emit()"
+              >
+                <dc-inline-svg
+                  [fillColor]="'var(--icon-neutral-18)'"
+                  svgPath="/assets/images/azm/approval/arrows_outward.svg"
+                ></dc-inline-svg>
+                <div>{{ 'ZOOM_CONTROL' | translate }}</div>
+              </button>
+              @if (tight() > 2) {
+                <button
+                  [style.display]="viewTools().zoom ? null : 'none'"
+                  mat-menu-item
+                  data-testid="pdf-menu-zoom-in"
+                  (click)="$event.stopPropagation(); zoomIn.emit()"
+                >
+                  <mat-icon aria-hidden="true">zoom_in</mat-icon>
+                  {{ 'PDF_TOOLBAR_ZOOM_IN' | translate }}
+                </button>
+                <button
+                  [style.display]="viewTools().zoom ? null : 'none'"
+                  mat-menu-item
+                  data-testid="pdf-menu-zoom-out"
+                  (click)="$event.stopPropagation(); zoomOut.emit()"
+                >
+                  <mat-icon aria-hidden="true">zoom_out</mat-icon>
+                  {{ 'PDF_TOOLBAR_ZOOM_OUT' | translate }}
+                </button>
+              }
+            }
+            <!-- Download and print sit in the bar on laptops, except the editors' tightest bar,
+                 which hands them to this menu. -->
+            @let fileInBar = approvalLayout() && !isSmallScreen() && (isApprovalMode() || tight() < 2);
+            @if (!fileInBar || showEditTools()) {
+              <mat-divider class="custom-menu"></mat-divider>
+              <div class="pdf-menu-subheading" role="presentation">
+                {{ 'PDF_EDITOR_MENU_GROUP_FILE' | translate }}
+              </div>
+            }
+            <button
+              mat-menu-item
+              data-testid="pdf-menu-download"
+              [style.display]="
+                viewTools().download && !fileInBar ? null : 'none'
+              "
+              (click)="runAfterMenu(menuTrigger, externalDownload)"
+            >
+              <dc-inline-svg
+                [fillColor]="'var(--icon-neutral-18)'"
+                svgPath="/assets/images/azm/approval/download-editor.svg"
+              ></dc-inline-svg>
+              <div>{{ 'DOWNLOAD' | translate }}</div>
+            </button>
+            @if (showEditTools()) {
+              <button
+                mat-menu-item
+                data-testid="pdf-menu-download-word"
+                [attr.title]="'PDF_EDITOR_DOWNLOAD_AS_WORD_HINT' | translate"
+                [style.display]="viewTools().downloadWord ? null : 'none'"
+                (click)="runAfterMenu(menuTrigger, downloadWord)"
+              >
+                <dc-inline-svg
+                  [fillColor]="'var(--icon-neutral-18)'"
+                  svgPath="/assets/images/azm/approval/download-editor.svg"
+                ></dc-inline-svg>
+                <div>{{ 'PDF_EDITOR_DOWNLOAD_AS_WORD' | translate }}</div>
+              </button>
+            }
+            <button
+              mat-menu-item
+              data-testid="pdf-menu-print"
+              [style.display]="viewTools().print && !fileInBar ? null : 'none'"
+              (click)="runAfterMenu(menuTrigger, externalPrint)"
+            >
+              <dc-inline-svg
+                [fillColor]="'var(--icon-neutral-18)'"
+                svgPath="/assets/images/azm/approval/Print Icon.svg"
+              ></dc-inline-svg>
+              <div>{{ 'PRINT' | translate }}</div>
+            </button>
+          }
+          @if (
+            showEditTools() && !mediumScreen() && !isSmallScreen() && !isApprovalMode() && !approvalLayout()
+          ) {
+            <mat-divider class="custom-menu"></mat-divider>
+            <button
+              mat-menu-item
+              data-testid="pdf-menu-download-word"
+              [attr.title]="'PDF_EDITOR_DOWNLOAD_AS_WORD_HINT' | translate"
+              [style.display]="viewTools().downloadWord ? null : 'none'"
+              (click)="runAfterMenu(menuTrigger, downloadWord)"
+            >
+              <dc-inline-svg
+                [fillColor]="'var(--icon-neutral-18)'"
+                svgPath="/assets/images/azm/approval/download-editor.svg"
+              ></dc-inline-svg>
+              <div>{{ 'PDF_EDITOR_DOWNLOAD_AS_WORD' | translate }}</div>
+            </button>
+          }
+          @if (mediumScreen() || isApprovalMode() || isSmallScreen() || approvalLayout()) {
+            @if (
+              isPrevNextVisible() &&
+              ((isApprovalMode() && existingFieldsLength()) || !isApprovalMode()) &&
+              !hideNavigationButtons() &&
+              (!approvalLayout() || isSmallScreen() || hideFieldNavigation())
+            ) {
+              <mat-divider class="custom-menu"></mat-divider>
+              <div class="pdf-menu-subheading" role="presentation">
+                {{ 'PDF_EDITOR_MENU_GROUP_FIELDS' | translate }}
+              </div>
+              <button
+                mat-menu-item
+                [style.display]="viewTools().fieldNavigation ? null : 'none'"
+                (click)="goToPreviousField.emit()"
+                [disabled]="!isPrevNextEnabled()"
+              >
+                <dc-inline-svg
+                  class="rtl-flip-icon"
+                  [fillColor]="'var(--icon-neutral-18)'"
+                  svgPath="/assets/images/azm/approval/prev-filed.svg"
+                ></dc-inline-svg>
+                <span>{{ 'PREVIOUS_FIELD' | translate }}</span>
+              </button>
+              <button
+                mat-menu-item
+                [style.display]="viewTools().fieldNavigation ? null : 'none'"
+                (click)="goToNextField.emit()"
+                [disabled]="!isPrevNextEnabled()"
+              >
+                <dc-inline-svg
+                  class="rtl-flip-icon"
+                  [fillColor]="'var(--icon-neutral-18)'"
+                  svgPath="/assets/images/azm/approval/next-filed.svg"
+                ></dc-inline-svg>
+                <span>{{ 'NEXT_FIELD' | translate }}</span>
+              </button>
+            }
+          }
+        </div>
+      </mat-menu>
+    </div>
+  </div>
+</div>
+@if (sheetLookOn) {
+  <dc-sheet-theme-menu
+    [readerText]="readerViewOffered()"
+    [readAloudOffered]="readAloudOffered()"
+    [readAloudActive]="reader.open()"
+    [readerViewOffered]="readerViewOffered()"
+    (readAloudRequested)="reader.toggle()"
+    (readerViewRequested)="readerViewRequested.emit()"
+    [pageZoomOffered]="true"
+    (zoomRequested)="$event > 0 ? zoomIn.emit() : zoomOut.emit()"
+  />
+}

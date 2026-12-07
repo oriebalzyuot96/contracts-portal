@@ -1,0 +1,254 @@
+@use '../../../editor-port/feature-panel' as panel;
+@use '../../../editor-port/dialog-content' as content;
+@use '../../../editor-port/page-tool-blocks' as blocks;
+
+:host {
+  --dialog-icon: 'menu_book';
+}
+
+.bk-scrim {
+  @include panel.scrim;
+}
+
+.bk-dialog {
+  @include panel.dialog(880px);
+}
+
+.bk-head {
+  @include panel.head;
+}
+
+.bk-title {
+  @include panel.title;
+}
+
+.bk-close {
+  @include panel.icon-button;
+}
+
+.bk-body {
+  @include blocks.split-body(760px);
+}
+
+.bk-form,
+.bk-preview {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.bk-card {
+  @include content.section-card;
+}
+
+.bk-card.bk-pair {
+  @include blocks.pair;
+}
+
+.bk-group {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.bk-group > legend {
+  @include blocks.legend-title;
+}
+
+.bk-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.bk-label {
+  @include panel.label;
+  margin: 0;
+  padding: 0;
+}
+
+.bk-input {
+  @include panel.input;
+}
+
+.bk-creep {
+  max-inline-size: 160px;
+}
+
+.bk-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.bk-marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-block-start: 12px;
+  border-block-start: 1px dashed var(--border);
+}
+
+.bk-mark {
+  display: inline-flex;
+  flex: 1 1 140px;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding-inline: 12px;
+  font-size: var(--fs-14);
+  font-weight: 500;
+  color: var(--text-primary);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: border-color var(--dur-fast);
+
+  &:has(input:checked) {
+    border-color: var(--brand);
+  }
+}
+
+.bk-hint {
+  @include panel.body-text;
+  font-size: var(--fs-12);
+  color: var(--text-muted);
+}
+
+.bk-status {
+  @include blocks.summary;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.bk-notice {
+  @include panel.notice;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+
+  mat-icon {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    font-size: var(--fs-18);
+  }
+}
+
+.bk-notice-blocked {
+  @include panel.tone-warning;
+}
+
+.bk-facts {
+  @include content.stat-grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+
+  dd {
+    font-size: var(--fs-22);
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (max-width: 420px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.bk-order-card {
+  @include content.section-card;
+  gap: 8px;
+  max-height: 46vh;
+  overflow: auto;
+}
+
+.bk-order {
+  width: 100%;
+  font-size: var(--fs-13);
+  border-collapse: separate;
+  border-spacing: 0;
+
+  th,
+  td {
+    padding-block: 8px;
+    padding-inline: 10px;
+    text-align: start;
+    border-block-end: 1px solid var(--border);
+  }
+
+  thead th {
+    position: sticky;
+    inset-block-start: 0;
+    font-size: var(--fs-12);
+    font-weight: 600;
+    color: var(--text-muted);
+    background: var(--surface-page);
+  }
+
+  tbody th {
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  tbody tr:last-child > * {
+    border-block-end: 0;
+  }
+}
+
+// A caption must stay a table caption, so it takes the section title's look without its layout.
+.bk-caption {
+  padding-block-end: 10px;
+  font-size: var(--fs-13);
+  font-weight: 700;
+  text-align: start;
+  color: var(--text-strong);
+
+  &::before {
+    content: '';
+    display: inline-block;
+    inline-size: 4px;
+    block-size: 14px;
+    margin-inline-end: 8px;
+    vertical-align: -2px;
+    background: var(--brand);
+    border-radius: 2px;
+  }
+}
+
+.bk-sheet {
+  @include panel.paper;
+  display: inline-grid;
+  grid-template-columns: repeat(2, 2.75em);
+  box-shadow: 0 2px 6px var(--shadow-neutral-0-a10);
+}
+
+.bk-half {
+  padding-block: 4px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: var(--pdf-paper-ink);
+
+  & + & {
+    border-inline-start: 1px dashed var(--pdf-paper-ink-soft);
+  }
+}
+
+.bk-blank {
+  color: var(--pdf-paper-ink-soft);
+}
+
+.bk-more {
+  margin: 0;
+}
+
+.bk-footer {
+  @include panel.footer;
+}
+
+.bk-btn {
+  @include panel.button;
+}
+
+.bk-btn-primary {
+  @include panel.button-primary;
+}

@@ -1,0 +1,230 @@
+@media (min-width: 991px) and (max-width: 1080px) {
+  .toolbar-editor {
+    .icon-container-editor,
+    .page-input,
+    input {
+      font-size: var(--fs-10);
+    }
+
+    .editor-page-action-small {
+      height: 16px;
+      width: 16px;
+    }
+
+    .page-input {
+      height: 16px;
+      width: 4ch;
+      min-width: 16px;
+    }
+
+    .page-input-div {
+      min-width: 44px;
+    }
+  }
+}
+
+// The !important rules below win over inline styles (the [style] and
+// [ngStyle] bindings on the scroller and the action bar, the fullscreen and field services).
+@media (max-width: 991px) {
+  .toolbar-editor {
+    height: 37px !important;
+
+    .icon-container-editor,
+    .page-input,
+    input {
+      font-size: var(--fs-12);
+    }
+
+    .actions-view-pdf-primary {
+      flex: none;
+    }
+
+    .actions-view-pdf-sec {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .actions-bar-editor {
+      width: 100% !important;
+      padding: 0 5px !important;
+    }
+  }
+
+  .pdf-canvas {
+    touch-action: unset !important;
+    user-select: unset !important;
+  }
+
+  .canvas-container-1 {
+    touch-action: auto;
+  }
+
+  .parent:not(.is-presentation):not(.approval-thumbnail-guard) {
+    height: 95% !important;
+  }
+
+  #pdf-edtior-viewer.parent.approval-thumbnail-guard:not(.is-presentation) {
+    display: flex;
+    flex-direction: column;
+    height: 100% !important;
+    max-height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  #pdf-edtior-viewer.parent.approval-thumbnail-guard #pdf-view-content {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .container-without-toolbar {
+    height: 100% !important;
+
+    .canvas-container-5 {
+      padding: 10px 15px 10px !important;
+      height: auto;
+    }
+
+    .container-without-toolbar {
+      height: calc(100% - 1px);
+    }
+
+    .canvas-container-1:not(.viewer-renderer) {
+      overflow-clip-margin: content-box !important;
+      overflow: auto !important;
+      width: min(99.9dvw, 100%) !important;
+      -webkit-overflow-scrolling: touch !important;
+      touch-action: pan-x pan-y !important;
+      height: calc(100% - -78px) !important;
+      margin: 0;
+      padding: 0;
+    }
+
+    .canvas-container-1.viewer-renderer {
+      width: 100% !important;
+      height: 100% !important;
+      max-height: 100%;
+      margin: 0;
+      padding: 0;
+      // A page zoomed wider than the screen scrolls sideways instead of being cut off.
+      overflow-x: auto !important;
+      overflow-y: auto !important;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch !important;
+      touch-action: pan-x pan-y !important;
+    }
+
+    .canvas-container-2,
+    .canvas-container-4,
+    .canvas-container-3 {
+      width: 100% !important;
+      -webkit-overflow-scrolling: touch !important;
+      touch-action: auto !important;
+    }
+
+    .canvas-container-6 {
+      -webkit-overflow-scrolling: touch !important;
+      touch-action: auto !important;
+    }
+  }
+
+  .pdf-canvas {
+    -webkit-overflow-scrolling: touch !important;
+    touch-action: auto !important;
+  }
+
+  .canvas-container-1::-webkit-scrollbar,
+  .pdf-large-view .canvas-container-1::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  .canvas-container-1::-webkit-scrollbar-thumb {
+    border-width: 2px;
+    background-color: var(--scrollbar-thumb);
+  }
+
+  // A styled scrollbar takes room on phones too. Without the gutter, a page fitted to the width
+  // that is just taller than the viewer brings the bar in, narrows the page, is fitted again
+  // shorter, drops the bar and widens again, over and over.
+  .canvas-container-1 {
+    scrollbar-gutter: stable;
+  }
+
+  .mat-mdc-form-field .mdc-text-field {
+    height: 30px;
+  }
+
+  .container-without-toolbar {
+    height: 100% !important;
+  }
+
+  // The touch toolbar is taller than the 37px bar this layout was sized for; the pages give that
+  // difference back, so their bottom edge stays where it was.
+  .container-without-toolbar.container-without-toolbar--touch {
+    height: calc(100% - (var(--pdf-toolbar-touch) + 8px - 37px)) !important;
+  }
+
+  .canvas-container-2 {
+    height: 100%;
+  }
+
+  .canvas-container-1 {
+    padding-top: 0 !important;
+  }
+
+  .canvas-container-6-zoom-1 {
+    margin: 0 !important;
+  }
+
+  .canvas-container-6 {
+    margin: 0 !important;
+    padding-bottom: 0 !important;
+    height: 100% !important;
+  }
+}
+
+.fullscreen-fallback {
+  width: 100vw;
+  height: 100vh;
+  position: fixed !important;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+  background-color: var(--surface);
+  overflow-x: hidden; // Prevent horizontal scroll
+  overflow-y: auto; // Allow vertical scroll
+  -webkit-overflow-scrolling: touch; // Smooth scrolling on iOS
+
+  dc-pdf-editor-thumbnails {
+    display: none !important;
+  }
+
+  .container-without-toolbar {
+    height: 100% !important;
+    width: 100% !important;
+  }
+
+  .canvas-container-1 {
+    height: 100%;
+    overflow-y: auto;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin: 0;
+    padding-top: 0;
+    width: 100% !important;
+  }
+}
+.exit-presentation-btn {
+  background-color: var(--brand);
+  color: var(--on-fill);
+  border: 2px solid var(--dark-secondary);
+  border-radius: 6px;
+  padding: 10px 16px;
+  margin-top: 15px;
+  font-size: var(--fs-12);
+  font-weight: 700;
+}

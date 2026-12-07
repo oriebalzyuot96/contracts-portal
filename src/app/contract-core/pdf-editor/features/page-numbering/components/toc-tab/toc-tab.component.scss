@@ -1,0 +1,176 @@
+@use '../../../editor-port/feature-panel' as panel;
+@use '../../../editor-port/dialog-content' as content;
+
+:host {
+  display: grid;
+  gap: 16px;
+}
+
+.tc-text {
+  @include panel.body-text;
+}
+
+.tc-card {
+  @include content.section-card;
+}
+
+.tc-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tc-subtitle {
+  @include content.section-title;
+}
+
+.tc-count {
+  min-inline-size: 22px;
+  padding-block: 1px;
+  padding-inline: 7px;
+  font-size: var(--fs-12);
+  font-weight: 700;
+  text-align: center;
+  color: var(--brand-text);
+  background: var(--icon-tile-surface);
+  border-radius: 999px;
+}
+
+.tc-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+  padding: 4px;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.tc-divider {
+  inline-size: 1px;
+  block-size: 22px;
+  margin-inline: 4px;
+  background: var(--border);
+}
+
+.tc-button {
+  @include panel.button;
+}
+
+.tc-bar .tc-button {
+  min-height: 34px;
+  border-color: transparent;
+}
+
+.tc-primary {
+  @include panel.button-primary;
+}
+
+.tc-icon {
+  @include panel.icon-button;
+  width: 34px;
+  height: 34px;
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.35;
+  }
+}
+
+.tc-list {
+  @include content.item-list;
+  max-height: 40vh;
+  overflow: auto;
+}
+
+.tc-item {
+  --tc-level: 0;
+  padding-inline-start: calc(14px + var(--tc-level) * 22px);
+  transition: background var(--dur-fast);
+
+  &.is-selected {
+    background: var(--icon-tile-surface);
+    box-shadow: inset 3px 0 0 var(--brand);
+
+    .tc-glyph {
+      color: var(--brand-text);
+    }
+  }
+
+  &.is-selected:dir(rtl) {
+    box-shadow: inset -3px 0 0 var(--brand);
+  }
+}
+
+.tc-glyph {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  font-size: var(--fs-18);
+  color: var(--text-muted);
+}
+
+.tc-title {
+  @include panel.input;
+  flex: 1;
+  min-width: 0;
+  min-height: 36px;
+  background: transparent;
+  border-color: transparent;
+
+  &:focus,
+  &:focus-visible {
+    background: var(--surface);
+  }
+
+  &[aria-invalid='true'] {
+    background: var(--pdf-danger-surface);
+  }
+}
+
+.tc-page {
+  @include panel.button;
+  flex-shrink: 0;
+  min-height: 30px;
+  padding-inline: 10px;
+  font-size: var(--fs-12);
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: var(--surface-page);
+  border-color: var(--border);
+  border-radius: 999px;
+
+  &[aria-pressed='true'] {
+    color: var(--brand-text);
+    border-color: var(--brand);
+  }
+}
+
+.tc-empty {
+  @include content.empty-state;
+}
+
+.tc-empty-text {
+  max-inline-size: 42ch;
+  margin: 0;
+}
+
+.tc-notice {
+  @include panel.notice;
+}
+
+.tc-error {
+  @include panel.tone-danger;
+}
+
+.tc-warning {
+  @include panel.tone-warning;
+}
+
+.tc-footer {
+  display: flex;
+  justify-content: flex-end;
+}

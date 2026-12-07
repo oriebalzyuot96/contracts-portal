@@ -1,0 +1,195 @@
+// The per-contract page look. Only the page images and their thumbnails are tinted, on screen:
+// fields laid over the pages, downloads and prints keep the document's own colours.
+
+// Maps each pixel's luminance onto black..#ffe600, so text keeps one crisp ink with no colour
+// fringes on coloured text or soft glyph edges.
+$sheet-yellow-duotone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='y' color-interpolation-filters='sRGB'%3E%3CfeColorMatrix type='matrix' values='0.2126 0.7152 0.0722 0 0 0.1913 0.6437 0.065 0 0 0 0 0 0 0 0 0 0 1 0'/%3E%3C/filter%3E%3C/svg%3E#y");
+
+$sheet-looks: (
+  'warm': sepia(0.55),
+  'dark': invert(0.9) hue-rotate(180deg),
+  'black': invert(1) hue-rotate(180deg),
+  'contrast-light': grayscale(1) contrast(1.8),
+  'contrast-dark': invert(1) grayscale(1) contrast(1.8),
+  'yellow-on-black': invert(1) contrast(1.6) $sheet-yellow-duotone,
+  'black-on-yellow': contrast(1.6) $sheet-yellow-duotone,
+  'grey': grayscale(1),
+  'saturation-low': saturate(0.45),
+  'saturation-high': saturate(1.9),
+);
+
+:root {
+  --sheet-swatch-original-surface: #ffffff;
+  --sheet-swatch-original-ink: #1f2937;
+  --sheet-swatch-warm-surface: #f1e3c6;
+  --sheet-swatch-warm-ink: #4a3b22;
+  --sheet-swatch-dark-surface: #1f2329;
+  --sheet-swatch-dark-ink: #e6e8eb;
+  --sheet-swatch-black-surface: #000000;
+  --sheet-swatch-black-ink: #ffffff;
+  --sheet-swatch-contrast-light-surface: #ffffff;
+  --sheet-swatch-contrast-light-ink: #000000;
+  --sheet-swatch-contrast-dark-surface: #000000;
+  --sheet-swatch-contrast-dark-ink: #ffffff;
+  --sheet-swatch-yellow-on-black-surface: #000000;
+  --sheet-swatch-yellow-on-black-ink: #ffe600;
+  --sheet-swatch-black-on-yellow-surface: #ffe600;
+  --sheet-swatch-black-on-yellow-ink: #000000;
+  --sheet-swatch-grey-surface: #e5e7eb;
+  --sheet-swatch-grey-ink: #4b5563;
+  --sheet-swatch-saturation-low-surface: #eef1f6;
+  --sheet-swatch-saturation-low-ink: #7c8aa5;
+  --sheet-swatch-saturation-high-surface: #e0edff;
+  --sheet-swatch-saturation-high-ink: #0050ff;
+  --sheet-swatch-border: #9ca3af;
+  --sheet-backdrop-mix: #7f7f7f;
+  --sheet-field-paper: #ffffff;
+  --sheet-field-ink: #111827;
+  --sheet-field-edge: rgba(17, 24, 39, 0.18);
+  --sheet-menu-track: color-mix(in srgb, var(--text-strong) 6%, var(--surface));
+  --sheet-menu-accent-soft: color-mix(in srgb, var(--brand) 14%, var(--surface));
+  --sheet-menu-accent-softer: color-mix(in srgb, var(--brand) 6%, var(--surface));
+  --sheet-menu-pill-shadow: color-mix(in srgb, var(--text-strong) 16%, transparent);
+}
+
+// The two yellow looks on the document pages: Chrome draws an SVG filter (the duotone) at one CSS
+// pixel per pixel, which looks blocky on high-density screens. The pages use plain CSS filters for
+// grey ink and a yellow layer blended on top instead, which stays at the screen's full resolution.
+@media screen {
+  html:is([data-sheet-theme='black-on-yellow'], [data-sheet-theme='yellow-on-black'])
+    .pdfViewer
+    .page
+    .canvasWrapper {
+    filter: none !important;
+    isolation: isolate;
+
+    canvas {
+      filter: grayscale(1) contrast(1.6);
+    }
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: var(--sheet-swatch-black-on-yellow-surface);
+      mix-blend-mode: multiply;
+      pointer-events: none;
+    }
+  }
+
+  html[data-sheet-theme='yellow-on-black'] .pdfViewer .page .canvasWrapper canvas {
+    filter: invert(1) grayscale(1) contrast(1.6);
+  }
+}
+
+@media screen {
+  @each $look, $filter in $sheet-looks {
+    html[data-sheet-theme='#{$look}']
+      :is(
+        .pdfViewer .page .canvasWrapper,
+        canvas.thumbnail-canvas,
+        canvas.thumbnail-canvas-current,
+        .page-thumbs__sheet img,
+        .wce-root .dx-page:not(.dx-thumb-paper .dx-page) > .dx-content,
+        .wce-root .dx-thumb-paper
+      ) {
+      filter: $filter;
+    }
+
+    html[data-sheet-theme='#{$look}'] .wce-root .dx-page:not(.dx-thumb-paper .dx-page)::before {
+      filter: $filter;
+    }
+
+    // The light picture a PDF page shows until its canvas is drawn.
+    html[data-sheet-theme='#{$look}'] .pdfViewer .page[data-page-preview]::before {
+      filter: $filter;
+    }
+  }
+
+  // A Word page tints its paper (a layer under the text) and its text, never its overlay, which
+  // carries the signers' fields, signatures and stamps.
+  html[data-sheet-theme] .wce-root .dx-page:not(.dx-thumb-paper .dx-page)::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--wce-paper);
+    pointer-events: none;
+  }
+
+  // Pictures in a Word page take the inverting looks twice, which brings photos and logos back to
+  // their own colours instead of a negative.
+  html:is([data-sheet-theme='dark'], [data-sheet-theme='black'])
+    .wce-root
+    .dx-page:not(.dx-thumb-paper .dx-page)
+    > .dx-content
+    img {
+    filter: invert(1) hue-rotate(180deg);
+  }
+}
+
+@each $look
+  in (
+    'original',
+    'warm',
+    'dark',
+    'black',
+    'contrast-light',
+    'contrast-dark',
+    'yellow-on-black',
+    'black-on-yellow',
+    'grey',
+    'saturation-low',
+    'saturation-high'
+  )
+{
+  .sheet-swatch[data-look='#{$look}'] {
+    --sheet-swatch-surface: var(--sheet-swatch-#{$look}-surface);
+    --sheet-swatch-ink: var(--sheet-swatch-#{$look}-ink);
+  }
+}
+
+// Only the page's paper takes the chosen look; the space around the pages keeps the screen's own
+// background.
+@media screen {
+  @each $look
+    in (
+      'warm',
+      'dark',
+      'black',
+      'contrast-light',
+      'contrast-dark',
+      'yellow-on-black',
+      'black-on-yellow',
+      'grey',
+      'saturation-low',
+      'saturation-high'
+    )
+  {
+    html[data-sheet-theme='#{$look}'] {
+      --sheet-page-surface: var(--sheet-swatch-#{$look}-surface);
+
+      :is(.pdfViewer .page, .page-thumbs__sheet) {
+        background-color: var(--sheet-page-surface) !important;
+      }
+    }
+  }
+}
+
+// The dark looks turn the page dark but not the fields over it, and a signer's ink is dark. A
+// filled field therefore gets a small sheet of paper of its own so its content stays readable.
+@media screen {
+  html:is(
+      [data-sheet-theme='dark'],
+      [data-sheet-theme='black'],
+      [data-sheet-theme='contrast-dark'],
+      [data-sheet-theme='yellow-on-black']
+    )
+    :is(.pdfViewer .page, .wce-root .dx-page)
+    .field-box.is-filled {
+    background-color: var(--sheet-field-paper) !important;
+    color: var(--sheet-field-ink) !important;
+    box-shadow: 0 0 0 1px var(--sheet-field-edge);
+    border-radius: 4px;
+  }
+}

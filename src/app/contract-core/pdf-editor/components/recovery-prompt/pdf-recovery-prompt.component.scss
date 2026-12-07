@@ -1,0 +1,63 @@
+:host {
+  position: absolute;
+  inset-block-start: 64px;
+  inset-inline: 0;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 30;
+}
+.rp {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  max-width: min(640px, calc(100% - 32px));
+  padding: 10px 14px;
+  background: var(--surface-raised);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  box-shadow: 0 6px 24px var(--scrim);
+  font-size: var(--fs-14);
+}
+.rp-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 220px;
+  min-width: 0;
+
+  small {
+    color: var(--text-secondary);
+    font-size: var(--fs-12);
+  }
+}
+.rp-btn {
+  padding: 6px 14px;
+  background: var(--surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: var(--fs-13);
+  cursor: pointer;
+  transition: background var(--dur-fast);
+
+  &:hover {
+    background: var(--surface-hover);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+}
+.rp-btn--primary {
+  background: var(--brand);
+  color: var(--on-fill);
+  border-color: var(--brand);
+
+  &:hover {
+    background: var(--brand);
+    filter: brightness(1.1);
+  }
+}

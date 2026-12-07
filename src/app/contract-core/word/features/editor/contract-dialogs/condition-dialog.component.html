@@ -1,0 +1,27 @@
+<dc-wce-dialog [heading]="'WORD_EDITOR_CONDITION_TITLE' | translate" [closeLabel]="'WORD_EDITOR_CLOSE' | translate" testId="condition-dialog" [width]="480" [full]="true" (closed)="closed.emit()">
+  <section class="wce-group">
+    <div class="wce-grid2">
+      <dc-wce-text-field dir="ltr" [caption]="'WORD_EDITOR_CONDITION_VARIABLE' | translate" [label]="'WORD_EDITOR_CONDITION_VARIABLE' | translate" testId="condition-variable"
+        [maxLength]="80" [value]="variable()" [autofocus]="true" (valueChange)="variable.set($event)" />
+      @if (variableOptions.length) {
+        <dc-wce-dropdown [label]="'WORD_EDITOR_CONDITION_PICK' | translate" testId="condition-pick" [options]="variableOptions" [value]="variable()" (changed)="variable.set($event)" />
+      }
+    </div>
+    <div class="wce-grid2">
+      <dc-wce-dropdown [label]="'WORD_EDITOR_CONDITION_OP' | translate" testId="condition-op" [options]="opOptions" [value]="op()" (changed)="op.set($event)" />
+      @if (op() !== 'empty') {
+        <dc-wce-text-field [caption]="'WORD_EDITOR_CONDITION_VALUE' | translate" [label]="'WORD_EDITOR_CONDITION_VALUE' | translate" testId="condition-value"
+          [maxLength]="200" [value]="value()" (valueChange)="value.set($event)" (entered)="apply()" />
+      }
+    </div>
+    @if (preview()) { <p class="wce-cap-sample" data-testid="condition-preview" dir="auto">{{ 'WORD_EDITOR_CONDITION_SHOW_IF' | translate }} {{ preview() }}</p> }
+  </section>
+
+  <div dialog-footer class="wce-foot">
+    @if (editing) {
+      <dc-wce-button testId="condition-remove" (click)="remove()">{{ 'WORD_EDITOR_CONDITION_REMOVE' | translate }}</dc-wce-button>
+    }
+    <dc-wce-button testId="condition-cancel" (click)="closed.emit()">{{ 'WORD_EDITOR_CANCEL' | translate }}</dc-wce-button>
+    <dc-wce-button variant="primary" testId="condition-apply" [disabled]="!valid()" (click)="apply()">{{ 'WORD_EDITOR_APPLY' | translate }}</dc-wce-button>
+  </div>
+</dc-wce-dialog>

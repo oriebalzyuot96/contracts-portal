@@ -1,0 +1,36 @@
+<aside class="wce-side" data-testid="accessibility-panel" [attr.aria-label]="'WORD_EDITOR_ACCESSIBILITY' | translate">
+  <header class="wce-side-head">
+    <h2><dc-wce-icon name="accessibility" [size]="16" />{{ 'WORD_EDITOR_ACCESSIBILITY' | translate }}</h2>
+    <dc-wce-icon-button size="sm" icon="x" [iconSize]="16" [label]="'WORD_EDITOR_CLOSE' | translate" (click)="session.toggleSide(Panel.Accessibility)" />
+  </header>
+  <div class="wce-side-body">
+    @if (issues().length) {
+      <p class="wce-a11y-count" role="status" data-testid="a11y-count">{{ 'WORD_EDITOR_A11Y_COUNT' | translate: { n: issues().length } }}</p>
+      <ul class="wce-a11y-list" data-testid="a11y-list">
+        @for (i of issues(); track i.key) {
+          <li class="wce-a11y-item" [attr.data-rule]="i.rule" [attr.data-testid]="'a11y-' + i.rule">
+            <strong><dc-wce-icon name="alert" [size]="14" />{{ rules[i.rule].title | translate: params(i) }}</strong>
+            @if (i.text) { <span class="wce-a11y-text" dir="auto">{{ i.text }}</span> }
+            <span class="wce-a11y-hint">{{ rules[i.rule].hint | translate: params(i) }}</span>
+            @if (i.rule === 'title') {
+              <div class="wce-a11y-title">
+                <dc-wce-text-field [label]="'WORD_EDITOR_A11Y_TITLE_FIELD' | translate" [placeholder]="'WORD_EDITOR_A11Y_TITLE_FIELD' | translate" testId="a11y-title-input" [compact]="true"
+                  [maxLength]="255" [value]="titleDraft()" (valueChange)="titleDraft.set($event)" (entered)="saveTitle()" />
+                <dc-wce-button size="sm" variant="primary" testId="a11y-title-save" [disabled]="!titleDraft().trim()" (click)="saveTitle()">{{ 'WORD_EDITOR_APPLY' | translate }}</dc-wce-button>
+              </div>
+            } @else {
+              <div class="wce-a11y-actions">
+                <dc-wce-button size="sm" testId="a11y-go" (click)="go(i)">{{ 'WORD_EDITOR_A11Y_GO' | translate }}</dc-wce-button>
+                @if (rules[i.rule].fix; as fixKey) {
+                  <dc-wce-button size="sm" variant="primary" testId="a11y-fix" [disabled]="!session.canEdit()" (click)="fix(i)">{{ fixKey | translate: params(i) }}</dc-wce-button>
+                }
+              </div>
+            }
+          </li>
+        }
+      </ul>
+    } @else {
+      <dc-wce-empty-state icon="accessibility" testId="a11y-empty" [heading]="'WORD_EDITOR_A11Y_NONE' | translate" [hint]="'WORD_EDITOR_A11Y_NONE_HINT' | translate" />
+    }
+  </div>
+</aside>

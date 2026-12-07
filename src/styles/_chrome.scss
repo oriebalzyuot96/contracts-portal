@@ -21,7 +21,7 @@
   &__sub {
     margin-block-start: rem(4px);
     font-size: fs(14);
-    color: var(--text-muted);
+    color: var(--cp-text-muted);
   }
 
   &__actions {
@@ -32,7 +32,7 @@
 .crumbs {
   @include cluster(8px);
   font-size: fs(14);
-  color: var(--text-muted);
+  color: var(--cp-text-muted);
 
   a {
     color: inherit;
@@ -64,9 +64,9 @@
 }
 
 .card {
-  border: 1px solid var(--border);
+  border: 1px solid var(--cp-border);
   border-radius: var(--radius-lg);
-  background: var(--surface);
+  background: var(--cp-surface);
 
   &__head {
     @include flex-between;
@@ -99,7 +99,7 @@
 
   dt {
     font-size: fs(13);
-    color: var(--text-muted);
+    color: var(--cp-text-muted);
   }
 
   dd {
@@ -110,9 +110,9 @@
 }
 
 .table-wrap {
-  border: 1px solid var(--border);
+  border: 1px solid var(--cp-border);
   border-radius: var(--radius-md);
-  background: var(--surface);
+  background: var(--cp-surface);
   overflow: hidden;
 }
 
@@ -128,12 +128,12 @@
   th {
     padding: rem(14px) rem(16px);
     background: var(--surface-head);
-    border-block-end: 1px solid var(--border);
+    border-block-end: 1px solid var(--cp-border);
     font-size: fs(13);
     font-weight: 600;
     text-align: start;
     white-space: nowrap;
-    color: var(--text-secondary);
+    color: var(--cp-text-secondary);
   }
 
   td {
@@ -172,7 +172,7 @@
 
   &__sub {
     font-size: fs(13);
-    color: var(--text-muted);
+    color: var(--cp-text-muted);
     @include truncate;
   }
 }
@@ -241,7 +241,7 @@
 }
 
 .muted {
-  color: var(--text-muted);
+  color: var(--cp-text-muted);
 }
 
 .two-col {
@@ -277,7 +277,7 @@
 .results {
   @include cluster(12px);
   font-size: fs(14);
-  color: var(--text-secondary);
+  color: var(--cp-text-secondary);
 }
 
 .row-actions {

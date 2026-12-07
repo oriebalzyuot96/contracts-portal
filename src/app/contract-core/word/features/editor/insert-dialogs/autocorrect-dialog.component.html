@@ -1,0 +1,15 @@
+<dc-wce-dialog [heading]="'WORD_EDITOR_AUTOCORRECT_MENU' | translate" [closeLabel]="'WORD_EDITOR_CLOSE' | translate" testId="autocorrect-dialog" [width]="460" [full]="true" (closed)="closed.emit()">
+  <section class="wce-group">
+    @for (row of rows; track row.key) {
+      <dc-wce-checkbox [testId]="'autocorrect-' + row.key" [checked]="options()[row.key]" (checkedChange)="set(row.key, $event)">{{ row.label | translate }}</dc-wce-checkbox>
+      <p class="wce-hint">{{ row.hint | translate }}</p>
+    }
+    <p class="wce-hint">{{ 'WORD_EDITOR_AUTOCORRECT_UNDO_HINT' | translate }}</p>
+  </section>
+
+  <div dialog-footer class="wce-foot">
+    <dc-wce-button testId="autocorrect-restore" (click)="restore()">{{ 'WORD_EDITOR_AUTOCORRECT_RESTORE' | translate }}</dc-wce-button>
+    <dc-wce-button testId="autocorrect-cancel" (click)="closed.emit()">{{ 'WORD_EDITOR_CANCEL' | translate }}</dc-wce-button>
+    <dc-wce-button variant="primary" testId="autocorrect-apply" [disabled]="!changed()" (click)="apply()">{{ 'WORD_EDITOR_APPLY' | translate }}</dc-wce-button>
+  </div>
+</dc-wce-dialog>

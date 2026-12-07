@@ -1,0 +1,66 @@
+<dc-wce-dialog [heading]="'WORD_EDITOR_WATERMARK' | translate" [closeLabel]="'WORD_EDITOR_CLOSE' | translate" testId="watermark-dialog" [width]="620" (closed)="closed.emit()">
+  <dc-wce-segmented [label]="'WORD_EDITOR_WATERMARK' | translate" [options]="kinds" [value]="kind()" (changed)="kind.set($event)" />
+  <div class="wce-wm-layout">
+    @if (kind() === 'text') {
+      <section class="wce-group" aria-labelledby="wm-presets">
+        <h3 id="wm-presets">{{ 'WORD_EDITOR_WATERMARK_PRESETS' | translate }}</h3>
+        <div class="wce-wm-presets" role="group" [attr.aria-label]="'WORD_EDITOR_WATERMARK_PRESETS' | translate">
+          @for (key of presets; track key) {
+            <dc-wce-button size="sm" [testId]="'watermark-preset-' + $index" (click)="usePreset(key)">{{ key | translate }}</dc-wce-button>
+          }
+        </div>
+        <dc-wce-text-field [caption]="'WORD_EDITOR_WATERMARK_TEXT' | translate" [label]="'WORD_EDITOR_WATERMARK_TEXT' | translate" testId="watermark-text"
+          [autofocus]="true" [value]="text()" (valueChange)="text.set($event)" />
+        <div class="wce-wm-fields">
+          <label class="wce-wm-field">
+            <span class="wce-field-name">{{ 'WORD_EDITOR_WATERMARK_FONT' | translate }}</span>
+            <dc-wce-dropdown [label]="'WORD_EDITOR_WATERMARK_FONT' | translate" testId="watermark-font" [options]="fonts()" [value]="font()" [placeholder]="font()" (changed)="font.set($event)" />
+          </label>
+          <label class="wce-wm-field">
+            <span class="wce-field-name">{{ 'WORD_EDITOR_WATERMARK_SIZE' | translate }}</span>
+            <dc-wce-dropdown [label]="'WORD_EDITOR_WATERMARK_SIZE' | translate" testId="watermark-size" [options]="sizes" [value]="sizeValue()" (changed)="setSize($event)" />
+          </label>
+        </div>
+        <div class="wce-wm-colors" role="group" [attr.aria-label]="'WORD_EDITOR_WATERMARK_COLOR' | translate">
+          @for (hex of swatches; track hex) {
+            <button type="button" class="wce-wm-swatch" [style.background]="hex" [attr.aria-pressed]="color() === hex" [attr.aria-label]="hex"
+              [attr.data-testid]="'watermark-swatch-' + $index" (click)="color.set(hex)"></button>
+          }
+          <dc-wce-color-field [label]="'WORD_EDITOR_WATERMARK_COLOR' | translate" testId="watermark-color" [value]="color()" (changed)="setColor($event)" />
+        </div>
+        <dc-wce-segmented [label]="'WORD_EDITOR_WATERMARK_LAYOUT' | translate" [options]="layouts" [value]="diagonal() ? 'diagonal' : 'horizontal'" (changed)="diagonal.set($event === 'diagonal')" />
+        <dc-wce-checkbox testId="watermark-semitransparent" [checked]="semitransparent()" (checkedChange)="semitransparent.set($event)">{{ 'WORD_EDITOR_WATERMARK_SEMITRANSPARENT' | translate }}</dc-wce-checkbox>
+      </section>
+      <div class="wce-preview wce-wm-preview" aria-hidden="true" data-testid="watermark-preview">
+        <span [style.color]="color()" [style.font-family]="font()" [style.opacity]="semitransparent() ? 0.5 : 1" [class.wce-wm-level]="!diagonal()">{{ text() || ('WORD_EDITOR_WATERMARK_TEXT' | translate) }}</span>
+      </div>
+    } @else {
+      <section class="wce-group" aria-labelledby="wm-picture">
+        <h3 id="wm-picture">{{ 'WORD_EDITOR_WATERMARK_KIND_PICTURE' | translate }}</h3>
+        <dc-wce-file-button accept="image/png,image/jpeg,image/gif,image/bmp" icon="image" look="button" testId="watermark-picture"
+          [label]="(picture() ? 'WORD_EDITOR_WATERMARK_PICTURE_CHANGE' : 'WORD_EDITOR_WATERMARK_PICTURE_CHOOSE') | translate" (fileChosen)="choose($event)" />
+        <label class="wce-wm-field">
+          <span class="wce-field-name">{{ 'WORD_EDITOR_WATERMARK_SCALE' | translate }}</span>
+          <dc-wce-dropdown [label]="'WORD_EDITOR_WATERMARK_SCALE' | translate" testId="watermark-scale" [options]="scales" [value]="scale()" (changed)="scale.set($event)" />
+        </label>
+        <dc-wce-checkbox testId="watermark-washout" [checked]="washout()" (checkedChange)="washout.set($event)">{{ 'WORD_EDITOR_WATERMARK_WASHOUT' | translate }}</dc-wce-checkbox>
+      </section>
+      <div class="wce-preview wce-wm-preview" aria-hidden="true" data-testid="watermark-picture-preview">
+        @if (pictureUrl(); as url) {
+          <img [src]="url" alt="" [class.dx-washout]="washout()" />
+        } @else {
+          <span class="wce-wm-empty">{{ 'WORD_EDITOR_WATERMARK_PICTURE_NONE' | translate }}</span>
+        }
+      </div>
+    }
+  </div>
+
+  <div dialog-footer class="wce-foot">
+    @if (request().exists) {
+      <dc-wce-button testId="watermark-remove" (click)="remove()">{{ 'WORD_EDITOR_WATERMARK_REMOVE' | translate }}</dc-wce-button>
+    }
+    <span class="wce-spacer"></span>
+    <dc-wce-button testId="watermark-cancel" (click)="closed.emit()">{{ 'WORD_EDITOR_CANCEL' | translate }}</dc-wce-button>
+    <dc-wce-button variant="primary" testId="watermark-apply" [disabled]="!canApply()" (click)="apply()">{{ 'WORD_EDITOR_APPLY' | translate }}</dc-wce-button>
+  </div>
+</dc-wce-dialog>

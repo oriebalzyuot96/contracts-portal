@@ -1,0 +1,86 @@
+<div class="bp-scrim" (click)="close()"></div>
+<section
+  class="bp-dialog"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="pdf-bates-title"
+  data-testid="pdf-bates-panel"
+  [attr.aria-busy]="working()"
+  (keydown)="onKeydown($event)"
+>
+  <header class="bp-head">
+    <h2 id="pdf-bates-title" class="bp-title" tabindex="-1" data-dialog-title>
+      {{ 'PDF_EDITOR_BATES_TITLE' | translate }}
+    </h2>
+    <button
+      type="button"
+      class="bp-close"
+      data-testid="pdf-bates-close"
+      [attr.aria-label]="'PDF_EDITOR_FEATURE_CLOSE' | translate"
+      (click)="close()"
+    >
+      <mat-icon aria-hidden="true">close</mat-icon>
+    </button>
+  </header>
+
+  <div class="bp-tabs" role="tablist" [attr.aria-label]="'PDF_EDITOR_BATES_TABS' | translate">
+    @for (item of tabs; track item.id; let index = $index) {
+      <button
+        type="button"
+        role="tab"
+        class="bp-tab"
+        [id]="'pdf-bates-tab-' + item.id"
+        [attr.data-testid]="'pdf-bates-tab-' + item.id"
+        [attr.aria-selected]="tab() === item.id"
+        [attr.aria-controls]="'pdf-bates-tabpanel'"
+        [attr.tabindex]="tab() === item.id ? 0 : -1"
+        (click)="select(item.id)"
+        (keydown)="onTabKeydown($event, index)"
+      >
+        <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
+        {{ item.labelKey | translate }}
+      </button>
+    }
+  </div>
+
+  <div
+    id="pdf-bates-tabpanel"
+    class="bp-panel"
+    role="tabpanel"
+    [attr.aria-labelledby]="'pdf-bates-tab-' + tab()"
+  >
+    @switch (tab()) {
+      @case (Tab.Bates) {
+        <dc-pdf-bates-tab />
+      }
+      @case (Tab.Labels) {
+        <dc-pdf-labels-tab />
+      }
+      @case (Tab.Toc) {
+        <dc-pdf-toc-tab />
+      }
+    }
+  </div>
+
+  @if (message(); as note) {
+    <p
+      class="bp-notice"
+      data-testid="pdf-bates-message"
+      [class.bp-error]="note.alert"
+      [attr.role]="note.alert ? 'alert' : 'status'"
+    >
+      {{ note.key | translate }}
+    </p>
+  }
+  @if (working()) {
+    <p class="bp-status" role="status" data-testid="pdf-bates-working">
+      {{ 'PDF_EDITOR_NUMBERING_WORKING' | translate }}
+    </p>
+  }
+
+  <footer class="bp-footer">
+    <button type="button" class="bp-button" data-testid="pdf-bates-cancel" (click)="close()">
+      {{ 'PDF_EDITOR_FEATURE_CLOSE' | translate }}
+    </button>
+  </footer>
+</section>

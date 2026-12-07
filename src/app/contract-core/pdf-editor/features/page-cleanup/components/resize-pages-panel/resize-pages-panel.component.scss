@@ -1,0 +1,36 @@
+@use '../../page-cleanup-panel' as pc;
+
+:host {
+  --dialog-icon: 'aspect_ratio';
+}
+
+@include pc.shell(800px);
+
+.pc-custom {
+  display: grid;
+  gap: 12px;
+  padding-block-start: 12px;
+  border-block-start: 1px dashed var(--border);
+}
+
+.pc-sheet {
+  position: relative;
+  width: 100%;
+  max-width: 320px;
+  max-height: 52vh;
+  margin-inline: auto;
+  overflow: hidden;
+  background: var(--pdf-paper);
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  box-shadow: 0 12px 28px var(--shadow-neutral-0-a10);
+}
+
+.pc-content {
+  position: absolute;
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--brand) 40%, transparent);
+}
+
+.pc-caption {
+  margin: 0;
+}

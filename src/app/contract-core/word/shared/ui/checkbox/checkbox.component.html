@@ -1,0 +1,5 @@
+<label class="wce-cb" [style.--wce-tick]="color()">
+  <input type="checkbox" [checked]="checked()" [disabled]="disabled()" [attr.data-testid]="testId()" (change)="checkedChange.emit(read($event))" />
+  <span class="wce-box" aria-hidden="true"><dc-wce-icon name="check" [size]="12" /></span>
+  <span class="wce-text"><ng-content /></span>
+</label>

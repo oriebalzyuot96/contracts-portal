@@ -1,0 +1,31 @@
+@media (width > 991px) {
+  ngx-colors-panel {
+    direction: rtl !important;
+  }
+
+  ngx-colors-panel[data-branding='true'] {
+    direction: ltr !important;
+  }
+
+  body.lang-ar ngx-colors-panel[data-branding='true'] {
+    direction: rtl !important;
+  }
+}
+@media (width <= 991px) {
+  ngx-colors-panel {
+    direction: ltr !important;
+  }
+}
+
+.ngx-color {
+  .preview {
+    margin: unset !important;
+    box-sizing: unset !important;
+    border-radius: 100%;
+    box-shadow: unset !important;
+  }
+  .circle {
+    width: 12px !important;
+    height: 12px !important;
+  }
+}

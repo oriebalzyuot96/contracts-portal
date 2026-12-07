@@ -1,0 +1,98 @@
+<dc-wce-dialog [heading]="'WORD_EDITOR_MERGE_TITLE' | translate" [closeLabel]="'WORD_EDITOR_CLOSE' | translate" testId="mail-merge-dialog" icon="mail"
+  [width]="640" (closed)="merge.close()">
+  <div class="wce-merge" [attr.aria-busy]="merge.reading() || !!merge.progress()">
+    <section class="wce-merge-step" aria-labelledby="merge-source-head">
+      <h3 id="merge-source-head"><span class="wce-merge-num" aria-hidden="true">1</span>{{ 'WORD_EDITOR_MERGE_SOURCE' | translate }}</h3>
+      @if (merge.table(); as table) {
+        <div class="wce-merge-file" data-testid="merge-file">
+          <span class="wce-merge-file-name" dir="auto">{{ merge.fileName() }}</span>
+          <span class="wce-merge-pill">{{ 'WORD_EDITOR_MERGE_RECORDS' | translate: { count: table.rows.length } }}</span>
+          <span class="wce-merge-pill">{{ 'WORD_EDITOR_MERGE_COLUMNS' | translate: { count: table.columns.length } }}</span>
+          <dc-wce-button size="sm" testId="merge-change" [disabled]="!!merge.progress()" (click)="merge.clearFile()">{{ 'WORD_EDITOR_MERGE_CHANGE' | translate }}</dc-wce-button>
+        </div>
+      } @else {
+        <dc-wce-file-button icon="upload" [accept]="accept" testId="merge-file-input" boxTestId="merge-choose" [busy]="merge.reading()"
+          [label]="'WORD_EDITOR_MERGE_CHOOSE' | translate" (fileChosen)="merge.choose($event)">{{ 'WORD_EDITOR_MERGE_CHOOSE' | translate }}</dc-wce-file-button>
+        <p class="wce-merge-hint">{{ 'WORD_EDITOR_MERGE_CHOOSE_HINT' | translate }}</p>
+      }
+      @if (merge.error(); as key) {
+        <p class="wce-merge-alert" role="alert" data-testid="merge-error">{{ key | translate }}</p>
+      }
+    </section>
+
+    @if (merge.table(); as table) {
+      <section class="wce-merge-step" aria-labelledby="merge-fields-head">
+        <h3 id="merge-fields-head">
+          <span class="wce-merge-num" aria-hidden="true">2</span>{{ 'WORD_EDITOR_MERGE_FIELDS' | translate }}
+          <span class="wce-merge-pill" data-testid="merge-matched">{{ 'WORD_EDITOR_MERGE_MATCHED' | translate: { done: merge.matched(), total: merge.keys().length } }}</span>
+        </h3>
+        <ul class="wce-merge-map">
+          @for (key of merge.keys(); track key) {
+            @let col = column(key);
+            <li [class.wce-merge-off]="col === UNUSED">
+              <code dir="ltr">{{ key }}</code>
+              <dc-wce-dropdown [label]="key" [testId]="'merge-map-' + key" [options]="columns()" [value]="col" (changed)="setColumn(key, $event)" />
+              @if (col === UNUSED) {
+                <span class="wce-merge-note">{{ 'WORD_EDITOR_MERGE_KEPT' | translate }}</span>
+              } @else if (merge.blanks().get(key); as n) {
+                <span class="wce-merge-note wce-merge-warn">{{ 'WORD_EDITOR_MERGE_BLANK' | translate: { count: n } }}</span>
+              } @else {
+                <span class="wce-merge-note wce-merge-ok">{{ 'WORD_EDITOR_MERGE_FILLED' | translate }}</span>
+              }
+            </li>
+          }
+        </ul>
+      </section>
+
+      <section class="wce-merge-step" aria-labelledby="merge-preview-head">
+        <h3 id="merge-preview-head"><span class="wce-merge-num" aria-hidden="true">3</span>{{ 'WORD_EDITOR_MERGE_PREVIEW' | translate }}</h3>
+        <div class="wce-merge-nav">
+          <dc-wce-icon-button class="wce-merge-prev" icon="chevron" size="sm" testId="merge-prev" [label]="'WORD_EDITOR_MERGE_PREV' | translate"
+            [disabled]="merge.record() === 0" (click)="merge.show(merge.record() - 1)" />
+          <span aria-live="polite" data-testid="merge-record">{{ 'WORD_EDITOR_MERGE_RECORD_OF' | translate: { index: merge.record() + 1, count: count() } }}</span>
+          <dc-wce-icon-button class="wce-merge-next" icon="chevron" size="sm" testId="merge-next" [label]="'WORD_EDITOR_MERGE_NEXT' | translate"
+            [disabled]="merge.record() >= count() - 1" (click)="merge.show(merge.record() + 1)" />
+          @if (merge.invalidRecords().length; as bad) {
+            <dc-wce-button size="sm" icon="alert" class="wce-merge-bad" testId="merge-next-invalid" (click)="nextInvalid()">{{ 'WORD_EDITOR_MERGE_INVALID' | translate: { count: bad } }}</dc-wce-button>
+          }
+        </div>
+        <dl class="wce-merge-values" data-testid="merge-values">
+          @for (key of merge.keys(); track key) {
+            @let value = merge.values()[key];
+            <div [class.wce-merge-missing]="!value">
+              <dt dir="ltr">{{ key }}</dt>
+              <dd dir="auto">{{ value || ('WORD_EDITOR_MERGE_EMPTY_VALUE' | translate) }}</dd>
+            </div>
+          }
+        </dl>
+        @for (p of merge.problems(); track p.key) {
+          <p class="wce-merge-alert" role="status"><code dir="ltr">{{ p.key }}</code> {{ errorLabel(p.error) | translate }}</p>
+        }
+      </section>
+
+      <section class="wce-merge-step" aria-labelledby="merge-output-head">
+        <h3 id="merge-output-head"><span class="wce-merge-num" aria-hidden="true">4</span>{{ 'WORD_EDITOR_MERGE_OUTPUT' | translate }}</h3>
+        <dc-wce-segmented [label]="'WORD_EDITOR_MERGE_OUTPUT' | translate" [options]="outputs" [value]="merge.output()" (changed)="merge.output.set($event)" />
+        @if (merge.output() === Output.Files) {
+          <dc-wce-dropdown [label]="'WORD_EDITOR_MERGE_NAME_BY' | translate" testId="merge-name-by" [options]="columns()"
+            [value]="merge.nameColumn() ?? UNUSED" (changed)="setName($event)" />
+        }
+        <p class="wce-merge-hint">{{ 'WORD_EDITOR_MERGE_LOCAL' | translate }}</p>
+      </section>
+    }
+  </div>
+
+  <div dialog-footer class="wce-foot">
+    @if (merge.progress(); as p) {
+      <div class="wce-merge-progress" role="status" data-testid="merge-progress">
+        <dc-wce-progress-ring [value]="percent()" />
+        <span>{{ 'WORD_EDITOR_MERGE_PROGRESS' | translate: { done: p.done, total: p.total } }}</span>
+      </div>
+      <dc-wce-button testId="merge-stop" (click)="merge.cancel()">{{ 'WORD_EDITOR_MERGE_STOP' | translate }}</dc-wce-button>
+    } @else {
+      <dc-wce-button testId="merge-cancel" (click)="merge.close()">{{ 'WORD_EDITOR_CANCEL' | translate }}</dc-wce-button>
+      <dc-wce-button variant="primary" icon="mail" testId="merge-go" [disabled]="!count() || !merge.matched()" (click)="merge.merge()">{{
+        count() ? ('WORD_EDITOR_MERGE_GO' | translate: { count: count() }) : ('WORD_EDITOR_MERGE_TITLE' | translate) }}</dc-wce-button>
+    }
+  </div>
+</dc-wce-dialog>

@@ -1,0 +1,326 @@
+input[type='password']::-ms-reveal,
+input[type='password']::-ms-clear {
+  display: none;
+}
+
+.dc-txt-search {
+  height: 40px !important;
+}
+
+.dc-input-suffix-group {
+  display: flex;
+  align-items: stretch;
+
+  .dc-input {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+
+  &__suffix {
+    display: flex;
+    align-items: center;
+    padding-inline: 10px;
+    border: 1.5px solid var(--light-primary-2);
+    border-inline-start: none;
+    border-start-end-radius: 5px;
+    border-end-end-radius: 5px;
+    background: var(--input-addon-surface);
+    font-size: var(--fs-13);
+    color: var(--grey-level-24);
+    white-space: nowrap;
+  }
+
+  &.is-invalid {
+    .dc-input,
+    .dc-input-suffix-group__suffix {
+      border-color: var(--error-red--secondary);
+    }
+  }
+}
+
+.dc-input {
+  outline: none;
+  width: 100%;
+  background-color: var(--m-input-bg);
+  padding: 5px 12px;
+  border: 1.5px solid var(--light-primary-2);
+  border-radius: 5px;
+  font-size: var(--fs-13);
+  font-weight: 400;
+  color: var(--darrk-black-level-5);
+
+  &-select {
+    padding: 0;
+
+    .ng-select-container {
+      border-color: var(--light-primary-2);
+    }
+
+    &:hover {
+      .ng-select-container {
+        border-color: var(--light-primary-2);
+      }
+    }
+
+    &.ng-select-opened {
+      .ng-select-container {
+        border-color: var(--primary);
+      }
+    }
+
+    .mat-select-trigger {
+      height: 100%;
+    }
+
+    .mat-select-value {
+      padding: 5px 7px;
+      color: var(--grey);
+    }
+
+    .mat-select-arrow {
+      color: var(--grey-level-7);
+    }
+  }
+
+  &:not(textarea) {
+    height: var(--m-input-height);
+  }
+
+  &.no-border {
+    border: none;
+  }
+
+  &:not(.disabled):not(:disabled):not(.mat-select-disabled):not(.no-border):focus,
+  &:not(.disabled):not(:disabled):not(.mat-select-disabled):not(.no-border):hover {
+    border-color: var(--grey);
+
+    .mat-select-arrow {
+      color: var(--grey);
+    }
+  }
+
+  &::placeholder {
+    color: var(--placeholder-color);
+    font-size: var(--fs-15);
+    font-weight: 400;
+  }
+
+  &:disabled,
+  &[disabled],
+  &.disabled,
+  &.mat-select-disabled {
+    background-color: var(--grey-level-2);
+    color: var(--text-color-light);
+    cursor: not-allowed;
+    opacity: 1;
+
+    &::placeholder {
+      color: var(--text-color-light);
+    }
+  }
+
+  &:not(.disabled):not(:disabled):not(.mat-select-disabled):not(.no-border):focus {
+    border-color: var(--primary);
+  }
+
+  &.ng-invalid.ng-touched {
+    border: 1px solid var(--error-red--secondary);
+  }
+}
+
+.dc-goToPage {
+  width: 50px !important;
+  border: 1px solid var(--border-neutral-65) !important;
+}
+
+.mdc-goToPage {
+  font-size: var(--fs-10);
+  font-weight: 400;
+  color: var(--darrk-black-level-5);
+}
+
+.ng-select.ng-select-single .ng-select-container {
+  height: var(--m-input-height) !important;
+  min-height: var(--m-input-height) !important;
+  border-radius: 5px;
+  align-items: center !important;
+  justify-content: center;
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  -webkit-text-fill-color: var(--darrk-black-level-5) !important;
+  -webkit-box-shadow: 0 0 0px 1000px var(--shadow-neutral-100) inset !important;
+  box-shadow: 0 0 0px 1000px var(--shadow-neutral-100) inset !important;
+  transition: background-color 5000s ease-in-out 0s !important;
+}
+
+input:placeholder-shown::placeholder,
+.dc-input:placeholder-shown::placeholder {
+  color: var(--placeholder-color) !important;
+  opacity: 1 !important;
+}
+
+input:-webkit-autofill:placeholder-shown::placeholder,
+.dc-input:-webkit-autofill:placeholder-shown::placeholder {
+  color: var(--placeholder-color) !important;
+  opacity: 1 !important;
+  -webkit-text-fill-color: var(--placeholder-color) !important;
+}
+
+input:-webkit-autofill:placeholder-shown:not(:focus),
+.dc-input:-webkit-autofill:placeholder-shown:not(:focus) {
+  -webkit-text-fill-color: var(--darrk-black-level-5) !important;
+}
+
+input:-webkit-autofill:placeholder-shown:focus,
+.dc-input:-webkit-autofill:placeholder-shown:focus {
+  -webkit-text-fill-color: var(--darrk-black-level-5) !important;
+}
+
+input:-moz-autofill:placeholder-shown::placeholder,
+.dc-input:-moz-autofill:placeholder-shown::placeholder {
+  color: var(--placeholder-color) !important;
+  opacity: 1 !important;
+}
+
+input[value='']::placeholder,
+input:not([value])::placeholder,
+input[value='']:-webkit-autofill::placeholder,
+input[value='']:-moz-autofill::placeholder {
+  color: var(--placeholder-color) !important;
+  opacity: 1 !important;
+}
+
+input[value='']:-moz-autofill,
+input:not([value]):-moz-autofill {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+input:-webkit-autofill:disabled,
+input:-webkit-autofill[disabled] {
+  -webkit-box-shadow: 0 0 0px 1000px var(--shadow-neutral-98) inset !important;
+  box-shadow: 0 0 0px 1000px var(--shadow-neutral-98) inset !important;
+}
+
+.form-group {
+  margin-bottom: 1rem;
+}
+
+.dc-label {
+  color: var(--text-color);
+  font-size: var(--fs-17);
+  font-weight: 400;
+  margin-bottom: 8px;
+
+  &-hint {
+    font-size: var(--fs-12);
+    font-weight: 500;
+    font-style: italic;
+    color: var(--grey-level-3);
+    margin-left: 3px;
+  }
+
+  &-title {
+    color: var(--black);
+  }
+
+  &-small {
+    font-size: var(--fs-12);
+  }
+
+  &.required::after {
+    content: '*';
+    padding: 3px;
+    color: var(--text-orange-64);
+  }
+}
+
+.cm-dc-label {
+  font-size: var(--fs-13) !important;
+  margin-bottom: 4px !important;
+}
+
+.dc-label-field,
+.dc-label-child,
+.dc-label-field-new {
+  &.required::after {
+    content: '*';
+    padding: 3px;
+    color: var(--text-orange-64);
+  }
+}
+
+.dc-form-field {
+  width: 100%;
+}
+
+.form-toast {
+  font-size: var(--fs-16);
+  margin-top: 25px;
+  padding: 15px 0px;
+  text-align: center;
+
+  &.error {
+    color: var(--text-orange-64);
+    border: 1px solid var(--error-red--secondary);
+    background-color: var(--light-red);
+  }
+
+  &.success {
+    color: var(--text-green-70);
+    border: 1px solid var(--green);
+    background-color: var(--light-green);
+  }
+}
+
+.form-field-error-text {
+  color: var(--text-orange-63);
+  position: absolute;
+  right: 20px;
+  bottom: -2px;
+  font-size: var(--fs-14);
+  font-style: italic;
+}
+
+.input-date-group-container {
+  display: flex;
+  position: relative;
+
+  .mat-icon {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    z-index: 200;
+    color: var(--grey-level-4);
+  }
+
+  .mat-icon.date-clear {
+    right: 30px;
+    top: 9px;
+    width: var(--fs-16);
+    height: var(--fs-16);
+    font-size: var(--fs-16);
+    cursor: pointer;
+  }
+}
+
+.ng-touched.ng-invalid {
+  border-color: var(--error-red--secondary);
+}
+
+.error-message {
+  color: var(--text-orange-64);
+  font-size: var(--fs-13) !important;
+  font-weight: 400 !important;
+}
+
+// A field that holds a name in either script: its text runs in its own direction, so an English
+// file name in an Arabic form shows from its first letter; the empty field keeps the page direction
+// for its placeholder.
+.dc-input.dc-input--auto-dir {
+  unicode-bidi: plaintext;
+}

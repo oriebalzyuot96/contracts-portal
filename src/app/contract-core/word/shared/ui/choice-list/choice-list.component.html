@@ -1,0 +1,9 @@
+<div class="wce-list" [attr.role]="multiple() ? 'group' : 'radiogroup'" [attr.aria-label]="label()">
+  @for (o of options(); track o) {
+    <label class="wce-opt" [class.wce-on]="picked(o)">
+      <input [type]="multiple() ? 'checkbox' : 'radio'" [name]="name" [checked]="picked(o)" (change)="toggle(o)" />
+      <span class="wce-mark" [class.wce-square]="multiple()" aria-hidden="true"></span>
+      <span>{{ o }}</span>
+    </label>
+  }
+</div>

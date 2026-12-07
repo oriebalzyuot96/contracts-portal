@@ -1,0 +1,47 @@
+<fieldset class="ps-group">
+  <legend class="ps-legend">{{ 'PDF_EDITOR_ROTATE_SCOPE' | translate }}</legend>
+  <div class="ps-row" role="radiogroup">
+    @for (option of scopes; track option.value) {
+      <label class="ps-choice">
+        <input
+          type="radio"
+          [name]="name() + '-scope'"
+          [attr.data-testid]="name() + '-scope-' + option.value"
+          [checked]="scope() === option.value"
+          (change)="scopeChange.emit(option.value)"
+        />
+        {{ option.key | translate }}
+      </label>
+    }
+  </div>
+  @if (scope() === Scope.Pages) {
+    <div class="ps-range">
+      <label class="ps-label" [for]="name() + '-range'">{{
+        'PDF_EDITOR_ROTATE_RANGE_LABEL' | translate
+      }}</label>
+      <input
+        class="ps-input"
+        type="text"
+        inputmode="numeric"
+        autocomplete="off"
+        dir="ltr"
+        aria-required="true"
+        [id]="name() + '-range'"
+        [attr.data-testid]="name() + '-range'"
+        [attr.aria-invalid]="rangeError() ? 'true' : null"
+        [attr.aria-describedby]="name() + '-range-hint'"
+        [placeholder]="'PDF_EDITOR_ROTATE_RANGE_PLACEHOLDER' | translate"
+        [value]="range()"
+        (input)="rangeChange.emit(value($event))"
+      />
+      <span class="ps-hint" [id]="name() + '-range-hint'">{{
+        'PDF_EDITOR_ROTATE_RANGE_HINT' | translate: { n: pageCount() }
+      }}</span>
+      @if (rangeError(); as key) {
+        <span class="ps-error" role="alert" [attr.data-testid]="name() + '-range-error'">{{
+          key | translate: { n: pageCount() }
+        }}</span>
+      }
+    </div>
+  }
+</fieldset>

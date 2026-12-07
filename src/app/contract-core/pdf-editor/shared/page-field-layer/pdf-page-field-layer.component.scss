@@ -1,0 +1,28 @@
+.grid-line {
+  stroke: var(--pdf-grid-line);
+}
+.guide-gap {
+  stroke: var(--brand);
+  stroke-width: 1.5;
+  stroke-dasharray: none;
+}
+:host {
+  position: absolute;
+  inset: 0;
+  direction: ltr;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+// Signing: a field's enlarged press area (z-index -1) stays inside this layer, under the fields.
+:host-context(.approval-thumbnail-guard) {
+  isolation: isolate;
+}

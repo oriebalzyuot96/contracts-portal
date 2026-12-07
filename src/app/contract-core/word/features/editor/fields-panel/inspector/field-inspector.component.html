@@ -1,0 +1,442 @@
+@let fields = selected();
+@if (field(); as f) {
+  @let fm = fmt(f);
+  <header class="wce-head">
+    @if (fields.length === 1) {
+      <span class="wce-type" [style.--signer]="color(f)">{{ f.type | fieldType }}</span>
+      <dc-wce-text-field
+        class="wce-where"
+        type="number"
+        dir="ltr"
+        [min]="1"
+        [max]="pages()"
+        [compact]="true"
+        [value]="f.page"
+        [caption]="'WORD_EDITOR_PAGE' | translate"
+        [label]="'WORD_EDITOR_PAGE' | translate"
+        testId="sig-page"
+        (committed)="moveToPage($event)"
+      />
+    } @else {
+      <span class="wce-type">{{
+        'WORD_EDITOR_SELECTED_COUNT' | translate: { n: fields.length }
+      }}</span>
+    }
+  </header>
+
+  <div class="wce-row">
+    <span class="wce-lbl" aria-hidden="true">{{ 'WORD_EDITOR_SIGNER_ROLE' | translate }}</span>
+    <dc-wce-dropdown
+      [label]="'WORD_EDITOR_SIGNER_ROLE' | translate"
+      testId="field-signer"
+      [options]="signerOptions()"
+      [value]="f.signerId"
+      (changed)="set({ signerId: $event })"
+    />
+  </div>
+
+  <div class="wce-toggles">
+    <dc-wce-switch
+      testId="field-required"
+      [checked]="all('required')"
+      (checkedChange)="set({ required: $event })"
+      >{{ 'WORD_EDITOR_REQUIRED' | translate }}</dc-wce-switch
+    >
+    <dc-wce-switch
+      testId="field-readonly"
+      [checked]="all('readOnly')"
+      (checkedChange)="set({ readOnly: $event })"
+      >{{ 'WORD_EDITOR_READ_ONLY' | translate }}</dc-wce-switch
+    >
+  </div>
+
+  <dc-wce-section
+    [heading]="'WORD_EDITOR_SEC_CONTENT' | translate"
+    icon="text"
+    testId="sec-content"
+    [open]="open(Section.Content)"
+    (openChange)="setOpen(Section.Content, $event)"
+  >
+    @if (fields.length === 1) {
+      <dc-wce-text-field
+        [caption]="'WORD_EDITOR_FIELD_LABEL' | translate"
+        [label]="'WORD_EDITOR_FIELD_LABEL' | translate"
+        [placeholder]="f.type | fieldType"
+        testId="sig-label"
+        [value]="f.label"
+        (committed)="set({ label: $event })"
+      />
+      <dc-wce-text-field
+        [caption]="'WORD_EDITOR_HINT_FOR_SIGNER' | translate"
+        [label]="'WORD_EDITOR_HINT_FOR_SIGNER' | translate"
+        [placeholder]="'WORD_EDITOR_HINT_PLACEHOLDER' | translate"
+        testId="field-hint"
+        [value]="f.hint ?? ''"
+        (committed)="set({ hint: $event || undefined })"
+      />
+      @if (isTextual(f)) {
+        <dc-wce-text-field
+          [caption]="'WORD_EDITOR_DEFAULT_VALUE' | translate"
+          [label]="'WORD_EDITOR_DEFAULT_VALUE' | translate"
+          testId="field-default"
+          [value]="f.defaultValue ?? ''"
+          (committed)="setDefault($event)"
+        />
+      }
+      @if (hasOptions(f)) {
+        <dc-wce-textarea
+          [caption]="'WORD_EDITOR_OPTIONS_PER_LINE' | translate"
+          [label]="'WORD_EDITOR_OPTIONS_PER_LINE' | translate"
+          testId="field-options"
+          [value]="(f.options ?? []).join('\n')"
+          (committed)="setOptions($event)"
+        />
+      }
+    }
+    @if (isTextual(f)) {
+      <div class="wce-two">
+        <dc-wce-text-field
+          type="number"
+          dir="ltr"
+          [min]="0"
+          [max]="500"
+          placeholder="∞"
+          [caption]="'WORD_EDITOR_CHAR_LIMIT' | translate"
+          [label]="'WORD_EDITOR_CHAR_LIMIT' | translate"
+          testId="field-limit"
+          [value]="f.characterLimit ?? ''"
+          (committed)="setLimit($event)"
+        />
+        <div class="wce-row">
+          <span class="wce-lbl" aria-hidden="true">{{ 'WORD_EDITOR_VALIDATION' | translate }}</span>
+          <dc-wce-dropdown
+            [label]="'WORD_EDITOR_VALIDATION' | translate"
+            testId="field-validation"
+            [options]="validations"
+            [value]="f.validation ?? 'none'"
+            (changed)="setValidation($event)"
+          />
+        </div>
+      </div>
+    }
+    @if (isDate(f)) {
+      <div class="wce-row">
+        <span class="wce-lbl" aria-hidden="true">{{ 'WORD_EDITOR_DATE_FORMAT' | translate }}</span>
+        <dc-wce-dropdown
+          [label]="'WORD_EDITOR_DATE_FORMAT' | translate"
+          testId="field-date-format"
+          [options]="dateFormats"
+          [value]="f.dateFormat ?? 'd MMMM yyyy'"
+          (changed)="set({ dateFormat: $event })"
+        />
+      </div>
+    }
+    @if (f.type === 'Stamp') {
+      <div class="wce-row">
+        <span class="wce-lbl" aria-hidden="true">{{ 'WORD_EDITOR_DEPARTMENT' | translate }}</span>
+        <dc-wce-dropdown
+          [label]="'WORD_EDITOR_DEPARTMENT' | translate"
+          testId="field-department"
+          [options]="departments"
+          [value]="f.departmentId ?? ''"
+          [placeholder]="'WORD_EDITOR_CHOOSE_DEPARTMENT' | translate"
+          (changed)="set({ departmentId: $event })"
+        />
+      </div>
+      <div class="wce-row">
+        <span class="wce-lbl" aria-hidden="true">{{ 'WORD_EDITOR_STAMP_SHAPE' | translate }}</span>
+        <dc-wce-segmented
+          [label]="'WORD_EDITOR_STAMP_SHAPE' | translate"
+          [options]="shapes"
+          [value]="f.stampShape ?? 'circle'"
+          (changed)="set({ stampShape: $event })"
+        />
+      </div>
+    }
+    @if (f.type === 'Checkbox') {
+      <dc-wce-switch
+        testId="field-checked"
+        [checked]="!!f.checkedByDefault"
+        (checkedChange)="setChecked($event)"
+        >{{ 'WORD_EDITOR_CHECKED_DEFAULT' | translate }}</dc-wce-switch
+      >
+    }
+    @if (f.type === 'Dropdown' && (f.options ?? []).length) {
+      <div class="wce-row">
+        <span class="wce-lbl" aria-hidden="true">{{
+          'WORD_EDITOR_DEFAULT_VALUE' | translate
+        }}</span>
+        <dc-wce-dropdown
+          [label]="'WORD_EDITOR_DEFAULT_VALUE' | translate"
+          testId="field-dropdown-default"
+          [options]="optionList(f)"
+          [value]="f.defaultValue ?? ''"
+          [placeholder]="'WORD_EDITOR_CHOOSE' | translate"
+          (changed)="setDefault($event)"
+        />
+      </div>
+    }
+  </dc-wce-section>
+
+  <dc-wce-section
+    [heading]="'WORD_EDITOR_FORMATTING' | translate"
+    icon="palette"
+    testId="sec-format"
+    [open]="open(Section.Format)"
+    (openChange)="setOpen(Section.Format, $event)"
+  >
+    <dc-wce-slider
+      [label]="'WORD_EDITOR_FONT_SIZE_LABEL' | translate"
+      unit="pt"
+      [min]="fontMin"
+      [max]="fontMax"
+      [value]="f.fontSize"
+      testId="field-font-size"
+      (valueChange)="previewFont($event)"
+      (committed)="set({ fontSize: $event })"
+    />
+    <div class="wce-row">
+      <span class="wce-lbl" aria-hidden="true">{{ 'WORD_EDITOR_FONT' | translate }}</span>
+      <dc-wce-dropdown
+        [label]="'WORD_EDITOR_FIELD_FONT' | translate"
+        testId="field-font"
+        [options]="fonts"
+        [value]="fm.fontFamily"
+        (changed)="setFmt({ fontFamily: $event })"
+      />
+    </div>
+    <div
+      class="wce-format-bar"
+      role="group"
+      [attr.aria-label]="'WORD_EDITOR_FORMATTING' | translate"
+    >
+      <dc-wce-button
+        class="wce-tool wce-b"
+        variant="plain"
+        testId="field-bold"
+        [label]="'WORD_EDITOR_BOLD' | translate"
+        [pressed]="fm.bold"
+        (click)="setFmt({ bold: !fm.bold })"
+        >B</dc-wce-button
+      >
+      <dc-wce-button
+        class="wce-tool wce-i"
+        variant="plain"
+        testId="field-italic"
+        [label]="'WORD_EDITOR_ITALIC' | translate"
+        [pressed]="fm.italic"
+        (click)="setFmt({ italic: !fm.italic })"
+        >I</dc-wce-button
+      >
+      <dc-wce-button
+        class="wce-tool wce-u"
+        variant="plain"
+        testId="field-underline"
+        [label]="'WORD_EDITOR_UNDERLINE' | translate"
+        [pressed]="fm.underline"
+        (click)="setFmt({ underline: !fm.underline })"
+        >U</dc-wce-button
+      >
+      <span class="wce-divider" aria-hidden="true"></span>
+      @for (a of textAligns; track a.value) {
+        <dc-wce-button
+          class="wce-tool"
+          variant="plain"
+          [icon]="a.icon"
+          [testId]="a.testId"
+          [label]="a.label | translate"
+          [title]="a.label | translate"
+          [pressed]="fm.align === a.value"
+          (click)="setFmt({ align: a.value })"
+        />
+      }
+    </div>
+    <div class="wce-two">
+      <dc-wce-color-field
+        [label]="'WORD_EDITOR_TEXT_COLOR' | translate"
+        testId="field-color"
+        [value]="fm.color"
+        (changed)="setFmt({ color: $event })"
+      />
+      <dc-wce-color-field
+        [label]="'WORD_EDITOR_BORDER_COLOR' | translate"
+        testId="field-border"
+        [value]="fm.borderColor || color(f)"
+        (changed)="setFmt({ borderColor: $event })"
+      />
+      <dc-wce-color-field
+        [label]="'WORD_EDITOR_BACKGROUND' | translate"
+        testId="field-background"
+        [value]="fm.background || '#ffffff'"
+        (changed)="setFmt({ background: $event })"
+      />
+    </div>
+    <div class="wce-row">
+      <span class="wce-lbl" aria-hidden="true">{{ 'WORD_EDITOR_TEXT_DIRECTION' | translate }}</span>
+      <dc-wce-segmented
+        [label]="'WORD_EDITOR_TEXT_DIRECTION' | translate"
+        [options]="dirs"
+        [value]="f.dir ?? 'auto'"
+        (changed)="set({ dir: $event })"
+      />
+    </div>
+  </dc-wce-section>
+
+  <dc-wce-field-behaviour [f]="f" />
+
+  <dc-wce-section
+    [heading]="'WORD_EDITOR_SEC_PLACEMENT' | translate"
+    icon="copy"
+    testId="sec-placement"
+    [open]="open(Section.Placement)"
+    (openChange)="setOpen(Section.Placement, $event)"
+  >
+    <div class="wce-row">
+      <span class="wce-lbl" aria-hidden="true">{{ 'WORD_EDITOR_FIELD_LOCATION' | translate }}</span>
+      <dc-wce-segmented
+        class="wce-wrap"
+        [label]="'WORD_EDITOR_FIELD_LOCATION' | translate"
+        [options]="locations"
+        [value]="location()"
+        (changed)="location.set($event)"
+      />
+      @if (location() === Location.Range) {
+        <dc-wce-text-field
+          dir="ltr"
+          placeholder="1-3, 5, 8"
+          inputMode="numeric"
+          [label]="'WORD_EDITOR_CUSTOM' | translate"
+          testId="loc-range-text"
+          [invalid]="!rangeValid()"
+          describedBy="range-error"
+          [value]="rangeText()"
+          (valueChange)="rangeText.set($event)"
+        />
+        @if (!rangeValid()) {
+          <small class="wce-error" id="range-error" role="alert">{{
+            'WORD_EDITOR_RANGE_INVALID' | translate: { n: pages() }
+          }}</small>
+        }
+      }
+      <dc-wce-button
+        testId="loc-apply"
+        [disabled]="!rangeValid() || (location() === Location.Range && !rangeText().trim())"
+        (click)="place()"
+        >{{ 'WORD_EDITOR_APPLY' | translate }}</dc-wce-button
+      >
+    </div>
+    @if (fields.length === 1) {
+      <div class="wce-row">
+        <span class="wce-lbl">{{ 'WORD_EDITOR_POSITION_SIZE' | translate }}</span>
+        <div class="wce-box">
+          <dc-wce-text-field
+            type="number"
+            dir="ltr"
+            [min]="0"
+            [step]="0.5"
+            caption="X"
+            label="X"
+            testId="sig-x"
+            [value]="f.x"
+            (committed)="setNumber('x', $event)"
+          />
+          <dc-wce-text-field
+            type="number"
+            dir="ltr"
+            [min]="0"
+            [step]="0.5"
+            caption="Y"
+            label="Y"
+            testId="sig-y"
+            [value]="f.y"
+            (committed)="setNumber('y', $event)"
+          />
+          <dc-wce-text-field
+            type="number"
+            dir="ltr"
+            [min]="1"
+            [step]="0.5"
+            [caption]="'WORD_EDITOR_WIDTH' | translate"
+            [label]="'WORD_EDITOR_WIDTH' | translate"
+            testId="sig-width"
+            [value]="f.width"
+            (committed)="setNumber('width', $event)"
+          />
+          <dc-wce-text-field
+            type="number"
+            dir="ltr"
+            [min]="1"
+            [step]="0.5"
+            [caption]="'WORD_EDITOR_HEIGHT' | translate"
+            [label]="'WORD_EDITOR_HEIGHT' | translate"
+            testId="sig-height"
+            [value]="f.height"
+            (committed)="setNumber('height', $event)"
+          />
+        </div>
+      </div>
+    }
+    @if (fields.length > 1) {
+      <span class="wce-lbl">{{ 'WORD_EDITOR_ALIGNMENT' | translate }}</span>
+      <div class="wce-tools">
+        @for (a of aligns; track a.mode) {
+          <dc-wce-button
+            class="wce-tool"
+            variant="plain"
+            [icon]="a.icon"
+            [iconSize]="18"
+            [testId]="'align-' + a.mode"
+            [label]="a.label | translate"
+            [title]="a.label | translate"
+            (click)="align(a.mode)"
+          />
+        }
+        <dc-wce-button
+          class="wce-tool"
+          variant="plain"
+          icon="distributeH"
+          [iconSize]="18"
+          testId="distribute-x"
+          [label]="'WORD_EDITOR_DISTRIBUTE_H' | translate"
+          [title]="'WORD_EDITOR_DISTRIBUTE_H' | translate"
+          [disabled]="fields.length < 3"
+          (click)="distribute('x')"
+        />
+        <dc-wce-button
+          class="wce-tool"
+          variant="plain"
+          icon="distributeV"
+          [iconSize]="18"
+          testId="distribute-y"
+          [label]="'WORD_EDITOR_DISTRIBUTE_V' | translate"
+          [title]="'WORD_EDITOR_DISTRIBUTE_V' | translate"
+          [disabled]="fields.length < 3"
+          (click)="distribute('y')"
+        />
+      </div>
+    }
+  </dc-wce-section>
+
+  <div class="wce-actions">
+    <dc-wce-button icon="copy" testId="field-duplicate" (click)="duplicate()">{{
+      'WORD_EDITOR_DUPLICATE' | translate
+    }}</dc-wce-button>
+    @if (fields.length === 1) {
+      <dc-wce-button
+        icon="palette"
+        testId="field-painter"
+        [pressed]="painting()"
+        (click)="paint()"
+        >{{ 'WORD_EDITOR_PAINTER' | translate }}</dc-wce-button
+      >
+    }
+    <dc-wce-button variant="danger" icon="trash" testId="sig-remove" (click)="remove()">{{
+      'WORD_EDITOR_DELETE' | translate
+    }}</dc-wce-button>
+  </div>
+} @else {
+  <div class="wce-empty">
+    <dc-wce-icon name="layers" [size]="26" />
+    <p>{{ 'WORD_EDITOR_PICK_FIELD_HINT' | translate }}</p>
+  </div>
+}

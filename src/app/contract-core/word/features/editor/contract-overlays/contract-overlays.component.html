@@ -1,0 +1,126 @@
+@if (autosave.offer()) {
+  <div
+    class="wce-banner wce-ct-banner"
+    role="alertdialog"
+    data-testid="autosave-offer"
+    [attr.aria-label]="'WORD_EDITOR_AUTOSAVE_OFFER' | translate: { time: offerTime() }"
+  >
+    <dc-wce-icon name="history" [size]="16" />
+    <span class="wce-banner-title">{{
+      'WORD_EDITOR_AUTOSAVE_OFFER' | translate: { time: offerTime() }
+    }}</span>
+    <span class="wce-banner-gap"></span>
+    <dc-wce-button
+      size="sm"
+      variant="primary"
+      testId="autosave-restore"
+      (click)="autosave.restore()"
+      >{{ 'WORD_EDITOR_AUTOSAVE_RESTORE' | translate }}</dc-wce-button
+    >
+    <dc-wce-button size="sm" testId="autosave-discard" (click)="autosave.discard()">{{
+      'WORD_EDITOR_AUTOSAVE_DISCARD' | translate
+    }}</dc-wce-button>
+  </div>
+}
+
+@if (tools.preview(); as pv) {
+  <div class="wce-banner wce-ct-banner" role="status" data-testid="preview-banner">
+    <dc-wce-icon name="eye" [size]="16" />
+    <span class="wce-banner-title">{{
+      (pv.kind === Preview.Rules ? 'WORD_EDITOR_PREVIEW_RULES_ON' : 'WORD_EDITOR_FILL_PREVIEW_ON')
+        | translate: { n: pv.hidden }
+    }}</span>
+    @if (pv.problems.length) {
+      <ul class="wce-ct-problems" data-testid="preview-problems">
+        @for (p of pv.problems; track p.key) {
+          <li>
+            <bdi dir="ltr">{{ p.key }}</bdi
+            >: {{ problemLabel(p.error) | translate }}
+          </li>
+        }
+      </ul>
+    } @else {
+      <span class="wce-banner-note" data-testid="preview-valid">{{
+        'WORD_EDITOR_PREVIEW_VALID' | translate
+      }}</span>
+    }
+    <span class="wce-banner-gap"></span>
+    <dc-wce-button
+      size="sm"
+      variant="primary"
+      testId="preview-close"
+      (click)="tools.endPreview()"
+      >{{ 'WORD_EDITOR_PREVIEW_CLOSE' | translate }}</dc-wce-button
+    >
+  </div>
+}
+
+@if (typing.ghost(); as g) {
+  <span
+    class="wce-ghost"
+    data-testid="completion-ghost"
+    aria-hidden="true"
+    [attr.dir]="g.at.rtl ? 'rtl' : 'ltr'"
+    [style]="ghostStyle(g.at)"
+    >{{ ghostText(g.completion.rest, g.at) }}</span
+  >
+  <span class="wce-sr-only" role="status">{{
+    'WORD_EDITOR_COMPLETION_HINT' | translate: { text: g.completion.text }
+  }}</span>
+}
+
+@if (typing.list(); as l) {
+  <ul
+    class="wce-ct-list"
+    role="listbox"
+    data-testid="completion-list"
+    [attr.aria-label]="'WORD_EDITOR_COMPLETION' | translate"
+    [style]="place(l.at, true)"
+    (mousedown)="keepFocus($event)"
+  >
+    @for (c of l.items; track c.rest; let i = $index) {
+      <li
+        role="option"
+        [attr.aria-selected]="i === l.active"
+        [class.wce-active]="i === l.active"
+        dir="auto"
+        [attr.data-testid]="'completion-item-' + i"
+        (click)="typing.accept(c)"
+      >
+        {{ c.text }}
+      </li>
+    }
+  </ul>
+}
+
+@if (typing.chip(); as c) {
+  <div
+    class="wce-ct-chip"
+    role="group"
+    data-testid="suggestion-chip"
+    [attr.aria-label]="'WORD_EDITOR_SUGGESTIONS' | translate"
+    [style]="place(c.at, true)"
+    (mousedown)="keepFocus($event)"
+  >
+    <dc-wce-icon name="info" [size]="14" />
+    <button
+      type="button"
+      class="wce-ct-chip-act"
+      data-testid="suggestion-apply"
+      (click)="typing.applyChip()"
+    >
+      {{
+        chipLabels[c.suggestion.kind]
+          | translate: { value: c.suggestion.value, converted: c.suggestion.converted ?? '' }
+      }}
+    </button>
+    <dc-wce-icon-button
+      size="sm"
+      icon="x"
+      [iconSize]="12"
+      testId="suggestion-dismiss"
+      [label]="'WORD_EDITOR_SUGGEST_DISMISS' | translate"
+      (click)="typing.dismissChip()"
+    />
+  </div>
+}

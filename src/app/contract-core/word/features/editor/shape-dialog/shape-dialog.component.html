@@ -1,0 +1,87 @@
+<dc-wce-dialog [heading]="'WORD_EDITOR_SHAPE_FORMAT_TITLE' | translate" [closeLabel]="'WORD_EDITOR_CLOSE' | translate" testId="shape-dialog" [width]="420" (closed)="closed.emit()">
+  <section class="wce-group" aria-labelledby="shape-fill">
+    <h3 id="shape-fill">{{ 'WORD_EDITOR_SHAPE_FILL' | translate }}</h3>
+    <div class="wce-row">
+      <dc-wce-checkbox testId="shape-filled" [checked]="filled()" (checkedChange)="filled.set($event)">{{ 'WORD_EDITOR_SHAPE_FILL' | translate }}</dc-wce-checkbox>
+      @if (filled() && !styled()) {
+        <dc-wce-color-field [label]="'WORD_EDITOR_SHAPE_FILL_COLOR' | translate" testId="shape-fill-color" [value]="fill()" (changed)="fill.set($event.toUpperCase())" />
+      }
+    </div>
+    @if (filled() && !picture()) {
+      <dc-wce-dropdown [label]="'WORD_EDITOR_SHAPE_FILL_KIND' | translate" testId="shape-fill-kind" [options]="fillKinds" [value]="fillKind()" (changed)="fillKind.set($event)" />
+    }
+    @if (styled() && fillKind() === 'gradient') {
+      <div class="wce-row">
+        <dc-wce-color-field [label]="'WORD_EDITOR_SHAPE_GRADIENT_FROM' | translate" testId="shape-grad-from" [value]="gradFrom()" (changed)="gradFrom.set($event.toUpperCase())" />
+        <dc-wce-color-field [label]="'WORD_EDITOR_SHAPE_GRADIENT_TO' | translate" testId="shape-grad-to" [value]="gradTo()" (changed)="gradTo.set($event.toUpperCase())" />
+      </div>
+      <dc-wce-checkbox testId="shape-grad-radial" [checked]="gradRadial()" (checkedChange)="gradRadial.set($event)">{{ 'WORD_EDITOR_SHAPE_GRADIENT_RADIAL' | translate }}</dc-wce-checkbox>
+      @if (!gradRadial()) {
+        <dc-wce-text-field type="number" dir="ltr" inputMode="numeric" [min]="0" [max]="359" [step]="15" [caption]="'WORD_EDITOR_SHAPE_GRADIENT_ANGLE' | translate"
+          [label]="'WORD_EDITOR_SHAPE_GRADIENT_ANGLE' | translate" testId="shape-grad-angle" [value]="gradAngle()" (committed)="setNumber('gradAngle', $event, 0, 359)" />
+      }
+    }
+    @if (styled() && fillKind() === 'pattern') {
+      <dc-wce-dropdown [label]="'WORD_EDITOR_SHAPE_PATTERN' | translate" testId="shape-pattern" [options]="patternOptions" [value]="pattern()" (changed)="pattern.set($event)" />
+      <div class="wce-row">
+        <dc-wce-color-field [label]="'WORD_EDITOR_SHAPE_PATTERN_FG' | translate" testId="shape-pattern-fg" [value]="pattFg()" (changed)="pattFg.set($event.toUpperCase())" />
+        <dc-wce-color-field [label]="'WORD_EDITOR_SHAPE_PATTERN_BG' | translate" testId="shape-pattern-bg" [value]="pattBg()" (changed)="pattBg.set($event.toUpperCase())" />
+      </div>
+    }
+    @if (picture() && filled()) {
+      <p class="wce-hint">{{ 'WORD_EDITOR_SHAPE_FILL_PICTURE_HINT' | translate }}</p>
+    }
+  </section>
+
+  <section class="wce-group" aria-labelledby="shape-line">
+    <h3 id="shape-line">{{ 'WORD_EDITOR_SHAPE_OUTLINE' | translate }}</h3>
+    <div class="wce-row">
+      <dc-wce-checkbox testId="shape-outlined" [checked]="outlined()" (checkedChange)="outlined.set($event)">{{ 'WORD_EDITOR_SHAPE_OUTLINE' | translate }}</dc-wce-checkbox>
+      @if (outlined()) {
+        <dc-wce-color-field [label]="'WORD_EDITOR_SHAPE_OUTLINE_COLOR' | translate" testId="shape-line-color" [value]="line()" (changed)="line.set($event.toUpperCase())" />
+      }
+    </div>
+    @if (outlined()) {
+      <dc-wce-text-field type="number" dir="ltr" inputMode="decimal" [min]="0.25" [max]="maxWidth" [step]="0.25" [caption]="'WORD_EDITOR_SHAPE_OUTLINE_WIDTH' | translate"
+        [label]="'WORD_EDITOR_SHAPE_OUTLINE_WIDTH' | translate" testId="shape-line-width" [value]="width()" (committed)="setWidth($event)" />
+    }
+  </section>
+
+  <section class="wce-group" aria-labelledby="shape-style">
+    <h3 id="shape-style">{{ 'WORD_EDITOR_SHAPE_STYLE' | translate }}</h3>
+    @if (outlined()) {
+      <dc-wce-dropdown [label]="'WORD_EDITOR_SHAPE_DASH' | translate" testId="shape-dash" [options]="dashOptions" [value]="dash()" (changed)="dash.set($event)" />
+      <div class="wce-grid2">
+        <dc-wce-dropdown [label]="'WORD_EDITOR_SHAPE_ARROW_START' | translate" testId="shape-head" [options]="arrowOptions" [value]="head()" (changed)="head.set($event)" />
+        <dc-wce-dropdown [label]="'WORD_EDITOR_SHAPE_ARROW_END' | translate" testId="shape-tail" [options]="arrowOptions" [value]="tail()" (changed)="tail.set($event)" />
+      </div>
+    }
+    @if (filled() && !picture() && !styled()) {
+      <dc-wce-text-field type="number" dir="ltr" inputMode="numeric" [min]="0" [max]="100" [step]="5" [caption]="'WORD_EDITOR_SHAPE_TRANSPARENCY' | translate"
+        [label]="'WORD_EDITOR_SHAPE_TRANSPARENCY' | translate" testId="shape-transparency" [value]="transparency()" (committed)="setNumber('transparency', $event, 0, 100)" />
+    }
+    <dc-wce-checkbox testId="shape-shadow" [checked]="shadow()" (checkedChange)="shadow.set($event)">{{ 'WORD_EDITOR_SHAPE_SHADOW' | translate }}</dc-wce-checkbox>
+  </section>
+
+  <section class="wce-group" aria-labelledby="shape-geometry">
+    <h3 id="shape-geometry">{{ 'WORD_EDITOR_SHAPE_GEOMETRY' | translate }}</h3>
+    <div class="wce-grid2">
+      <dc-wce-text-field type="number" dir="ltr" inputMode="decimal" [min]="0.1" [step]="0.1" [caption]="'WORD_EDITOR_SHAPE_WIDTH' | translate" [label]="'WORD_EDITOR_SHAPE_WIDTH' | translate" testId="shape-width" [value]="widthCm()" (committed)="setNumber('widthCm', $event, 0.1, 100)" />
+      <dc-wce-text-field type="number" dir="ltr" inputMode="decimal" [min]="0.1" [step]="0.1" [caption]="'WORD_EDITOR_SHAPE_HEIGHT' | translate" [label]="'WORD_EDITOR_SHAPE_HEIGHT' | translate" testId="shape-height" [value]="heightCm()" (committed)="setNumber('heightCm', $event, 0.1, 100)" />
+    </div>
+    @if (turnable()) {
+      <dc-wce-text-field type="number" dir="ltr" inputMode="numeric" [min]="0" [max]="359" [step]="1" [caption]="'WORD_EDITOR_SHAPE_ROTATION' | translate" [label]="'WORD_EDITOR_SHAPE_ROTATION' | translate" testId="shape-rotation" [value]="angle()" (committed)="setNumber('angle', $event, 0, 359)" />
+    }
+    @if (floating()) {
+      <div class="wce-grid2">
+        <dc-wce-text-field type="number" dir="ltr" inputMode="decimal" [step]="0.1" [caption]="'WORD_EDITOR_SHAPE_POS_X' | translate" [label]="'WORD_EDITOR_SHAPE_POS_X' | translate" testId="shape-x" [value]="xCm()" (committed)="setNumber('xCm', $event, -100, 100)" />
+        <dc-wce-text-field type="number" dir="ltr" inputMode="decimal" [step]="0.1" [caption]="'WORD_EDITOR_SHAPE_POS_Y' | translate" [label]="'WORD_EDITOR_SHAPE_POS_Y' | translate" testId="shape-y" [value]="yCm()" (committed)="setNumber('yCm', $event, -100, 100)" />
+      </div>
+    }
+  </section>
+
+  <div dialog-footer class="wce-foot">
+    <dc-wce-button testId="shape-cancel" (click)="closed.emit()">{{ 'WORD_EDITOR_CANCEL' | translate }}</dc-wce-button>
+    <dc-wce-button variant="primary" testId="shape-apply" (click)="apply()">{{ 'WORD_EDITOR_APPLY' | translate }}</dc-wce-button>
+  </div>
+</dc-wce-dialog>

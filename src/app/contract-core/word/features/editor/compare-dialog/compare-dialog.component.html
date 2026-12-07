@@ -1,0 +1,53 @@
+<dc-wce-dialog [heading]="'WORD_EDITOR_COMPARE_DOCS_TITLE' | translate" [closeLabel]="'WORD_EDITOR_CLOSE' | translate" icon="review"
+  testId="compare-dialog" [width]="560" (closed)="compare.close()">
+  <div class="wce-compare" [attr.aria-busy]="compare.busy()">
+    <p class="wce-compare-intro">{{ 'WORD_EDITOR_COMPARE_DOCS_INTRO' | translate }}</p>
+
+    <div class="wce-compare-sides">
+      @for (s of sides; track s.side; let first = $first) {
+        @if (!first) {
+          <dc-wce-icon-button class="wce-compare-swap" icon="direction" [label]="'WORD_EDITOR_COMPARE_SWAP' | translate"
+            [tooltip]="'WORD_EDITOR_COMPARE_SWAP' | translate" testId="compare-swap" [disabled]="compare.busy()" (click)="compare.swap()" />
+        }
+        <section class="wce-compare-slot" [attr.data-side]="s.side" [attr.data-testid]="'compare-' + s.side" [attr.aria-label]="s.heading | translate">
+          <h3>{{ s.heading | translate }}</h3>
+          @if (s.slot(); as slot) {
+            <div class="wce-compare-file">
+              <dc-wce-icon [name]="slot.source === Source.Current ? 'file' : 'filePlus'" [size]="16" />
+              <span class="wce-compare-name" dir="auto">{{ slot.name }}</span>
+              @if (slot.source === Source.Current) {
+                <span class="wce-compare-tag">{{ 'WORD_EDITOR_COMPARE_OPEN_DOC' | translate }}</span>
+              }
+            </div>
+          } @else {
+            <p class="wce-compare-empty">{{ 'WORD_EDITOR_COMPARE_PICK_HINT' | translate }}</p>
+          }
+          <div class="wce-compare-actions">
+            <dc-wce-file-button look="button" icon="upload" [accept]="accept" [testId]="'compare-file-' + s.side" [disabled]="compare.busy()"
+              [label]="'WORD_EDITOR_COMPARE_CHOOSE' | translate" (fileChosen)="compare.choose(s.side, $event)">{{ 'WORD_EDITOR_COMPARE_CHOOSE' | translate }}</dc-wce-file-button>
+            @if (s.slot()?.source !== Source.Current) {
+              <dc-wce-button size="sm" variant="plain" [testId]="'compare-current-' + s.side" [disabled]="compare.busy()" (click)="compare.useCurrent(s.side)">{{ 'WORD_EDITOR_COMPARE_USE_OPEN' | translate }}</dc-wce-button>
+            }
+          </div>
+        </section>
+      }
+    </div>
+
+    @if (compare.busy()) {
+      <div class="wce-compare-progress" role="status" data-testid="compare-progress">
+        <dc-wce-progress-ring [value]="compare.progress()" />
+        <span>{{ 'WORD_EDITOR_COMPARE_PROGRESS' | translate: { percent: compare.percent() } }}</span>
+      </div>
+    } @else {
+      <p class="wce-compare-note">{{ 'WORD_EDITOR_COMPARE_RESULT_NOTE' | translate }}</p>
+    }
+    @if (compare.error(); as key) {
+      <p class="wce-compare-error" role="alert" data-testid="compare-error">{{ key | translate }}</p>
+    }
+  </div>
+  <div dialog-footer class="wce-foot">
+    <dc-wce-button testId="compare-cancel" (click)="compare.close()">{{ (compare.busy() ? 'WORD_EDITOR_COMPARE_STOP' : 'WORD_EDITOR_CANCEL') | translate }}</dc-wce-button>
+    <dc-wce-button variant="primary" icon="review" testId="compare-go" [busy]="compare.busy()" [disabled]="!compare.canRun()"
+      (click)="compare.run()">{{ 'WORD_EDITOR_COMPARE_GO' | translate }}</dc-wce-button>
+  </div>
+</dc-wce-dialog>

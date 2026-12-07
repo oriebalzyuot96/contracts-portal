@@ -1,0 +1,36 @@
+<dc-wce-dialog [heading]="'WORD_EDITOR_SPACING_DIALOG_TITLE' | translate" [closeLabel]="'WORD_EDITOR_CLOSE' | translate" testId="paragraph-spacing-dialog" [width]="560" (closed)="closed.emit()">
+  <div class="wce-design-layout">
+    <div class="wce-design-main">
+      <section class="wce-group" aria-labelledby="spacing-presets">
+        <h3 id="spacing-presets">{{ 'WORD_EDITOR_SPACING_PRESETS' | translate }}</h3>
+        <div class="wce-design-chips" role="group" aria-labelledby="spacing-presets">
+          @for (p of presets; track p.value) {
+            <dc-wce-button size="sm" [testId]="'spacing-preset-' + p.value" [pressed]="preset() === p.value" (click)="usePreset(p.value)">{{ p.label }}</dc-wce-button>
+          }
+        </div>
+      </section>
+      <section class="wce-group" aria-labelledby="spacing-custom">
+        <h3 id="spacing-custom">{{ 'WORD_EDITOR_SPACING_VALUES' | translate }}</h3>
+        <div class="wce-design-fields">
+          <dc-wce-text-field type="number" dir="ltr" inputMode="decimal" [min]="0" [max]="1584" [step]="1" [autofocus]="true" testId="spacing-before"
+            [caption]="'WORD_EDITOR_SPACING_BEFORE_PT' | translate" [label]="'WORD_EDITOR_SPACING_BEFORE_PT' | translate" [value]="before()" (valueChange)="setPoints('before', $event)" />
+          <dc-wce-text-field type="number" dir="ltr" inputMode="decimal" [min]="0" [max]="1584" [step]="1" testId="spacing-after"
+            [caption]="'WORD_EDITOR_SPACING_AFTER_PT' | translate" [label]="'WORD_EDITOR_SPACING_AFTER_PT' | translate" [value]="after()" (valueChange)="setPoints('after', $event)" />
+          <dc-wce-text-field type="number" dir="ltr" inputMode="decimal" [min]="0.5" [max]="10" [step]="0.05" testId="spacing-line"
+            [caption]="'WORD_EDITOR_SPACING_LINE_MULTIPLE' | translate" [label]="'WORD_EDITOR_SPACING_LINE_MULTIPLE' | translate" [value]="line()" (valueChange)="setLine($event)" />
+        </div>
+      </section>
+    </div>
+    <div class="wce-preview wce-spacing-preview" aria-hidden="true" data-testid="spacing-preview">
+      @for (n of [1, 2, 3]; track n) {
+        <p [style.margin-block-start.pt]="before() * 0.6" [style.margin-block-end.pt]="after() * 0.6" [style.line-height]="line() * 1.2">{{ 'WORD_EDITOR_STYLE_SAMPLE_BODY' | translate }} {{ 'WORD_EDITOR_STYLE_SAMPLE_BODY' | translate }}</p>
+      }
+    </div>
+  </div>
+  <p class="wce-hint">{{ 'WORD_EDITOR_SPACING_HINT' | translate }}</p>
+
+  <div dialog-footer class="wce-foot">
+    <dc-wce-button testId="spacing-cancel" (click)="closed.emit()">{{ 'WORD_EDITOR_CANCEL' | translate }}</dc-wce-button>
+    <dc-wce-button variant="primary" testId="spacing-apply" [disabled]="!changed()" (click)="apply()">{{ 'WORD_EDITOR_APPLY' | translate }}</dc-wce-button>
+  </div>
+</dc-wce-dialog>

@@ -1,0 +1,25 @@
+<dc-wce-icon-button
+  icon="readMode"
+  [label]="'WORD_EDITOR_VIEW_READ' | translate"
+  [tooltip]="'WORD_EDITOR_VIEW_READ_TITLE' | translate"
+  testId="read-mode"
+  (click)="session.enterReading()"
+/>
+<dc-wce-dropdown
+  icon="multiPage"
+  [label]="'WORD_EDITOR_VIEW_MENU' | translate"
+  testId="view-menu"
+  [options]="options()"
+  [value]="session.viewPrefs().layout"
+  (changed)="pick($event)"
+/>
+@if (view.zoomDialog()) {
+  @defer (on immediate) {
+    <dc-wce-zoom-dialog (closed)="closeZoom()" />
+  }
+}
+@if (view.outlining()) {
+  @defer (on immediate) {
+    <dc-wce-outline-view />
+  }
+}

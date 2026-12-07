@@ -1,0 +1,183 @@
+// Small pieces shared by the page tool dialogs (merge, insert, split, page cleanup, pages per
+// sheet, booklet), built on the dialog content blocks. Theme tokens and logical properties only.
+
+@use 'feature-panel' as panel;
+@use 'dialog-content' as content;
+
+/** A section card whose heading sits in a row with a count or actions at the far end. */
+@mixin card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  min-width: 0;
+
+  > :first-child {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+}
+
+/** A legend drawn like a section title, kept inside its card. */
+@mixin legend-title {
+  @include content.section-title;
+  float: inline-start;
+  inline-size: 100%;
+  margin-block-end: 12px;
+  padding: 0;
+}
+
+/** A square tile holding a file or page icon at the start of a row. */
+@mixin file-tile($size: 40px) {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  inline-size: $size;
+  block-size: $size;
+  color: var(--brand-text);
+  background: var(--icon-tile-surface);
+  border-radius: 12px;
+
+  mat-icon {
+    width: 22px;
+    height: 22px;
+    font-size: var(--fs-22);
+  }
+}
+
+/** The name and facts beside a row's tile. */
+@mixin row-text {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 2px;
+  min-width: 0;
+}
+
+@mixin row-name {
+  overflow-wrap: anywhere;
+  font-size: var(--fs-14);
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+@mixin row-meta {
+  font-size: var(--fs-12);
+  color: var(--text-secondary);
+}
+
+/** A small rounded count, such as the number of files in a list. */
+@mixin badge {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 24px;
+  block-size: 24px;
+  padding-inline: 8px;
+  font-size: var(--fs-12);
+  font-weight: 700;
+  color: var(--brand-text);
+  background: var(--icon-tile-surface);
+  border-radius: 999px;
+}
+
+/** Choices drawn as one segmented control. */
+@mixin segmented {
+  @include panel.tabs;
+  margin: 0;
+}
+
+@mixin segment {
+  @include panel.tab;
+}
+
+/** A summary line under the settings; hidden while it has nothing to say. */
+@mixin summary {
+  @include panel.body-text;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-block: 10px;
+  padding-inline: 14px;
+  font-size: var(--fs-13);
+  font-weight: 600;
+  color: var(--text-strong);
+  background: var(--surface-page);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+
+  &:empty {
+    display: none;
+  }
+}
+
+/** A native progress bar in the brand colour. */
+@mixin progress {
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  background: var(--surface-page);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+
+  progress {
+    inline-size: 100%;
+    block-size: 8px;
+    accent-color: var(--brand);
+  }
+}
+
+/** A text link styled button, for actions such as "Tick all". */
+@mixin link-button {
+  min-height: 32px;
+  padding-block: 4px;
+  padding-inline: 10px;
+  font: inherit;
+  font-size: var(--fs-13);
+  font-weight: 600;
+  color: var(--brand-text);
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background var(--dur-fast);
+  @include panel.focus-ring;
+
+  @media (hover: hover) {
+    &:hover {
+      background: var(--icon-tile-surface);
+    }
+  }
+}
+
+/** A two-column body (settings and a preview) that stacks on narrow screens. */
+@mixin split-body($breakpoint: 720px) {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+
+  @media (max-width: $breakpoint) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/** The preview column: a framed preview that stays in view while the settings scroll. */
+@mixin preview-column($breakpoint: 720px) {
+  @include content.preview-frame;
+  position: sticky;
+  inset-block-start: 0;
+
+  @media (max-width: $breakpoint) {
+    position: static;
+  }
+}
+
+/** Two fields side by side, stacked on narrow screens. */
+@mixin pair($breakpoint: 520px) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+
+  @media (max-width: $breakpoint) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

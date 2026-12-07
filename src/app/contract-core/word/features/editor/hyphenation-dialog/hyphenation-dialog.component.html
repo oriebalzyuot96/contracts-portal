@@ -1,0 +1,23 @@
+@let v = values();
+<dc-wce-dialog [heading]="'WORD_EDITOR_HYPHEN_OPTIONS_TITLE' | translate" [closeLabel]="'WORD_EDITOR_CLOSE' | translate" testId="hyphenation-dialog" [width]="420" (closed)="closed.emit()">
+  <section class="wce-group">
+    <dc-wce-checkbox testId="hyphen-auto" [checked]="v.auto" (checkedChange)="set('auto', $event)">{{ 'WORD_EDITOR_HYPHEN_AUTO_DOCUMENT' | translate }}</dc-wce-checkbox>
+    <dc-wce-checkbox testId="hyphen-caps" [checked]="v.caps" (checkedChange)="set('caps', $event)">{{ 'WORD_EDITOR_HYPHEN_CAPS' | translate }}</dc-wce-checkbox>
+    <div class="wce-grid2">
+      <dc-wce-text-field type="number" dir="ltr" inputMode="decimal" [min]="0.1" [step]="0.1"
+        [caption]="'WORD_EDITOR_HYPHEN_ZONE' | translate" [label]="'WORD_EDITOR_HYPHEN_ZONE' | translate" testId="hyphen-zone"
+        [value]="v.zoneCm" (committed)="setNumber('zoneCm', $event)" />
+      <dc-wce-text-field type="number" dir="ltr" inputMode="numeric" [min]="0" [step]="1"
+        [caption]="'WORD_EDITOR_HYPHEN_LIMIT' | translate" [label]="'WORD_EDITOR_HYPHEN_LIMIT' | translate" testId="hyphen-limit"
+        [value]="v.limit" (committed)="setNumber('limit', $event)" />
+    </div>
+    <p class="wce-hint">{{ 'WORD_EDITOR_HYPHEN_LIMIT_HINT' | translate }}</p>
+  </section>
+
+  <div dialog-footer class="wce-foot">
+    <dc-wce-button testId="hyphen-manual" (click)="manual()">{{ 'WORD_EDITOR_HYPHEN_MANUAL' | translate }}</dc-wce-button>
+    <span class="wce-spacer"></span>
+    <dc-wce-button testId="hyphen-cancel" (click)="closed.emit()">{{ 'WORD_EDITOR_CANCEL' | translate }}</dc-wce-button>
+    <dc-wce-button variant="primary" testId="hyphen-apply" (click)="apply()">{{ 'WORD_EDITOR_APPLY' | translate }}</dc-wce-button>
+  </div>
+</dc-wce-dialog>

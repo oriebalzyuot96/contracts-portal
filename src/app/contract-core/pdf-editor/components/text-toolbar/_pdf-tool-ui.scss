@@ -1,0 +1,216 @@
+// Buttons, inputs and menu pieces shared by the docked ribbon and the floating format bar.
+@mixin buttons {
+  .tt-btn {
+    position: relative;
+    display: inline-grid;
+    flex-shrink: 0;
+    place-items: center;
+    min-width: var(--pdf-ribbon-btn);
+    height: var(--pdf-ribbon-btn);
+    padding: 0 6px;
+    color: var(--text-primary);
+    background: transparent;
+    border: 0;
+    border-radius: 8px;
+    cursor: pointer;
+    transition:
+      background var(--dur-fast),
+      color var(--dur-fast);
+  }
+  .tt-btn mat-icon {
+    width: 20px;
+    height: 20px;
+    font-size: var(--fs-20);
+  }
+  .tt-btn:hover:not(:disabled) {
+    background: var(--surface-hover);
+  }
+  .tt-btn:active:not(:disabled) {
+    background: var(--pdf-toolbar-btn-press);
+  }
+  .tt-btn:disabled,
+  .tt-disabled {
+    color: var(--text-muted);
+    cursor: default;
+  }
+  .tt-on,
+  .tt-on:hover:not(:disabled) {
+    color: var(--brand-text);
+    background: var(--pdf-ribbon-on-surface);
+    box-shadow: inset 0 0 0 1px var(--brand);
+  }
+  .tt-mixed,
+  .tt-mixed:hover:not(:disabled) {
+    color: var(--brand-text);
+    background: var(--surface-hover);
+    box-shadow: inset 0 0 0 1px var(--border-strong);
+  }
+  button:focus-visible,
+  label:focus-within,
+  [role='tab']:focus-visible,
+  .tt-number:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 1px;
+  }
+  .tt-mini {
+    min-width: 26px;
+    height: 28px;
+    padding: 0 3px;
+  }
+  .tt-mini mat-icon {
+    width: 18px;
+    height: 18px;
+    font-size: var(--fs-18);
+  }
+  .tt-wide {
+    display: inline-flex;
+    gap: 4px;
+    padding: 0 9px;
+    font-size: var(--fs-12);
+    font-weight: 600;
+  }
+  .tt-font {
+    width: 124px;
+  }
+  .tt-shape {
+    width: 120px;
+  }
+  .tt-short {
+    width: 68px;
+  }
+  .tt-size-list {
+    margin-inline-start: -4px;
+  }
+  .tt-number {
+    width: 46px;
+    height: 30px;
+    padding: 0 2px;
+    font-size: var(--fs-13);
+    text-align: center;
+    color: var(--text-primary);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  .tt-value {
+    min-width: 26px;
+    font-size: var(--fs-12);
+    font-weight: 600;
+    text-align: center;
+    color: var(--text-secondary);
+  }
+  .tt-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding-inline-start: 6px;
+    color: var(--text-secondary);
+  }
+  .tt-inline mat-icon {
+    width: 18px;
+    height: 18px;
+    font-size: var(--fs-18);
+  }
+  input[type='range'] {
+    width: 90px;
+    accent-color: var(--brand);
+  }
+  .tt-color {
+    cursor: pointer;
+  }
+  .tt-color input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .tt-swatch {
+    position: absolute;
+    inset-inline: 7px;
+    bottom: 4px;
+    height: 4px;
+    border-radius: 2px;
+    box-shadow: 0 0 0 1px var(--border);
+  }
+  .tt-swatch-none {
+    background: repeating-linear-gradient(
+      45deg,
+      var(--surface),
+      var(--surface) 2px,
+      var(--border-strong) 2px,
+      var(--border-strong) 4px
+    );
+  }
+  .tt-swatch-mixed {
+    background: linear-gradient(90deg, var(--border-strong) 50%, var(--surface) 50%);
+  }
+  .tt-swatch-big {
+    position: static;
+    display: block;
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+  }
+  .tt-danger:not(:disabled) {
+    color: var(--pdf-danger-text);
+  }
+  .tt-small-caps {
+    font-size: var(--fs-13);
+    font-weight: 700;
+  }
+  .tt-menu-label {
+    margin: 0;
+    padding: 6px 16px 2px;
+    font-size: var(--fs-12);
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+  .tt-menu-check {
+    margin-inline-start: auto;
+  }
+  .tt-rot90 {
+    transform: rotate(90deg);
+  }
+  .tt-crop {
+    display: grid;
+    gap: 8px;
+    min-width: 240px;
+    padding: 12px;
+  }
+  .tt-crop-row {
+    display: grid;
+    grid-template-columns: 60px 1fr 40px;
+    align-items: center;
+    gap: 8px;
+    font-size: var(--fs-12);
+    color: var(--text-secondary);
+  }
+  .tt-plain {
+    height: 32px;
+    padding: 0 12px;
+    font-size: var(--fs-13);
+    font-weight: 600;
+    color: var(--text-primary);
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background var(--dur-fast);
+  }
+  .tt-plain:hover {
+    background: var(--surface-hover);
+  }
+  @media (pointer: coarse) {
+    .tt-mini {
+      min-width: 36px;
+      height: var(--pdf-ribbon-btn);
+    }
+    .tt-number {
+      height: var(--pdf-ribbon-btn);
+      font-size: var(--fs-16);
+    }
+  }
+}

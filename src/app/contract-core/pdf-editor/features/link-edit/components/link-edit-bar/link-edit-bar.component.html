@@ -1,0 +1,153 @@
+<dc-pdf-page-frames
+  [frames]="frames()"
+  [selected]="service.selectedId()"
+  [active]="service.active()"
+  (picked)="pick($event)"
+  (changed)="place($event)"
+/>
+
+<section
+  class="ob-bar"
+  role="region"
+  aria-labelledby="pdf-link-edit-title"
+  data-testid="pdf-link-edit"
+  [attr.aria-busy]="working()"
+>
+  <header class="ob-head">
+    <h2 id="pdf-link-edit-title" class="ob-title" tabindex="-1" data-dialog-title>
+      {{ 'PDF_EDITOR_LINK_EDIT_TITLE' | translate }}
+    </h2>
+    <button
+      type="button"
+      class="ob-icon"
+      data-testid="pdf-link-edit-close"
+      [attr.aria-label]="'PDF_EDITOR_FEATURE_CLOSE' | translate"
+      [attr.title]="'PDF_EDITOR_FEATURE_CLOSE' | translate"
+      (click)="close()"
+    >
+      <mat-icon aria-hidden="true">close</mat-icon>
+    </button>
+  </header>
+
+  @if (service.selected(); as link) {
+    <p class="ob-text" data-testid="pdf-link-edit-selected" dir="auto">
+      {{ describe(link.target.kind, link.target.url, link.target.page) }}
+    </p>
+    <div
+      class="ob-choices"
+      role="group"
+      [attr.aria-label]="'PDF_EDITOR_LINK_EDIT_KIND' | translate"
+    >
+      @for (item of kinds; track item.kind) {
+        <button
+          type="button"
+          class="ob-choice"
+          [attr.data-testid]="'pdf-link-edit-kind-' + item.kind"
+          [attr.aria-pressed]="kind() === item.kind"
+          (click)="pickKind(item.kind)"
+        >
+          {{ item.key | translate }}
+        </button>
+      }
+    </div>
+    <form class="ob-row" novalidate (submit)="useTarget($event, target)">
+      <div>
+        <label class="ob-label" for="pdf-link-edit-target">
+          {{
+            (kind() === Kind.Page ? 'PDF_EDITOR_LINK_EDIT_PAGE' : 'PDF_EDITOR_LINK_EDIT_URL')
+              | translate
+          }}
+        </label>
+        <input
+          #target
+          id="pdf-link-edit-target"
+          class="ob-input"
+          dir="ltr"
+          autocomplete="off"
+          data-testid="pdf-link-edit-target"
+          [type]="kind() === Kind.Page ? 'number' : 'text'"
+          [attr.inputmode]="kind() === Kind.Page ? 'numeric' : 'url'"
+          [attr.min]="kind() === Kind.Page ? 1 : null"
+          [attr.max]="kind() === Kind.Page ? service.pagesCount() : null"
+          [value]="kind() === Kind.Page ? (link.target.page ?? 0) + 1 : (link.target.url ?? '')"
+          [attr.aria-invalid]="service.invalid()"
+          [attr.aria-describedby]="service.invalid() ? 'pdf-link-edit-invalid' : null"
+          (input)="checkTarget(target)"
+          (keydown)="$event.stopPropagation()"
+        />
+      </div>
+      <div class="ob-actions">
+        <button
+          type="submit"
+          class="ob-button"
+          data-testid="pdf-link-edit-use"
+          [disabled]="!service.canEdit() || service.invalid()"
+        >
+          <mat-icon aria-hidden="true">check</mat-icon>
+          {{ 'PDF_EDITOR_LINK_EDIT_USE' | translate }}
+        </button>
+        <button
+          type="button"
+          class="ob-button ob-danger"
+          data-testid="pdf-link-edit-delete"
+          [disabled]="!service.canEdit()"
+          (click)="service.remove()"
+        >
+          <mat-icon aria-hidden="true">link_off</mat-icon>
+          {{ 'PDF_EDITOR_LINK_EDIT_DELETE' | translate }}
+        </button>
+      </div>
+    </form>
+    @if (service.invalid()) {
+      <p
+        id="pdf-link-edit-invalid"
+        class="ob-status is-error"
+        role="alert"
+        data-testid="pdf-link-edit-invalid"
+      >
+        {{
+          (kind() === Kind.Page ? 'PDF_EDITOR_LINK_EDIT_BAD_PAGE' : 'PDF_EDITOR_LINK_INVALID')
+            | translate
+        }}
+      </p>
+    }
+  } @else if (service.links().length) {
+    <p class="ob-text" data-testid="pdf-link-edit-intro">
+      {{ 'PDF_EDITOR_LINK_EDIT_INTRO' | translate }}
+    </p>
+  } @else {
+    <p class="ob-text" role="status" data-testid="pdf-link-edit-none">
+      {{ 'PDF_EDITOR_LINK_EDIT_NONE' | translate }}
+    </p>
+  }
+
+  @if (service.pending()) {
+    <div class="ob-actions">
+      <button
+        type="button"
+        class="ob-button ob-primary"
+        data-testid="pdf-link-edit-apply"
+        [disabled]="working() || !service.canEdit() || service.invalid()"
+        (click)="apply()"
+      >
+        <mat-icon aria-hidden="true">done_all</mat-icon>
+        {{ 'PDF_EDITOR_LINK_EDIT_APPLY' | translate: { n: service.pending() } }}
+      </button>
+      <button
+        type="button"
+        class="ob-button"
+        data-testid="pdf-link-edit-discard"
+        [disabled]="working()"
+        (click)="service.discard()"
+      >
+        {{ 'PDF_EDITOR_LINK_EDIT_DISCARD' | translate }}
+      </button>
+    </div>
+  }
+
+  <p class="ob-status" role="status" aria-live="polite" data-testid="pdf-link-edit-status">
+    @if (messageKey(); as key) {
+      {{ key | translate }}
+    }
+  </p>
+</section>

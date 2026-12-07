@@ -1,0 +1,27 @@
+<dc-wce-dialog
+  [heading]="'WORD_EDITOR_FIGURES_TITLE' | translate"
+  [closeLabel]="'WORD_EDITOR_CLOSE' | translate"
+  testId="figures-dialog"
+  [width]="420"
+  [full]="true"
+  (closed)="closed.emit()"
+>
+  <section class="wce-group">
+    <dc-wce-dropdown
+      [label]="'WORD_EDITOR_CAPTION_LABEL' | translate"
+      testId="figures-label"
+      [options]="labels"
+      [value]="label()"
+      (changed)="label.set($event)"
+    />
+    <p class="wce-hint">{{ 'WORD_EDITOR_FIGURES_HINT' | translate }}</p>
+  </section>
+  <div dialog-footer class="wce-foot">
+    <dc-wce-button testId="figures-cancel" (click)="closed.emit()">{{
+      'WORD_EDITOR_CANCEL' | translate
+    }}</dc-wce-button>
+    <dc-wce-button variant="primary" testId="figures-apply" (click)="apply()">{{
+      'WORD_EDITOR_INSERT' | translate
+    }}</dc-wce-button>
+  </div>
+</dc-wce-dialog>

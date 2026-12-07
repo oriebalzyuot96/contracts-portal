@@ -1,0 +1,61 @@
+@let p = props();
+<dc-wce-dialog [heading]="'WORD_EDITOR_CONTROL_PROPERTIES' | translate" [closeLabel]="'WORD_EDITOR_CLOSE' | translate" testId="control-props-dialog" [width]="520" (closed)="closed.emit()">
+  <div class="wce-group wce-cp-form">
+    <div class="wce-cp-two">
+      <dc-wce-text-field [caption]="'WORD_EDITOR_CONTROL_TITLE' | translate" [label]="'WORD_EDITOR_CONTROL_TITLE' | translate" testId="control-prop-title"
+        [autofocus]="true" [value]="p.title" (valueChange)="set({ title: $event })" />
+      <dc-wce-text-field [caption]="'WORD_EDITOR_CONTROL_TAG' | translate" [label]="'WORD_EDITOR_CONTROL_TAG' | translate" testId="control-prop-tag" dir="ltr"
+        [value]="p.tag" (valueChange)="set({ tag: $event })" />
+    </div>
+
+    @if (kind() !== 'checkbox') {
+      <dc-wce-text-field [caption]="'WORD_EDITOR_CONTROL_PLACEHOLDER' | translate" [label]="'WORD_EDITOR_CONTROL_PLACEHOLDER' | translate" testId="control-prop-placeholder"
+        [placeholder]="'WORD_EDITOR_CONTROL_PLACEHOLDER_HINT' | translate" [value]="p.placeholder" (valueChange)="set({ placeholder: $event })" />
+    }
+
+    @switch (kind()) {
+      @case ('dropdown') {
+        <dc-wce-segmented [label]="'WORD_EDITOR_CONTROL_LIST_KIND' | translate" [options]="listKinds" [value]="p.combo" (changed)="set({ combo: $event })" />
+        <fieldset class="wce-cp-items">
+          <legend>{{ 'WORD_EDITOR_CONTROL_ITEMS_LIST' | translate }}</legend>
+          <div class="wce-cp-item wce-cp-item-head" aria-hidden="true">
+            <span>{{ 'WORD_EDITOR_CONTROL_DISPLAY_TEXT' | translate }}</span><span>{{ 'WORD_EDITOR_CONTROL_VALUE' | translate }}</span>
+          </div>
+          @for (o of p.options; track $index; let i = $index, first = $first, last = $last) {
+            <div class="wce-cp-item" data-testid="control-item">
+              <dc-wce-text-field [compact]="true" [label]="'WORD_EDITOR_CONTROL_DISPLAY_TEXT' | translate" [testId]="'control-item-text-' + i" [value]="o.text" (valueChange)="setOption(i, { text: $event })" />
+              <dc-wce-text-field [compact]="true" dir="ltr" [label]="'WORD_EDITOR_CONTROL_VALUE' | translate" [testId]="'control-item-value-' + i" [value]="o.value" (valueChange)="setOption(i, { value: $event })" />
+              <span class="wce-cp-item-tools">
+                <dc-wce-icon-button size="sm" icon="up" [iconSize]="15" [label]="'WORD_EDITOR_CONTROL_MOVE_UP' | translate" [testId]="'control-item-up-' + i" [disabled]="first" (click)="moveOption(i, -1)" />
+                <dc-wce-icon-button size="sm" icon="down" [iconSize]="15" [label]="'WORD_EDITOR_CONTROL_MOVE_DOWN' | translate" [testId]="'control-item-down-' + i" [disabled]="last" (click)="moveOption(i, 1)" />
+                <dc-wce-icon-button size="sm" icon="trash" tone="danger" [iconSize]="15" [label]="'WORD_EDITOR_CONTROL_REMOVE_ITEM' | translate" [testId]="'control-item-remove-' + i" (click)="removeOption(i)" />
+              </span>
+            </div>
+          }
+          <dc-wce-button size="sm" icon="plus" testId="control-item-add" (click)="addOption()">{{ 'WORD_EDITOR_CONTROL_ADD_ITEM' | translate }}</dc-wce-button>
+        </fieldset>
+        <dc-wce-dropdown [label]="'WORD_EDITOR_CONTROL_DEFAULT' | translate" testId="control-prop-default" [options]="defaults()" [value]="p.defaultValue" (changed)="set({ defaultValue: $event })" />
+      }
+      @case ('date') {
+        <dc-wce-dropdown [label]="'WORD_EDITOR_DATE_FORMAT' | translate" testId="control-prop-format" [options]="formats()" [value]="p.dateFormat" (changed)="set({ dateFormat: $event })" />
+        <div class="wce-cp-two">
+          <dc-wce-segmented [label]="'WORD_EDITOR_CONTROL_CALENDAR' | translate" [options]="calendars" [value]="p.calendar" (changed)="set({ calendar: $event })" />
+          <dc-wce-segmented [label]="'WORD_EDITOR_CONTROL_LANGUAGE' | translate" [options]="langs" [value]="p.lang.toLowerCase().startsWith('ar') ? 'ar-SA' : 'en-GB'" (changed)="set({ lang: $event })" />
+        </div>
+        <p class="wce-cp-preview" data-testid="control-date-preview">{{ 'WORD_EDITOR_CONTROL_PREVIEW' | translate }} <bdi>{{ preview() }}</bdi></p>
+      }
+      @case ('checkbox') {
+        <span class="wce-cp-label">{{ 'WORD_EDITOR_CONTROL_CHECKED_SYMBOL' | translate }}</span>
+        <dc-wce-segmented class="wce-cp-symbols" [label]="'WORD_EDITOR_CONTROL_CHECKED_SYMBOL' | translate" [options]="checkedSymbols" [value]="p.checkedSymbol" (changed)="set({ checkedSymbol: $event })" />
+        <span class="wce-cp-label">{{ 'WORD_EDITOR_CONTROL_UNCHECKED_SYMBOL' | translate }}</span>
+        <dc-wce-segmented class="wce-cp-symbols" [label]="'WORD_EDITOR_CONTROL_UNCHECKED_SYMBOL' | translate" [options]="uncheckedSymbols" [value]="p.uncheckedSymbol" (changed)="set({ uncheckedSymbol: $event })" />
+      }
+    }
+
+    <dc-wce-dropdown [label]="'WORD_EDITOR_CONTROL_LOCKING' | translate" testId="control-prop-lock" [options]="locks" [value]="p.lock" (changed)="set({ lock: $event })" />
+  </div>
+  <div dialog-footer class="wce-foot">
+    <dc-wce-button testId="control-props-cancel" (click)="closed.emit()">{{ 'WORD_EDITOR_CANCEL' | translate }}</dc-wce-button>
+    <dc-wce-button variant="primary" testId="control-props-apply" (click)="apply()">{{ 'WORD_EDITOR_APPLY' | translate }}</dc-wce-button>
+  </div>
+</dc-wce-dialog>

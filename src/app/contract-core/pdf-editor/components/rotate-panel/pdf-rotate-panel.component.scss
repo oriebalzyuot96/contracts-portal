@@ -1,0 +1,99 @@
+@use '../../features/editor-port/feature-panel' as panel;
+
+:host {
+  display: contents;
+  --dialog-icon: 'screen_rotation';
+}
+.rp-scrim {
+  @include panel.scrim;
+}
+.rp {
+  @include panel.dialog(460px);
+}
+.rp-head {
+  @include panel.head;
+}
+h3 {
+  @include panel.title;
+}
+.rp-close {
+  @include panel.icon-button;
+}
+.rp-group {
+  display: grid;
+  gap: 10px;
+}
+.rp-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.rp .rp-options .rp-option {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  min-height: 0;
+  padding: 14px 8px;
+  font-size: var(--fs-13);
+  text-align: center;
+
+  input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  &:has(input:focus-visible) {
+    outline: var(--focus-ring-width, 2px) solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  mat-icon {
+    width: 26px;
+    height: 26px;
+    font-size: var(--fs-26);
+    color: var(--text-muted);
+    transition: color var(--dur-fast);
+  }
+}
+.rp-option-on mat-icon {
+  color: var(--brand-text);
+}
+.rp-range {
+  display: grid;
+  gap: 6px;
+  margin-block-start: 4px;
+
+  label {
+    @include panel.label;
+    margin: 0;
+  }
+
+  input {
+    @include panel.input;
+  }
+}
+.rp-hint {
+  font-size: var(--fs-12);
+  color: var(--text-muted);
+}
+.rp-error {
+  font-size: var(--fs-12);
+  color: var(--pdf-danger-text);
+}
+.rp-foot {
+  @include panel.footer;
+}
+.rp-btn {
+  @include panel.button;
+  min-width: 104px;
+}
+.rp-primary {
+  @include panel.button-primary;
+}
+@media (max-width: 520px) {
+  .rp-foot .rp-btn {
+    flex: 1;
+  }
+}

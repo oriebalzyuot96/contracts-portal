@@ -1,0 +1,201 @@
+<div class="ch-scrim" (click)="close()"></div>
+<section
+  class="ch-dialog"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="pdf-chart-title"
+  data-testid="pdf-chart-dialog"
+  (keydown)="onKeydown($event)"
+>
+  <header class="ch-head">
+    <h2 id="pdf-chart-title" class="ch-title" tabindex="-1" data-dialog-title>
+      {{ (editing ? 'PDF_EDITOR_CHART_TITLE_EDIT' : 'PDF_EDITOR_CHART_TITLE') | translate }}
+    </h2>
+    <button
+      type="button"
+      class="ch-close"
+      data-testid="pdf-chart-close"
+      [attr.aria-label]="'PDF_EDITOR_FEATURE_CLOSE' | translate"
+      (click)="close()"
+    >
+      <mat-icon aria-hidden="true">close</mat-icon>
+    </button>
+  </header>
+
+  @let chart = data();
+  <div class="ch-body">
+    <div class="ch-form">
+      <fieldset class="ch-group">
+        <legend class="ch-label">{{ 'PDF_EDITOR_CHART_TYPE' | translate }}</legend>
+        <div class="ch-kinds">
+          @for (item of kinds; track item.kind) {
+            <label class="ch-kind">
+              <input
+                type="radio"
+                name="pdf-chart-kind"
+                [value]="item.kind"
+                [checked]="isKind(item.kind)"
+                [attr.data-testid]="'pdf-chart-kind-' + item.kind"
+                (change)="pickKind(item.kind)"
+              />
+              <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
+              <span>{{ item.key | translate }}</span>
+            </label>
+          }
+        </div>
+      </fieldset>
+
+      <section class="ch-card" aria-labelledby="pdf-chart-data">
+        <h3 id="pdf-chart-data" class="ch-label">{{ 'PDF_EDITOR_CHART_DATA' | translate }}</h3>
+        <div class="ch-grid-wrap">
+          <table class="ch-grid" data-testid="pdf-chart-grid">
+            <thead>
+              <tr>
+                <th scope="col">
+                  <span class="ch-hidden">{{ 'PDF_EDITOR_CHART_CATEGORY' | translate }}</span>
+                </th>
+                @for (series of chart.series; track $index; let s = $index) {
+                  <th scope="col" [class.ch-unused]="oneSeries() && s > 0">
+                    <div class="ch-cell">
+                      <input
+                        class="ch-input"
+                        type="text"
+                        maxlength="40"
+                        [value]="series.name"
+                        [attr.aria-label]="'PDF_EDITOR_CHART_SERIES_NAME' | translate: { n: s + 1 }"
+                        [attr.data-testid]="'pdf-chart-series-' + s"
+                        (input)="renameSeries(s, $event)"
+                      />
+                      <button
+                        type="button"
+                        class="ch-icon"
+                        [disabled]="!canRemoveSeries()"
+                        [attr.data-testid]="'pdf-chart-remove-series-' + s"
+                        [attr.aria-label]="'PDF_EDITOR_CHART_REMOVE_SERIES' | translate: { n: s + 1 }"
+                        (click)="removeSeries(s)"
+                      >
+                        <mat-icon aria-hidden="true">close</mat-icon>
+                      </button>
+                    </div>
+                  </th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (category of chart.categories; track $index; let c = $index) {
+                <tr>
+                  <th scope="row">
+                    <div class="ch-cell">
+                      <input
+                        class="ch-input"
+                        type="text"
+                        maxlength="40"
+                        [value]="category"
+                        [attr.aria-label]="'PDF_EDITOR_CHART_CATEGORY_NAME' | translate: { n: c + 1 }"
+                        [attr.data-testid]="'pdf-chart-category-' + c"
+                        (input)="renameCategory(c, $event)"
+                      />
+                      <button
+                        type="button"
+                        class="ch-icon"
+                        [disabled]="!canRemoveCategory()"
+                        [attr.data-testid]="'pdf-chart-remove-category-' + c"
+                        [attr.aria-label]="
+                          'PDF_EDITOR_CHART_REMOVE_CATEGORY' | translate: { n: c + 1 }
+                        "
+                        (click)="removeCategory(c)"
+                      >
+                        <mat-icon aria-hidden="true">close</mat-icon>
+                      </button>
+                    </div>
+                  </th>
+                  @for (series of chart.series; track $index; let s = $index) {
+                    <td [class.ch-unused]="oneSeries() && s > 0">
+                      <input
+                        class="ch-input ch-number"
+                        type="text"
+                        inputmode="decimal"
+                        dir="ltr"
+                        [value]="cellText(series.values[c] ?? 0)"
+                        [attr.aria-label]="
+                          'PDF_EDITOR_CHART_VALUE'
+                            | translate: { series: series.name || s + 1, category: category || c + 1 }
+                        "
+                        [attr.data-testid]="'pdf-chart-cell-' + s + '-' + c"
+                        (input)="setCell(s, c, $event)"
+                      />
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <div class="ch-actions">
+          <button
+            type="button"
+            class="ch-btn"
+            data-testid="pdf-chart-add-category"
+            [disabled]="!canAddCategory()"
+            (click)="addCategory()"
+          >
+            <mat-icon aria-hidden="true">add</mat-icon>
+            {{ 'PDF_EDITOR_CHART_ADD_CATEGORY' | translate }}
+          </button>
+          <button
+            type="button"
+            class="ch-btn"
+            data-testid="pdf-chart-add-series"
+            [disabled]="!canAddSeries()"
+            (click)="addSeries()"
+          >
+            <mat-icon aria-hidden="true">add</mat-icon>
+            {{ 'PDF_EDITOR_CHART_ADD_SERIES' | translate }}
+          </button>
+        </div>
+        <p class="ch-hint">{{ 'PDF_EDITOR_CHART_LIMITS' | translate: limits }}</p>
+        @if (pieNote()) {
+          <p class="ch-hint ch-note" data-testid="pdf-chart-pie-note">
+            {{ 'PDF_EDITOR_CHART_PIE_NOTE' | translate }}
+          </p>
+        }
+      </section>
+    </div>
+
+    <div class="ch-preview">
+      <p class="ch-caption">{{ 'PDF_EDITOR_CHART_PREVIEW' | translate }}</p>
+      @if (ready()) {
+        <div class="ch-paper" [style.aspect-ratio]="size.width + ' / ' + size.height">
+          <dc-pdf-chart-view
+            data-testid="pdf-chart-preview"
+            [data]="chart"
+            [width]="size.width"
+            [height]="size.height"
+            [zoom]="2"
+            [paper]="true"
+          />
+        </div>
+      } @else {
+        <p class="ch-hint ch-note" role="status" data-testid="pdf-chart-empty">
+          {{ 'PDF_EDITOR_CHART_EMPTY' | translate }}
+        </p>
+      }
+    </div>
+  </div>
+
+  <footer class="ch-footer">
+    <button type="button" class="ch-btn" data-testid="pdf-chart-cancel" (click)="close()">
+      {{ 'PDF_EDITOR_FEATURE_CANCEL' | translate }}
+    </button>
+    <button
+      type="button"
+      class="ch-btn ch-btn-primary"
+      data-testid="pdf-chart-submit"
+      [disabled]="!ready()"
+      (click)="submit()"
+    >
+      <mat-icon aria-hidden="true">{{ editing ? 'check' : 'add_chart' }}</mat-icon>
+      {{ (editing ? 'PDF_EDITOR_CHART_UPDATE' : 'PDF_EDITOR_CHART_INSERT') | translate }}
+    </button>
+  </footer>
+</section>

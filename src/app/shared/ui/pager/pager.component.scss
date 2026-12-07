@@ -5,7 +5,7 @@
   padding: rem(12px) rem(18px);
   border-block-start: 1px solid var(--border-soft);
   font-size: fs(14);
-  color: var(--text-secondary);
+  color: var(--cp-text-secondary);
 
   &__size {
     @include cluster(8px);

@@ -1,0 +1,241 @@
+<div class="it-scrim" (click)="close()"></div>
+<section
+  class="it-dialog"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="pdf-merge-title"
+  aria-describedby="pdf-merge-intro"
+  data-testid="pdf-merge-panel"
+  [attr.aria-busy]="service.busy() || service.reading()"
+  (keydown)="onKeydown($event)"
+>
+  <header class="it-head">
+    <h2 id="pdf-merge-title" class="it-title" tabindex="-1" data-dialog-title>
+      {{ 'PDF_EDITOR_MERGE_PDF_TITLE' | translate }}
+    </h2>
+    <button
+      type="button"
+      class="it-close"
+      data-testid="pdf-merge-close"
+      [attr.aria-label]="'PDF_EDITOR_FEATURE_CLOSE' | translate"
+      (click)="close()"
+    >
+      <mat-icon aria-hidden="true">close</mat-icon>
+    </button>
+  </header>
+
+  <p id="pdf-merge-intro" class="it-hint">{{ 'PDF_EDITOR_MERGE_PDF_INTRO' | translate }}</p>
+
+  <div
+    class="mp-drop"
+    [class.mp-drop-compact]="service.files().length > 0"
+    [attr.data-over]="fileOver()"
+    (dragenter)="onZoneEnter($event)"
+    (dragleave)="onZoneLeave($event)"
+    (dragover)="allowDrop($event)"
+    (drop)="onDropFiles($event)"
+  >
+    <input
+      #files
+      type="file"
+      hidden
+      multiple
+      accept="application/pdf,.pdf"
+      data-testid="pdf-merge-input"
+      (change)="onFiles(files)"
+    />
+    <span class="mp-drop-icon" aria-hidden="true"><mat-icon>cloud_upload</mat-icon></span>
+    <p class="mp-drop-hint">{{ 'PDF_EDITOR_MERGE_PDF_DROP' | translate }}</p>
+    <button
+      type="button"
+      class="it-btn it-btn-primary"
+      data-testid="pdf-merge-choose"
+      [attr.aria-disabled]="service.busy()"
+      (click)="files.click()"
+    >
+      <mat-icon aria-hidden="true">upload_file</mat-icon>
+      {{ 'PDF_EDITOR_MERGE_PDF_CHOOSE' | translate }}
+    </button>
+  </div>
+
+  @if (service.overLimit()) {
+    <p class="it-notice it-notice-warning" role="alert" data-testid="pdf-merge-limit">
+      <mat-icon aria-hidden="true">block</mat-icon>
+      <span>{{ 'PDF_EDITOR_MERGE_PDF_LIMIT' | translate: { n: service.overLimit() } }}</span>
+    </p>
+  }
+
+  @if (service.files().length) {
+    <section class="mp-card" aria-labelledby="pdf-merge-list-title">
+      <div class="mp-card-head">
+        <h3 id="pdf-merge-list-title" class="mp-card-title">
+          {{ 'PDF_EDITOR_MERGE_PDF_LIST' | translate: { n: service.files().length } }}
+        </h3>
+        <p class="mp-card-hint">
+          <mat-icon aria-hidden="true">swap_vert</mat-icon>
+          {{ 'PDF_EDITOR_MERGE_PDF_LIST_HINT' | translate }}
+        </p>
+      </div>
+      <ol class="mp-list" data-testid="pdf-merge-list">
+        @for (file of service.files(); track file.id; let index = $index) {
+          @let problem = file.state === State.Protected || file.state === State.Unreadable;
+          <li
+            class="mp-row"
+            draggable="true"
+            data-testid="pdf-merge-row"
+            [class.mp-row-over]="dragOver() === file.id"
+            [class.mp-row-moving]="dragging() === file.id"
+            [class.mp-row-problem]="problem"
+            (dragstart)="dragStart(file.id, $event)"
+            (dragenter)="dragEnter(file.id, $event)"
+            (dragover)="allowDrop($event)"
+            (drop)="dropOn(file.id, $event)"
+            (dragend)="endDrag()"
+          >
+            <span class="mp-grip" aria-hidden="true"><mat-icon>drag_indicator</mat-icon></span>
+            <span class="mp-index" aria-hidden="true">{{ index + 1 }}</span>
+            <span class="mp-tile" aria-hidden="true">
+              <mat-icon>{{
+                file.state === State.Reading
+                  ? 'hourglass_top'
+                  : problem
+                    ? 'error_outline'
+                    : 'picture_as_pdf'
+              }}</mat-icon>
+            </span>
+            <span class="mp-text">
+              <span class="mp-name" dir="auto" data-testid="pdf-merge-name">{{ file.name }}</span>
+              <span class="mp-meta" data-testid="pdf-merge-meta" [class.mp-problem]="problem">
+                @if (file.state === State.Ready && file.pages === 1) {
+                  {{ 'PDF_EDITOR_MERGE_PDF_ONE_PAGE' | translate }}
+                } @else {
+                  {{ stateKeys[file.state] | translate: { n: file.pages } }}
+                }
+                @if (file.repaired) {
+                  · {{ 'PDF_EDITOR_MERGE_PDF_REPAIRED' | translate }}
+                }
+              </span>
+            </span>
+            <span class="mp-actions">
+              <button
+                type="button"
+                class="it-close"
+                data-testid="pdf-merge-up"
+                [disabled]="index === 0"
+                [attr.aria-label]="'PDF_EDITOR_MERGE_PDF_UP' | translate: { name: file.name }"
+                (click)="service.move(file.id, -1)"
+              >
+                <mat-icon aria-hidden="true">arrow_upward</mat-icon>
+              </button>
+              <button
+                type="button"
+                class="it-close"
+                data-testid="pdf-merge-down"
+                [disabled]="index === service.files().length - 1"
+                [attr.aria-label]="'PDF_EDITOR_MERGE_PDF_DOWN' | translate: { name: file.name }"
+                (click)="service.move(file.id, 1)"
+              >
+                <mat-icon aria-hidden="true">arrow_downward</mat-icon>
+              </button>
+              <button
+                type="button"
+                class="it-close mp-remove"
+                data-testid="pdf-merge-remove"
+                [attr.aria-label]="'PDF_EDITOR_MERGE_PDF_REMOVE' | translate: { name: file.name }"
+                (click)="service.remove(file.id)"
+              >
+                <mat-icon aria-hidden="true">delete</mat-icon>
+              </button>
+            </span>
+          </li>
+        }
+      </ol>
+      <p class="it-hidden" role="status" aria-live="polite">{{ service.announcement() }}</p>
+    </section>
+
+    <section class="mp-card mp-place">
+      <div class="it-field">
+        <label class="it-label" for="pdf-merge-placement">{{
+          'PDF_EDITOR_MERGE_PDF_PLACE' | translate
+        }}</label>
+        <dc-pdf-feature-select
+          inputId="pdf-merge-placement"
+          data-testid="pdf-merge-placement"
+          [options]="placementOptions"
+          [value]="service.placement()"
+          (picked)="onPlacement($event)"
+        />
+      </div>
+      @if (service.placement() === Placement.AfterPage) {
+        <div class="it-field">
+          <label class="it-label" for="pdf-merge-after">{{
+            'PDF_EDITOR_MERGE_PDF_AFTER_PAGE' | translate
+          }}</label>
+          <input
+            #after
+            id="pdf-merge-after"
+            class="it-input"
+            type="text"
+            inputmode="numeric"
+            autocomplete="off"
+            dir="ltr"
+            data-testid="pdf-merge-after"
+            aria-describedby="pdf-merge-after-hint"
+            [value]="service.afterPageText()"
+            [attr.aria-invalid]="service.afterPageInvalid()"
+            (input)="onAfterPage(after)"
+          />
+          <p
+            id="pdf-merge-after-hint"
+            class="mp-meta mp-field-hint"
+            [class.mp-problem]="service.afterPageInvalid()"
+          >
+            {{ 'PDF_EDITOR_MERGE_PDF_AFTER_HINT' | translate: { n: service.pageCount() } }}
+          </p>
+        </div>
+      }
+    </section>
+  }
+
+  @if (service.skipped()) {
+    <p class="it-notice it-notice-warning" data-testid="pdf-merge-skipped">
+      <mat-icon aria-hidden="true">info</mat-icon>
+      <span>{{ 'PDF_EDITOR_MERGE_PDF_SKIPPED' | translate: { n: service.skipped() } }}</span>
+    </p>
+  }
+
+  <p class="mp-status" role="status" aria-live="polite" data-testid="pdf-merge-status">
+    @switch (service.stage()) {
+      @case (Stage.Working) {
+        {{ 'PDF_EDITOR_MERGE_PDF_WORKING' | translate }}
+      }
+      @case (Stage.Failed) {
+        {{ 'PDF_EDITOR_MERGE_PDF_FAILED' | translate }}
+      }
+      @default {
+        @if (service.mergeable().length) {
+          {{
+            'PDF_EDITOR_MERGE_PDF_SUMMARY'
+              | translate: { files: service.mergeable().length, pages: service.totalPages() }
+          }}
+        }
+      }
+    }
+  </p>
+
+  <footer class="it-footer">
+    <button type="button" class="it-btn" data-testid="pdf-merge-cancel" (click)="close()">
+      {{ 'PDF_EDITOR_FEATURE_CANCEL' | translate }}
+    </button>
+    <button
+      type="button"
+      class="it-btn it-btn-primary"
+      data-testid="pdf-merge-add"
+      [attr.aria-disabled]="!service.canMerge()"
+      (click)="merge()"
+    >
+      <mat-icon aria-hidden="true">merge_type</mat-icon>
+      {{ 'PDF_EDITOR_MERGE_PDF_ADD' | translate }}
+    </button>
+  </footer>
+</section>

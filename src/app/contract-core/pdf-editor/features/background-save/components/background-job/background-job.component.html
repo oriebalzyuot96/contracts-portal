@@ -1,0 +1,60 @@
+<div class="bg-live" role="status" aria-live="polite" data-testid="pdf-bg-live">
+  @if (service.job(); as job) {
+    @if (job.state === State.Running) {
+      {{ kindKeys[job.kind] | translate }}
+    } @else {
+      {{ endKeys[job.state] | translate }}
+    }
+  }
+</div>
+
+@if (service.job(); as job) {
+  <section
+    class="bg-job"
+    data-testid="pdf-bg-job"
+    [class.bg-job-failed]="job.state === State.Failed"
+    [attr.aria-label]="kindKeys[job.kind] | translate"
+    [attr.data-state]="job.state"
+  >
+    @if (job.state === State.Running) {
+      <div class="bg-text">
+        <p class="bg-title" id="pdf-bg-title">{{ kindKeys[job.kind] | translate }}</p>
+        <p class="bg-meta">
+          <span data-testid="pdf-bg-elapsed">
+            {{ 'PDF_EDITOR_BG_ELAPSED' | translate: { n: seconds() } }}
+          </span>
+          @if (percent() !== null) {
+            <span dir="ltr" data-testid="pdf-bg-percent">{{ percent() }}%</span>
+          }
+        </p>
+        @if (!job.inWorker) {
+          <p class="bg-meta" data-testid="pdf-bg-main-thread">
+            {{ 'PDF_EDITOR_BG_MAIN_THREAD' | translate }}
+          </p>
+        }
+      </div>
+      <progress
+        class="bg-progress"
+        max="100"
+        data-testid="pdf-bg-progress"
+        [attr.value]="percent()"
+        [attr.aria-label]="'PDF_EDITOR_BG_PROGRESS' | translate"
+      ></progress>
+      <button type="button" class="bg-btn" data-testid="pdf-bg-cancel" (click)="cancel()">
+        <mat-icon aria-hidden="true">close</mat-icon>
+        {{ 'PDF_EDITOR_BG_CANCEL' | translate }}
+      </button>
+    } @else {
+      <p class="bg-title" data-testid="pdf-bg-end">{{ endKeys[job.state] | translate }}</p>
+      <button
+        type="button"
+        class="bg-close"
+        data-testid="pdf-bg-dismiss"
+        [attr.aria-label]="'PDF_EDITOR_FEATURE_CLOSE' | translate"
+        (click)="service.dismiss()"
+      >
+        <mat-icon aria-hidden="true">close</mat-icon>
+      </button>
+    }
+  </section>
+}

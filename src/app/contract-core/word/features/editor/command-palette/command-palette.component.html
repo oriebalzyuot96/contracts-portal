@@ -1,0 +1,27 @@
+<div class="wce-palette-scrim" aria-hidden="true" (click)="closed.emit()"></div>
+<div class="wce-palette" role="dialog" aria-modal="true" data-testid="command-palette" [attr.aria-label]="'WORD_EDITOR_PALETTE_TITLE' | translate">
+  <div class="wce-palette-search">
+    <dc-wce-icon name="search" [size]="16" />
+    <input #input type="search" class="wce-palette-input" data-testid="palette-input" role="combobox" aria-autocomplete="list" aria-expanded="true"
+      [attr.aria-controls]="listId" [attr.aria-activedescendant]="results().length ? optionId(active()) : null"
+      [attr.aria-label]="'WORD_EDITOR_PALETTE_SEARCH' | translate" [placeholder]="'WORD_EDITOR_PALETTE_SEARCH' | translate" [value]="query()" (input)="onInput($event)" />
+    <kbd dir="ltr">Esc</kbd>
+  </div>
+  @if (results().length) {
+    <ul #list class="wce-palette-list" role="listbox" [id]="listId" data-testid="palette-list">
+      @for (r of results(); track r.id; let i = $index) {
+        <li role="option" class="wce-palette-item" [id]="optionId(i)" [attr.aria-selected]="i === active()" [attr.data-testid]="'palette-' + r.id"
+          (mousemove)="active.set(i)" (mousedown)="$event.preventDefault()" (click)="run(r)">
+          <dc-wce-icon [name]="r.command.icon ?? 'more'" [size]="16" />
+          <span class="wce-palette-label">{{ r.label }}</span>
+          @if (recent().has(r.id)) { <span class="wce-palette-tag">{{ 'WORD_EDITOR_PALETTE_RECENT' | translate }}</span> }
+          <span class="wce-palette-group">{{ groups[r.command.group] | translate }}</span>
+          @if (r.keys) { <kbd dir="ltr">{{ r.keys }}</kbd> }
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="wce-palette-empty" data-testid="palette-empty">{{ 'WORD_EDITOR_FIND_NONE' | translate }}</p>
+  }
+  <p class="wce-palette-hint">{{ 'WORD_EDITOR_COMMANDS_HINT' | translate }}</p>
+</div>

@@ -1,0 +1,22 @@
+/** Why a signature is invalid or could not be checked. */
+export enum SignatureProblemCode {
+  ByteRangeMissing = 'byte-range-missing',
+  ByteRangeInvalid = 'byte-range-invalid',
+  ContentsMissing = 'contents-missing',
+  ContentsTooLarge = 'contents-too-large',
+  ContentsMismatch = 'contents-mismatch',
+  CmsUnreadable = 'cms-unreadable',
+  NoSigner = 'no-signer',
+  SignerCertificateMissing = 'signer-certificate-missing',
+  UnsupportedAlgorithm = 'unsupported-algorithm',
+  UnsupportedSubfilter = 'unsupported-subfilter',
+  MessageDigestMissing = 'message-digest-missing',
+  DigestMismatch = 'digest-mismatch',
+  SignatureInvalid = 'signature-invalid',
+  SigningCertificateMismatch = 'signing-certificate-mismatch',
+  SignatureDictionaryMisplaced = 'signature-dictionary-misplaced',
+  DuplicateSignature = 'duplicate-signature',
+  WeakAlgorithm = 'weak-algorithm',
+  ModifiedAfterSigning = 'modified-after-signing',
+  ModificationAnalysisIncomplete = 'modification-analysis-incomplete',
+}

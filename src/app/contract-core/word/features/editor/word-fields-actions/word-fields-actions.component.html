@@ -1,0 +1,7 @@
+<div class="wce-wfa" role="group" [attr.aria-label]="'WORD_EDITOR_FIELDS_SERVER_ACTIONS' | translate">
+  <dc-wce-button size="sm" icon="save" testId="fields-save-template" [disabled]="!count()" [busy]="busy()" (click)="save()">{{ 'WORD_EDITOR_FIELDS_SAVE_TEMPLATE' | translate }}</dc-wce-button>
+  <dc-wce-button size="sm" variant="primary" icon="signature" testId="fields-use-signing" [disabled]="!count()" [busy]="busy()" (click)="sign()">{{ 'WORD_EDITOR_FIELDS_USE_SIGNING' | translate }}</dc-wce-button>
+  @if (!backend.isAvailable) {
+    <p class="wce-wfa-note" data-testid="fields-server-note">{{ 'WORD_EDITOR_FIELDS_SERVER_SOON' | translate }}</p>
+  }
+</div>

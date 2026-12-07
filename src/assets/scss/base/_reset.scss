@@ -1,0 +1,25 @@
+html {
+  scroll-behavior: auto !important;
+}
+
+body {
+  margin: 0;
+  letter-spacing: 0 !important;
+}
+
+body svg {
+  vertical-align: unset;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+@media (min-width: 992px) {
+  html,
+  body {
+    overflow: hidden;
+    height: 100vh;
+  }
+}

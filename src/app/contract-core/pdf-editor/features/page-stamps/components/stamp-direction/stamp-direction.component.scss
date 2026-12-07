@@ -1,0 +1,41 @@
+@use '../../../editor-port/feature-panel' as panel;
+
+:host {
+  display: grid;
+  gap: 8px;
+  grid-column: 1 / -1;
+}
+
+.sd-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sd-pill {
+  @include panel.button;
+  min-height: 32px;
+  padding-inline: 12px;
+  font-size: var(--fs-13);
+  border-radius: 999px;
+}
+
+.sd-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding-block: 8px;
+  padding-inline: 14px;
+  font-size: var(--fs-14);
+  font-weight: 500;
+  background: var(--surface-page);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+
+  &:has(> input:checked) {
+    background: var(--icon-tile-surface);
+    border-color: var(--brand);
+  }
+}

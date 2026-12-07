@@ -1,0 +1,173 @@
+.pdf-document-files-panel--drawer.thumbnails-container-showing {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: auto;
+  z-index: var(--pdf-sheet-z);
+  display: flex;
+  flex-direction: column;
+  width: min(62vw, 220px);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  margin: 0;
+  border: 0;
+  border-radius: 0 16px 16px 0;
+  background-color: var(--pdf-sheet-surface);
+  box-shadow: var(--pdf-sheet-shadow);
+  opacity: 1;
+  overflow: hidden;
+  box-sizing: border-box;
+  touch-action: pan-y;
+  --pdf-drawer-from: -100%;
+  animation: pdf-drawer-in var(--dur-base) cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+:host(.drawer-from-right) .pdf-document-files-panel--drawer.thumbnails-container-showing {
+  left: auto;
+  right: 0;
+  border-radius: 16px 0 0 16px;
+  --pdf-drawer-from: 100%;
+}
+
+:host(.is-closing) .pdf-document-files-panel--drawer.thumbnails-container-showing {
+  animation: pdf-drawer-out var(--dur-sheet-out) cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+@keyframes pdf-drawer-in {
+  from {
+    transform: translateX(var(--pdf-drawer-from));
+  }
+}
+
+@keyframes pdf-drawer-out {
+  to {
+    transform: translateX(var(--pdf-drawer-from));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pdf-document-files-panel--drawer.thumbnails-container-showing {
+    animation: none;
+  }
+}
+
+.pdf-sheet-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex: none;
+  padding: 14px 16px 8px;
+  border-block-end: 1px solid var(--pdf-sheet-line);
+}
+
+.pdf-document-files-panel--drawer .pdf-sheet-grip {
+  display: none;
+}
+
+.pdf-sheet-grip {
+  position: absolute;
+  inset-block-start: 6px;
+  inset-inline-start: 50%;
+  width: 40px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--pdf-sheet-grip);
+  transform: translateX(-50%);
+}
+
+.pdf-sheet-title {
+  margin: 0;
+  color: var(--pdf-sheet-ink);
+  font-size: var(--fs-15);
+  font-weight: 700;
+}
+
+.pdf-sheet-close {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--pdf-sheet-ink);
+  font-size: var(--fs-22);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.pdf-document-files-panel--drawer.thumbnails-container .pdf-sheet-head {
+  display: none;
+}
+
+.pdf-document-files-panel--drawer.thumbnails-container-showing .pdf-documents-container--drawer {
+  flex: 1 1 auto;
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.pdf-document-files-panel--drawer.thumbnails-container {
+  max-width: 210px;
+  border: solid 1px var(--border-neutral-95-2);
+  border-top: none;
+  background-color: var(--surface-neutral-0-a10);
+  position: absolute;
+  z-index: 0;
+  opacity: 0;
+  height: 100%;
+  padding: 0;
+  margin-bottom: 0;
+  overflow: auto;
+  pointer-events: none;
+}
+
+@media (max-width: 991px) {
+  .pdf-document-files-panel--drawer.thumbnails-container-showing,
+  .pdf-document-files-panel--drawer.thumbnails-container {
+    padding: 0;
+  }
+
+  // !important: also clears the block padding of the drawer tile numbers, which out-rank this rule.
+  .thumbnail-number.pdf-document-page__number {
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+  }
+}
+
+:host-context(body.lang-ar) {
+  .thumbnail-section.pdf-document-card .arrow-icon {
+    transform: rotate(180deg);
+  }
+
+  @media (width > 991px) {
+    .thumbnail-section.pdf-document-card:not(.active)::before {
+      left: unset;
+      right: 0;
+    }
+
+    .thumbnail-section.pdf-document-card.active {
+      border-right: 0;
+      border-left: 1px solid var(--dark-secondary);
+    }
+
+    .thumbnail-section.pdf-document-card {
+      direction: rtl !important;
+    }
+
+    .page-view-indicator .active-arrow-page.pdf-document-page__active-marker {
+      left: unset;
+      right: -16px;
+      transform: scaleX(-1);
+      transform-origin: center;
+    }
+  }
+}
